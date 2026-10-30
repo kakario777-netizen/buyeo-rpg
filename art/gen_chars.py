@@ -161,29 +161,6 @@ def sh(pts, dx=0, dy=0): return [(x + dx, y + dy) for x, y in pts]
 
 class _P: pass
 
-def person(d, fr, L):
-    """d: 0아래 1왼 2오른 3위, fr: 0서기 1걸음1 2걸음2"""
-    if d == 1:
-        return person(2, fr, L).flip()
-    f = Fig(48, 72, seed=hash(json.dumps(L, sort_keys=True)) % 1000 + d * 7)
-    f.flat2 = True
-    c = _P(); c.f = f; c.L = L; c.fr = fr; c.d = d
-    c.skin = L.get('skin', SKIN); c.hair = L.get('hair', '#2a1c14')
-    c.cl = L.get('cloth', '#4a7ab0'); c.cl2 = L.get('cloth2', '#e8d8a0')
-    c.pa = L.get('pants', '#e8e0d0'); c.sash = L.get('sash', c.cl2)
-    c.hat = L.get('hat', 'topknot'); c.fem = L.get('female', c.hat == 'bun')
-    c.kid = bool(L.get('kid')); c.beard = L.get('beard'); c.hold = L.get('spear')
-    # 몸 흔들림: 앞/뒤는 발 드는 프레임에 1px 위로, 옆은 다리 벌린 프레임에 1px 아래로
-    c.b = (-1 if fr else 0) if d != 2 else (1 if fr else 0)
-    c.oy = 10 if c.kid else 0
-    c.Y = lambda v: v + c.oy + c.b
-    c.tt = c.Y(28)                                       # 어깨선
-    c.hem = c.tt + (13 if c.kid else (10 if c.fem else 16))   # 저고리 밑단(남: 엉덩이)
-    if d == 0: front(c)
-    elif d == 2: side(c)
-    else: back(c)
-    return finish(f, (24, 68.5, 10, 2.8), ocol='#24160f')
-
 def feather(f, base, tip, w=3):
     (x0, y0), (x1, y1) = base, tip
     dx, dy = x1 - x0, y1 - y0; ln = math.hypot(dx, dy); nx, ny = -dy / ln * w / 2, dx / ln * w / 2
@@ -264,97 +241,6 @@ def edge_hair(c, edges):
         m[:max(0, c.Y(r)), x] = True
     return m
 
-# ── 다리/치마 (정면·뒷면) ──
-def legs_front(c, fr, back=False):
-    f = c.f; pa = c.pa; hem = c.hem
-    lift = {0: (0, 0), 1: (-3, 0), 2: (0, -3)}[fr]
-    for side_, lo in ((0, lift[0]), (1, lift[1])):
-        kn = 1 if lo else 0      # 무릎 굽힘: 든 다리는 무릎이 안쪽으로
-        leg = f.P([(15, hem - 3), (24, hem - 3), (24, hem + 2), (22, hem + 5), (21 - kn, 62 + lo), (14 + kn, 62 + lo), (15, hem + 6)])
-        shoe = f.E(14 + kn, 64 + lo, 21, 70 + lo) & f.R(0, 63 + lo, 47, 69 + lo)
-        tie = f.R(13, 60 + lo, 22, 61 + lo) & leg
-        if side_: leg, shoe, tie = mirror(leg), mirror(shoe), mirror(tie)
-        f.part(shoe, SHOE, line='all')
-        if not back:
-            pass
-        f.part(leg, pa, cyl=.4, line='all')
-        f.part(tie, tone(pa, -.3), line='all')
-
-def skirt_front(c, fr, back=False):
-    f = c.f; pa = c.pa
-    up = {0: (0, 0), 1: (2, 0), 2: (0, 2)}[fr]
-    for i, x in enumerate((16, 25)):
-        m = f.E(x, 64 - up[i], x + 6, 71 - up[i]) & f.R(0, 0, 47, 69 - up[i])
-        f.part(m, SHOE, line='all')
-    sw = {0: 0, 1: -1, 2: 1}[fr]
-    st = c.tt + 8
-    sk = f.P([(16, st), (31, st), (33, 52), (35 + sw, 66), (30, 67), (17, 67), (12 + sw, 66), (14, 52)])
-    f.part(sk, pa, cyl=.7, tex=.25, line='all')
-    for x in (18, 21, 26, 29):
-        xx = x + (x - 23.5) * .45 + sw * .5
-        f.lines(f.L([(x, st + 4), (xx, 66)]) & sk & ~S(~sk, 0, 1), tone(pa, -.2))
-    f.lines(sk & S(~sk, 0, 2), tone(pa, -.3))
-
-# ── 몸통/팔 (정면·뒷면) ──
-def neck(c):
-    f = c.f; tt = c.tt
-    f.part(f.R(21, tt - 3, 26, tt + 1), c.skin, line=None, flat=True)
-    f.lines(f.R(21, tt - 3, 26, tt - 2), tone(c.skin, -.25))       # 턱 그림자
-
-def torso_front(c, back=False):
-    f = c.f; tt, hem, cl, cl2 = c.tt, c.hem, c.cl, c.cl2
-    t = f.P([(17, tt), (30, tt), (34, tt + 2), (30.5, tt + 5), (30, hem), (17.5, hem), (17, tt + 5), (13, tt + 2)])
-    f.part(t, cl, cyl=.35, line='all')
-    if not c.fem:
-        f.part(t & f.R(0, hem - 1, 47, hem), cl2, line='br')
-    if not back:
-        nk = f.P([(21, tt), (26, tt), (23.5, tt + 4)])
-        f.part(nk & t, c.skin, line='all', flat=True)          # 깃 사이로 보이는 목
-        k2 = f.P([(25, tt), (28, tt), (27, tt + 4), (25, tt + 3)]) & t
-        f.part(k2, cl2, line='all')
-        k1 = f.P([(18, tt), (21, tt), (29, tt + 8), (27, tt + 10)]) & t
-        f.part(k1, cl2, line='all')
-        f.lines(f.L([(20, tt), (28, tt + 8)]) & k1 & S(k1, 0, 1), DONGJEONG)
-    else:
-        f.part(f.R(18, tt, 29, tt + 1) & t, cl2, line='all')
-        f.lines(f.R(23, tt + 2, 23, hem - 2), tone(cl, -.3))
-    f.dots([(15, tt + 5), (15, tt + 6), (32, tt + 5), (32, tt + 6)], tone(cl, -.22))
-    if c.L.get('apron') and not back:
-        ap = f.P([(17, tt + 7), (30, tt + 7), (31, hem + 9), (16, hem + 9)])
-        f.part(ap, '#7a5a3a', tex=.8, line='all')
-        f.lines(f.L([(18, tt + 7), (20, tt + 1)]), '#5a3a22'); f.lines(f.L([(29, tt + 7), (27, tt + 1)]), '#5a3a22')
-        f.dots([(20, hem + 2), (21, hem + 4), (26, hem + 1), (27, hem + 3)], tone('#7a5a3a', -.3))
-    if c.fem:
-        if not back:   # 고름
-            f.part(f.E(25, tt + 7, 29, tt + 10), c.sash, line='all')
-            f.part(f.P([(25, tt + 9), (27, tt + 9), (26, tt + 19), (24, tt + 18)]), c.sash, line='all')
-            f.part(f.P([(27, tt + 9), (29, tt + 9), (30, tt + 15), (28, tt + 15)]), tone(c.sash, -.12), line='all')
-            f.dot(26, tt + 8, tone(c.sash, .35))
-        return
-    by = hem - 6
-    belt = (t | (f.R(13, by, 34, by + 1) if c.L.get('apron') else f.none())) & f.R(0, by, 47, by + 1)
-    f.part(belt, c.sash, line='all')
-    if not back:
-        f.part(f.E(26, by - 1, 29, by + 2), c.sash, line='all')
-        f.part(f.P([(26, by + 2), (28, by + 2), (27, hem + 3), (25, hem + 3)]), c.sash, line='all')
-        f.part(f.P([(28, by + 2), (30, by + 2), (30, hem + 2), (28, hem + 2)]), tone(c.sash, -.12), line='all')
-    else:
-        f.lines(f.R(13, by, 34, by), tone(c.sash, .15))
-
-def arm_front(c, sw, right=False):
-    """정면 팔: 몸에서 떨어져 비스듬히 내려오고, 소매 끝이 넓게 퍼짐. sw: +앞으로(아래·바깥) / -뒤로"""
-    f = c.f; tt = c.tt
-    ln = 14 if not c.kid else 11
-    dy = sw; dx = -1 if sw > 0 else 0              # 앞으로 흔들면 손이 약간 바깥으로
-    by = tt + ln + dy
-    sl = f.P([(13, tt + 1), (17, tt + 2), (15, tt + 4), (12.5 + dx, by - 1), (12.5 + dx, by), (7 + dx, by), (8 + dx, by - 4), (10, tt + 3)])
-    cuff = sl & f.R(0, by - 1, 47, by)
-    hand = f.E(8 + dx, by, 12 + dx, by + 4)
-    if right: sl, cuff, hand = mirror(sl), mirror(cuff), mirror(hand)
-    f.part(sl, c.cl, cyl=.35, line='all')
-    f.part(cuff, c.cl2, line='all')
-    f.part(hand, c.skin, line='all')
-
 # ── 머리 (정면/뒷면) ──
 def head_front(c, back=False):
     f = c.f; Y = c.Y; skin = c.skin; fem = c.fem; hat = c.hat
@@ -412,7 +298,7 @@ def topknot(c, x0):
 
 def head_acc_front(c, hs, vol, back):
     f = c.f; Y = c.Y; hat = c.hat
-    if hat in ('topknot', 'band', 'mask'):
+    if hat in ('topknot', 'mask'):
         topknot(c, 20)
     if hat == 'bun':
         if back:
@@ -424,13 +310,14 @@ def head_acc_front(c, hs, vol, back):
             f.part(f.R(12, Y(22), 14, Y(22)), GOLD, line='all')
             f.part(f.R(33, Y(22), 34, Y(22)), GOLD, line='all')
             f.part(f.E(34, Y(20), 37, Y(24)), GOLD, line='all'); f.dot(35, Y(21), '#fff8d0'); f.dot(35, Y(22), RED)
-    if hat == 'band':
-        bd = f.R(0, Y(11), 47, Y(12)) & (vol | hs)
-        f.part(bd, RED, line='all'); f.lines(bd & f.R(0, Y(11), 47, Y(11)), tone(RED, .3))
-        if back:
-            f.part(f.E(21, Y(10), 26, Y(13)), RED, line='all')
-            f.part(f.P([(22, Y(13)), (24, Y(13)), (22, Y(21)), (20, Y(20))]), tone(RED, -.1), line='all')
-            f.part(f.P([(24, Y(13)), (26, Y(13)), (28, Y(19)), (26, Y(20))]), tone(RED, -.15), line='all')
+    if hat == 'band':   # 갓 (검은 챙 넓은 모자 + 붉은 띠)
+        crown = f.P([(18, Y(11)), (29, Y(11)), (28.5, Y(3)), (18.5, Y(3))])
+        f.part(crown, GAT, line='all')
+        f.part(f.R(18, Y(8), 29, Y(9)), RED, line='all')
+        brim = f.E(6, Y(9), 41, Y(15))
+        f.part(brim, GAT, line='all')
+        f.lines(f.R(8, Y(11), 39, Y(11)) & brim, tone(GAT, .35))
+        if not back: f.lines(f.L([(16, Y(14)), (18, Y(23))]) | f.L([(31, Y(14)), (29, Y(23))]), '#3a3034')   # 갓끈
     if hat == 'jeolpung':
         if not back: feather(f, (19, Y(8)), (14, Y(-1)), 3); feather(f, (28, Y(8)), (33, Y(-1)), 3)
         cap = f.P([(17, Y(13)), (30, Y(13)), (28, Y(6)), (23.5, Y(2)), (19, Y(6))])
@@ -474,131 +361,6 @@ def head_acc_front(c, hs, vol, back):
         f.lines(f.L([(22, Y(25)), (23, Y(29))]) | f.L([(25, Y(25)), (24, Y(29))]), tone(bc, -.2))
         f.fill(f.R(22, Y(23), 25, Y(23)), tone(bc, -.4))
 
-def spear(f, x, top, bot=68):
-    pole = f.R(x, top + 9, x + 1, bot)
-    f.part(pole, WOOD, line='all')
-    hd = f.P([(x + 1, top), (x + 4, top + 5), (x + 1, top + 10), (x - 2, top + 5)])
-    f.part(hd, '#c8ccd4', line='all'); f.lines(f.R(x, top + 2, x, top + 8) & hd, '#f4f6ff')
-    tas = f.P([(x - 1, top + 10), (x + 3, top + 10), (x + 4, top + 14), (x - 2, top + 14)])
-    f.part(tas, RED, line='all'); f.dot(x, top + 12, tone(RED, .3))
-
-def front(c):
-    fr = c.fr
-    swl = {0: 0, 1: 2, 2: -2}[fr]; swr = 0 if c.hold else -swl
-    if c.fem: skirt_front(c, fr)
-    else: legs_front(c, fr)
-    torso_front(c)
-    arm_front(c, swl)
-    if c.hold: spear(c.f, 36, c.Y(1))
-    arm_front(c, swr, right=True)
-    neck_top(c)
-    head_front(c)
-
-def neck_top(c):
-    f = c.f; tt = c.tt
-    m = f.R(21, tt - 3, 26, tt - 1)
-    f.part(m, c.skin, line=None, flat=True)
-    f.lines(f.R(21, tt - 3, 26, tt - 3) | f.R(26, tt - 3, 26, tt - 1), tone(c.skin, -.22))
-
-def back(c):
-    fr = c.fr
-    frb = {0: 0, 1: 2, 2: 1}[fr]
-    swl = {0: 0, 1: -2, 2: 2}[fr]; swr = -swl
-    if c.hold: swl = 0
-    if c.fem: skirt_front(c, frb, back=True)
-    else: legs_front(c, frb, back=True)
-    torso_front(c, back=True)
-    if c.L.get('apron'):
-        f = c.f; hem = c.hem
-        f.lines(f.L([(13, hem - 6), (24, hem - 4), (34, hem - 6)]), '#5a3a22')
-    arm_front(c, swr, right=True)
-    neck_top(c)
-    head_front(c, back=True)
-    if c.hold: spear(c.f, 10, c.Y(1))
-    arm_front(c, swl)
-
-# ── 측면 (오른쪽 보기) ──
-def side_arm(c, hand, rel=0):
-    f = c.f; cl, cl2, skin = c.cl, c.cl2, c.skin
-    sx, sy = 23.5, c.tt + 3
-    hx, hy = hand
-    dx, dy = hx - sx, hy - sy; ln = math.hypot(dx, dy); nx, ny = -dy / ln, dx / ln
-    w0, w1 = 2.6, 3.0
-    sl = f.P([(sx + nx * w0, sy + ny * w0), (sx - nx * w0, sy - ny * w0),
-              (hx - nx * w1 - dx * .16, hy - ny * w1 - dy * .16), (hx + nx * w1 - dx * .16, hy + ny * w1 - dy * .16)])
-    sl |= f.E(sx - 3, sy - 3, sx + 3, sy + 3)
-    cuffl = f.L([(hx - nx * 3 - dx * .2, hy - ny * 3 - dy * .2), (hx + nx * 3 - dx * .2, hy + ny * 3 - dy * .2)], 2) & sl
-    hm = f.E(hx - 2, hy - 2, hx + 2, hy + 2)
-    f.part(sl, cl, tex=.3, cyl=.7, line='all', rel=rel)
-    f.part(cuffl, cl2, line='all', rel=rel)
-    f.part(hm, skin, line='all', rel=rel)
-
-def side_leg(c, ax, knee, lift, rel=0, foot_up=False):
-    """엉덩이 → 무릎(knee x) → 발목(ax). 무릎 굽힘으로 걸음 표현"""
-    f = c.f; pa = c.pa; hy = c.hem - 3; ky = (c.hem + 61) // 2 + 1
-    leg = f.L([(23.5, hy + 2), (knee, ky), (ax, 60 + lift)], 7) | f.E(19, hy - 1, 28, hy + 6) | f.E(knee - 3, ky - 3, knee + 3, ky + 3)
-    tie = leg & f.R(0, 58 + lift, 47, 59 + lift) & f.R(ax - 5, 0, ax + 5, 99)
-    leg &= f.R(0, 0, 47, 60 + lift)
-    if foot_up:
-        shoe = f.P([(ax - 3, 60 + lift), (ax + 2, 60 + lift), (ax + 4, 65 + lift), (ax + 1, 67 + lift), (ax - 3, 64 + lift)])
-    else:
-        shoe = f.E(ax - 3, 63 + lift, ax + 5, 70 + lift) & f.R(0, 0, 47, 69 + lift)
-    f.part(shoe, SHOE, line='all', rel=rel)
-    f.part(leg, pa, cyl=.5, tex=.3, line='all', rel=rel)
-    f.part(tie, tone(pa, -.3), line='all', rel=rel)
-    if not foot_up: f.dot(ax + 3, 64 + lift, tone(SHOE, .4))
-
-def side(c):
-    f = c.f; fr = c.fr; tt, hem, cl, cl2, pa = c.tt, c.hem, c.cl, c.cl2, c.pa
-    al = 14 if not c.kid else 11
-    near = {0: (24, tt + al + 1), 1: (19, tt + al), 2: (29, tt + al)}[fr]
-    far = {0: None, 1: (29, tt + al), 2: (18, tt + al)}[fr]
-    if c.hold: near = (29, tt + 9); far = None
-    if far: side_arm(c, far, rel=-1)
-    if c.fem:
-        toes = {0: [(24, 0)], 1: [(18, -1), (29, 0)], 2: [(29, 0), (18, -1)]}[fr]
-        for i, (tx, tl) in enumerate(toes):
-            m = f.E(tx - 3, 64 + tl, tx + 6, 71 + tl) & f.R(0, 0, 47, 69 + tl)
-            f.part(m, SHOE, line='all', rel=-1 if (fr and i == 0) else 0)
-        sw = {0: 0, 1: 2, 2: 2}[fr]
-        st = tt + 8
-        sk = f.P([(18, st), (29, st), (31, 52), (33 + sw, 66), (24, 67), (14 - sw // 2, 66), (16, 52)])
-        f.part(sk, pa, cyl=.6, tex=.25, line='all')
-        for x in (19, 23, 27): f.lines(f.L([(x, st + 4), (x + (x - 23) * .45 + sw * .5, 66)]) & sk & ~S(~sk, 0, 1), tone(pa, -.2))
-        f.lines(sk & S(~sk, 0, 2), tone(pa, -.3))
-    else:
-        if fr == 0:
-            side_leg(c, 22, 23, 0, rel=-1); side_leg(c, 25, 25, 0)
-        elif fr == 1:
-            side_leg(c, 16, 21, -2, rel=-1, foot_up=True); side_leg(c, 30, 27, 0)
-        else:
-            side_leg(c, 30, 27, 0, rel=-1); side_leg(c, 16, 21, -2, foot_up=True)
-    t = f.P([(19, tt), (28, tt), (30, tt + 3), (31 + (1 if c.fem else 0), hem), (16 - (1 if c.fem else 0), hem), (17, tt + 3)])
-    f.part(t, cl, cyl=.6, tex=.4, line='all')
-    if not c.fem: f.part(t & f.R(0, hem - 1, 47, hem), cl2, line='br')
-    k = f.P([(25, tt), (28, tt), (31, tt + 7), (29, tt + 8)]) & t
-    f.part(k, cl2, line='all')
-    f.lines(f.L([(27, tt), (30, tt + 6)]) & k & S(k, 1, 0), DONGJEONG)
-    if c.L.get('apron'):
-        ap = f.P([(27, tt + 7), (31, tt + 7), (33, hem + 9), (28, hem + 9)])
-        f.part(ap, '#7a5a3a', tex=.8, line='all')
-        f.lines(f.L([(28, tt + 7), (26, tt + 1)]), '#5a3a22')
-    if c.fem:
-        f.part(f.E(28, tt + 7, 31, tt + 10), c.sash, line='all')
-        f.part(f.P([(29, tt + 9), (31, tt + 9), (32, tt + 18), (30, tt + 18)]), c.sash, line='all')
-    else:
-        by = hem - 6
-        belt = (t | (f.R(16, by, 33, by + 1) if c.L.get('apron') else f.none())) & f.R(0, by, 47, by + 1)
-        f.part(belt, c.sash, line='all')
-        f.part(f.E(28, by - 1, 31, by + 2), c.sash, line='all')
-        f.part(f.P([(29, by + 2), (31, by + 2), (32, hem + 3), (30, hem + 3)]), c.sash, line='all')
-    if c.hold: spear(f, 30, c.Y(1))
-    # 목
-    nm = f.R(22, tt - 3, 26, tt)
-    f.part(nm, c.skin, line=None, flat=True); f.lines(f.R(22, tt - 3, 26, tt - 3), tone(c.skin, -.22))
-    head_side(c)
-    side_arm(c, near, rel=1)
-
 def head_side(c):
     f = c.f; Y = c.Y; skin = c.skin; hat = c.hat; fem = c.fem
     hs = f.E(16, Y(10), 31, Y(23)) | f.P([(17, Y(16)), (31, Y(16)), (32, Y(21)), (30, Y(24)), (27, Y(26)), (23, Y(25)), (19, Y(22))])
@@ -630,16 +392,19 @@ def head_side(c):
         f.dot(28, Y(15), bc); f.dot(29, Y(16), bc)
     else:
         f.dot(28, Y(15), bc); f.dot(29, Y(15), bc)
-    if hat in ('topknot', 'band', 'mask'):
+    if hat in ('topknot', 'mask'):
         topknot(c, 18)
     if hat == 'bun':
         f.part(f.R(8, Y(20), 19, Y(20)) & ~hs, GOLD, line='all')
         f.part(f.E(6, Y(18), 9, Y(22)), GOLD, line='all'); f.dot(7, Y(19), '#fff8d0'); f.dot(7, Y(20), RED)
     if hat == 'band':
-        f.part(f.R(0, Y(11), 47, Y(12)) & (vol | hs), RED, line='all')
-        f.part(f.E(11, Y(9), 15, Y(13)), RED, line='all')
-        f.part(f.P([(12, Y(12)), (14, Y(12)), (10, Y(20)), (8, Y(19))]), tone(RED, -.1), line='all')
-        f.part(f.P([(14, Y(12)), (15, Y(12)), (13, Y(19)), (11, Y(19))]), tone(RED, -.2), line='all')
+        crown = f.P([(18, Y(11)), (29, Y(11)), (28.5, Y(3)), (18.5, Y(3))])
+        f.part(crown, GAT, line='all')
+        f.part(f.R(18, Y(8), 29, Y(9)), RED, line='all')
+        brim = f.E(10, Y(10), 37, Y(14))
+        f.part(brim, GAT, line='all')
+        f.lines(f.R(12, Y(12), 35, Y(12)) & brim, tone(GAT, .35))
+        f.lines(f.L([(27, Y(14)), (27, Y(23))]), '#3a3034')
     if hat == 'jeolpung':
         feather(f, (20, Y(8)), (15, Y(-1)), 3); feather(f, (23, Y(8)), (20, Y(-1)), 3)
         cap = f.P([(17, Y(13)), (31, Y(13)), (29, Y(6)), (25, Y(2)), (20, Y(5))])
@@ -673,6 +438,275 @@ def head_side(c):
         f.part(bm, bc, line='all')
         f.lines(f.L([(27, Y(25)), (27, Y(30))]), tone(bc, -.2))
         f.dot(30, Y(23), tone(bc, -.4)); f.dot(31, Y(23), tone(bc, -.4))
+
+GAT = '#1e1a1e'
+SWORD_D = '#2a2228'
+
+def person(d, fr, L):
+    """d: 0아래 1왼 2오른 3위, fr: 0서기 1걸음1 2걸음2"""
+    if d == 1:
+        return person(2, fr, L).flip()
+    f = Fig(48, 72, seed=hash(json.dumps(L, sort_keys=True)) % 1000 + d * 7)
+    f.flat2 = True
+    c = _P(); c.f = f; c.L = L; c.fr = fr; c.d = d
+    c.skin = L.get('skin', SKIN); c.hair = L.get('hair', '#2a1c14')
+    c.cl = L.get('cloth', '#4a7ab0'); c.cl2 = L.get('cloth2', '#e8d8a0')
+    c.pa = L.get('pants', '#e8e0d0'); c.sash = L.get('sash', c.cl2)
+    c.hat = L.get('hat', 'topknot'); c.fem = L.get('female', c.hat == 'bun')
+    c.kid = bool(L.get('kid')); c.beard = L.get('beard'); c.hold = L.get('spear')
+    c.robe = (not c.fem) and (not c.kid) and bool(c.beard or c.hat in ('band', 'jeolpung'))   # 무릎까지 오는 포
+    c.knife = c.hat == 'mask'                     # 복면: 짧은 칼을 손에
+    c.hipsword = bool(L.get('hipsword'))          # 허리에 찬 칼집
+    # 몸 흔들림: 앞/뒤는 발 드는 프레임에 1px 위로, 옆은 다리 벌린 프레임에 1px 아래로
+    c.b = (-1 if fr else 0) if d != 2 else (1 if fr else 0)
+    c.oy = 8 if c.kid else 0
+    c.Y = lambda v: v + c.oy + c.b + 3            # 머리 좌표 (머리카락 위 ≈ y11)
+    c.tt = 31 + c.oy + c.b                        # 어깨선
+    if c.kid: c.hem = c.tt + 15
+    elif c.fem: c.hem = c.tt + 11
+    elif c.robe: c.hem = c.tt + 30                # 무릎
+    else: c.hem = c.tt + 18                       # 허벅지 중간
+    if d == 0: front(c)
+    elif d == 2: side(c)
+    else: back(c)
+    return finish(f, (24, 68.5, 11, 2.8), ocol='#24160f')
+
+# ── 다리/치마 (정면·뒷면) ──
+def legs_front(c, fr, back=False):
+    f = c.f; pa = c.pa; top = min(c.hem, c.tt + 18) - 3
+    lift = {0: (0, 0), 1: (-3, 0), 2: (0, -3)}[fr]
+    for side_, lo in ((0, lift[0]), (1, lift[1])):
+        kn = 1 if lo else 0
+        leg = f.P([(14, top), (24, top), (24, top + 4), (22.5, top + 6), (22 - kn, 61 + lo), (15 + kn, 61 + lo), (14, top + 6)])
+        shoe = f.E(13 + kn, 62 + lo, 22, 72 + lo) & f.R(0, 62 + lo, 47, 69 + lo)
+        tie = f.R(14, 59 + lo, 23, 60 + lo) & leg
+        if side_: leg, shoe, tie = mirror(leg), mirror(shoe), mirror(tie)
+        f.part(shoe, SHOE, line='all')
+        f.part(leg, pa, cyl=.4, line='all')
+        f.part(tie, tone(pa, -.3), line='all')
+        x0 = 17 if not side_ else 28
+        f.dots([(x0, top + 7), (x0 + 1, top + 8), (x0 + 1, 56 + lo)], tone(pa, -.2))   # 주름
+
+def skirt_front(c, fr, back=False):
+    f = c.f; pa = c.pa
+    up = {0: (0, 0), 1: (2, 0), 2: (0, 2)}[fr]
+    for i, x in enumerate((15, 25)):
+        m = f.E(x, 63 - up[i], x + 8, 72 - up[i]) & f.R(0, 0, 47, 69 - up[i])
+        f.part(m, SHOE, line='all')
+    sw = {0: 0, 1: -1, 2: 1}[fr]
+    st = c.tt + 9
+    sk = f.P([(15, st), (32, st), (34, 52), (36 + sw, 66), (31, 67), (16, 67), (11 + sw, 66), (13, 52)])
+    f.part(sk, pa, cyl=.5, line='all')
+    for x in (18, 22, 26, 30):
+        xx = x + (x - 23.5) * .45 + sw * .5
+        f.lines(f.L([(x, st + 5), (xx, 65)]) & sk & ~S(~sk, 0, 1), tone(pa, -.2))
+
+# ── 몸통/팔 (정면·뒷면) ──
+def torso_front(c, back=False):
+    f = c.f; tt, hem, cl, cl2 = c.tt, c.hem, c.cl, c.cl2
+    fl = 1 if c.robe else 0
+    t = f.P([(16, tt), (31, tt), (33, tt + 2), (33 + fl, hem), (14 - fl, hem), (14, tt + 2)])
+    f.part(t, cl, cyl=.35, line='all')
+    if not c.fem:
+        f.part(t & f.R(0, hem - 1, 47, hem), cl2, line='br')         # 밑단 선
+    if not back:
+        nk = f.P([(20, tt), (27, tt), (23.5, tt + 5)])
+        f.part(nk & t, c.skin, line='all', flat=True)
+        k2 = f.P([(26, tt), (29, tt), (28, tt + 4), (26, tt + 4)]) & t
+        f.part(k2, cl2, line='all')
+        k1 = f.P([(18, tt), (21, tt), (30, tt + 9), (28, tt + 11)]) & t
+        f.part(k1, cl2, line='all')
+        f.lines(f.L([(20, tt), (29, tt + 9)]) & k1 & S(k1, 0, 1), DONGJEONG)
+        if c.robe:   # 포 앞자락
+            f.lines(f.L([(28, tt + 13), (27, hem - 1)]) & t, tone(cl, -.45))
+            f.part(f.L([(29, tt + 13), (28, hem - 1)], 1) & t, cl2, line=None, flat=True)
+    else:
+        f.part(f.R(18, tt, 29, tt + 1) & t, cl2, line='all')
+        f.lines(f.R(23, tt + 2, 23, hem - 2), tone(cl, -.3))
+    fc = tone(cl, -.28)   # 옷 주름
+    f.dots([(17, tt + 6), (17, tt + 7), (18, tt + 8), (30, tt + 6), (30, tt + 7), (20, hem - 4), (21, hem - 3), (26, hem - 4)], fc)
+    if c.L.get('apron') and not back:
+        ap = f.P([(17, tt + 7), (30, tt + 7), (31, hem + 1), (16, hem + 1)])
+        f.part(ap, '#7a5a3a', line='all')
+        f.lines(f.L([(18, tt + 7), (20, tt + 1)]), '#5a3a22'); f.lines(f.L([(29, tt + 7), (27, tt + 1)]), '#5a3a22')
+        f.dots([(20, tt + 14), (21, tt + 16), (26, tt + 13), (27, tt + 15)], tone('#7a5a3a', -.3))
+    if c.fem:
+        if not back:   # 고름
+            f.part(f.E(25, tt + 7, 29, tt + 10), c.sash, line='all')
+            f.part(f.P([(25, tt + 9), (27, tt + 9), (26, tt + 20), (24, tt + 19)]), c.sash, line='all')
+            f.part(f.P([(27, tt + 9), (29, tt + 9), (30, tt + 16), (28, tt + 16)]), tone(c.sash, -.12), line='all')
+        return
+    by = tt + 11
+    beltc = tone(cl, -.55) if not c.robe else c.sash
+    belt = (t | (f.R(14, by, 33, by + 1) if c.L.get('apron') else f.none())) & f.R(0, by, 47, by + 1)
+    f.part(belt, beltc, line='all', flat=True)
+    if not back:
+        f.part(f.R(22, by - 1, 25, by + 2), c.sash, line='all')
+        f.part(f.P([(22, by + 2), (24, by + 2), (23, by + 8), (21, by + 8)]), c.sash, line='all')
+        f.part(f.P([(24, by + 2), (26, by + 2), (26, by + 7), (24, by + 7)]), tone(c.sash, -.15), line='all')
+
+def arm_front(c, sw, right=False):
+    """정면 팔: 어깨에서 곧게 내려와 엉덩이 높이에 둥근 손. sw: +앞(아래) / -뒤(위)"""
+    f = c.f; tt = c.tt
+    ln = 13 if not c.kid else 10
+    by = tt + ln + sw
+    sl = f.P([(12, tt), (16.5, tt + 1), (16.5, by), (8.5, by), (8.5, tt + 4), (10, tt + 1)])
+    cuff = sl & f.R(0, by - 1, 47, by)
+    hand = f.E(9, by, 14, by + 5)
+    if right: sl, cuff, hand = mirror(sl), mirror(cuff), mirror(hand)
+    f.part(sl, c.cl, cyl=.4, line='all')
+    x = 11 if not right else 36
+    f.dots([(x, tt + 6 + sw), (x, tt + 7 + sw)], tone(c.cl, -.28))
+    f.part(cuff, c.cl2, line='all')
+    f.part(hand, c.skin, line='all')
+    return by
+
+def neck_top(c):
+    f = c.f; tt = c.tt
+    m = f.R(21, tt - 3, 26, tt - 1)
+    f.part(m, c.skin, line=None, flat=True)
+    f.lines(f.R(21, tt - 3, 26, tt - 3) | f.R(26, tt - 3, 26, tt - 1), tone(c.skin, -.22))
+
+def spear(f, x, top, bot=68):
+    pole = f.R(x, top + 9, x + 1, bot)
+    f.part(pole, WOOD, line='all')
+    hd = f.P([(x + 1, top), (x + 4, top + 5), (x + 1, top + 10), (x - 2, top + 5)])
+    f.part(hd, '#c8ccd4', line='all'); f.lines(f.R(x, top + 2, x, top + 8) & hd, '#f4f6ff')
+    tas = f.P([(x - 1, top + 10), (x + 3, top + 10), (x + 4, top + 14), (x - 2, top + 14)])
+    f.part(tas, RED, line='all'); f.dot(x, top + 12, tone(RED, .3))
+
+def knife(f, x, hy):
+    """손(hy)에 쥔 짧은 칼: 손잡이 위, 칼날 아래로"""
+    f.part(f.R(x, hy - 4, x + 1, hy), WOOD, line='all')
+    f.part(f.R(x - 1, hy + 1, x + 2, hy + 1), GOLD, line='all')
+    bl = f.P([(x, hy + 2), (x + 1.9, hy + 2), (x + 1.9, hy + 15), (x + 1, hy + 17), (x, hy + 15)])
+    f.part(bl, '#b8bcc8', line='all'); f.lines(f.R(x, hy + 3, x, hy + 14) & bl, '#e8ecf4')
+
+def hip_sword(f, tt, back=False):
+    """왼쪽 허리(화면 오른쪽)에 찬 칼집"""
+    sc = f.L([(32, tt + 14), (37, tt + 30)], 2)
+    f.part(sc, SWORD_D, line='all')
+    f.part(f.L([(30, tt + 9), (32, tt + 13)], 2), WOOD, line='all')
+    f.part(f.R(30, tt + 13, 34, tt + 13), GOLD, line='all')
+
+def front(c):
+    fr = c.fr
+    swl = {0: 0, 1: 1, 2: -1}[fr]; swr = 0 if (c.hold or c.knife) else -swl
+    if c.fem: skirt_front(c, fr)
+    else: legs_front(c, fr)
+    torso_front(c)
+    if c.hipsword: hip_sword(c.f, c.tt)
+    arm_front(c, swl)
+    if c.hold: spear(c.f, 37, c.tt - 28)
+    hy = arm_front(c, swr, right=True)
+    if c.knife: knife(c.f, 36, hy + 1)
+    neck_top(c)
+    head_front(c)
+
+def back(c):
+    fr = c.fr
+    frb = {0: 0, 1: 2, 2: 1}[fr]
+    swl = {0: 0, 1: -1, 2: 1}[fr]; swr = -swl
+    if c.hold or c.knife: swl = 0
+    if c.fem: skirt_front(c, frb, back=True)
+    else: legs_front(c, frb, back=True)
+    torso_front(c, back=True)
+    if c.L.get('apron'):
+        f = c.f; by = c.tt + 11
+        f.lines(f.L([(14, by), (24, by + 2), (33, by)]), '#5a3a22')
+    if c.hipsword: c.f.part(c.f.L([(15, c.tt + 14), (10, c.tt + 30)], 2), SWORD_D, line='all')
+    arm_front(c, swr, right=True)
+    neck_top(c)
+    head_front(c, back=True)
+    if c.hold: spear(c.f, 10, c.tt - 28)
+    hy = arm_front(c, swl)
+    if c.knife: knife(c.f, 10, hy + 1)
+
+# ── 측면 (오른쪽 보기) ──
+def side_arm(c, hand, rel=0):
+    f = c.f; cl, cl2, skin = c.cl, c.cl2, c.skin
+    sx, sy = 23.5, c.tt + 3
+    hx, hy = hand
+    dx, dy = hx - sx, hy - sy; ln = math.hypot(dx, dy); nx, ny = -dy / ln, dx / ln
+    w0, w1 = 3.6, 3.8
+    sl = f.P([(sx + nx * w0, sy + ny * w0), (sx - nx * w0, sy - ny * w0),
+              (hx - nx * w1 - dx * .16, hy - ny * w1 - dy * .16), (hx + nx * w1 - dx * .16, hy + ny * w1 - dy * .16)])
+    sl |= f.E(sx - 4, sy - 3, sx + 4, sy + 4)
+    cuffl = f.L([(hx - nx * 3.6 - dx * .2, hy - ny * 3.6 - dy * .2), (hx + nx * 3.6 - dx * .2, hy + ny * 3.6 - dy * .2)], 2) & sl
+    hm = f.E(hx - 2.5, hy - 2, hx + 2.5, hy + 3)
+    f.part(sl, cl, cyl=.5, line='all', rel=rel)
+    f.part(cuffl, cl2, line='all', rel=rel)
+    f.part(hm, skin, line='all', rel=rel)
+
+def side_leg(c, ax, knee, lift, rel=0, foot_up=False):
+    f = c.f; pa = c.pa; hy = min(c.hem, c.tt + 18) - 3; ky = (hy + 61) // 2 + 1
+    leg = f.L([(23.5, hy + 2), (knee, ky), (ax, 59 + lift)], 8) | f.E(18, hy - 1, 29, hy + 6) | f.E(knee - 4, ky - 3, knee + 4, ky + 3)
+    tie = leg & f.R(0, 58 + lift, 47, 59 + lift) & f.R(ax - 5, 0, ax + 5, 99)
+    leg &= f.R(0, 0, 47, 60 + lift)
+    if foot_up:
+        shoe = f.P([(ax - 4, 60 + lift), (ax + 3, 60 + lift), (ax + 6, 66 + lift), (ax + 1, 68 + lift), (ax - 4, 65 + lift)])
+    else:
+        shoe = f.E(ax - 4, 63 + lift, ax + 6, 71 + lift) & f.R(0, 0, 47, 69 + lift)
+    f.part(shoe, SHOE, line='all', rel=rel)
+    f.part(leg, pa, cyl=.5, line='all', rel=rel)
+    f.part(tie, tone(pa, -.3), line='all', rel=rel)
+
+def side(c):
+    f = c.f; fr = c.fr; tt, hem, cl, cl2, pa = c.tt, c.hem, c.cl, c.cl2, c.pa
+    al = 14 if not c.kid else 11
+    near = {0: (24, tt + al + 1), 1: (20, tt + al), 2: (28, tt + al)}[fr]
+    far = {0: None, 1: (28, tt + al), 2: (19, tt + al)}[fr]
+    if c.hold or c.knife: near = (27, tt + al - 1); far = None
+    if far: side_arm(c, far, rel=-1)
+    if c.fem:
+        toes = {0: [(24, 0)], 1: [(18, -1), (29, 0)], 2: [(29, 0), (18, -1)]}[fr]
+        for i, (tx, tl) in enumerate(toes):
+            m = f.E(tx - 4, 63 + tl, tx + 6, 72 + tl) & f.R(0, 0, 47, 69 + tl)
+            f.part(m, SHOE, line='all', rel=-1 if (fr and i == 0) else 0)
+        sw = {0: 0, 1: 2, 2: 2}[fr]
+        st = tt + 9
+        sk = f.P([(17, st), (30, st), (32, 52), (34 + sw, 66), (24, 67), (13 - sw // 2, 66), (15, 52)])
+        f.part(sk, pa, cyl=.5, line='all')
+        for x in (19, 23, 27): f.lines(f.L([(x, st + 5), (x + (x - 23) * .45 + sw * .5, 65)]) & sk & ~S(~sk, 0, 1), tone(pa, -.2))
+    else:
+        if fr == 0:
+            side_leg(c, 22, 23, 0, rel=-1); side_leg(c, 25, 25, 0)
+        elif fr == 1:
+            side_leg(c, 17, 21, -2, rel=-1, foot_up=True); side_leg(c, 30, 27, 0)
+        else:
+            side_leg(c, 30, 27, 0, rel=-1); side_leg(c, 17, 21, -2, foot_up=True)
+    fl = 2 if c.robe else 0
+    t = f.P([(17, tt), (30, tt), (32, tt + 3), (32 + fl, hem), (15 - fl, hem), (15, tt + 3)])
+    if c.robe and fr:   # 걸을 때 포 자락이 살짝 벌어짐
+        t = f.P([(17, tt), (30, tt), (32, tt + 3), (34 + fl, hem - 1), (14 - fl, hem), (15, tt + 3)])
+    f.part(t, cl, cyl=.45, line='all')
+    if not c.fem: f.part(t & f.R(0, hem - 1, 47, hem), cl2, line='br')
+    k = f.P([(25, tt), (28, tt), (31, tt + 7), (29, tt + 8)]) & t
+    f.part(k, cl2, line='all')
+    f.lines(f.L([(27, tt), (30, tt + 6)]) & k & S(k, 1, 0), DONGJEONG)
+    f.dots([(19, tt + 6), (19, tt + 7), (20, hem - 4), (26, hem - 3)], tone(cl, -.28))
+    if c.L.get('apron'):
+        ap = f.P([(27, tt + 7), (31, tt + 7), (33, tt + 19), (28, tt + 19)])
+        f.part(ap, '#7a5a3a', line='all')
+        f.lines(f.L([(28, tt + 7), (26, tt + 1)]), '#5a3a22')
+    if c.fem:
+        f.part(f.E(28, tt + 7, 31, tt + 10), c.sash, line='all')
+        f.part(f.P([(29, tt + 9), (31, tt + 9), (32, tt + 18), (30, tt + 18)]), c.sash, line='all')
+    else:
+        by = tt + 11
+        belt = (t | (f.R(16, by, 33, by + 1) if c.L.get('apron') else f.none())) & f.R(0, by, 47, by + 1)
+        f.part(belt, tone(cl, -.55) if not c.robe else c.sash, line='all', flat=True)
+        f.part(f.R(29, by - 1, 31, by + 2), c.sash, line='all')
+        f.part(f.P([(29, by + 2), (31, by + 2), (32, by + 8), (30, by + 8)]), c.sash, line='all')
+    if c.hipsword:
+        f.part(f.L([(22, tt + 13), (13, tt + 22)], 2), SWORD_D, line='all')
+        f.part(f.L([(23, tt + 12), (27, tt + 9)], 2), WOOD, line='all')
+    if c.hold: spear(f, 29, tt - 28)
+    nm = f.R(22, tt - 3, 26, tt)
+    f.part(nm, c.skin, line=None, flat=True); f.lines(f.R(22, tt - 3, 26, tt - 3), tone(c.skin, -.22))
+    head_side(c)
+    side_arm(c, near, rel=1)
+    if c.knife: knife(f, 27, near[1] + 2)
 
 # ───────────────────────── 몬스터 (오른쪽 보기, 2프레임) ─────────────────────────
 def fur(f, m, base, dens=.08, seed=0, dx=-1, dy=1, hi=True):
@@ -1019,11 +1053,665 @@ MONS = {'rabbit': rabbit, 'squirrel': squirrel, 'fox': lambda fr: canid(fr, 'fox
         'deer': deer, 'boar': boar, 'rat': rat, 'snake': snake, 'wolf': lambda fr: canid(fr, 'wolf'), 'bear': bear}
 
 
+# ───────────────────────── 정면: 사용자가 고친 디자인(템플릿) 기반 ─────────────────────────
+# art/ref/chr_front_templates.png (extract_chr_templates.py 로 만듦) 의 8명 정면 그림을
+# 7/6배로 키워 프레임에 놓고, NPC마다 옷·머리·피부색만 바꿔 쓴다. 걷기 프레임은 이 그림을 잘라 옮겨 만든다.
+TPL_PATH = os.path.join(ROOT, 'ref', 'chr_front_templates.png')
+TPL_W = 32
+OUTLINE = (36, 22, 15)
+# 템플릿별 색 역할 기준(원본 그림에서 잰 색). light_split: 이 행(원본 격자)부터 아래의 밝은 색은 바지/치마로 본다
+TPL_ROLES = {
+    0: dict(cl=['#4776ae', '#525e6f'], light=['#ecdbb8', '#c9b599', '#efe8d3', '#e8e0d0'], light_split=38, skin=['#f2cc9c']),
+    1: dict(cl=['#cb4835', '#963e2c'], light=['#ebd9b9', '#d4c1a1', '#f1ead6', '#f0e7d2', '#c0b8aa'], light_split=33, skin=['#eccca1']),
+    2: dict(cl=['#a9382d', '#772b23', '#8e3227', '#c04a3a', '#5e2a22'], cl2=['#c8a96e', '#826953'], skin=['#f1d1a5']),
+    3: dict(cl=['#755c8d', '#6a5185', '#58425a', '#48384c'], cl2=['#9f8151', '#bfa477'], skin=['#e6c69b']),
+    4: dict(cl=['#8f6941', '#685441', '#9d744d', '#7e563f', '#846443', '#574433'], skin=['#cf9161']),
+    5: dict(cl=['#3f3a59', '#32313f', '#2b2533'], cl2=['#514883', '#89727e'], skin=['#e8c294']),
+    6: dict(skin=['#f3ca99']),
+    7: dict(skin=['#e8ccab']),
+}
+TPL_SRC = {   # 템플릿을 그릴 때 쓰인 원래 룩 색
+    0: dict(cloth='#4a7ab0', cloth2='#e8d8a0', pants='#e8e0d0', hair='#2a1c14'),
+    1: dict(cloth='#b5523b', cloth2='#e8d8a0', pants='#e8e0d0', hair='#2a1c14'),
+    2: dict(cloth='#8a3a2a', cloth2='#c9a44a'),
+    3: dict(cloth='#7a5ea8', cloth2='#e8d8a0'),
+    4: dict(cloth='#5a4a3a', skin='#c98d5e'),
+    5: dict(cloth='#3a3550', cloth2='#6c5ce7'),
+    6: dict(), 7: dict(),
+}
+_TPL = None
+
+def _lum(c): return c[0] * .3 + c[1] * .59 + c[2] * .11
+
+def load_tpl(k):
+    global _TPL
+    if _TPL is None: _TPL = np.array(Image.open(TPL_PATH).convert('RGBA'))
+    a = _TPL[:, k * TPL_W:(k + 1) * TPL_W].copy()
+    # 안쪽 구멍(배경색으로 잘못 빠진 픽셀) 메우기: 바깥과 이어지지 않은 투명 픽셀
+    al = a[..., 3] > 0; H, W = al.shape
+    lab, sizes = _components(np.pad(~al, 1))
+    outer = lab[0, 0]
+    sz = np.array(sizes)
+    holes = (lab[1:-1, 1:-1] != outer) & ~al & (sz[lab[1:-1, 1:-1]] <= 2)
+    for y, x in zip(*np.nonzero(holes)):
+        nb = [a[yy, xx, :3].astype(int) for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)) if 0 <= yy < H and 0 <= xx < W and al[yy, xx]]
+        if nb: a[y, x, :3] = np.mean(nb, 0).astype(np.uint8); a[y, x, 3] = 255
+    al = a[..., 3] > 0
+    # 배경색이 그대로 남은 안쪽 픽셀 → 이웃 평균
+    bgc = np.array([143, 133, 122])
+    for y in range(1, H - 1):
+        for x in range(1, W - 1):
+            if al[y, x] and np.abs(a[y, x, :3].astype(int) - bgc).sum() < 30 and al[y - 1:y + 2, x - 1:x + 2].all():
+                nb = [a[yy, xx, :3].astype(int) for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)) if np.abs(a[yy, xx, :3].astype(int) - bgc).sum() >= 30]
+                if nb: a[y, x, :3] = np.mean(nb, 0).astype(np.uint8)
+    # 가장자리 번짐(배경과 섞인 회색) → 외곽선 색
+    for y in range(H):
+        for x in range(W):
+            if not al[y, x]: continue
+            edge = any(not (0 <= y + dy < H and 0 <= x + dx < W and al[y + dy, x + dx]) for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if not edge: continue
+            r, g, b = (int(v) for v in a[y, x, :3])
+            if max(r, g, b) - min(r, g, b) < 30 and 70 < _lum((r, g, b)) < 175:
+                a[y, x, :3] = OUTLINE
+    return a
+
+def tpl_for(look):
+    hat = look.get('hat', 'topknot')
+    if look.get('kid'): return 6
+    if hat == 'helmet': return 2
+    if hat == 'jeolpung': return 3
+    if hat == 'band': return 4
+    if hat == 'mask': return 5
+    if hat == 'bun': return 7 if look.get('cloth', '').lower() in ('#f0f0f0',) else 1
+    return 0
+
+def _recolor_px(p, ref, new):
+    """p 를 ref 대비 밝기 비율을 유지한 채 new 색으로"""
+    f = _lum(p) / max(1, _lum(ref)); n = hexc(new) if isinstance(new, str) else new
+    if f <= 1: return tuple(int(min(255, v * f)) for v in n[:3])
+    t = min(1, (f - 1) * .9)
+    return tuple(int(v + (255 - v) * t) for v in n[:3])
+
+def recolor_tpl(a, k, look):
+    R = TPL_ROLES[k]; src = TPL_SRC[k]
+    want = dict(cl=look.get('cloth'), cl2=look.get('cloth2'), pa=look.get('pants'), skin=look.get('skin', SKIN))
+    def changed(role, srckey):
+        w = want[role]; s = src.get(srckey)
+        return w is not None and (s is None or w.lower() != s.lower())
+    refs = []
+    for role in ('cl', 'cl2', 'skin'):
+        for h in R.get(role, []): refs.append((role, hexc(h)))
+    for h in R.get('light', []): refs.append(('light', hexc(h)))
+    out = a.copy(); H, W = a.shape[:2]
+    for y in range(H):
+        for x in range(W):
+            if a[y, x, 3] == 0: continue
+            p = tuple(int(v) for v in a[y, x, :3])
+            if _lum(p) < 62: continue
+            if y <= CHIN[k]:
+                sk0 = hexc(R['skin'][0])
+                if sum((p[i] - sk0[i]) ** 2 for i in range(3)) < 48 ** 2 and max(p) - min(p) > 40 and want['skin'] and not (src.get('skin') and want['skin'].lower() == src['skin'].lower()):
+                    out[y, x, :3] = _recolor_px(p, sk0, want['skin'])
+                continue
+            best = min(refs, key=lambda r: sum((p[i] - r[1][i]) ** 2 for i in range(3))) if refs else None
+            if best is None or sum((p[i] - best[1][i]) ** 2 for i in range(3)) > 55 ** 2: continue
+            role, ref = best
+            if role == 'light': role = 'pa' if y >= R.get('light_split', 99) else 'cl2'
+            key = {'cl': 'cloth', 'cl2': 'cloth2', 'pa': 'pants', 'skin': 'skin'}[role]
+            if role == 'skin':
+                if sum((p[i] - ref[i]) ** 2 for i in range(3)) > 35 ** 2: continue
+                if not want['skin'] or (src.get('skin') and want['skin'].lower() == src['skin'].lower()): continue
+            elif not changed(role, key): continue
+            base = hexc(R[role][0]) if role in R else hexc(src.get(key, '#888888'))
+            if role in ('cl2', 'pa'): base = ref if role not in R else base
+            out[y, x, :3] = _recolor_px(p, ref if role != 'skin' else hexc(R['skin'][0]), want[role])
+    # 머리카락 색 (템플릿 0/1: 짙은 갈색 → 룩 머리색)
+    hair = look.get('hair')
+    if k in (0, 1, 5) and hair and hair.lower() not in ('#2a1c14', '#1a1a1a', '#111', '#1a1410'):
+        neck = {0: 21, 1: 21, 5: 22}[k]
+        hm = np.zeros((H, W), bool)
+        for y in range(neck):
+            for x in range(W):
+                if a[y, x, 3] and _lum(a[y, x, :3]) < 95:
+                    edge = any(not (0 <= y + dy < H and 0 <= x + dx < W and a[y + dy, x + dx, 3]) for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                    if not edge: hm[y, x] = True
+        # 얼굴 안의 눈은 제외: 피부로 둘러싸인 작은 덩어리 제거 → 가장 큰 덩어리만
+        from collections import deque
+        lab = np.zeros((H, W), int); best = (0, 0); n = 0
+        for y in range(H):
+            for x in range(W):
+                if hm[y, x] and not lab[y, x]:
+                    n += 1; q = deque([(y, x)]); lab[y, x] = n; cnt = 0
+                    while q:
+                        cy, cx = q.popleft(); cnt += 1
+                        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                            yy, xx = cy + dy, cx + dx
+                            if 0 <= yy < H and 0 <= xx < W and hm[yy, xx] and not lab[yy, xx]:
+                                lab[yy, xx] = n; q.append((yy, xx))
+                    if cnt > best[0]: best = (cnt, n)
+        href = (43, 31, 25)
+        for y, x in zip(*np.nonzero(lab == best[1])):
+            p = tuple(int(v) for v in a[y, x, :3])
+            f = _lum(p) / _lum(href)
+            nh = hexc(hair)
+            out[y, x, :3] = tuple(int(min(255, v * (0.55 + 0.45 * f))) for v in nh[:3])
+    return out
+
+def tpl_overlays(a, k, look):
+    """수염·앞치마 같은 추가 장식을 원본 격자 위에 그림"""
+    im = Image.fromarray(a, 'RGBA'); dr = ImageDraw.Draw(im)
+    if look.get('beard') and k == 0:
+        bc = (236, 235, 230, 255); bs = (196, 194, 186, 255)
+        dr.polygon([(12, 18), (19, 18), (19, 20), (15.5, 25), (12, 20)], fill=bc, outline=OUTLINE + (255,))
+        dr.line([(15, 20), (15, 23)], fill=bs); dr.line([(14, 18), (17, 18)], fill=bs)
+    if look.get('apron') and k == 4:
+        ap = (122, 90, 58, 255)
+        dr.polygon([(11, 29), (19, 29), (20, 41), (10, 41)], fill=ap, outline=OUTLINE + (255,))
+        dr.line([(13, 33), (13, 39)], fill=(98, 70, 44, 255)); dr.line([(17, 32), (17, 38)], fill=(98, 70, 44, 255))
+    return np.array(im)
+
+def tpl_upscale(a):
+    """7/6배 최근접 확대 (원본 55px → 약 64px)"""
+    H, W = a.shape[:2]; nh, nw = round(H * 7 / 6), round(W * 7 / 6)
+    ys = (np.arange(nh) * 6 // 7).clip(0, H - 1); xs = (np.arange(nw) * 6 // 7).clip(0, W - 1)
+    return a[ys][:, xs]
+
+def tpl_place(a):
+    """발바닥이 y=69, 머리 가운데가 x≈24 가 되도록 48×72 에 놓음"""
+    al = a[..., 3] > 0
+    rows = np.nonzero(al.any(1))[0]; bottom = rows.max()
+    hy = rows.min() + 14
+    xs = np.nonzero(al[hy])[0]; cx = (xs.min() + xs.max()) / 2
+    out = np.zeros((72, 48, 4), np.uint8)
+    dy = 69 - bottom; dx = int(round(23.5 - cx))
+    H, W = a.shape[:2]
+    for y in range(H):
+        yy = y + dy
+        if not 0 <= yy < 72: continue
+        for x in range(W):
+            xx = x + dx
+            if 0 <= xx < 48 and a[y, x, 3]: out[yy, xx] = a[y, x]
+    return out
+
+def _shift(a, mask, dy):
+    """mask 영역(출력 좌표)을 원본에서 dy 만큼 떨어진 행에서 가져옴: out[y]=a[y+dy]"""
+    out = a.copy()
+    src = np.zeros_like(a)
+    if dy >= 0: src[:72 - dy] = a[dy:]
+    else: src[-dy:] = a[:72 + dy]
+    out[mask] = src[mask]
+    return out
+
+def tpl_frames(base, k, look):
+    """서기 + 걸음 2프레임 (정면). 몸 1px 위로, 한쪽 발 들고 무릎 굽힘, 팔 반대로 흔듦"""
+    al = base[..., 3] > 0
+    rows = np.nonzero(al.any(1))[0]; bottom = rows.max()
+    knee = bottom - 9 if k not in (1, 7) else bottom - 4
+    yy, xx = np.mgrid[0:72, 0:48]
+    hold = k in (2, 5)
+    frames = [base]
+    for fr in (1, 2):
+        lift_left = (fr == 1)
+        a = _shift(base, yy < knee, 1)                     # 몸 1px 위
+        side = (xx < 24) if lift_left else (xx >= 24)
+        lg = (yy >= knee - 3) & side
+        a2 = _shift(base, lg, 3 if k not in (1, 7) else 2)  # 든 발
+        a[lg] = a2[lg]
+        a[(yy > 69 - 3) & side & ~(a2[..., 3] > 0)] = 0
+        # 팔 흔들기: 바깥 열(손 있는 곳)만 위/아래로 1px
+        armL = (xx < 15) & (yy < knee); armR = (xx > 32) & (yy < knee)
+        fwd, bwd = (armR, armL) if lift_left else (armL, armR)
+        if not (hold and fwd is armR): a = _shift_keep(a, base, fwd, 0)       # 몸은 올라갔지만 팔은 그대로 → 1px 아래로 내려온 효과
+        if not (hold and bwd is armR): a = _shift_keep(a, base, bwd, 2)
+        frames.append(a)
+    return frames
+
+def _shift_keep(a, base, mask, dy):
+    """mask 영역을 base 에서 dy 만큼 올린 것으로 교체"""
+    src = np.zeros_like(base)
+    if dy > 0: src[:72 - dy] = base[dy:]
+    else: src = base.copy()
+    out = a.copy(); m2 = mask
+    out[m2] = src[m2]
+    return out
+
+
+def _components(mask):
+    from collections import deque
+    H, W = mask.shape; lab = np.zeros((H, W), int); sizes = [0]; n = 0
+    for y in range(H):
+        for x in range(W):
+            if mask[y, x] and not lab[y, x]:
+                n += 1; q = deque([(y, x)]); lab[y, x] = n; cnt = 0
+                while q:
+                    cy, cx = q.popleft(); cnt += 1
+                    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        yy, xx = cy + dy, cx + dx
+                        if 0 <= yy < H and 0 <= xx < W and mask[yy, xx] and not lab[yy, xx]:
+                            lab[yy, xx] = n; q.append((yy, xx))
+                sizes.append(cnt)
+    return lab, sizes
+
+CHIN = {0: 21, 1: 21, 2: 22, 3: 21, 4: 22, 5: 22, 6: 28, 7: 21}
+
+def tpl_back(raw, a, k, look):
+    """정면 템플릿 → 뒷모습(원본 격자): 얼굴 자리를 뒷머리로, 앞섶·고름·목 V를 옷감으로, 좌우 반전"""
+    H, W = raw.shape[:2]; out = a.copy()
+    op = raw[..., 3] > 0
+    pad = np.pad(op, 1)
+    bord = op & ~(pad[2:, 1:-1] & pad[:-2, 1:-1] & pad[1:-1, 2:] & pad[1:-1, :-2])
+    sk = hexc(TPL_ROLES[k]['skin'][0])
+    d = ((raw[..., :3].astype(int) - np.array(sk[:3])) ** 2).sum(2)
+    skin = op & (d < 60 ** 2)
+    chin = CHIN[k]
+    yy = np.mgrid[0:H, 0:W][0]
+    lab, sizes = _components(skin & (yy <= chin))
+    if len(sizes) < 2: return out[:, ::-1].copy()
+    face = lab == int(np.argmax(sizes))
+    ys, xs = np.nonzero(face); top = ys.min()
+    cx = int(round(xs.mean()))
+    hair = hexc(look.get('hair', '#2a1c14'))
+    hc = [tuple(int(v * f) for v in hair[:3]) for f in (1.0, .8, .62)]
+    hl = tuple(int(v + (255 - v) * .25) for v in hair[:3])
+    # 머리: 얼굴·머리카락 영역을 깔끔한 뒷머리 명암으로 새로 칠함 (모자 픽셀은 둠)
+    y0 = 0 if k in (0, 1, 5, 6, 7) else max(0, top - 1)
+    hm = np.zeros((H, W), bool)
+    for y in range(y0, chin + 1):
+        r = np.nonzero(face[y])[0]
+        for x in range(W):
+            if not op[y, x] or bord[y, x]: continue
+            p = raw[y, x, :3].astype(int)
+            inface = len(r) and r.min() <= x <= r.max()
+            if (_lum(p) < 85 and k != 2) or inface: hm[y, x] = True
+    if k in (1, 7): hm[:3] = False
+    hy = np.nonzero(hm.any(1))[0]
+    htop = hy.min() if len(hy) else top
+    for y, x in zip(*np.nonzero(hm)):
+        r = np.nonzero(hm[y])[0]; x0, x1 = r.min(), r.max(); w = max(1, x1 - x0)
+        t = (x - x0) / w
+        c = hc[0]
+        if t > .68 or y >= chin - 1: c = hc[1]
+        if (x - cx) % 4 == 0 and y > htop + 7 and c == hc[0]: c = hc[1]     # 결
+        if y in (htop + 2, htop + 3) and .2 < t < .55: c = hl                        # 윤기
+        out[y, x, :3] = c
+    # 목 아래: 앞섶(밝은 깃)·목 V·고름·수염 → 옷감 / 목덜미 2줄은 피부
+    cl = hexc(look.get('cloth', '#4a7ab0'))
+    ref_cl = hexc(TPL_ROLES[k]['cl'][0]) if TPL_ROLES[k].get('cl') else cl
+    for y in range(chin + 1, min(H, chin + 17)):
+        for x in range(max(0, cx - 7), min(W, cx + 8)):
+            if not op[y, x] or bord[y, x]: continue
+            p = tuple(int(v) for v in raw[y, x, :3])
+            if y <= chin + 2 and d[y, x] < 60 ** 2: continue
+            light = _lum(p) > 115 and k != 7
+            if light or d[y, x] < 60 ** 2:
+                out[y, x, :3] = _recolor_px(ref_cl, ref_cl, look.get('cloth', '#4a7ab0'))
+    if look.get('hat') == 'bun':      # 쪽머리 + 비녀
+        im = Image.fromarray(out, 'RGBA'); dr = ImageDraw.Draw(im)
+        dr.ellipse([cx - 2, chin - 4, cx + 2, chin], fill=hc[1] + (255,), outline=OUTLINE + (255,))
+        dr.point([(cx - 1, chin - 3)], fill=hl + (255,))
+        dr.point([(cx - 3, chin - 2), (cx + 3, chin - 2), (cx + 4, chin - 2)], fill=(224, 184, 64, 255))
+        out = np.array(im)
+    return out[:, ::-1].copy()
+
+
+# 원본 격자 기준 정면 템플릿의 구역 (뒷모습 만들기용)
+BACK_SPEC = {   # hair_top: 머리 칠 시작 행(모자 아래), chin, torso_end: 등판 칠 끝 행, belt: 허리띠 행들, robe: 띠 아래 앞자락 정리 행 범위
+    0: dict(hair_top=0, chin=21, torso_end=31, belt=[32], lower=(33, 37), cols=(9, 22)),
+    1: dict(hair_top=5, chin=21, torso_end=31, belt=[], skirt=(32, 51), cols=(9, 21)),
+    2: dict(hair_top=11, chin=21, torso_end=31, belt=[32, 33], lower=(34, 35), cols=(9, 22), guard=True),
+    3: dict(hair_top=12, chin=21, torso_end=32, belt=[33], skirt=(34, 49), cols=(9, 22)),
+    4: dict(hair_top=13, chin=21, torso_end=29, belt=[30, 33], skirt=(31, 47), cols=(9, 22)),
+    5: dict(hair_top=0, chin=21, torso_end=31, belt=[32, 33], lower=(34, 39), cols=(10, 22)),
+    6: dict(hair_top=10, chin=28, torso_end=37, belt=[38, 39], lower=(40, 42), cols=(8, 21)),
+    7: dict(hair_top=5, chin=21, torso_end=31, belt=[], skirt=(32, 51), cols=(9, 23)),
+}
+
+def tpl_back2(a, k, look):
+    """정면 템플릿(원본 격자, 색 바꾼 뒤) → 뒷모습. 실루엣·팔·다리·신발·명암은 그대로,
+    얼굴 자리는 뒷머리로, 앞섶·고름·매듭은 등판으로 다시 칠하고 좌우를 뒤집는다."""
+    sp = BACK_SPEC[k]; H, W = a.shape[:2]; out = a.copy()
+    op = a[..., 3] > 0
+    OL = np.array(OUTLINE)
+    hair = hexc(look.get('hair', '#2a1c14'))
+    hc = [tuple(int(v * f) for v in hair[:3]) for f in (1.0, .78, .6)]
+    if _lum(hair) > 150: hc = [tuple(int(v * f) for v in hair[:3]) for f in (1.0, .86, .74)]
+    hl = tuple(int(v + (255 - v) * .25) for v in hair[:3])
+    # 1) 머리
+    x0c, x1c = (7, 24) if k != 6 else (7, 22)
+    hm = np.zeros((H, W), bool)
+    hm[sp['hair_top']:sp['chin'] + 1, x0c:x1c + 1] = True
+    hm &= op
+    pad = np.pad(op, 1)
+    edge = hm & ~(pad[2:, 1:-1] & pad[:-2, 1:-1] & pad[1:-1, 2:] & pad[1:-1, :-2])
+    edge[sp['chin']] |= hm[sp['chin']]
+    # 측면 장식(비녀 끝 등)이 머리 마스크 밖으로 연결된 곳은 테두리로 보지 않음
+    ys = np.nonzero(hm.any(1))[0]; htop = ys.min(); cx = (x0c + x1c) / 2
+    for y, x in zip(*np.nonzero(hm)):
+        if edge[y, x]:
+            out[y, x, :3] = OL; continue
+        r = np.nonzero(hm[y])[0]; t = (x - r.min()) / max(1, r.max() - r.min())
+        if sp.get('guard'):     # 투구 뒷드림
+            c = (98, 98, 106) if t < .7 else (74, 74, 82)
+            if (y - htop) % 3 == 2: c = (58, 58, 66)
+            if x % 3 == 0: c = tuple(max(0, v - 14) for v in c)
+            out[y, x, :3] = c; continue
+        c = hc[0]
+        if t > .7 or y >= sp['chin'] - 1: c = hc[1]
+        if (x % 4 == 1) and y > htop + 5 and c == hc[0]: c = hc[1]
+        if y in (htop + 2, htop + 3) and .2 < t < .55 and sp['hair_top'] in (0, 5, 10): c = hl
+        out[y, x, :3] = c
+    # 목덜미
+    ny = sp['chin'] + 1; sk = hexc(look.get('skin', SKIN))
+    for x in range(int(cx) - 2, int(cx) + 4):
+        if op[ny, x]: out[ny, x, :3] = tone(sk, -.18)[:3]
+    # 2) 등판 (깃 뒤판 + 등솔기)
+    c0, c1 = sp['cols']
+    cl = hexc(look.get('cloth', '#4a7ab0')); cl2 = hexc(look.get('cloth2', '#e8d8a0'))
+    cls = tone(cl, -.25); cld = tone(cl, -.5)
+    for y in range(ny + 1, sp['torso_end'] + 1):
+        for x in range(c0 + 1, c1):
+            if not op[y, x]: continue
+            t = (x - c0) / (c1 - c0)
+            c = cl if t < .72 else cls
+            if y <= ny + 2: c = cl2 if y == ny + 1 else tone(cl2, -.2)
+            if x == int(cx) + 1 and y > ny + 2: c = cld
+            out[y, x, :3] = c[:3]
+    for y in sp['belt']:
+        row = [tuple(int(v) for v in a[y, x, :3]) for x in range(c0 + 1, c1) if op[y, x]]
+        if not row: continue
+        from collections import Counter
+        mc = Counter(row).most_common(1)[0][0]
+        for x in range(c0 + 1, c1):
+            if op[y, x]: out[y, x, :3] = mc
+    if 'lower' in sp:   # 띠 아래 저고리 자락: 매듭·고름 끈 지우고 등판색
+        for y in range(sp['lower'][0], sp['lower'][1] + 1):
+            for x in range(c0 + 1, c1):
+                if not op[y, x]: continue
+                p = a[y, x, :3].astype(int)
+                if _lum(p) < 50 and (x <= c0 + 1 or x >= c1 - 1): continue
+                t = (x - c0) / (c1 - c0)
+                out[y, x, :3] = (cl if t < .72 else cls)[:3]
+            if y == sp['lower'][1]:
+                for x in range(c0 + 1, c1):
+                    if op[y, x]: out[y, x, :3] = cl2[:3]
+    # 3) 띠 아래 앞자락/고름/매듭 → 그 행의 대표색
+    if 'skirt' in sp:
+        from collections import Counter
+        for y in range(sp['skirt'][0], sp['skirt'][1] + 1):
+            xs = [x for x in range(c0 + 1, c1) if op[y, x] and _lum(a[y, x, :3]) > 50]
+            if not xs: continue
+            mc = Counter(tuple(int(v) for v in a[y, x, :3]) for x in xs).most_common(1)[0][0]
+            for x in range(c0 + 1, c1):
+                if op[y, x]:
+                    p = a[y, x, :3].astype(int)
+                    if np.abs(p - np.array(mc)).sum() > 70: out[y, x, :3] = mc
+    if look.get('hat') == 'bun':
+        im = Image.fromarray(out, 'RGBA'); dr = ImageDraw.Draw(im); ch = sp['chin']; c = int(cx)
+        dr.ellipse([c - 3, ch - 6, c + 3, ch - 1], fill=hc[1] + (255,), outline=OUTLINE + (255,))
+        dr.point([(c - 1, ch - 5)], fill=hl + (255,))
+        dr.line([(c - 6, ch - 4), (c - 4, ch - 4)], fill=(224, 184, 64, 255)); dr.line([(c + 4, ch - 4), (c + 7, ch - 4)], fill=(224, 184, 64, 255))
+        out = np.array(im)
+    if look.get('apron'):
+        im = Image.fromarray(out, 'RGBA'); dr = ImageDraw.Draw(im)
+        dr.line([(c0 + 1, 30), (int(cx), 32), (c1 - 1, 30)], fill=(90, 58, 34, 255))
+        out = np.array(im)
+    return out[:, ::-1].copy()
+
+def front_frames(look, back=False):
+    k = tpl_for(look)
+    raw = load_tpl(k)
+    a = recolor_tpl(raw, k, look)
+    a = tpl_overlays(a, k, look)
+    if back:
+        a = recolor_tpl(raw, k, look)
+        if look.get('beard') and k == 0: a = tpl_overlays(a, k, dict(beard=False))
+        a = tpl_back2(a, k, look)
+    base = tpl_place(tpl_upscale(a))
+    return tpl_frames(base, k, look)
+
+def with_shadow(a):
+    cv = Canvas(48, 72)
+    cv.ellipse(24, 68.5, 11, 2.8, (0, 0, 0, 55)); cv.ellipse(24, 68.5, 7.7, 1.96, (0, 0, 0, 35))
+    al = a[..., 3] > 0
+    cv.a[al] = a[al]
+    return cv
+
+
+
+# ───────── 옆모습: 정면 템플릿 픽셀(머리)과 색(옷)을 그대로 써서 원본 격자에서 그림 ─────────
+SIDE_SPEC = {   # eye: 정면 오른눈 행 범위, hand: 손 위 행, hem: 저고리/포 밑단 행, shoe: 신발 윗행, skirt: 치마
+    0: dict(eye=(14, 16), hand=36, hem=37, shoe=49),
+    1: dict(eye=(15, 17), hand=36, hem=32, shoe=53, skirt=(33, 52)),
+    2: dict(eye=(15, 17), hand=36, hem=35, shoe=48),
+    3: dict(eye=(15, 17), hand=36, hem=49, shoe=50, robe=True),
+    4: dict(eye=(14, 17), hand=36, hem=48, shoe=49, robe=True),
+    5: dict(eye=(14, 16), hand=36, hem=39, shoe=49),
+    6: dict(eye=(22, 24), hand=40, hem=42, shoe=50),
+    7: dict(eye=(15, 17), hand=36, hem=32, shoe=53, skirt=(33, 52)),
+}
+
+def _mode(a, ys, xs, minl=40, maxl=256):
+    from collections import Counter
+    cnt = Counter()
+    for y in ys:
+        for x in xs:
+            if 0 <= y < a.shape[0] and 0 <= x < a.shape[1] and a[y, x, 3]:
+                p = tuple(int(v) for v in a[y, x, :3])
+                if minl <= _lum(p) < maxl: cnt[p] += 1
+    return cnt.most_common(1)[0][0] if cnt else None
+
+def _hexs(c): return '#%02x%02x%02x' % tuple(c[:3])
+
+def side_native(a, k, look, fr):
+    """정면 템플릿 a(원본 격자, 색 바꾼 것) → 오른쪽을 보는 옆모습 (원본 격자 32×58)"""
+    sp = BACK_SPEC[k]; ss = SIDE_SPEC[k]
+    chin = sp['chin']; c0, c1 = sp['cols']; H, W = a.shape[:2]
+    op = a[..., 3] > 0
+    cx = 15
+    belt = sp['belt']
+    # 색 뽑기 (정면 그림에서)
+    from collections import Counter
+    cc = Counter(tuple(int(v) for v in a[y, x, :3]) for y in range(chin + 5, ss['hand'] - 3) for x in range(2, 9) if a[y, x, 3] and _lum(a[y, x, :3]) > 35)
+    top3 = [c for c, _ in cc.most_common(4)]
+    cl = max(top3, key=_lum) if top3 else hexc(look.get('cloth', '#4a7ab0'))[:3]   # 소매에서 (밝은 쪽 기본색)
+    cl2 = hexc(look.get('cloth2', '#e8d8a0'))[:3]
+    skin = None
+    from collections import Counter
+    cnt = Counter(tuple(int(v) for v in a[y, x, :3]) for y in range(chin - 9, chin) for x in range(11, 21)
+                  if a[y, x, 3] and _lum(a[y, x, :3]) > 110 and int(a[y, x, 0]) - int(a[y, x, 2]) > 30)
+    skin = cnt.most_common(1)[0][0] if cnt else hexc(look.get('skin', SKIN))[:3]
+    beltc = _mode(a, belt[:1], range(c0 + 1, c1), 0) if belt else None
+    pa = _mode(a, range(ss['hem'] + 2, ss['shoe'] - 2), range(c0 + 1, c1), 30) if not ss.get('robe') and 'skirt' not in ss else None
+    sk_c = _mode(a, range(ss['skirt'][0] + 4, ss['skirt'][1] - 2), range(c0 + 1, c1), 60) if 'skirt' in ss else None
+    shoe = _mode(a, range(ss['shoe'] + 1, 55), range(6, 26), 25, 120) or (58, 42, 34)
+    sash = hexc(look.get('sash', look.get('cloth2', '#e8d8a0')))[:3]
+    f = Fig(W, H, seed=k); f.flat2 = True
+    yy_bob = 0
+    hem = ss['hem']; sh_top = ss['shoe']
+    # ── 다리/치마 ──
+    if 'skirt' in ss:
+        s0, s1 = ss['skirt']
+        toes = {0: [(cx + 1, 0)], 1: [(cx - 4, -1), (cx + 4, 0)], 2: [(cx + 4, 0), (cx - 4, -1)]}[fr]
+        for i, (tx, tl) in enumerate(toes):
+            m = f.E(tx - 3, s1 - 1 + tl, tx + 5, 56 + tl) & f.R(0, 0, W - 1, 55 + tl)
+            f.part(m, _hexs(shoe), line='all', rel=-1 if (fr and i == 0) else None)
+        sw = 1 if fr else 0
+        sk = f.P([(cx - 5, s0), (cx + 5, s0), (cx + 7, s0 + 10), (cx + 8 + sw, s1), (cx - 7 - sw, s1), (cx - 6, s0 + 10)])
+        f.part(sk, _hexs(sk_c), cyl=.4, line='all')
+        for x in (cx - 3, cx + 1, cx + 4):
+            f.lines(f.L([(x, s0 + 4), (x + (x - cx) * .3, s1 - 1)]) & sk & ~S(~sk, 0, 1), tone(_hexs(sk_c), -.2))
+    else:
+        top = (hem - 2) if not ss.get('robe') else 40
+        pac = _hexs(pa) if pa else _hexs(tone(_hexs(cl), -.35))
+        def leg(ax, knee, lift, rel=None, up=False):
+            ky = (top + sh_top) // 2
+            m = f.L([(cx, top + 1), (knee, ky), (ax, sh_top + lift)], 6) | f.E(cx - 4, top - 1, cx + 4, top + 4)
+            m &= f.R(0, 0, W - 1, sh_top + lift)
+            if up:
+                sh = f.P([(ax - 3, sh_top + lift), (ax + 2, sh_top + lift), (ax + 4, sh_top + 5 + lift), (ax, sh_top + 6 + lift), (ax - 3, sh_top + 4 + lift)])
+            else:
+                sh = f.E(ax - 4, sh_top + 1 + lift, ax + 6, 57 + lift) & f.R(0, 0, W - 1, 55 + lift)
+            f.part(sh, _hexs(shoe), line='all', rel=rel)
+            f.part(m, pac, cyl=.4, line='all', rel=rel)
+            f.part(m & f.R(0, sh_top - 2 + lift, W - 1, sh_top - 1 + lift), tone(pac, -.25), line='all', rel=rel)
+            if not up: f.dot(ax + 3, sh_top + 3 + lift, tone(_hexs(shoe), .35))
+        if fr == 0:
+            leg(cx - 1, cx - 1, 0, rel=-1); leg(cx + 1, cx + 1, 0)
+        elif fr == 1:
+            leg(cx - 5, cx - 3, -2, rel=-1, up=True); leg(cx + 5, cx + 3, 0)
+        else:
+            leg(cx + 5, cx + 3, 0, rel=-1); leg(cx - 5, cx - 3, -2, up=True)
+    # ── 몸통 ──
+    tt = chin + 2
+    fl = 2 if ss.get('robe') else (1 if 'skirt' not in ss else 0)
+    if fr and ss.get('robe'): fl += 1
+    bot = hem
+    t = f.P([(cx - 4, tt), (cx + 3, tt), (cx + 6, tt + 3), (cx + 6, bot - 3), (cx + 5 + fl, bot), (cx - 5 - fl, bot), (cx - 5, tt + 3)])
+    f.part(t, _hexs(cl), cyl=.3, line='all')
+    if not ('skirt' in ss):
+        f.part(t & f.R(0, bot - 1, W - 1, bot), _hexs(cl2), line='br')
+    # 주름(정면처럼 진한 점)
+    f.dots([(cx - 3, tt + 5), (cx - 3, tt + 6), (cx + 2, bot - 4), (cx + 3, bot - 3)], tone(_hexs(cl), -.3))
+    # 깃: 앞쪽 가장자리를 따라 비스듬히
+    k1 = f.L([(cx + 1, tt), (cx + 5, tt + 6)], 2) & t
+    f.part(k1, _hexs(cl2), line='all')
+    f.lines(f.L([(cx + 1, tt), (cx + 5, tt + 6)]) & k1, DONGJEONG)
+    if ss.get('robe'):
+        f.lines(f.L([(cx + 5, tt + 7), (cx + 6 + fl, bot - 1)]) & t, _hexs(cl2))
+    if look.get('apron'):
+        ap = f.P([(cx + 3, tt + 6), (cx + 7, tt + 6), (cx + 8, bot - 4), (cx + 4, bot - 4)])
+        f.part(ap, '#7a5a3a', line='all')
+    if 'skirt' in ss:     # 고름: 앞가슴에서 늘어짐
+        f.part(f.E(cx + 3, tt + 6, cx + 6, tt + 9), _hexs(sash), line='all')
+        f.part(f.P([(cx + 4, tt + 8), (cx + 6, tt + 8), (cx + 7, tt + 17), (cx + 5, tt + 17)]), _hexs(sash), line='all')
+    else:
+        for i, by in enumerate(belt):
+            bm = (t | f.R(cx - 5, by, cx + 6, by)) & f.R(0, by, W - 1, by)
+            f.part(bm, _hexs(beltc or tone(_hexs(cl), -.5)), line='all', flat=True)
+        if belt:
+            by = belt[0]
+            f.part(f.R(cx + 4, by - 1, cx + 6, by + 1), _hexs(sash), line='all')
+            f.part(f.P([(cx + 5, by + 1), (cx + 6.5, by + 1), (cx + 7, by + 6), (cx + 5.5, by + 6)]), _hexs(sash), line='all')
+    if look.get('hipsword'):
+        f.part(f.L([(cx - 2, (belt[0] if belt else tt + 9) + 1), (cx - 9, hem + 7)], 2), _hexs((42, 34, 40)), line='all')
+        f.part(f.L([(cx - 1, (belt[0] if belt else tt + 9)), (cx + 2, (belt[0] if belt else tt + 9) - 3)], 2), _hexs((122, 80, 48)), line='all')
+    if k == 2:   # 창: 몸 앞에
+        f.part(f.R(cx + 7, 4, cx + 7, 55), _hexs((122, 80, 48)), line='all')
+    # ── 가까운 팔 (몸 옆, 손은 엉덩이 높이) ──
+    hy = ss['hand']
+    swing = {0: 0, 1: -2, 2: 2}[fr] if k not in (2, 5) else 1
+    hx = cx - 1 + swing
+    arm = f.P([(cx - 3, tt), (cx + 2, tt), (cx + 2, tt + 3), (hx + 3, hy - 1), (hx - 3, hy - 1), (cx - 4, tt + 4)])
+    f.part(arm, _hexs(cl), cyl=.4, line='all')
+    f.lines(f.L([(cx, tt + 4), (hx + 1, hy - 4)]) & arm, tone(_hexs(cl), -.28))
+    f.part(arm & f.R(0, hy - 2, W - 1, hy - 1), _hexs(cl2), line='all')
+    hand = f.E(hx - 2, hy, hx + 2, hy + 3)
+    f.part(hand, _hexs(skin), line='all')
+    if k == 5:   # 짧은 칼
+        f.part(f.R(hx, hy - 3, hx, hy - 1), '#7a5030', line='all')
+        f.part(f.R(hx, hy + 3, hx + 1, hy + 12), '#b8bcc8', line='all')
+    if k == 2:
+        f.part(f.E(cx + 5, tt + 9, cx + 9, tt + 13), _hexs(skin), line='all')
+    body = f.canvas(); outline(body, col=OUTLINE)
+    out = body.a
+    # ── 머리: 정면 머리 픽셀을 옮겨와 옆얼굴로 다시 칠함 ──
+    head = np.zeros_like(a)
+    head[:chin + 1] = a[:chin + 1]
+    head[:chin + 1, :6] = 0; head[:chin + 1, 26:] = 0          # 양옆 비녀·장식 제거
+    if k == 2: head[:chin + 1, 24:] = 0                        # 창은 몸쪽에서 다시 그림
+    hop = head[..., 3] > 0
+    # 얼굴 영역 (정면 피부 덩어리) → 앞쪽은 피부, 뒤쪽은 머리
+    d = ((a[..., :3].astype(int) - np.array(skin[:3])) ** 2).sum(2)
+    yy = np.mgrid[0:H, 0:W][0]
+    lab, sizes = _components(op & (d < 60 ** 2) & (yy <= chin))
+    face = lab == int(np.argmax(sizes)); fy = np.nonzero(face)[0]; ftop = fy.min()
+    hair = hexc(look.get('hair', '#2a1c14'))
+    hc = [tuple(int(v * f_) for v in hair[:3]) for f_ in (1.0, .78)]
+    if _lum(hair) > 150: hc = [tuple(int(v * f_) for v in hair[:3]) for f_ in (1.0, .86)]
+    B = cx - 1
+    e0, e1 = ss['eye']
+    for y in range(max(0, ftop - 1), chin + 1):
+        xs = np.nonzero(hop[y, 6:26])[0] + 6
+        if not len(xs): continue
+        L_, R_ = xs.min(), xs.max()
+        for x in range(L_ + 1, R_):
+            fringe = y <= ftop and x <= R_ - 3
+            if sp.get('guard') and x <= B:
+                c = (98, 98, 106) if (y % 3) else (64, 64, 72)
+            elif x <= B or fringe:
+                c = hc[1] if (x >= B - 1 or y >= chin - 1) else hc[0]
+                if k == 5 or k == 3 or sp.get('hair_top', 0) > 5 and y < sp['hair_top']: pass
+            else:
+                c = skin if x < R_ - 1 else tuple(int(v * .86) for v in skin)
+            head[y, x, :3] = c; head[y, x, 3] = 255
+        head[y, L_, :3] = OUTLINE; head[y, R_, :3] = OUTLINE
+    # 턱: 앞쪽 아래를 살짝 깎음
+    head[chin, B + 1:, 3] = 0
+    for x in range(B + 1, 26):
+        if head[chin - 1, x, 3]: head[chin, x, :3] = OUTLINE; head[chin, x, 3] = 255 if x < 23 else 0
+    # 귀
+    for y in range(e0 + 1, e0 + 4):
+        head[y, B, :3] = skin; head[y, B + 1, :3] = skin
+    head[e0 + 1, B - 1, :3] = OUTLINE; head[e0 + 2, B - 1, :3] = OUTLINE
+    head[e0 + 2, B, :3] = tuple(int(v * .78) for v in skin)
+    # 눈 (정면 오른눈 그대로 앞쪽으로)
+    xs = np.nonzero(hop[e0, 6:26])[0] + 6; R_ = xs.max()
+    ex = R_ - 5
+    for y in range(e0, e1 + 1):
+        for i, sx in enumerate((17, 18)):
+            p = a[y, sx]
+            if _lum(p[:3]) < 110: head[y, ex + i, :3] = p[:3]
+    head[e0 - 2, ex, :3] = hc[0]; head[e0 - 2, ex + 1, :3] = hc[0]          # 눈썹
+    # 코·입
+    ny_ = e1 + 2
+    xs2 = np.nonzero(hop[ny_, 6:26])[0] + 6; Rn = xs2.max()
+    head[ny_, Rn, :3] = skin; head[ny_, Rn + 1, :3] = OUTLINE; head[ny_, Rn + 1, 3] = 255
+    head[ny_ - 1, Rn + 1, :3] = OUTLINE; head[ny_ - 1, Rn + 1, 3] = 255
+    head[ny_ + 2, Rn - 2, :3] = mix(_hexs(skin), '#7a2a20', .55)[:3]
+    if k == 5:     # 복면: 코 아래 얼굴 앞쪽
+        mc = a[19, 15, :3]
+        for y in range(e1 + 1, chin + 1):
+            for x in range(B + 1, 26):
+                if head[y, x, 3] and tuple(head[y, x, :3]) != OUTLINE: head[y, x, :3] = mc
+    if look.get('hat') == 'bun':
+        im = Image.fromarray(head, 'RGBA'); dr = ImageDraw.Draw(im)
+        dr.ellipse([5, chin - 7, 10, chin - 2], fill=hc[1] + (255,), outline=OUTLINE + (255,))
+        dr.point([(7, chin - 6)], fill=tuple(min(255, v + 50) for v in hc[0]) + (255,))
+        dr.line([(3, chin - 4), (6, chin - 4)], fill=(224, 184, 64, 255))
+        dr.point([(2, chin - 5), (2, chin - 4)], fill=(224, 184, 64, 255))
+        head = np.array(im)
+    hm = head[..., 3] > 0
+    out[hm] = head[hm]
+    if look.get('beard'):
+        im = Image.fromarray(out, 'RGBA'); dr = ImageDraw.Draw(im)
+        dr.polygon([(B + 2, e1 + 2), (R_ - 1, e1 + 2), (R_ - 1, chin + 1), (R_ - 3, chin + 6), (B + 2, chin + 1)], fill=(236, 235, 230, 255), outline=OUTLINE + (255,))
+        dr.line([(B + 4, e1 + 4), (B + 4, chin + 2)], fill=(196, 194, 186, 255))
+        out = np.array(im)
+    if k == 2:     # 창날·술 (정면 창 머리 픽셀)
+        for y in range(0, 16):
+            for x in range(24, 30):
+                if a[y, x, 3]: out[y, x - 24 + cx + 5] = a[y, x]
+    return out
+
+def side_frames(look):
+    k = tpl_for(look)
+    a = recolor_tpl(load_tpl(k), k, look)
+    frs = []
+    for fr in range(3):
+        n = side_native(a, k, look, fr)
+        frs.append(tpl_place(tpl_upscale(n)))
+    return frs
+
+
 def char_sheet(look, name):
     sheet = Canvas(144, 288)
+    ff = front_frames(look); bf = front_frames(look, back=True); sf = side_frames(look)
     for d in range(4):
         for fr in range(3):
-            c = person(d, fr, look)
+            if d == 0: c = with_shadow(ff[fr])
+            elif d == 3: c = with_shadow(bf[fr])
+            elif d == 2: c = with_shadow(sf[fr])
+            else: c = with_shadow(sf[fr][:, ::-1].copy())
             sheet.a[d * 72:(d + 1) * 72, fr * 48:(fr + 1) * 48] = c.a
     return sheet.save('chr/%s.png' % name)
 
@@ -1036,7 +1724,7 @@ if __name__ == '__main__':
         CL = ['#4a7ab0', '#b5523b', '#3f8a5a', '#8a5aa8']
         for i, c in enumerate(CL):
             base = dict(cloth=c, cloth2='#e8d8a0', sash='#e8d8a0', pants='#e8e0d0', hair='#2a1c14')
-            out.append(char_sheet(dict(base, hat='topknot'), 'player_m_%d' % i))
+            out.append(char_sheet(dict(base, hat='topknot', hipsword=True), 'player_m_%d' % i))
             out.append(char_sheet(dict(base, hat='bun', female=True), 'player_f_%d' % i))
         looks = json.load(open(os.path.join(ROOT, 'npc_looks.json')))
         for k, v in looks.items():
