@@ -32,7 +32,8 @@ function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
   cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
   cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
-  S = Math.max(1, cv.width / (11.5 * T));
+  // 가로 화면: 최소 가로 16칸·세로 8.5칸이 보이게 (폴드 펼친 화면도 맞춤), 세로 화면이면 가로 11.5칸
+  S = Math.max(1, innerWidth > innerHeight ? Math.min(cv.width / (16 * T), cv.height / (8.5 * T)) : cv.width / (11.5 * T));
   VW = cv.width / S; VH = cv.height / S; ctx.imageSmoothingEnabled = false;
 }
 addEventListener('resize', resize);
@@ -195,7 +196,7 @@ function loop(t) {
     if (pe.t >= 1 && input.dir >= 0 && !fading && panelOpen() === false) tryStep(input.dir);
     if (input.act && !panelOpen()) doAction();
     updateMons(dt); updateNpcs(dt); updateAtmos(dt);
-    const tx = lerp(pe.fx, pl.x, pe.t) * T + T / 2 - VW / 2, ty = lerp(pe.fy, pl.y, pe.t) * T + T / 2 - VH / 2 + VH * .08;
+    const tx = lerp(pe.fx, pl.x, pe.t) * T + T / 2 - VW / 2, ty = lerp(pe.fy, pl.y, pe.t) * T + T / 2 - VH / 2 + (VH > VW ? VH * .08 : 0);
     cam.x += (tx - cam.x) * Math.min(1, dt / 90); cam.y += (ty - cam.y) * Math.min(1, dt / 90); clampCam();
     render(); hud();
   } else if (state === 'title' && map) {
