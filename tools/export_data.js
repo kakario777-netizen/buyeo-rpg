@@ -18,7 +18,7 @@ for (const [id, mp] of Object.entries(maps)) {
   const d = { id, name: mp.name, w: mp.w, h: mp.h, fx: mp.fx, g: mp.g.map(r => r.join('')), solid,
     objs: mp.objs.map(o => [o.kind, o.x, o.y, o.w]), blds: mp.blds.map(b => [b.key, b.x, b.y, b.w, b.h, b.label || '']),
     npcs: mp.npcs.map(n => [n.id, n.x, n.y, n.dir]), exits: mp.exits.map(e => [e.x, e.y, e.to, e.tx, e.ty, e.dir]),
-    locks: mp.locks.map(l => [l.x, l.y, l.msg]), zones: mp.zones, spawns: mp.spawns, start: mp.start || null };
+    locks: mp.locks.map(l => [l.x, l.y, l.msg]), shade: mp.shade.map(r => r.map(v => v ? 1 : 0).join('')), bdir: mp.bdir ? Object.fromEntries(Object.entries(mp.bdir).map(([k, v]) => [k, v ? 1 : 0])) : {}, zones: mp.zones, spawns: mp.spawns, start: mp.start || null };
   fs.writeFileSync(path.join(out, 'map_' + id + '.json'), JSON.stringify(d));
 }
 console.log('maps', ids.join(','));
