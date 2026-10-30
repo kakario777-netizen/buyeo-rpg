@@ -144,121 +144,108 @@ const TOWN_BLOCK = {
   guild_priest(m, b) { guildBlock(m, b, 'guild_priest', 'm_priest', 'banner_b'); m.obj('pagoda', b.x0 + 1, b.y1 - 1); m.obj('pagoda', b.x1 - 1, b.y1 - 1); },
 };
 
-// ═════════════ 부여 성읍 — 원작 부여성 배치를 따라 그림 (146×156) ═════════════
+// ═════════════ 부여성 — 원작 부여성 지도를 베이스로 (124×132) ═════════════
 function makeBuyeo() {
-  const W = 146, H = 156, m = new MapB('buyeo', W, H), r = rng(111); m.fx = 'petals';
+  const W = 124, H = 132, m = new MapB('buyeo', W, H), r = rng(222); m.fx = 'petals';
   const nz = noise2(121, 7), nz2 = noise2(131, 3);
-  // ── 바깥 성벽 (부여성 둘레)
-  const WL = 3, WR = 142, WT = 4, WB = 150;
+  const WL = 4, WR = 119, WT = 12, WB = 123; // 성벽 (위·아래는 2줄)
+  // ── 성 밖: 북쪽 절벽숲, 좌우 바깥길
+  [[0, 9, 9], [21, 30, 8], [35, 44, 6], [48, 58, 7], [68, 76, 7], [82, 96, 8], [101, 108, 7], [113, 124, 9]].forEach(([x0, x1, d]) => {
+    for (let x = x0; x < x1; x++) { const dd = d + Math.round(Math.sin(x * 1.3) * .8); for (let y = 0; y < dd - 2; y++) if (r() < .85) m.tree(x, y, r, 'dark'); m.set(x, dd - 2, 'K'); m.set(x, dd - 1, 'K'); }
+  });
+  m.rect(1, 0, 2, H, ','); m.rect(W - 3, 0, 2, H, ',');
+  // ── 성벽
   m.rect(WL, WT, WR - WL + 1, 2, 'W'); m.rect(WL, WB, WR - WL + 1, 2, 'W'); m.rect(WL, WT, 1, WB - WT + 2, 'W'); m.rect(WR, WT, 1, WB - WT + 2, 'W');
-  // 성 밖: 숲 띠
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if ((x < WL || x > WR || y < WT || y > WB + 1) && m.g[y][x] === '.' && r() < .55) m.tree(x, y, r, 'dark');
-  // ── 길 (좁고 구불구불하게): 북문 → 왕궁 둘레 → 광장 → 남문 / 서문 ↔ 동문
-  const R2 = (pts, amp = 1) => m.road(wiggle(pts, r, amp, 5), 2);
-  for (let y = 0; y <= 19; y++) m.rect(72, y, 2, 1, ',');
-  R2([[52, 19], [73, 18], [94, 19]]); R2([[52, 19], [51, 40], [52, 60]]); R2([[93, 19], [94, 40], [93, 60]]); R2([[52, 60], [73, 61], [94, 60]]);
-  R2([[73, 70], [70, 90], [74, 112], [71, 132], [76, 150]], 2);
-  R2([[1, 87], [30, 88], [52, 85], [72, 90], [96, 86], [127, 86], [144, 87]], 2);
-  R2([[52, 60], [40, 70], [30, 88]]); R2([[94, 60], [110, 72], [127, 86]]);
-  m.rect(64, 59, 19, 11, 'p'); // 왕궁 앞 광장
-  // ── 왕궁 (돌 성벽 + 큰 기와 전각)
-  m.rect(56, 24, 33, 2, 'W'); m.rect(56, 55, 33, 2, 'W'); m.rect(56, 24, 1, 33, 'W'); m.rect(88, 24, 1, 33, 'W');
-  m.rect(57, 26, 31, 29, 'p'); m.rect(72, 55, 3, 2, 'p');
-  m.obj('gatetower3', 70, 56); m.obj('cornertower', 56, 25); m.obj('cornertower', 87, 25); m.obj('cornertower', 56, 56); m.obj('cornertower', 87, 56);
-  m.bld('palace', 67, 46, 12, 4, '부여 왕궁'); m.lock(73, 50, '왕궁 안 — 아직 들어갈 수 없어요 (나중 빌드)'); m.lock(72, 50, '왕궁 안 — 아직 들어갈 수 없어요 (나중 빌드)'); m.lock(74, 50, '왕궁 안 — 아직 들어갈 수 없어요 (나중 빌드)');
-  m.bld('hallside', 59, 40, 4, 3); m.bld('hallside', 83, 40, 4, 3); m.bld('gw5', 60, 28, 5, 3); m.bld('gw5', 81, 28, 5, 3);
-  m.bld('hallside', 59, 33, 4, 3); m.bld('hallside', 83, 33, 4, 3); m.bld('gw4', 66, 26, 4, 3); m.bld('gw4', 77, 26, 4, 3);
-  for (let x = 58; x <= 87; x += 3) { m.tree(x, 44, r, 'oak'); } m.rect(57, 44, 31, 1, '.', ['p']); for (let x = 58; x <= 87; x += 3) m.tree(x, 44, r, 'oak'); m.rect(71, 44, 5, 1, 'p');
-  m.blob(73, 37, 5, 2.5, '~', r); m.obj('lily', 71, 37); m.obj('lily', 75, 36); m.obj('pavilion', 78, 41);
-  [[63, 51], [83, 51], [66, 37], [80, 44]].forEach(([x, y]) => m.obj('pagoda', x, y)); [[58, 27], [86, 27], [58, 53], [86, 53]].forEach(([x, y]) => m.tree(x, y, r, 'oak'));
-  [[65, 53], [81, 53], [70, 45], [76, 45]].forEach(([x, y], i) => m.obj(i % 2 ? 'banner_b' : 'banner_r', x, y));
-  m.npc('chief', 73, 52); m.npc('v_guard', 70, 54); m.npc('v_guard', 76, 54);
-  // 광장 장식
-  m.obj('well', 67, 66); m.obj('well', 79, 66); m.obj('pagoda', 66, 61); m.obj('pagoda', 80, 61); [[64, 59], [82, 59], [64, 69], [82, 69]].forEach(([x, y], i) => m.obj(i % 2 ? 'banner_b' : 'banner_r', x, y));
-  // ── 골목 (건물마다 이어지는 구불구불한 길)
-  const lanes = [
-    [[52, 30], [38, 28], [28, 30]],                // 전사의 길
-    [[38, 28], [42, 30]], [[28, 30], [31, 42]],    // 사슴굴·초보 사냥터
-    [[52, 58], [40, 58], [31, 59]], [[31, 59], [20, 54], [11, 51]],   // 좌성황 → 감옥
-    [[31, 59], [33, 48]],                          // 돼지굴
-    [[92, 32], [110, 36], [126, 38]], [[126, 38], [132, 25]],        // 술사의 길 → 경마장
-    [[92, 58], [110, 59], [125, 60]], [[125, 60], [129, 49]], [[125, 60], [127, 76], [127, 86]], // 우성황·전갈굴·무한장
-    [[73, 10], [86, 14], [88, 26]], [[86, 14], [103, 13], [103, 23]], // 유령굴·흑령굴
-    [[16, 86], [15, 79]],                          // 쥐굴
-    // 남서 장거리
-    [[30, 88], [29, 106], [28, 140]], [[12, 106], [50, 106]], [[12, 128], [48, 129]], [[29, 140], [20, 141]], [[29, 141], [41, 146]],
-    [[33, 106], [34, 122]],
-    // 남쪽 가운데
-    [[73, 103], [62, 103]], [[73, 122], [54, 123]], [[56, 123], [58, 136], [64, 137]], [[73, 131], [83, 131]], [[83, 131], [88, 143]],
-    [[69, 93], [73, 93]],
-    // 남동 주택가
-    [[74, 102], [96, 103], [110, 107], [122, 108]], [[96, 103], [99, 113], [96, 122], [96, 131]], [[99, 113], [112, 127]], [[112, 127], [124, 140]],
-    [[110, 107], [118, 120], [130, 128], [140, 128]], [[118, 120], [135, 115], [140, 104]], [[122, 108], [138, 96], [140, 89]],
-  ];
-  lanes.forEach(p => m.road(wiggle(p, r, 1, 5), 2));
-  // ── 동굴 입구 (작은 바위 언덕)
-  const cave = (x, y, name) => { m.blob(x + .5, y - 2.5, 5.5, 3.2, 'K', r, ['.', '*', 'g', 's']); m.rect(x - 3, y - 3, 7, 4, 'K'); [[-6, -3], [6, -2], [-5, 0], [5, 0], [0, -6], [-3, -6], [3, -6]].forEach(([dx, dy]) => m.tree(x + dx, y + dy, r, 'dark')); m.set(x, y, 'C'); m.lock(x, y, `${name} — 아직 들어갈 수 없어요 (나중 빌드)`); m.rect(x - 1, y + 1, 3, 1, 's'); m.obj('torch', x - 1, y + 1); m.obj('torch', x + 1, y + 1); m.clearObj(x, y + 1); m.set(x, y + 1, ','); m.set(x, y + 2, ','); };
-  [[16, 77, '쥐굴'], [33, 45, '돼지굴'], [43, 27, '사슴굴'], [88, 24, '유령굴'], [103, 21, '흑령굴'], [129, 46, '전갈굴'], [111, 125, '자호굴'], [99, 111, '물망동'], [124, 142, '여우굴'], [41, 143, '곰굴'], [19, 140, '인형굴']].forEach(([x, y, n]) => cave(x, y, n));
-  // 사냥터 입구 (울타리 문)
-  const huntGate = (x, y, name) => { m.set(x - 1, y, 'F'); m.set(x + 1, y, 'F'); m.set(x - 2, y, 'F'); m.set(x + 2, y, 'F'); m.lock(x, y, `${name} — 아직 열리지 않았어요 (나중 빌드)`); m.obj('sign', x - 3, y + 1); };
-  // ── 이름 있는 건물 (원작 위치를 따라감)
-  const B = (key, x, y, w, label, npc, h = 3) => { if (!m.areaFree(x, y, w, h)) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) { if (!',p=~WKC'.includes(m.get(i, j))) m.set(i, j, '.'); m.objs = m.objs.filter(o => !(o.x === i && o.y === j)); m.objSolid[j][i] = 0; } } m.bld(key, x, y, w, h, label); if (npc) m.npc(npc, x + (w >> 1), y + h); };
-  B('guild_warrior', 24, 22, 5, '전사의 길', 'm_warrior'); m.obj('banner_r', 23, 25); m.obj('banner_r', 29, 25); m.obj('scarecrow', 21, 27); m.obj('scarecrow', 32, 27);
-  B('guild_mage', 124, 30, 5, '술사의 길', 'm_mage'); m.obj('torch', 123, 33); m.obj('torch', 129, 33);
-  B('guild_rogue', 19, 81, 5, '도적의 길', 'm_rogue'); m.obj('banner_b', 18, 84); m.obj('banner_b', 24, 84);
-  B('guild_priest', 94, 96, 5, '도사의 길', 'm_priest'); m.obj('pagoda', 93, 99); m.obj('pagoda', 99, 99);
-  B('shrine', 28, 52, 3, '좌성황', 'shrine'); m.obj('bigtree', 32, 55); m.obj('sotdae', 27, 55);
-  B('shrine', 124, 53, 3, '우성황'); m.obj('bigtree', 120, 56); m.obj('sotdae', 127, 56); m.npc('v_elder', 125, 57);
-  B('jail', 6, 44, 6, '감옥'); m.npc('v_guard', 9, 48);
-  B('smith', 16, 99, 5, '쇠돌네 대장간', 'smith');
-  B('ch4_1', 34, 101, 4, '연화네 주막', 'jumo'); B('ch4_2', 39, 101, 4, '연화 언니네'); B('ch4_3', 44, 101, 4, '연화 이모네');
-  m.obj('jars', 48, 103); m.obj('jars', 33, 103);
-  B('tailor', 17, 115, 4, '고운이네 포목점', 'tailor'); B('armory', 16, 123, 5, '돌쇠네 갑옷점'); B('ch4_0', 36, 125, 4, '복이네 푸줏간');
-  B('storage', 22, 99, 4, '창고', 'storage');
-  B('theater', 26, 138, 6, '소극장');
-  B('gw5', 64, 99, 5, '혼례청'); B('haunted', 67, 118, 5, '흉가'); m.obj('deadtree', 66, 121); m.obj('deadtree', 72, 121);
-  B('ch5_1', 53, 119, 5, '장인의 집'); B('ch3_2', 56, 132, 3, '방물장수 집'); B('ch3_3', 61, 132, 3, '재봉사 집');
-  B('hallside', 80, 127, 4, '영혼사'); B('gw5', 94, 118, 5, '기원'); B('ch5_0', 94, 127, 5, '놀이방'); B('ch4_3', 86, 139, 4, '비밀 세작의 집');
-  B('gw5', 119, 103, 5, '궁사 수련원'); m.obj('scarecrow', 117, 106); m.obj('scarecrow', 125, 106);
-  B('hallside', 124, 71, 4, '무한장'); B('stable', 129, 18, 6, '경마장');
-  // 원작에서 각각 문(포탈)인 자리는 잠금 메시지
-  [['guild_warrior', 26, 25], ['guild_mage', 126, 33], ['guild_rogue', 21, 84], ['guild_priest', 96, 99]].forEach(() => { });
-  huntGate(31, 40, '초보 사냥터'); huntGate(68, 94, '초급 사냥터'); huntGate(33, 121, '왕초보 사냥터');
-  // ── 성문 (북·남은 누각, 동·서는 망루)
-  m.gate('N', 73); m.gate('W', 87); m.gate('E', 87); m.gate('S', 76);
-  const open = (x0, y0, w, h) => { for (let j = y0; j < y0 + h; j++) for (let i = x0; i < x0 + w; i++) { m.set(i, j, ','); m.clearObj(i, j); } };
-  open(72, 0, 3, WT + 3); open(75, WB - 1, 3, H - WB + 1); open(0, 86, WL + 3, 3); open(WR - 2, 86, W - WR + 2, 3);
-  m.obj('gatetower3', 70, WT + 1); m.obj('gatetower3', 73, WB + 1);
-  m.obj('sidetower', WL, 84); m.obj('sidetower', WL, 91); m.obj('sidetower', WR, 84); m.obj('sidetower', WR, 91);
-  m.obj('cornertower', WL, WT + 1); m.obj('cornertower', WR - 1, WT + 1); m.obj('cornertower', WL, WB + 1); m.obj('cornertower', WR - 1, WB + 1);
-  // 닫힌 작은 문들 (원작에서 다른 곳으로 이어지던 자리)
-  [[114, WT + 1, '북동쪽 작은 문'], [134, WT + 1, '신전 가는 문'], [117, WB, '주택가 문'], [13, WT + 1, '북서쪽 작은 문']].forEach(([x, y, n]) => { m.lock(x, y + (y === WB ? 0 : 0), `${n} — 아직 닫혀 있어요 (나중 빌드)`); m.obj('torch', x - 1, y === WB ? WB - 1 : y + 1); m.obj('torch', x + 1, y === WB ? WB - 1 : y + 1); });
-  m.npc('gate', 70, WT + 3); m.npc('gate2', WR - 2, 84, 1); m.npc('v_guard', 79, WB - 2, 3); m.npc('v_guard', WL + 2, 90, 2);
-  m.obj('jangseung', 70, 1); m.obj('jangseung', 76, 1); m.obj('jangseung', 73, H - 2); m.obj('jangseung', 79, H - 2);
-  // ── 집들: 길가를 따라 자연스럽게
-  const dens = (x, y) => { let d = .0; if (x < 52 && y > 92 && y < 140) d = .9; else if (x > 78 && y > 92 && y < 142) d = .95; else if (y > 60 && y < 92) d = .75; else if (x < 52 && y < 92) d = .55; else if (x > 92 && y < 92) d = .55; else if (y < 24) d = .25; else d = .5; if (x > 55 && x < 90 && y > 22 && y < 72) d = 0; return d * (.6 + nz(x, y) * .8); };
-  for (let y = 4; y < 138; y++) for (let x = 3; x < W - 3; x++) {
-    if (m.get(x, y) !== ',') continue; if (r() > dens(x, y) * .9) continue;
-    const pick = r() < .12 ? ['gw' + (r() < .5 ? 4 : 5)] : CH_KEYS[Math.floor(r() * CH_KEYS.length)]; const key = pick[0], w = key.startsWith('gw') ? +key[2] : pick[1];
-    const hx = x - (w >> 1);
-    if (m.get(x, y - 1) === '.' && m.areaFree(hx - 1, y - 4, w + 2, 4)) { m.bld(key, hx, y - 4, w, 3); if (r() < .3) addVillager(m, { x0: hx - 1, x1: hx + w, y0: y - 1, y1: y - 1 }, r); }
-    else if (m.get(x, y + 1) === '.' && m.areaFree(hx - 1, y + 1, w + 2, 5)) { m.bld(key, hx, y + 2, w, 3); }
-  }
-  // 뒷줄 집 (길에서 한 줄 안쪽)
-  m.blds.slice().forEach(b0 => { if (r() > .55 || !b0.key.startsWith('ch') && !b0.key.startsWith('gw')) return; const w = 3 + Math.floor(r() * 3), hx = b0.x + Math.floor(r() * 3) - 1, hy = b0.y - 4; if (m.areaFree(hx - 1, hy - 1, w + 2, 4)) m.bld(CH_KEYS.filter(k => k[1] === w)[Math.floor(r() * 4)][0], hx, hy, w, 3); });
-  // 바깥쪽 텃밭
-  for (let k = 0; k < 26; k++) { const x = 6 + Math.floor(r() * (W - 14)), y = 6 + Math.floor(r() * 130), w = 4 + Math.floor(r() * 4), h = 3 + Math.floor(r() * 2); if (m.areaFree(x - 1, y - 1, w + 2, h + 2) && !(x > 52 && x < 96 && y < 74)) { m.rect(x, y, w, h, r() < .7 ? 'h' : 'r'); if (r() < .5) m.obj('scarecrow', x + (w >> 1), y + (h >> 1)); } }
-  // ── 나무·꽃·장식 (길·건물 사이 빈 땅)
+  // ── 수로 (직각으로 꺾이는 물길)
+  m.path([[15, 31], [15, 61], [30, 61], [30, 79], [53, 79]], 2, '~');
+  m.path([[104, 17], [96, 17], [96, 78], [75, 78], [75, 95], [52, 95]], 2, '~');
+  // ── 왕궁
+  m.rect(37, 28, 53, 2, 'W'); m.rect(37, 68, 53, 2, 'W'); m.rect(37, 28, 1, 42, 'W'); m.rect(89, 28, 1, 42, 'W');
+  m.rect(38, 30, 51, 38, '.'); m.rect(41, 33, 45, 35, 'p');
+  m.frame(48, 35, 31, 15, 'D'); m.rect(49, 36, 29, 13, 'p'); m.rect(61, 49, 5, 1, 'p');
+  m.rect(62, 28, 3, 2, 'p'); m.rect(62, 68, 3, 2, 'p'); m.rect(60, 50, 7, 18, 'p');
+  m.obj('gatetower3', 60, 29); m.obj('gatetower3', 60, 69);
+  m.bld('palacebig', 53, 37, 20, 5, '부여 왕궁'); [62, 63, 64].forEach(x => m.lock(x, 41, '왕궁 정전 — 아직 들어갈 수 없어요 (나중 빌드)'));
+  m.bld('palwing', 41, 56, 11, 3, '서쪽 별전'); m.bld('palwing2', 74, 53, 12, 3, '동쪽 별전'); m.bld('hallside', 81, 42, 4, 3);
+  m.rect(53, 52, 6, 13, '.'); m.rect(67, 52, 6, 13, '.'); // 정원
+  for (let y = 52; y < 65; y += 2) { m.obj('bush', 53, y); m.obj('bush', 58, y); m.obj('bush', 67, y); m.obj('bush', 72, y); }
+  m.tree(55, 55, r, 'oak'); m.tree(56, 61, r); m.tree(69, 56, r, 'oak'); m.tree(70, 61, r); m.obj('pagoda', 56, 58); m.obj('pagoda', 70, 58);
+  for (let y = 31; y < 67; y += 2) { m.tree(39, y, r); m.tree(87, y, r); } for (let x = 41; x < 87; x += 2) if (x < 60 || x > 66) m.tree(x, 31, r);
+  [[50, 37], [76, 37], [50, 47], [76, 47]].forEach(([x, y], i) => m.obj(i % 2 ? 'banner_b' : 'banner_r', x, y));
+  m.npc('chief', 63, 45); m.npc('v_guard', 61, 66); m.npc('v_guard', 65, 66);
+  // 왕궁 둘레 밖 나무와 산울타리
+  for (let x = 34; x < 93; x++) { if (x > 59 && x < 67) continue; if (x % 2 === 0) m.obj('bush', x, 71); }
+  // ── 담장 두른 마당 (건물은 마당 위쪽에)
+  const comps = [];
+  const comp = (x, y, w, h, blds, deco = []) => {
+    m.rect(x, y, w, h, 'y'); m.frame(x - 1, y - 1, w + 2, h + 2, 'D'); const gx = x + (w >> 1); [-1, 0, 1].forEach(i => m.set(gx + i, y + h, 'y'));
+    blds.forEach(([key, bx, bw, label, npc]) => { m.bld(key, x + bx, y, bw, 3, label); if (npc) m.npc(npc, x + bx + (bw >> 1), y + 3); });
+    deco.forEach(([k, dx, dy]) => m.obj(k, x + dx, y + dy)); comps.push([gx, y + h]);
+  };
+  comp(16, 18, 12, 8, [['hallbig', 2, 8, '전사의 길', 'm_warrior']], [['banner_r', 0, 4], ['banner_r', 11, 4], ['scarecrow', 1, 6], ['scarecrow', 10, 6]]);
+  comp(101, 24, 12, 8, [['guild_mage', 3, 5, '술사의 길', 'm_mage']], [['torch', 1, 4], ['torch', 10, 4], ['pagoda', 1, 6], ['pagoda', 10, 6]]);
+  comp(9, 68, 10, 7, [['guild_rogue', 2, 5, '도적의 길', 'm_rogue']], [['banner_b', 0, 3], ['banner_b', 9, 3], ['jars', 0, 6]]);
+  comp(78, 81, 9, 7, [['guild_priest', 2, 5, '도사의 길', 'm_priest']], [['pagoda', 0, 4], ['pagoda', 8, 4], ['stones', 1, 6]]);
+  comp(21, 43, 7, 6, [['shrine', 2, 3, '좌성황', 'shrine']], [['sotdae', 0, 3], ['sotdae', 6, 3]]);
+  comp(104, 43, 7, 6, [['shrine', 2, 3, '우성황']], [['sotdae', 0, 3], ['sotdae', 6, 3]]); m.npc('v_elder', 107, 47);
+  comp(8, 37, 6, 5, [['jail', 0, 6, '감옥']]); m.npc('v_guard', 10, 42);
+  comp(10, 84, 9, 7, [['smith', 2, 5, '쇠돌네 대장간', 'smith']], [['firewood', 0, 4], ['cart', 7, 6], ['firewood', 8, 4]]);
+  comp(25, 84, 22, 9, [['inn', 1, 6, '연화네 주막', 'jumo'], ['ch5_1', 8, 5, '연화 언니네'], ['ch5_2', 14, 5, '연화 이모네']], [['jars', 0, 5], ['jars', 20, 5], ['haystack', 21, 7], ['firewood', 7, 7]]);
+  comp(51, 84, 6, 6, [['storage', 1, 4, '창고', 'storage']], [['haystack', 0, 4]]);
+  comp(11, 97, 12, 13, [['tailor', 1, 4, '고운이네 포목점', 'tailor'], ['armory', 6, 5, '돌쇠네 갑옷점']], [['laundry', 1, 5], ['jars', 10, 9]]);
+  m.bld('ch4_0', 15, 104, 4, 3); m.bld('ch4_3', 11, 104, 3, 3);
+  comp(29, 99, 9, 6, [['ch5_0', 2, 5, '복이네 푸줏간']], [['jars', 0, 4], ['chicken', 7, 4]]);
+  comp(42, 99, 7, 4, [['gw5', 1, 5, '장인의 집']]);
+  comp(12, 113, 9, 5, [['theater', 1, 6, '소극장']], [['banner_r', 0, 3], ['banner_r', 8, 3]]);
+  comp(41, 113, 14, 5, [['ch3_2', 1, 3, '방물장수 집'], ['ch3_3', 5, 3, '재봉사 집'], ['ch5_1', 9, 5]]);
+  comp(68, 99, 5, 5, [['ch4_1', 0, 4, '영혼사']]); comp(75, 99, 5, 5, [['ch4_2', 0, 4]]); comp(68, 106, 5, 5, [['ch4_3', 0, 4]]); comp(75, 106, 5, 5, [['ch4_0', 0, 4]]);
+  comp(69, 115, 7, 4, [['ch4_3', 1, 4, '비밀 세작의 집']]);
+  comp(84, 99, 7, 5, [['gw5', 1, 5, '혼례청']]); comp(84, 107, 7, 5, [['gw5', 1, 5, '기원']]);
+  comp(100, 86, 10, 6, [['gw5', 2, 5, '궁사 수련원']], [['scarecrow', 0, 4], ['scarecrow', 9, 4]]);
+  comp(101, 58, 9, 6, [['hallside', 2, 4, '무한장']]);
+  comp(100, 99, 7, 5, [['ch4_1', 1, 4]]); comp(109, 99, 7, 5, [['ch4_2', 1, 4]]); comp(100, 115, 6, 4, [['ch3_0', 1, 3]]);
+  comp(40, 18, 7, 4, [['ch4_0', 1, 4]]); comp(50, 18, 7, 4, [['ch4_2', 1, 4]]);
+  // 흉가 (물로 둘러싸인 집)
+  m.rect(51, 98, 8, 8, '~'); m.rect(52, 99, 6, 6, 'y'); m.bld('haunted', 52, 99, 5, 3, '흉가'); m.rect(54, 105, 2, 1, '='); m.set(54, 106, ','); m.set(55, 106, ','); m.lock(54, 102, '흉가 — 문이 굳게 닫혀 있어요 (나중 빌드)'); m.obj('deadtree', 57, 103);
+  // ── 길
+  const L = (pts, w = 1) => m.road(pts, w);
+  L([[62, 0], [62, 12]], 3); m.rect(62, 12, 3, 2, ','); L([[62, 14], [62, 27]], 3);
+  L([[62, 70], [62, 98]], 3); m.rect(59, 98, 8, 25, ','); m.rect(62, 123, 3, 2, ','); L([[62, 125], [62, 131]], 3);
+  L([[0, 70], [WL - 1, 70]], 3); m.rect(WL, 70, 1, 3, ','); L([[WL + 1, 70], [8, 70]], 3);
+  L([[WR + 1, 70], [W - 1, 70]], 3); m.rect(WR, 70, 1, 3, ','); m.rect(98, 66, 21, 13, ',');
+  L([[6, 15], [117, 15]]); L([[6, 15], [6, 121]]); L([[117, 15], [117, 121]]); L([[6, 121], [117, 121]]);
+  L([[33, 24], [93, 24]]); L([[33, 73], [93, 73]]); L([[33, 24], [33, 73]]); L([[93, 24], [93, 121]]);
+  L([[33, 15], [33, 24]]); L([[93, 15], [93, 24]]);
+  L([[6, 30], [33, 30]]); L([[6, 52], [33, 52]]); L([[6, 66], [33, 66]]); L([[18, 30], [18, 66]]);
+  L([[6, 82], [60, 82]]); L([[6, 95], [51, 95]]); L([[23, 82], [23, 121]]); L([[6, 111], [58, 111]]); L([[39, 95], [39, 121]]);
+  L([[66, 97], [117, 97]]); L([[82, 97], [82, 121]]); L([[93, 113], [117, 113]]); L([[66, 113], [82, 113]]);
+  L([[99, 15], [99, 66]]); L([[93, 34], [99, 34]]); L([[93, 50], [99, 50]]); L([[93, 71], [98, 71]]); L([[99, 79], [99, 97]]);
+  comps.forEach(([gx, gy]) => L([[gx, gy + 1], [gx, gy + 4]]));
+  // ── 굴 입구 (돌 아치)
+  const arch = (x, y, name) => { m.obj('arch', x - 1, y); m.lock(x, y, `${name} — 아직 들어갈 수 없어요 (나중 빌드)`); m.set(x, y + 1, ','); };
+  [[11, 62, '쥐굴'], [26, 37, '돼지굴'], [36, 20, '사슴굴'], [75, 19, '유령굴'], [88, 19, '흑령굴'], [111, 39, '전갈굴'], [97, 108, '자호굴'], [85, 94, '물망동'], [110, 118, '여우굴'], [33, 118, '곰굴'], [8, 117, '인형굴']].forEach(([x, y, n]) => arch(x, y, n));
+  const hunt = (x, y, name) => { [-2, -1, 1, 2].forEach(i => m.set(x + i, y, 'F')); m.lock(x, y, `${name} — 아직 열리지 않았어요 (나중 빌드)`); m.obj('sign', x - 3, y + 1); };
+  hunt(28, 34, '초보 사냥터'); hunt(57, 92, '초급 사냥터'); hunt(47, 108, '왕초보 사냥터');
+  // ── 성문
+  m.obj('gatetower3', 60, WT + 1); m.obj('gatetower3', 60, WB + 1);
+  m.obj('sidetower', WL, 68); m.obj('sidetower', WL, 74); m.obj('sidetower', WR, 68); m.obj('sidetower', WR, 74);
+  m.gate('N', 63); m.gate('S', 63); m.gate('W', 71); m.gate('E', 71);
+  m.npc('gate', 60, 14); m.npc('gate2', 116, 69, 1); m.npc('v_guard', 66, 122, 3); m.npc('v_guard', 7, 69, 2);
+  [[59, 3], [67, 3], [59, 128], [67, 128]].forEach(([x, y]) => m.obj('jangseung', x, y));
+  // ── 나무·장식 (빈 땅)
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    if (m.g[y][x] !== '.' || !m.free(x, y)) continue; const edge = Math.min(x - WL, y - WT, WR - x, WB - y) < 2 + nz(x, y) * 4; if (m.nearKind(x, y, 1, ',p=C')) { if (r() < .04) m.set(x, y, '*'); continue; }
-    const v = r(), f = nz(x, y); if (edge || v < Math.max(0, f - .45) * 1.2) m.tree(x, y, r); else if (v < .05 && m.nearKind(x, y, 2, 'h')) m.obj('haystack', x, y); else if (v < .03) m.obj(['jars', 'haystack', 'bush', 'stones', 'chicken', 'firewood'][Math.floor(r() * 6)], x, y); else if (nz2(x, y) > .7) m.set(x, y, 'g'); else if (v < .1) m.set(x, y, '*');
+    if (m.g[y][x] !== '.' || !m.free(x, y)) continue;
+    const out = x < WL || x > WR || y < WT || y > WB + 1; if (m.nearKind(x, y, 1, ',p=CDyF')) { if (!out && r() < .05) m.set(x, y, '*'); continue; }
+    const v = r(), f = nz(x, y), edge = !out && Math.min(x - WL, y - WT - 1, WR - x, WB - y) < 2 + f * 3;
+    if (out ? (y < WT ? v < .12 : v < .3) : (edge || v < Math.max(0, f - .42) * 1.3)) m.tree(x, y, r, out && f > .5 ? 'dark' : null);
+    else if (v < .02) m.obj(['bush', 'stones', 'haystack', 'jars'][Math.floor(r() * 4)], x, y); else if (nz2(x, y) > .72) m.set(x, y, 'g'); else if (v < .09) m.set(x, y, '*');
   }
-  
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m.g[y][x] === '~' && r() < .03) m.obj('lily', x, y);
   // 마을 사람
-  [[70, 64, 'v_child'], [77, 68, 'v_merchant'], [40, 107, 'v_merchant'], [25, 110, 'v_woman'], [60, 90, 'v_farmer'], [100, 108, 'v_woman'], [115, 130, 'v_child'], [130, 120, 'v_elder'], [45, 70, 'v_farmer'], [110, 75, 'v_child'], [80, 110, 'v_merchant']].forEach(([x, y, id]) => { for (let k = 0; k < 12; k++) { const xx = x + (k % 4) - 1, yy = y + (k >> 2) - 1; if (m.free(xx, yy)) { m.npc(id, xx, yy); break; } } });
-  m.fixReach(73, 1, r);
-  m.start = { x: 73, y: 72, dir: 3 };
-  m.zones = [{ y0: 0, y1: 22, name: '부여성 · 북문' }, { y0: 23, y1: 57, name: '부여성 · 왕궁' }, { y0: 58, y1: 91, name: '부여성' }, { y0: 92, y1: 999, name: '부여성 · 남쪽 마을' }];
+  [[63, 76, 'v_child'], [64, 86, 'v_merchant'], [35, 96, 'v_merchant'], [24, 108, 'v_woman'], [45, 84, 'v_farmer'], [100, 72, 'v_merchant'], [108, 75, 'v_child'], [113, 110, 'v_elder'], [20, 56, 'v_farmer'], [62, 110, 'v_woman'], [90, 100, 'v_child'], [80, 117, 'v_elder']].forEach(([x, y, id]) => { for (let k = 0; k < 16; k++) { const xx = x + (k % 4) - 1, yy = y + (k >> 2) - 1; if (m.free(xx, yy)) { m.npc(id, xx, yy); break; } } });
+  m.fixReach(63, 1, r);
+  m.start = { x: 63, y: 76, dir: 3 };
+  m.zones = [{ y0: 0, y1: 13, name: '부여성 · 북문 밖' }, { y0: 14, y1: 96, name: '부여성' }, { y0: 97, y1: 124, name: '부여성 · 남쪽 마을' }, { y0: 125, y1: 999, name: '부여성 · 남문 밖' }];
   return m;
 }
 

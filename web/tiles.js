@@ -11,9 +11,9 @@ const GRASS = '#5e9c3b', GRASS_D = '#4d8531';
 function grassTile(seed) { return mk(T, T, g => { const r = rng(seed); R(g, 0, 0, T, T, GRASS); speck(g, r, 24, ['#538d33', '#69a945', '#4f8a30', '#62a23e']); for (let i = 0; i < 4; i++) { const x = 1 + Math.floor(r() * 13), y = 3 + Math.floor(r() * 11); P(g, x, y, '#79bc50'); P(g, x + 1, y - 1, '#79bc50'); P(g, x + 2, y, '#79bc50'); P(g, x + 1, y, '#4a8030'); } }); }
 
 // ───────── 이어지는 타일 ─────────
-const KIND = { ',': 'road', '=': 'bridge', '~': 'water', 'p': 'pave', 'h': 'field', 'r': 'paddy', 's': 'sand' };
-const JOIN = { road: ['road', 'bridge', 'pave'], pave: ['pave', 'road'], water: ['water', 'bridge'], field: ['field'], paddy: ['paddy'], sand: ['sand', 'water', 'bridge'] };
-const MARGIN = { road: 3, pave: 1, water: 2, field: 2, paddy: 2, sand: 3 };
+const KIND = { 'y': 'yard', ',': 'road', '=': 'bridge', '~': 'water', 'p': 'pave', 'h': 'field', 'r': 'paddy', 's': 'sand' };
+const JOIN = { yard: ['yard'], road: ['road', 'bridge', 'pave'], pave: ['pave', 'road'], water: ['water', 'bridge'], field: ['field'], paddy: ['paddy'], sand: ['sand', 'water', 'bridge'] };
+const MARGIN = { yard: 0, road: 3, pave: 1, water: 2, field: 2, paddy: 2, sand: 3 };
 const EDGE_CACHE = new Map();
 
 function kindAt(map, x, y) { if (!map.in(x, y)) return map.edgeKind || 'grass'; const c = map.g[y][x]; return KIND[c] || 'grass'; }
@@ -57,6 +57,7 @@ function edgeTile(kind, m, v, f) {
 }
 
 const PAINT = {
+  yard(px, py, i, d, r) { if (!i) return null; const n = r(); if (n < .05) return '#a8875c'; if (n < .1) return '#d4b88a'; if ((px * 7 + py * 3) % 37 === 0) return '#9b9488'; return '#c4a575'; },
   road(px, py, i, d, r) { if (!i) return d === 1 ? GRASS_D : null; if (d === 1) return '#a8834f'; const n = r(); if (n < .06) return '#9b9488'; if (n < .14) return '#b48e57'; if (n < .2) return '#d8b882'; return d === 2 ? '#bd9861' : '#c8a36a'; },
   pave(px, py, i, d, r) {
     if (!i) return d === 1 ? GRASS_D : null; if (d === 1) return '#77716a';
@@ -180,7 +181,7 @@ const OBJ_DEF = {
   pagoda: { solid: 1 }, jangseung: { solid: 1 }, sotdae: { solid: 1 }, banner_r: { solid: 1 }, banner_b: { solid: 1 },
   torch: { solid: 1 }, sign: { solid: 1 }, well: { solid: 1 }, totem: { solid: 1 }, scarecrow: { solid: 1 }, laundry: { w: 2, solid: 1 },
   gatetower: { w: 6, dy: 8 }, cornertower: { w: 2, dy: 8 }, pavilion: { w: 3, h: 2, solid: 1 }, boulder: { w: 2, solid: 1 },
-  palacegate: { w: 8, dy: 8 }, gatetower3: { w: 7, dy: 8 }, sidetower: { dy: 8 }, ruin: { w: 2, solid: 1 }, tomb: { w: 2, solid: 1 }, deadtree: { solid: 1 }, waterfall: { w: 2, flat: 1 },
+  palacegate: { w: 8, dy: 8 }, gatetower3: { w: 7, dy: 8 }, arch: { w: 3, solid: 1 }, sidetower: { dy: 8 }, ruin: { w: 2, solid: 1 }, tomb: { w: 2, solid: 1 }, deadtree: { solid: 1 }, waterfall: { w: 2, flat: 1 },
 };
 
 function treePine(dark) { return mk(16, 32, g => { E(g, 8, 30, 7, 2, 'rgba(0,0,0,.3)'); R(g, 7, 23, 3, 8, '#6b4423'); P(g, 7, 24, '#8a5a2e'); R(g, 9, 25, 1, 5, '#4a2e17');
@@ -268,6 +269,9 @@ function buildObjects() {
   });
   o.portal = [0, 1, 2, 3].map(f => mk(16, 16, g => { const a = f * Math.PI / 2; for (let i = 0; i < 8; i++) { const r2 = 5 + Math.sin(a + i) * 1.2, an = a / 2 + i * Math.PI / 4; P(g, Math.round(8 + Math.cos(an) * r2), Math.round(9 + Math.sin(an) * r2 * .6), i % 2 ? '#fff6b0' : '#ffd34d'); } E(g, 8, 9, 3, 1.5, 'rgba(255,230,120,.45)'); }));
 
+  o.arch = mk(48, 30, g => { E(g, 24, 27, 22, 3, 'rgba(0,0,0,.3)'); E(g, 24, 17, 21, 12, '#7f7c75'); E(g, 22, 14, 16, 9, '#9a978e'); E(g, 18, 10, 7, 4, '#b4b1a8');
+    E(g, 24, 22, 7.5, 8, '#3a332b'); E(g, 24, 23, 6, 7, '#120d09'); R(g, 18, 23, 12, 7, '#120d09'); R(g, 16, 28, 16, 2, '#3a332b');
+    [[8, 16], [38, 14], [12, 22], [36, 22], [28, 8]].forEach(([x, y]) => { R(g, x, y, 4, 1, '#625f58'); P(g, x, y - 1, '#c4c1b8'); }); P(g, 6, 24, '#5f7a3c'); P(g, 41, 25, '#5f7a3c'); P(g, 30, 6, '#5f7a3c'); });
   // 3칸짜리 성문 누각
   o.gatetower3 = mk(112, 76, g => {
     const B = 76, gw = 48, L = 32; R(g, 0, B - 34, L, 34, '#8c897f'); R(g, L + gw, B - 34, L, 34, '#8c897f');

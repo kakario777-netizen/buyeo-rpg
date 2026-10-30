@@ -300,7 +300,7 @@ function openWorld() {
 window.worldTip = k => { const w = WORLD[k]; $('wtip').innerHTML = `<b>${w.name}</b>${w.lv ? ` · 권장 Lv ${w.lv}` : ''}<br>${w.desc}`; };
 function drawMini() {
   const c = $('mini'); c.width = map.w; c.height = map.h; const g = c.getContext('2d');
-  const col = { '.': '#4f8a30', '*': '#5f9a40', 'g': '#467d2a', ',': '#c9a46b', 'p': '#aaa497', 'h': '#7a5636', 'r': '#6f8f78', 's': '#dfc994', '~': '#2f6db0', '=': '#9a6b3a', 'W': '#777', 'K': '#6e604c', 'F': '#8a5a2e', 'o': '#888', 'C': '#111', 'f': '#b88a52' };
+  const col = { 'y': '#c4a575', 'D': '#8a867c', '.': '#4f8a30', '*': '#5f9a40', 'g': '#467d2a', ',': '#c9a46b', 'p': '#aaa497', 'h': '#7a5636', 'r': '#6f8f78', 's': '#dfc994', '~': '#2f6db0', '=': '#9a6b3a', 'W': '#777', 'K': '#6e604c', 'F': '#8a5a2e', 'o': '#888', 'C': '#111', 'f': '#b88a52' };
   for (let y = 0; y < map.h; y++) for (let x = 0; x < map.w; x++) { g.fillStyle = map.objSolid[y][x] && !'Wr'.includes(map.g[y][x]) ? '#24532a' : col[map.g[y][x]] || '#000'; g.fillRect(x, y, 1, 1); }
   map.blds.forEach(b => { g.fillStyle = '#c96'; g.fillRect(b.x, b.y, b.w, b.h); });
   map.exits.forEach(e => { g.fillStyle = '#ffd34d'; g.fillRect(e.x, e.y, 1, 1); });
