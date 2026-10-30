@@ -22,7 +22,7 @@ var zone_lbl: Label
 var log_box: VBoxContainer
 var banner_lbl: Label
 var fade_rect: ColorRect
-var pad: Control; var act_btn: Control; var pot_btn: Control
+var pad: Control; var act_btn: Control; var pot_btn: Control; var run_btn: Control
 var panel: PanelContainer; var panel_title: Label; var panel_body: VBoxContainer
 var dlg: PanelContainer; var dlg_face: TextureRect; var dlg_name: Label; var dlg_text: Label; var dlg_btns: HBoxContainer
 var title_layer: Control; var title_menu: VBoxContainer; var create_box: PanelContainer
@@ -131,6 +131,8 @@ func _build_play_ui() -> void:
 	act_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE; act_btn.draw.connect(_draw_round.bind(act_btn, Color("#b8452f"), "행동")); play_ui.add_child(act_btn)
 	pot_btn = Control.new(); pot_btn.size = Vector2(66, 66); pot_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); pot_btn.position = Vector2(-226, -96)
 	pot_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE; pot_btn.draw.connect(_draw_round.bind(pot_btn, Color("#3f8a5e"), "약초")); play_ui.add_child(pot_btn)
+	run_btn = Control.new(); run_btn.size = Vector2(66, 66); run_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); run_btn.position = Vector2(-114, -216)
+	run_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE; run_btn.draw.connect(_draw_round.bind(run_btn, Color("#3a6aa8"), "달리기")); play_ui.add_child(run_btn)
 	# 대화 기록
 	log_box = VBoxContainer.new(); log_box.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); log_box.position = Vector2(220, -150); log_box.size = Vector2(520, 130)
 	log_box.alignment = BoxContainer.ALIGNMENT_END; log_box.mouse_filter = Control.MOUSE_FILTER_IGNORE; log_box.add_theme_constant_override("separation", 2); play_ui.add_child(log_box)
@@ -157,13 +159,15 @@ func _draw_pad() -> void:
 
 func _draw_round(c: Control, col: Color, text: String) -> void:
 	var r := c.size.x / 2
-	var pressed := touches.values().has("act") if c == act_btn else false
+	var pressed: bool = touches.values().has("act") if c == act_btn else (c == run_btn and game.pl.get("run", false))
 	c.draw_circle(Vector2(r, r + 3), r, Color(0, 0, 0, .45))
 	c.draw_circle(Vector2(r, r), r, Color.BLACK)
 	c.draw_circle(Vector2(r, r), r - 2, GOLD2)
 	c.draw_circle(Vector2(r, r), r - 4, col.darkened(.35) if not pressed else col)
 	c.draw_circle(Vector2(r, r - r * .12), r * .7, col if not pressed else col.lightened(.2))
-	c.draw_string(serif, Vector2(0, r + 8), text, HORIZONTAL_ALIGNMENT_CENTER, c.size.x, int(r * .42), Color("#fff6e0"))
+	var fs := int(r * .42) if text.length() <= 2 else int(r * .36)
+	c.draw_string(serif, Vector2(0, r + fs * .35), text, HORIZONTAL_ALIGNMENT_CENTER, c.size.x, fs, Color("#fff6e0"))
+	if c == run_btn and pressed: c.draw_arc(Vector2(r, r), r + 3, 0, TAU, 40, Color("#ffe9a0"), 3)
 
 # ───────── 창 ─────────
 func _build_panels() -> void:
@@ -518,6 +522,7 @@ func _press(id: int, p: Vector2) -> bool:
 	if not play_ui.visible: return false
 	if _hit(pad, p, 30): touches[id] = "pad"; _set_pad(_pad_dir_at(p)); return true
 	if _hit(act_btn, p, 10): touches[id] = "act"; game.input_act = true; act_btn.queue_redraw(); return true
+	if _hit(run_btn, p, 6): game.toggle_run(); return true
 	if _hit(pot_btn, p, 6): log_msg("약초 쓰기는 다음 빌드에서 열려요.", Color("#aaaaaa")); return true
 	return false
 

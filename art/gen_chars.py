@@ -1113,7 +1113,31 @@ def load_tpl(k):
             r, g, b = (int(v) for v in a[y, x, :3])
             if max(r, g, b) - min(r, g, b) < 30 and 70 < _lum((r, g, b)) < 175:
                 a[y, x, :3] = OUTLINE
-    return a
+    return fix_eyes(a, k)
+
+def fix_eyes(a, k):
+    """두 눈을 똑같이: 더 또렷한(진한 점이 많은) 눈을 얼굴 가운데 기준으로 좌우 반전해 다른 눈에 덮어씀"""
+    e0, e1 = SIDE_SPEC[k]['eye']
+    skin = lambda p: p[3] and p[0] > 200 and p[1] > 150
+    rows = range(e0 - 1, e1 + 2)
+    def face(y, x):   # 피부 또는 피부 사이의 눈 픽셀 (머리카락 제외)
+        if not a[y, x, 3]: return False
+        if skin(a[y, x]): return True
+        return any(skin(a[y, x - d]) for d in (1, 2, 3) if x - d >= 0) and any(skin(a[y, x + d]) for d in (1, 2, 3) if x + d < a.shape[1])
+    # 얼굴 가운데: 모든 템플릿에서 두 눈이 12·13칸 / 17·18칸 → 축 15 (x ↔ 30 - x)
+    s = 30; mid = 15; lo, hi = 0, a.shape[1] - 1
+    dark = lambda y, x: face(y, x) and not skin(a[y, x]) and _lum(a[y, x, :3].astype(int)) < 70
+    nl = sum(dark(y, x) for y in rows for x in range(lo, hi + 1) if x < mid)
+    nr = sum(dark(y, x) for y in rows for x in range(lo, hi + 1) if x > mid)
+    if nl == nr: return a
+    src = (lambda x: x > mid) if nr > nl else (lambda x: x < mid)
+    b = a.copy()
+    for y in rows:
+        for x in range(lo + 1, hi):
+            if not src(x): continue
+            d = s - x
+            if face(y, x) and face(y, d): b[y, d] = a[y, x]
+    return b
 
 def tpl_for(look):
     hat = look.get('hat', 'topknot')

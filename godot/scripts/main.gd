@@ -3,7 +3,8 @@ extends Node2D
 
 const T := 48
 const CHUNK := 16
-const STEP_MS := 170.0
+const WALK_MS := 250.0   # 걷기: 한 칸에 0.25초 (바람의나라보다 살짝 빠르게)
+const RUN_MS := 160.0    # 달리기
 const DIRS := [Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1)] # 아래 왼 오른 위
 const CLOTH_COLORS := ["#4a7ab0", "#b5523b", "#3f8a5a", "#8a5aa8"]
 const SAVE_PATH := "user://save.json"
@@ -283,6 +284,14 @@ func zone_name() -> String:
 	return map.name
 
 # ───────── 이동 ─────────
+func step_ms() -> float:
+	return RUN_MS if pl.get("run", false) else WALK_MS
+
+func toggle_run() -> void:
+	pl.run = not pl.get("run", false)
+	ui.run_btn.queue_redraw()
+	ui.log_msg("달리기" if pl.run else "걷기", Color("#cccccc"))
+
 func try_step(d: int) -> void:
 	pl.dir = d
 	var nx: int = pl.x + DIRS[d].x; var ny: int = pl.y + DIRS[d].y
@@ -343,7 +352,7 @@ func _process(delta: float) -> void:
 	if map.is_empty(): return
 	if state == "play":
 		if pe.t < 1.0:
-			pe.t = min(1.0, pe.t + dt / STEP_MS)
+			pe.t = min(1.0, pe.t + dt / step_ms())
 			if pe.t >= 1.0: arrive()
 		if pe.t >= 1.0 and input_dir >= 0 and not fading and not ui.panel_open(): try_step(input_dir)
 		if input_act and not ui.panel_open(): do_action()
@@ -370,7 +379,7 @@ func _sync_nodes() -> void:
 	# 플레이어
 	if state == "play":
 		var walking: bool = pe.t < 1.0 or input_dir >= 0
-		var fr: int = [1, 0, 2, 0][int(now / 110) % 4] if walking else 0
+		var fr: int = [1, 0, 2, 0][int(now / (step_ms() * 0.62)) % 4] if walking else 0
 		player_node.position = Vector2(lerp(pe.fx, float(pl.x), pe.t) * T, lerp(pe.fy, float(pl.y), pe.t) * T + T - 0.5)
 		set_actor_frame(player_node, char_frames(player_key())[pl.dir][fr])
 	for n in npcs:
@@ -540,6 +549,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 		if e.pressed: input_dir = k[e.keycode]
 		elif input_dir == k[e.keycode]: input_dir = -1
 	if e.keycode == KEY_SPACE or e.keycode == KEY_Z: input_act = e.pressed
+	if e.pressed and not e.echo and e.keycode == KEY_SHIFT: toggle_run()
 	if e.pressed and e.keycode == KEY_ESCAPE: ui.close_panels()
 	if e.pressed and e.keycode == KEY_I: ui.open_bag()
 	if e.pressed and e.keycode == KEY_M: ui.open_world()
