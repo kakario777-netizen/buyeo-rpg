@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>부여전기</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;600;700&display=swap">
+<style>
+  :root { --gold:#ffd166; --panel:rgba(26,20,14,.95); --line:#8a6a3a; --ink:#f2e8d2; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#111; font-family:"Noto Sans KR",sans-serif; color:var(--ink); touch-action:none; }
+  canvas { display:block; }
+  .hide { display:none !important; }
+  .dim { color:#a99b80; font-size:12px; }
+  button { font-family:inherit; }
+
+  /* ── HUD ── */
+  #hud { position:fixed; top:calc(8px + env(safe-area-inset-top)); left:8px; width:min(220px,56vw); pointer-events:none;
+    background:linear-gradient(rgba(30,22,14,.8),rgba(30,22,14,.6)); border:1px solid var(--line); border-radius:8px; padding:6px 8px; }
+  #hTop { display:flex; gap:6px; align-items:baseline; font-weight:700; text-shadow:1px 1px 0 #000; }
+  #hName { font-size:14px; } #hJob { font-size:11px; color:#c9b88a; } #hLv { margin-left:auto; color:var(--gold); font-size:13px; }
+  .bar { position:relative; height:15px; background:#1a1010; border:1px solid #000; border-radius:3px; margin-top:4px; overflow:hidden; }
+  .bar i { position:absolute; inset:0 auto 0 0; transition:width .2s; }
+  .bar b { position:relative; display:block; font-size:10.5px; line-height:13px; padding-left:5px; text-shadow:1px 1px 0 #000; font-weight:600; }
+  #hpI { background:linear-gradient(#e85a4a,#9a1f1a); } #mpI { background:linear-gradient(#5a8af0,#1a3aa0); }
+  #money { font-size:11px; margin-top:4px; color:var(--gold); text-shadow:1px 1px 0 #000; }
+  #zone { position:fixed; top:calc(10px + env(safe-area-inset-top)); right:10px; font-size:12px; font-weight:700; background:rgba(0,0,0,.5); border:1px solid var(--line); padding:4px 10px; border-radius:12px; }
+  #expwrap { position:fixed; left:0; right:0; bottom:0; height:5px; background:#111; }
+  #expbar { height:100%; background:linear-gradient(90deg,#c9a227,#ffe08a); width:0; }
+
+  /* ── 로그 (바람식 대화창) ── */
+  #log { position:fixed; left:8px; right:8px; bottom:calc(196px + env(safe-area-inset-bottom)); font-size:12.5px; pointer-events:none; }
+  #log div { text-shadow:1px 1px 0 #000, -1px 0 0 #000; transition:opacity 1.5s; margin-top:2px; }
+  #log div.fade { opacity:0; }
+  #banner { position:fixed; left:50%; top:22%; transform:translate(-50%,-6px); font-family:"Nanum Myeongjo",serif; font-weight:800; font-size:26px; color:#fff; text-shadow:0 2px 0 #000, 0 0 12px rgba(0,0,0,.8); opacity:0; transition:opacity .4s, transform .4s; pointer-events:none; white-space:nowrap; }
+  #banner.on { opacity:1; transform:translate(-50%,0); }
+
+  /* ── 조작부 ── */
+  #ctrl { position:fixed; left:0; right:0; bottom:0; height:calc(186px + env(safe-area-inset-bottom)); padding-bottom:env(safe-area-inset-bottom);
+    background:linear-gradient(transparent, rgba(10,8,5,.55) 30%); pointer-events:none; }
+  #ctrl > * { pointer-events:auto; }
+  #pad { position:absolute; left:16px; bottom:calc(18px + env(safe-area-inset-bottom)); width:144px; height:144px; touch-action:none; }
+  #pad .k { position:absolute; width:48px; height:48px; background:radial-gradient(#5a4630,#2a2014); border:2px solid var(--line); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; color:#e8d8b0; pointer-events:none; }
+  #pad .u { left:48px; top:0; } #pad .dn { left:48px; bottom:0; } #pad .l { left:0; top:48px; } #pad .r { right:0; top:48px; }
+  #pad .c { left:52px; top:52px; width:40px; height:40px; border-radius:50%; background:#2a2014; }
+  #pad[data-d="3"] .u, #pad[data-d="0"] .dn, #pad[data-d="1"] .l, #pad[data-d="2"] .r { filter:brightness(1.6); }
+  .rbtn { position:absolute; border-radius:50%; border:2px solid var(--line); background:radial-gradient(#5a4630,#20170d); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; flex-direction:column; touch-action:none; box-shadow:0 2px 6px rgba(0,0,0,.5); }
+  .rbtn:active { filter:brightness(1.5); }
+  .rbtn small { font-size:10px; font-weight:600; color:#d8c8a0; }
+  #btnAct { right:20px; bottom:calc(30px + env(safe-area-inset-bottom)); width:88px; height:88px; font-size:28px; }
+  #btnPot { right:118px; bottom:calc(24px + env(safe-area-inset-bottom)); width:56px; height:56px; font-size:20px; }
+  #potN { font-size:10px; color:var(--gold); }
+  #menu { position:absolute; right:12px; bottom:calc(132px + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(3,48px); gap:6px; }
+  #menu button { height:44px; border-radius:8px; border:1px solid var(--line); background:rgba(40,30,18,.9); color:#f2e8d2; font-size:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0; }
+  #menu button small { font-size:9.5px; color:#c9b88a; }
+
+  /* ── 패널 ── */
+  #panel { position:fixed; inset:calc(10% + env(safe-area-inset-top)) 5% auto 5%; max-height:74%; display:flex; flex-direction:column; background:var(--panel); border:2px solid var(--line); border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,.6); }
+  #panelHead { display:flex; justify-content:space-between; align-items:center; padding:9px 12px; border-bottom:1px solid var(--line); color:var(--gold); font-weight:700; font-family:"Nanum Myeongjo",serif; font-size:17px; }
+  #panelClose { background:none; border:0; color:#ccc; font-size:20px; }
+  #panelBody { padding:10px 12px; overflow:auto; font-size:13px; }
+  .grid { display:grid; grid-template-columns:repeat(6,1fr); gap:5px; }
+  .slot { aspect-ratio:1; background:#2a2014; border:1px solid #5a4630; border-radius:6px; position:relative; display:flex; align-items:center; justify-content:center; font-size:20px; }
+  .slot b { position:absolute; right:3px; bottom:1px; font-size:10px; color:#fff; text-shadow:1px 1px 0 #000; }
+  .slot.empty { opacity:.45; }
+  #tip { margin-top:10px; min-height:36px; } .moneyRow { margin-top:8px; text-align:right; color:var(--gold); }
+  .tabs { display:flex; gap:6px; margin-bottom:8px; } .tabs button, .setbtns button, #dlgBtns button { flex:1; padding:8px; border-radius:6px; border:1px solid var(--line); background:#3a2c1a; color:var(--ink); font-weight:600; }
+  .tabs button.on { background:#7a5a2a; }
+  .row { display:flex; align-items:center; gap:8px; padding:6px 2px; border-bottom:1px solid rgba(138,106,58,.3); }
+  .row .ic { font-size:20px; width:26px; text-align:center; } .row .nm { flex:1; } .row .nm small { display:block; color:#a99b80; font-size:11px; } .row .pr { color:var(--gold); font-size:12px; }
+  .row button { padding:5px 10px; border-radius:5px; border:1px solid var(--line); background:#3a2c1a; color:#888; }
+  .equip { display:flex; gap:12px; align-items:flex-start; } #eqFig { image-rendering:pixelated; background:radial-gradient(#3a2c1a,#1a140c); border-radius:8px; border:1px solid var(--line); flex-shrink:0; }
+  .eqSlots { flex:1; display:flex; flex-direction:column; gap:5px; } .eqs { background:#2a2014; border:1px solid #5a4630; border-radius:6px; padding:5px 8px; font-size:12.5px; } .eqs small { display:block; color:#a99b80; font-size:10.5px; }
+  .stats { width:100%; border-collapse:collapse; } .stats th { text-align:left; color:#c9b88a; font-weight:600; padding:5px 4px; width:40%; border-bottom:1px solid rgba(138,106,58,.3); } .stats td { padding:5px 4px; border-bottom:1px solid rgba(138,106,58,.3); }
+  .job { border-left:4px solid; background:#2a2014; border-radius:6px; padding:8px 10px; margin-top:8px; }
+  .sk { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; } .sk span { font-size:11px; background:#1a140c; border:1px solid #4a3a24; border-radius:10px; padding:2px 8px; color:#bba; }
+  .world { width:100%; display:block; background:radial-gradient(#3a4a2a,#1a2414); border-radius:8px; border:1px solid var(--line); }
+  .minimap { width:42%; margin:10px auto 0; display:block; image-rendering:pixelated; border:1px solid var(--line); border-radius:4px; }
+  #wtip { margin-top:8px; min-height:34px; }
+  .setbtns { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+
+  /* ── 대화창 ── */
+  #dlg { position:fixed; left:8px; right:8px; bottom:calc(196px + env(safe-area-inset-bottom)); background:var(--panel); border:2px solid var(--line); border-radius:10px; padding:10px; display:flex; gap:10px; flex-wrap:wrap; }
+  #dlgFace { width:64px; height:64px; image-rendering:pixelated; background:#2a2014; border-radius:8px; border:1px solid var(--line); }
+  #dlgMain { flex:1; min-width:0; } #dlgName { color:var(--gold); font-weight:700; font-family:"Nanum Myeongjo",serif; } #dlgText { margin-top:4px; font-size:14px; line-height:1.5; }
+  #dlgBtns { width:100%; display:flex; gap:6px; }
+
+  #fade { position:fixed; inset:0; background:#000; opacity:0; pointer-events:none; transition:opacity .25s; } #fade.on { opacity:1; }
+
+  /* ── 타이틀 ── */
+  #title { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(rgba(10,8,5,.35),rgba(10,8,5,.75)); }
+  #logo { font-family:"Nanum Myeongjo",serif; font-weight:800; font-size:min(18vw,78px); color:#f8e8c0; letter-spacing:6px; text-shadow:0 3px 0 #5a3a1a, 0 0 24px rgba(0,0,0,.9); }
+  #sub { font-size:13px; color:#d8c8a0; margin-top:-4px; letter-spacing:3px; text-shadow:0 1px 2px #000; }
+  .tbtn { width:min(240px,70vw); margin-top:12px; padding:13px; border-radius:8px; border:2px solid var(--line); background:linear-gradient(#5a4026,#2e2014); color:#f8e8c0; font-size:16px; font-weight:700; box-shadow:0 3px 10px rgba(0,0,0,.6); }
+  #titleMenu { display:flex; flex-direction:column; align-items:center; margin-top:34px; }
+  #create { margin-top:20px; background:var(--panel); border:2px solid var(--line); border-radius:12px; padding:14px; width:min(320px,88vw); display:flex; flex-direction:column; align-items:center; gap:10px; }
+  #create h3 { margin:0; color:var(--gold); font-family:"Nanum Myeongjo",serif; }
+  #preview { image-rendering:pixelated; background:radial-gradient(#4a6a3a,#1a2a14); border-radius:10px; border:1px solid var(--line); }
+  #cName { width:100%; padding:10px; border-radius:6px; border:1px solid var(--line); background:#1a140c; color:#fff; font-size:15px; text-align:center; user-select:text; -webkit-user-select:text; }
+  .seg { display:flex; gap:6px; width:100%; } .seg button { flex:1; padding:8px; border-radius:6px; border:1px solid var(--line); background:#2a2014; color:var(--ink); } .seg button.on { background:#7a5a2a; }
+  #colors { display:flex; gap:10px; } #colors button { width:32px; height:32px; border-radius:50%; border:2px solid #000; } #colors button.on { border-color:#ffd166; box-shadow:0 0 0 2px #000; }
+  #tver { position:fixed; bottom:calc(10px + env(safe-area-inset-bottom)); font-size:11px; color:#988; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="ui" class="hide">
+  <div id="hud">
+    <div id="hTop"><span id="hName"></span><span id="hJob"></span><span id="hLv"></span></div>
+    <div class="bar"><i id="hpI"></i><b id="hpB"></b></div>
+    <div class="bar"><i id="mpI"></i><b id="mpB"></b></div>
+    <div id="money"></div>
+  </div>
+  <div id="zone"></div>
+  <div id="banner"></div>
+  <div id="log"></div>
+  <div id="ctrl">
+    <div id="pad"><div class="k u">▲</div><div class="k l">◀</div><div class="k c"></div><div class="k r">▶</div><div class="k dn">▼</div></div>
+    <div id="menu">
+      <button id="mBag">🎒<small>가방</small></button>
+      <button id="mEq">🛡️<small>장비</small></button>
+      <button id="mStat">📜<small>능력</small></button>
+      <button id="mSkill">✨<small>기술</small></button>
+      <button id="mMap">🗺️<small>지도</small></button>
+      <button id="mSet">⚙️<small>설정</small></button>
+    </div>
+    <div id="btnPot" class="rbtn">🌿<span id="potN">0</span></div>
+    <div id="btnAct" class="rbtn">⚔️<small>행동</small></div>
+  </div>
+  <div id="expwrap"><div id="expbar"></div></div>
+
+  <div id="panel" class="hide">
+    <div id="panelHead"><span id="panelTitle"></span><button id="panelClose">✕</button></div>
+    <div id="panelBody"></div>
+  </div>
+  <div id="dlg" class="hide">
+    <canvas id="dlgFace" width="64" height="64"></canvas>
+    <div id="dlgMain"><div id="dlgName"></div><div id="dlgText"></div></div>
+    <div id="dlgBtns"></div>
+  </div>
+</div>
+
+<div id="title">
+  <div id="logo">부여전기</div>
+  <div id="sub">扶 餘 傳 記 · 바람 따라 걷는 옛 나라</div>
+  <div id="titleMenu">
+    <button class="tbtn" id="tCont">이어하기</button>
+    <button class="tbtn" id="tNew">새로 시작</button>
+  </div>
+  <div id="create" class="hide">
+    <h3>나그네 만들기</h3>
+    <canvas id="preview" width="96" height="144"></canvas>
+    <input id="cName" maxlength="8" placeholder="이름 (8자까지)">
+    <div class="seg"><button data-g="m" class="on">사내</button><button data-g="f">아낙</button></div>
+    <div id="colors"></div>
+    <button class="tbtn" id="cStart">부여 성읍으로</button>
+  </div>
+  <div id="tver">뼈대 빌드 · 전투와 성장은 다음 빌드부터</div>
+</div>
+<div id="fade"></div>
+
+<script src="data.js"></script>
+<script src="sprites.js"></script>
+<script src="maps.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

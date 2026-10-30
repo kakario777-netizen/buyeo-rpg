@@ -1,0 +1,17 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.kakario.buyeorpg'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.kakario.buyeorpg'
+        minSdk 24
+        targetSdk 34
+        def buildNo = (project.findProperty('buildNo') ?: '1').toString()
+        versionCode = buildNo.toInteger()
+        versionName = "0.1." + buildNo
+    }
+    // 게임 본체는 web 폴더를 그대로 앱에 넣음
+    sourceSets { main { assets.srcDirs = ['../../web'] } }
+    buildTypes { debug { } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
