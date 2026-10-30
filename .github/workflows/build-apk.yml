@@ -44,9 +44,16 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           sed -i "s/^version\/code=.*/version\/code=${{ github.run_number }}/; s/^version\/name=.*/version\/name=\"2.${{ github.run_number }}\"/" export_presets.cfg
-          $HOME/godot --headless --import --path . || true
-          $HOME/godot --headless --path . --export-debug "Android" ../buyeo.apk
+          $HOME/godot --headless --import --path . > ../godot_build.log 2>&1 || true
+          $HOME/godot --headless --path . --export-debug "Android" ../buyeo.apk >> ../godot_build.log 2>&1 || true
           ls -la ../buyeo.apk
+      - name: 실패하면 기록 남기기
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { echo '```'; grep -iE "error|warn|fail|export|keystore|template" godot_build.log | tail -60; echo '```'; } > tail.txt || true
+          gh release create "fail-${{ github.run_number }}" --prerelease --title "빌드 실패 기록 ${{ github.run_number }}" --notes-file tail.txt || true
       - name: 릴리스로 올리기 (폰에서 바로 받기)
         env:
           GH_TOKEN: ${{ github.token }}
