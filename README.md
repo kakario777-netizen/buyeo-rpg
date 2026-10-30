@@ -1,5 +1,11 @@
 # 부여전기 (扶餘傳記)
 
+> **지금은 고도(Godot 4.3) 엔진 버전이 본체예요** — `godot/` 폴더. `web/` 은 예전 웹 버전(맵 만들기·바닥 굽기 도구로 계속 사용).
+>
+> - 맵이나 데이터를 바꾸면: `node tools/export_data.js` → `python3 tools/bake_ground.py` (바닥 이미지 다시 굽기)
+> - main 에 올리면 GitHub Actions 가 고도로 APK 를 만들어 릴리스에 올림 (고정 디버그 서명이라 덮어 설치 가능)
+> - PC 확인: `godot --path godot` (방향키·스페이스), 자동 화면 찍기: `BUYEO_SHOT=폴더 godot --path godot`
+
 바람의나라 시스템 구조를 **고구려·부여 고대풍**으로 새로 만든 **혼자 하는 모바일 RPG**.
 이름·그림·맵은 모두 새로 만든 것 (원작 리소스 사용 안 함).
 
