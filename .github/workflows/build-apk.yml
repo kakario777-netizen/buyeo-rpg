@@ -52,7 +52,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          { tail -80 godot_build.log; echo '----'; cat $HOME/.config/godot/editor_settings-4.3.tres; ls $ANDROID_SDK_ROOT/build-tools; } > tail.txt 2>&1 || true
+          { grep -v '^\s*$' godot_build.log | grep -v 'at: ' | tail -25; echo '----'; grep -i android $HOME/.config/godot/editor_settings-4.3.tres; } > tail.txt 2>&1 || true
           gh release create "fail-${{ github.run_number }}" --prerelease --title "빌드 실패 기록 ${{ github.run_number }}" --notes-file tail.txt || true
       - name: 릴리스로 올리기 (폰에서 바로 받기)
         env:
