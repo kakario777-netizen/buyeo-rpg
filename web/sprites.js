@@ -11,40 +11,6 @@ function shade(hex, f) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, 
 
 const SPR = { tiles: {}, chars: {}, mons: {}, obj: {}, bld: {} };
 
-// ───────── 바닥 타일 ─────────
-function grassTile(seed) { return mk(T, T, g => { const r = rng(seed); R(g, 0, 0, T, T, '#5e9c3b'); speck(g, r, 22, ['#518a31', '#6cad47', '#4a8030']); for (let i = 0; i < 3; i++) { const x = 1 + Math.floor(r() * 13), y = 3 + Math.floor(r() * 11); P(g, x, y, '#7cbf52'); P(g, x + 1, y - 1, '#7cbf52'); P(g, x + 2, y, '#7cbf52'); } }); }
-function buildTiles() {
-  const t = SPR.tiles;
-  t.grass = [grassTile(1), grassTile(2), grassTile(3), grassTile(4)];
-  t.flower = [0, 1, 2].map(i => mk(T, T, g => { g.drawImage(grassTile(10 + i), 0, 0); const r = rng(20 + i); const cs = ['#f25c5c', '#ffd34d', '#ffffff', '#e48af0']; for (let k = 0; k < 3; k++) { const x = 2 + Math.floor(r() * 11), y = 2 + Math.floor(r() * 11), c = cs[Math.floor(r() * 4)]; P(g, x, y - 1, c); P(g, x - 1, y, c); P(g, x + 1, y, c); P(g, x, y + 1, c); P(g, x, y, '#ffe9a0'); } }));
-  t.road = [0, 1, 2].map(i => mk(T, T, g => { const r = rng(30 + i); R(g, 0, 0, T, T, '#c9a46b'); speck(g, r, 26, ['#b48e57', '#d8b882', '#a8834f']); for (let k = 0; k < 2; k++) { const x = Math.floor(r() * 14), y = Math.floor(r() * 14); R(g, x, y, 2, 1, '#9b9488'); P(g, x, y + 1, '#7d776d'); } }));
-  t.water = [0, 1].map(f => mk(T, T, g => { R(g, 0, 0, T, T, '#2f6db0'); speck(g, rng(40), 10, ['#2a6199']); for (let k = 0; k < 4; k++) { const y = 2 + k * 4, x = (k * 5 + f * 3) % 12; R(g, x, y, 4, 1, '#5d9be0'); P(g, x + 4, y - 1, '#8dc0f0'); } }));
-  t.bridge = mk(T, T, g => { R(g, 0, 0, T, T, '#2f6db0'); for (let y = 0; y < T; y += 4) { R(g, 1, y, 14, 3, '#9a6b3a'); R(g, 1, y + 3, 14, 1, '#5e3d1d'); P(g, 3, y + 1, '#b9854e'); P(g, 11, y + 1, '#b9854e'); } R(g, 0, 0, 1, T, '#6b4523'); R(g, 15, 0, 1, T, '#6b4523'); });
-  t.wall = mk(T, T, g => { R(g, 0, 0, T, T, '#8c897f'); for (let y = 0; y < T; y += 4) { R(g, 0, y + 3, T, 1, '#64625b'); const o = (y / 4) % 2 ? 4 : 0; for (let x = o; x < T; x += 8) R(g, x, y, 1, 3, '#64625b'); R(g, 0, y, T, 1, '#a5a297'); } });
-  t.walltop = mk(T, T, g => { g.drawImage(t.wall, 0, 0); R(g, 0, 0, T, 3, '#5a4a3a'); R(g, 0, 3, T, 1, '#3a2e22'); for (let x = 0; x < T; x += 4) R(g, x, 0, 2, 1, '#7a6a52'); });
-  t.fence = mk(T, T, g => { g.drawImage(grassTile(5), 0, 0); R(g, 0, 6, T, 2, '#8a5a2e'); R(g, 0, 11, T, 2, '#8a5a2e'); R(g, 2, 3, 2, 12, '#6b4423'); R(g, 12, 3, 2, 12, '#6b4423'); P(g, 2, 3, '#a87444'); P(g, 12, 3, '#a87444'); });
-  t.rock = mk(T, T, g => { g.drawImage(grassTile(6), 0, 0); E(g, 8, 11, 6, 3, 'rgba(0,0,0,.25)'); E(g, 8, 9, 6, 5, '#8d8a83'); E(g, 7, 8, 4, 3, '#a7a49b'); P(g, 6, 7, '#c4c1b8'); R(g, 9, 11, 3, 1, '#6c6962'); });
-  t.dark = mk(T, T, g => { R(g, 0, 0, T, T, '#1a1410'); });
-  t.cave = mk(T, T, g => { g.drawImage(grassTile(7), 0, 0); E(g, 8, 10, 8, 8, '#5a554c'); E(g, 8, 11, 5, 6, '#100c09'); R(g, 3, 15, 10, 1, '#100c09'); });
-  t.floor = mk(T, T, g => { R(g, 0, 0, T, T, '#b88a52'); for (let y = 0; y < T; y += 4) R(g, 0, y + 3, T, 1, '#9a7040'); speck(g, rng(50), 8, ['#c89a62']); });
-}
-
-// ───────── 나무·물체 (세로로 긴 그림, 아래 기준) ─────────
-function buildObjects() {
-  const o = SPR.obj;
-  o.pine = mk(16, 30, g => { E(g, 8, 28, 6, 2, 'rgba(0,0,0,.28)'); R(g, 7, 22, 3, 7, '#6b4423'); P(g, 7, 23, '#8a5a2e');
-    const lay = [[2, 6, '#245a26'], [7, 7, '#2c6b2e'], [12, 8, '#337a33'], [17, 9, '#3b8a38']];
-    lay.forEach(([y, w, c], i) => { for (let k = 0; k < 6; k++) R(g, 8 - Math.round(w * k / 6), y + k, Math.round(w * k / 6) * 2 + 1, 1, c); R(g, 8 - w, y + 6, w * 2 + 1, 1, shade(c, -.35)); P(g, 7, y + 2, shade(c, .3)); P(g, 6, y + 4, shade(c, .3)); });
-    R(g, 8, 0, 1, 3, '#245a26'); });
-  o.oak = mk(16, 28, g => { E(g, 8, 26, 7, 2, 'rgba(0,0,0,.28)'); R(g, 7, 17, 3, 9, '#6b4423'); P(g, 9, 19, '#4a2e17'); E(g, 8, 10, 8, 8, '#2f7030'); E(g, 6, 8, 5, 5, '#3f8a3a'); E(g, 10, 12, 4, 4, '#2a6229'); P(g, 5, 6, '#5aa84a'); P(g, 7, 5, '#5aa84a'); P(g, 4, 9, '#5aa84a'); });
-  o.well = mk(16, 22, g => { E(g, 8, 20, 7, 2, 'rgba(0,0,0,.25)'); R(g, 2, 2, 2, 16, '#6b4423'); R(g, 12, 2, 2, 16, '#6b4423'); R(g, 1, 1, 14, 2, '#8a5a2e'); R(g, 7, 3, 1, 6, '#ccc'); R(g, 6, 9, 3, 3, '#7a5030'); E(g, 8, 16, 7, 4, '#8d8a83'); E(g, 8, 15, 5, 2, '#1d3a5e'); R(g, 1, 16, 14, 3, '#77746c'); for (let x = 2; x < 15; x += 3) R(g, x, 17, 1, 2, '#5a5850'); });
-  o.totem = mk(12, 30, g => { // 장승 비슷한 솟대 기둥
-    E(g, 6, 28, 5, 2, 'rgba(0,0,0,.25)'); R(g, 5, 4, 3, 25, '#7a5030'); R(g, 3, 2, 7, 2, '#5a3a1e'); E(g, 6, 2, 3, 1.5, '#4a2e17'); P(g, 9, 1, '#ccc'); R(g, 4, 10, 5, 4, '#c0392b'); });
-  o.sign = mk(16, 20, g => { R(g, 7, 9, 2, 10, '#6b4423'); R(g, 1, 3, 14, 7, '#a87444'); R(g, 1, 9, 14, 1, '#6b4423'); R(g, 3, 5, 10, 1, '#4a2e17'); R(g, 3, 7, 7, 1, '#4a2e17'); });
-  o.torch = mk(8, 22, g => { R(g, 3, 6, 2, 15, '#4a2e17'); E(g, 4, 4, 3, 4, '#ffb03a'); E(g, 4, 5, 1.5, 2, '#fff2a0'); });
-  o.portal = [0, 1, 2, 3].map(f => mk(16, 16, g => { const a = f * Math.PI / 2; for (let i = 0; i < 8; i++) { const r2 = 5 + Math.sin(a + i) * 1.2, an = a / 2 + i * Math.PI / 4; P(g, Math.round(8 + Math.cos(an) * r2), Math.round(9 + Math.sin(an) * r2 * .6), i % 2 ? '#fff6b0' : '#ffd34d'); } E(g, 8, 9, 3, 1.5, 'rgba(255,230,120,.5)'); }));
-}
-
 // ───────── 건물 (초가집 / 기와집) ─────────
 function chogaHouse(tw, th, opt = {}) {
   const W = tw * T, H = th * T + 8;
@@ -167,4 +133,4 @@ function buildMonsters() {
 }
 
 // ───────── 아이콘용 작은 화면 ─────────
-function buildAll() { buildTiles(); buildObjects(); buildBuildings(); buildMonsters(); }
+function buildAll() { buildTiles(); buildObjects(); buildBuildings(); buildMonsters(); }  // 바닥·물체는 tiles.js

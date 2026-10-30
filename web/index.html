@@ -24,7 +24,7 @@
   .bar b { position:relative; display:block; font-size:10.5px; line-height:13px; padding-left:5px; text-shadow:1px 1px 0 #000; font-weight:600; }
   #hpI { background:linear-gradient(#e85a4a,#9a1f1a); } #mpI { background:linear-gradient(#5a8af0,#1a3aa0); }
   #money { font-size:11px; margin-top:4px; color:var(--gold); text-shadow:1px 1px 0 #000; }
-  #zone { position:fixed; top:calc(10px + env(safe-area-inset-top)); right:10px; font-size:12px; font-weight:700; background:rgba(0,0,0,.5); border:1px solid var(--line); padding:4px 10px; border-radius:12px; }
+  #zone { position:fixed; z-index:1; top:calc(10px + env(safe-area-inset-top)); right:10px; font-size:12px; font-weight:700; background:rgba(0,0,0,.5); border:1px solid var(--line); padding:4px 10px; border-radius:12px; }
   #expwrap { position:fixed; left:0; right:0; bottom:0; height:5px; background:#111; }
   #expbar { height:100%; background:linear-gradient(90deg,#c9a227,#ffe08a); width:0; }
 
@@ -100,18 +100,65 @@
   .seg { display:flex; gap:6px; width:100%; } .seg button { flex:1; padding:8px; border-radius:6px; border:1px solid var(--line); background:#2a2014; color:var(--ink); } .seg button.on { background:#7a5a2a; }
   #colors { display:flex; gap:10px; } #colors button { width:32px; height:32px; border-radius:50%; border:2px solid #000; } #colors button.on { border-color:#ffd166; box-shadow:0 0 0 2px #000; }
   #tver { position:fixed; bottom:calc(10px + env(safe-area-inset-bottom)); font-size:11px; color:#988; }
+
+  /* ───── 단청 디자인 ───── */
+  :root { --lac:#1d1510; --lac2:#2c2016; --gold:#e8c46a; --gold2:#9a7a3a; --red:#a3352a; --jade:#2f7a5e; --blue:#2a5a9a;
+    --band: repeating-linear-gradient(90deg, #2f7a5e 0 10px, #e8c46a 10px 12px, #a3352a 12px 22px, #f2e8d2 22px 24px, #2a5a9a 24px 34px, #e8c46a 34px 36px); }
+  #vig { position:fixed; inset:0; pointer-events:none; background:radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(20,10,0,.38) 100%); }
+  .frame { background:linear-gradient(var(--lac2), var(--lac)); border:2px solid var(--gold2); box-shadow:0 0 0 1px #000, inset 0 0 0 1px rgba(232,196,106,.25), 0 6px 18px rgba(0,0,0,.55); position:relative; }
+  .frame::before { content:''; position:absolute; left:0; right:0; top:0; height:5px; background:var(--band); border-bottom:1px solid #000; }
+  #hud { background:none; border:0; padding:0; width:min(232px,58vw); }
+  #hudIn { padding:10px 9px 7px; border-radius:6px; }
+  #hName { font-family:"Nanum Myeongjo",serif; font-size:15px; color:#f8ecd0; }
+  #hJob { background:var(--red); color:#fff; padding:0 5px; border-radius:3px; font-size:10.5px; line-height:15px; }
+  #hLv { font-family:"Nanum Myeongjo",serif; }
+  .bar { height:14px; border-color:#000; background:#120c08; box-shadow:inset 0 1px 2px rgba(0,0,0,.8); }
+  #hpI { background:linear-gradient(#ef6a52,#b0281e 60%,#8a1a14); } #mpI { background:linear-gradient(#6aa0f8,#2a56c0 60%,#1a3a8a); }
+  .bar b { font-size:10px; line-height:12px; }
+  #money::before { content:'⦿ '; color:var(--gold); }
+  #zone { background:linear-gradient(#3a2a1a,#20160e); border:1px solid var(--gold2); border-radius:3px; padding:5px 12px 5px 12px; font-family:"Nanum Myeongjo",serif; color:#f8ecd0; box-shadow:0 2px 8px rgba(0,0,0,.5); }
+  #zone::before, #zone::after { content:''; position:absolute; top:3px; bottom:3px; width:3px; background:var(--red); }
+  #zone::before { left:3px; } #zone::after { right:3px; }
+  #banner { font-size:30px; letter-spacing:4px; }
+  #banner::after { content:''; display:block; height:4px; margin:6px auto 0; width:70%; background:var(--band); opacity:.9; }
+  #panel { border-radius:6px; background:linear-gradient(var(--lac2), var(--lac)); border:2px solid var(--gold2); }
+  #panel::before { content:''; position:absolute; left:0; right:0; top:0; height:6px; background:var(--band); border-bottom:1px solid #000; border-radius:4px 4px 0 0; }
+  #panelHead { padding-top:14px; border-bottom:1px solid var(--gold2); color:var(--gold); }
+  #panelHead span::before { content:'❖ '; color:var(--red); }
+  #dlg { border-radius:6px; background:linear-gradient(var(--lac2), var(--lac)); border:2px solid var(--gold2); padding-top:14px; }
+  #dlg::before { content:''; position:absolute; left:0; right:0; top:0; height:5px; background:var(--band); border-radius:4px 4px 0 0; }
+  #dlgFace { border-color:var(--gold2); background:radial-gradient(#4a3a24,#1a1208); }
+  .tabs button, .setbtns button, #dlgBtns button { background:linear-gradient(#4a3420,#2a1c10); border-color:var(--gold2); color:#f8ecd0; }
+  .tabs button.on { background:linear-gradient(#b8452f,#7a2418); }
+  .slot { background:linear-gradient(#2e2216,#1a120a); border-color:#5a4426; box-shadow:inset 0 1px 0 rgba(255,220,150,.08); }
+  .rbtn { border:2px solid var(--gold2); background:radial-gradient(circle at 50% 35%, #b8452f, #6a1c12 70%, #3a0e08); box-shadow:0 0 0 2px #000, 0 4px 10px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,200,150,.3); }
+  #btnPot { background:radial-gradient(circle at 50% 35%, #3f8a5e, #1f4a32 70%, #0e2418); }
+  #menu button { background:linear-gradient(#3a2a1a,#1d140c); border-color:var(--gold2); box-shadow:0 0 0 1px #000, 0 3px 6px rgba(0,0,0,.5); border-radius:5px; }
+  #pad .k { background:linear-gradient(#4a3a28,#251a10); border-color:var(--gold2); border-radius:6px; box-shadow:0 0 0 1px #000, 0 3px 6px rgba(0,0,0,.5); color:var(--gold); }
+  #pad .c { background:radial-gradient(var(--red), #4a120c); border-radius:50%; }
+  #expwrap { height:6px; border-top:1px solid #000; } #expbar { background:linear-gradient(90deg,#9a7a3a,#f8e08a,#e8c46a); }
+  /* 타이틀 */
+  #title { background:linear-gradient(180deg, rgba(14,10,6,.55) 0%, rgba(14,10,6,.15) 35%, rgba(14,10,6,.25) 60%, rgba(14,10,6,.85) 100%); }
+  #logoWrap { position:relative; display:flex; align-items:center; gap:10px; }
+  #seal { width:44px; height:44px; background:#b0281e; color:#f8e8d0; font-family:"Nanum Myeongjo",serif; font-weight:800; font-size:15px; line-height:18px; display:flex; align-items:center; justify-content:center; text-align:center; border-radius:4px; transform:rotate(-6deg); box-shadow:0 2px 6px rgba(0,0,0,.6), inset 0 0 0 2px #f8e8d0, inset 0 0 0 3px #b0281e; }
+  #titleBand { width:min(320px,80vw); height:6px; background:var(--band); margin:10px 0 4px; box-shadow:0 0 0 1px #000; }
+  .tbtn { background:linear-gradient(#b8452f,#6a1c12); border-color:var(--gold); color:#fff6e0; letter-spacing:2px; box-shadow:0 0 0 2px #000, 0 4px 12px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,210,160,.35); }
+  #tCont { background:linear-gradient(#3f8a5e,#1f4a32); }
+  #create { border-radius:8px; background:linear-gradient(var(--lac2), var(--lac)); border-color:var(--gold2); position:relative; padding-top:18px; }
+  #create::before { content:''; position:absolute; left:0; right:0; top:0; height:6px; background:var(--band); border-radius:6px 6px 0 0; }
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
+<div id="vig"></div>
 
 <div id="ui" class="hide">
-  <div id="hud">
+  <div id="hud"><div id="hudIn" class="frame">
     <div id="hTop"><span id="hName"></span><span id="hJob"></span><span id="hLv"></span></div>
     <div class="bar"><i id="hpI"></i><b id="hpB"></b></div>
     <div class="bar"><i id="mpI"></i><b id="mpB"></b></div>
     <div id="money"></div>
-  </div>
+  </div></div>
   <div id="zone"></div>
   <div id="banner"></div>
   <div id="log"></div>
@@ -142,8 +189,9 @@
 </div>
 
 <div id="title">
-  <div id="logo">부여전기</div>
-  <div id="sub">扶 餘 傳 記 · 바람 따라 걷는 옛 나라</div>
+  <div id="logoWrap"><div id="logo">부여전기</div><div id="seal">扶餘<br>傳記</div></div>
+  <div id="titleBand"></div>
+  <div id="sub">바람 따라 걷는 옛 나라</div>
   <div id="titleMenu">
     <button class="tbtn" id="tCont">이어하기</button>
     <button class="tbtn" id="tNew">새로 시작</button>
@@ -162,6 +210,7 @@
 
 <script src="data.js"></script>
 <script src="sprites.js"></script>
+<script src="tiles.js"></script>
 <script src="maps.js"></script>
 <script src="game.js"></script>
 </body>

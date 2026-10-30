@@ -81,6 +81,19 @@ const NPCS = {
     lines: ['살리는 술법을 배우려는가. 5레벨에 다시 보세.'], job: 'priest' },
   g_jumo:    { name: '국내 주막 주인', look: { cloth: '#9a6a2a', cloth2: '#f2d39b', pants: '#5a3a2a', hair: '#2a1c14', hat: 'topknot' },
     lines: ['국내 성읍에 잘 왔소. 먼 길 오느라 고생했구려.'], shop: 'tavern' },
+  // 마을 사람 (돌아다님)
+  v_child:   { name: '아이', wander: 3, look: { cloth: '#e8a040', cloth2: '#c0392b', pants: '#e8e0d0', hair: '#2a1c14', hat: 'topknot' },
+    lines: ['북문 밖 토끼는 겁이 많아서 먼저 안 덤벼요!', '여우는 조심해요. 먼저 달려들어요.'] },
+  v_farmer:  { name: '농부', wander: 2, look: { cloth: '#9a8a6a', cloth2: '#6a5a3a', pants: '#c8c0a8', skin: '#d8a070', hair: '#2a1c14', hat: 'band' },
+    lines: ['올해 밭은 잘 될 것 같구먼.', '허수아비가 있어도 다람쥐 녀석들이 도토리를 다 물어 가.'] },
+  v_woman:   { name: '빨래하는 아낙', wander: 2, look: { cloth: '#e8e0d0', cloth2: '#3f7f9e', pants: '#d0c8b8', hair: '#1a1410', hat: 'bun' },
+    lines: ['오늘은 볕이 좋아 빨래가 잘 마르겠네.'] },
+  v_elder:   { name: '노인', wander: 2, look: { cloth: '#d8d0c0', cloth2: '#8a7a5a', pants: '#c8c0b0', hair: '#ddd', beard: true, hat: 'topknot' },
+    lines: ['정자에 앉아 연못 보는 게 낙이지.', '옛 무덤 동굴엔 젊은이들도 함부로 들어가지 않는다네.'] },
+  v_merchant:{ name: '장꾼', wander: 3, look: { cloth: '#6a8a4a', cloth2: '#e8d8a0', pants: '#8a7a5a', hair: '#2a1c14', hat: 'band' },
+    lines: ['장터 구경하고 가시오! 좌판마다 물건이 다르다오.'] },
+  v_guard:   { name: '순라군', wander: 3, look: { cloth: '#2a4a7a', cloth2: '#c9a44a', pants: '#2a2a3a', hair: '#1a1a1a', hat: 'helmet', spear: true },
+    lines: ['왕궁 문은 함부로 열리지 않소.'] },
 };
 
 const SHOPS = {

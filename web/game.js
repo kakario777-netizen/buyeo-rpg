@@ -41,7 +41,8 @@ addEventListener('resize', resize);
 function enterMap(id, x, y, dir) {
   map = MAPS[id]; pl.map = id; pl.x = x; pl.y = y; if (dir != null) pl.dir = dir;
   pe.x = pe.fx = x; pe.y = pe.fy = y; pe.t = 1; pe.dir = pl.dir;
-  npcEnts = map.npcs.map(n => ({ ...n, def: NPCS[n.id], spr: SPR.chars['npc_' + n.id] }));
+  npcEnts = map.npcs.map(n => ({ ...n, def: NPCS[n.id], spr: SPR.chars['npc_' + n.id], fx: n.x, fy: n.y, t: 1, home: { x: n.x, y: n.y }, next: now + Math.random() * 3000, fr: 0 }));
+  initAtmos();
   mons = [];
   map.spawns.forEach(sp => { for (let i = 0; i < sp.n; i++) spawnMon(sp); });
   if (!pl.visited.includes(id)) pl.visited.push(id);
@@ -109,37 +110,69 @@ function updateMons(dt) {
   });
 }
 
+// ───────── 마을 사람 돌아다니기 ─────────
+function updateNpcs(dt) {
+  npcEnts.forEach(n => {
+    if (n.t < 1) { n.t = Math.min(1, n.t + dt / 420); return; }
+    if (!n.def.wander || now < n.next || n.talking > now) return;
+    n.next = now + 1500 + Math.random() * 3500; if (Math.random() < .3) return;
+    const d = Math.floor(Math.random() * 4), nx = n.x + DIRS[d][0], ny = n.y + DIRS[d][1]; n.dir = d;
+    if (Math.abs(nx - n.home.x) > n.def.wander || Math.abs(ny - n.home.y) > n.def.wander) return;
+    if (map.exits.some(e => e.x === nx && e.y === ny) || map.solid(nx, ny) || (pl.x === nx && pl.y === ny) || npcEnts.some(o => o !== n && o.x === nx && o.y === ny) || mons.some(m => m.x === nx && m.y === ny)) return;
+    n.fx = n.x; n.fy = n.y; n.x = nx; n.y = ny; n.t = 0;
+  });
+}
+
+// ───────── 분위기 (구름 그림자·낙엽·꽃잎) ─────────
+let clouds = [], parts = [];
+function initAtmos() {
+  const r = Math.random; clouds = []; for (let i = 0; i < 4; i++) clouds.push({ x: r() * map.w * T, y: r() * map.h * T, rx: 50 + r() * 50, ry: 26 + r() * 20, v: 4 + r() * 4 });
+  parts = [];
+}
+function updateAtmos(dt) {
+  clouds.forEach(c => { c.x += c.v * dt / 1000; c.y += c.v * .3 * dt / 1000; if (c.x - c.rx > map.w * T) { c.x = -c.rx; c.y = Math.random() * map.h * T; } });
+  if (map.fx !== 'none' && parts.length < 26 && Math.random() < dt / 160) {
+    const leaf = map.fx === 'leaves'; parts.push({ x: cam.x + Math.random() * VW, y: cam.y - 6, vy: 8 + Math.random() * 10, ph: Math.random() * 6, c: leaf ? ['#d98b2b', '#c0582a', '#8fbf4a', '#e0b040'][Math.floor(Math.random() * 4)] : ['#f8c8d8', '#ffffff', '#f4a0c0'][Math.floor(Math.random() * 3)], life: 0 });
+  }
+  for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.life += dt; p.y += p.vy * dt / 1000; p.x += Math.sin(now / 600 + p.ph) * .25; if (p.y > cam.y + VH + 10 || p.life > 14000) parts.splice(i, 1); }
+}
+
 // ───────── 그리기 ─────────
 function clampCam() { cam.x = Math.max(0, Math.min(map.w * T - VW, cam.x)); cam.y = Math.max(0, Math.min(map.h * T - VH, cam.y)); if (map.w * T < VW) cam.x = (map.w * T - VW) / 2; if (map.h * T < VH) cam.y = (map.h * T - VH) / 2; }
-function tileImg(c, x, y) {
-  const t = SPR.tiles, h = (x * 7 + y * 13) % 4;
-  switch (c) {
-    case '*': return t.flower[h % 3]; case ',': return t.road[h % 3]; case '~': return t.water[Math.floor(now / 600 + (x + y) % 2) % 2];
-    case '=': return t.bridge; case 'W': return map.get(x, y + 1) === 'W' || y === map.h - 1 ? t.wall : t.walltop; case 'F': return t.fence; case 'o': return t.rock;
-    case 'C': return t.cave; case 'f': return t.floor; default: return t.grass[h];
-  }
-}
 function lerp(a, b, t) { return a + (b - a) * t; }
+let tags = [];
 function render() {
   ctx.setTransform(S, 0, 0, S, 0, 0); ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = '#1b2a1b'; ctx.fillRect(0, 0, VW, VH);
-  const cx = Math.round(cam.x), cy = Math.round(cam.y);
+  const cx = Math.round(cam.x), cy = Math.round(cam.y), wf = Math.floor(now / 500) % 2;
   const x0 = Math.max(0, Math.floor(cx / T)), y0 = Math.max(0, Math.floor(cy / T)), x1 = Math.min(map.w - 1, Math.ceil((cx + VW) / T)), y1 = Math.min(map.h - 1, Math.ceil((cy + VH) / T) + 1);
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) ctx.drawImage(tileImg(map.g[y][x], x, y), x * T - cx, y * T - cy);
-  // 출구 표시
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    ctx.drawImage(groundTile(map, x, y, wf), x * T - cx, y * T - cy);
+    if (y > 0 && map.shade[y - 1][x] && !map.shade[y][x]) ctx.drawImage(SPR.tiles.shadowTop, x * T - cx, y * T - cy);
+  }
   map.exits.forEach(e => { if (e.x >= x0 - 1 && e.x <= x1 + 1 && e.y >= y0 - 1 && e.y <= y1 + 1) ctx.drawImage(SPR.obj.portal[Math.floor(now / 150) % 4], e.x * T - cx, e.y * T - cy); });
-  // 세로 정렬해서 그릴 것들
-  const list = [];
-  map.objs.forEach(o => { if (o.x >= x0 - 2 && o.x <= x1 + 2 && o.y >= y0 - 1 && o.y <= y1 + 3) list.push({ y: o.y * T + 15, draw: () => { const im = SPR.obj[o.kind]; ctx.drawImage(im, o.x * T + 8 - im.width / 2 - cx, o.y * T + 16 - im.height - cy); } }); });
-  map.blds.forEach(b => { const im = SPR.bld[b.key]; list.push({ y: (b.y + b.h) * T - 1, draw: () => ctx.drawImage(im, b.x * T - cx, (b.y + b.h) * T - im.height - cy) }); });
-  npcEnts.forEach(n => list.push({ y: n.y * T + 15, draw: () => drawPerson(n.spr, n.dir, 0, n.x * T - cx, n.y * T - cy, n.def.name, '#9fe0ff') }));
-  mons.forEach(m => { const px = lerp(m.fx, m.x, m.t) * T, py = lerp(m.fy, m.y, m.t) * T; if (px < cx - 32 || px > cx + VW + 32 || py < cy - 32 || py > cy + VH + 32) return; list.push({ y: py + 15, draw: () => { const fr = SPR.mons[m.def.sprite][(m.t < 1 || Math.floor(now / 400 + m.home.x) % 3 === 0) ? 1 : 0][m.face]; ctx.drawImage(fr, Math.round(px + 8 - fr.width / 2 - cx), Math.round(py + 16 - fr.height - cy)); if (m.def.boss) nameTag(m.def.name, px + 8 - cx, py + 16 - fr.height - cy - 2, '#ff8a6a'); } }); });
+  // 바닥에 붙는 물체 먼저
+  const list = []; tags = [];
+  map.objs.forEach(o => {
+    if (o.x + o.w < x0 - 3 || o.x > x1 + 3 || o.y < y0 - 1 || o.y > y1 + 5) return; const d = OBJ_DEF[o.kind] || {}, im = SPR.obj[o.kind];
+    const dx = (o.x + o.w / 2) * T - im.width / 2 - cx, dy = (o.y + 1) * T - im.height - cy;
+    if (d.flat) ctx.drawImage(im, dx, dy); else list.push({ y: o.y * T + 15 + (d.dy || 0), draw: () => ctx.drawImage(im, dx, dy) });
+  });
+  map.blds.forEach(b => { const im = SPR.bld[b.key]; list.push({ y: (b.y + b.h) * T - 1, draw: () => { ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(b.x * T - cx + 6, (b.y + b.h) * T - cy - 4, b.w * T - 2, 6); ctx.drawImage(im, b.x * T - cx, (b.y + b.h) * T - im.height - cy); } }); });
+  npcEnts.forEach(n => { const px = lerp(n.fx, n.x, n.t) * T, py = lerp(n.fy, n.y, n.t) * T; list.push({ y: py + 15, draw: () => drawPerson(n.spr, n.dir, n.t < 1 ? [1, 0, 2, 0][Math.floor(now / 140) % 4] : 0, px - cx, py - cy, n.def.name, n.def.wander ? '#e8e0c8' : '#9fe0ff') }); });
+  mons.forEach(m => { const px = lerp(m.fx, m.x, m.t) * T, py = lerp(m.fy, m.y, m.t) * T; if (px < cx - 32 || px > cx + VW + 32 || py < cy - 32 || py > cy + VH + 32) return; list.push({ y: py + 15, draw: () => { const fr = SPR.mons[m.def.sprite][(m.t < 1 || Math.floor(now / 400 + m.home.x) % 3 === 0) ? 1 : 0][m.face]; ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(px + 8 - cx, py + 15 - cy, fr.width / 2.6, 2, 0, 0, 7); ctx.fill(); ctx.drawImage(fr, Math.round(px + 8 - fr.width / 2 - cx), Math.round(py + 16 - fr.height - cy)); if (m.def.boss) tags.push([m.def.name, px + 8 - cx, py + 16 - fr.height - cy - 2, '#ff8a6a']); } }); });
   if (state === 'play') { const px = lerp(pe.fx, pl.x, pe.t) * T, py = lerp(pe.fy, pl.y, pe.t) * T; list.push({ y: py + 15.5, draw: () => drawPlayer(px - cx, py - cy) }); }
   list.sort((a, b) => a.y - b.y).forEach(o => o.draw());
-  // 떠다니는 글자
+  // 횃불 빛
+  map.objs.forEach(o => { if (o.kind !== 'torch' || o.x < x0 - 2 || o.x > x1 + 2 || o.y < y0 - 2 || o.y > y1 + 2) return; const gx = o.x * T + 8 - cx, gy = o.y * T - 4 - cy, rr = 16 + Math.sin(now / 90 + o.x) * 1.5; const gr = ctx.createRadialGradient(gx, gy, 1, gx, gy, rr); gr.addColorStop(0, 'rgba(255,190,90,.35)'); gr.addColorStop(1, 'rgba(255,190,90,0)'); ctx.fillStyle = gr; ctx.fillRect(gx - rr, gy - rr, rr * 2, rr * 2); });
+  // 구름 그림자
+  ctx.fillStyle = 'rgba(10,20,30,.10)'; clouds.forEach(c => { ctx.beginPath(); ctx.ellipse(c.x - cx, c.y - cy, c.rx, c.ry, 0, 0, 7); ctx.ellipse(c.x - cx + c.rx * .55, c.y - cy - c.ry * .3, c.rx * .6, c.ry * .7, 0, 0, 7); ctx.fill(); });
+  // 낙엽·꽃잎
+  parts.forEach(p => { ctx.fillStyle = p.c; const w = Math.sin(now / 200 + p.ph) > 0 ? 2 : 1; ctx.fillRect(Math.round(p.x - cx), Math.round(p.y - cy), w, 1); });
+  tags.forEach(t => nameTag(...t));
   for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i], a = (now - f.t) / 1200; if (a >= 1) { floats.splice(i, 1); continue; } nameTag(f.s, f.x * T + 8 - cx, f.y * T - 8 - a * 10 - cy, f.c, 1 - a); }
 }
-function drawPerson(spr, dir, fr, x, y, name, nc) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x + 8, y + 15, 5, 2, 0, 0, 7); ctx.fill(); ctx.drawImage(spr[dir][fr], Math.round(x), Math.round(y - 8)); if (name) nameTag(name, x + 8, y - 10, nc); }
+function drawPerson(spr, dir, fr, x, y, name, nc) { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x + 8, y + 15, 5, 2, 0, 0, 7); ctx.fill(); ctx.drawImage(spr[dir][fr], Math.round(x), Math.round(y - 8)); if (name) tags.push([name, x + 8, y - 10, nc]); }
 function drawPlayer(x, y) {
   const walking = pe.t < 1 || input.dir >= 0; const fr = walking ? [1, 0, 2, 0][Math.floor(now / 110) % 4] : 0;
   drawPerson(SPR.chars.player, pl.dir, fr, x, y, pl.name, '#fff');
@@ -160,12 +193,12 @@ function loop(t) {
     if (pe.t < 1) { pe.t = Math.min(1, pe.t + dt / STEP_MS); if (pe.t >= 1) arrive(); }
     if (pe.t >= 1 && input.dir >= 0 && !fading && panelOpen() === false) tryStep(input.dir);
     if (input.act && !panelOpen()) doAction();
-    updateMons(dt);
+    updateMons(dt); updateNpcs(dt); updateAtmos(dt);
     const tx = lerp(pe.fx, pl.x, pe.t) * T + 8 - VW / 2, ty = lerp(pe.fy, pl.y, pe.t) * T + 8 - VH / 2 + VH * .08;
     cam.x += (tx - cam.x) * Math.min(1, dt / 90); cam.y += (ty - cam.y) * Math.min(1, dt / 90); clampCam();
     render(); hud();
   } else if (state === 'title' && map) {
-    titlePan += dt * .012; updateMons(dt);
+    titlePan += dt * .012; updateMons(dt); updateNpcs(dt); updateAtmos(dt);
     cam.x = (map.w * T - VW) / 2 + Math.sin(titlePan / 40) * 60; cam.y = (map.h * T - VH) / 2 + Math.cos(titlePan / 55) * 80; clampCam(); render();
   }
   requestAnimationFrame(loop);
@@ -197,7 +230,7 @@ window.closePanel = closePanel;
 
 // 대화
 function talk(n) {
-  n.dir = [3, 2, 1, 0][pl.dir]; // 플레이어 쪽 보기
+  n.dir = [3, 2, 1, 0][pl.dir]; n.talking = now + 8000; // 플레이어 쪽 보기
   const d = n.def; let i = 0;
   const show = () => {
     $('dlgName').textContent = d.name; $('dlgText').textContent = d.lines[i];
@@ -267,8 +300,8 @@ function openWorld() {
 window.worldTip = k => { const w = WORLD[k]; $('wtip').innerHTML = `<b>${w.name}</b>${w.lv ? ` · 권장 Lv ${w.lv}` : ''}<br>${w.desc}`; };
 function drawMini() {
   const c = $('mini'); c.width = map.w; c.height = map.h; const g = c.getContext('2d');
-  const col = { '.': '#4f8a30', '*': '#5f9a40', ',': '#c9a46b', '~': '#2f6db0', '=': '#9a6b3a', 'W': '#777', 'F': '#8a5a2e', 'o': '#888', 'C': '#111', 'f': '#b88a52' };
-  for (let y = 0; y < map.h; y++) for (let x = 0; x < map.w; x++) { g.fillStyle = map.objSolid[y][x] ? '#24532a' : col[map.g[y][x]] || '#000'; g.fillRect(x, y, 1, 1); }
+  const col = { '.': '#4f8a30', '*': '#5f9a40', 'g': '#467d2a', ',': '#c9a46b', 'p': '#aaa497', 'h': '#7a5636', 'r': '#6f8f78', 's': '#dfc994', '~': '#2f6db0', '=': '#9a6b3a', 'W': '#777', 'K': '#6e604c', 'F': '#8a5a2e', 'o': '#888', 'C': '#111', 'f': '#b88a52' };
+  for (let y = 0; y < map.h; y++) for (let x = 0; x < map.w; x++) { g.fillStyle = map.objSolid[y][x] && !'Wr'.includes(map.g[y][x]) ? '#24532a' : col[map.g[y][x]] || '#000'; g.fillRect(x, y, 1, 1); }
   map.blds.forEach(b => { g.fillStyle = '#c96'; g.fillRect(b.x, b.y, b.w, b.h); });
   map.exits.forEach(e => { g.fillStyle = '#ffd34d'; g.fillRect(e.x, e.y, 1, 1); });
   g.fillStyle = '#ff3b3b'; g.fillRect(pl.x - 1, pl.y - 1, 3, 3);
@@ -334,6 +367,10 @@ function startGame(isNew) {
   else { enterMap(m, pl.x, pl.y, pl.dir); }
   hud.k = ''; save();
 }
+
+// 맵 전체 그림 (확인용)
+window.dumpMap = (id, s2 = 2) => { const keep = [S, VW, VH, cam.x, cam.y, map]; const m = MAPS[id]; enterMapQuiet(id); cv.width = m.w * T * s2; cv.height = m.h * T * s2; S = s2; VW = m.w * T; VH = m.h * T; cam.x = 0; cam.y = 0; render(); const url = cv.toDataURL(); return url; };
+function enterMapQuiet(id) { const st = state; state = 'dump'; map = MAPS[id]; npcEnts = map.npcs.map(n => ({ ...n, def: NPCS[n.id], spr: SPR.chars['npc_' + n.id], fx: n.x, fy: n.y, t: 1, home: { x: n.x, y: n.y }, next: 1e12 })); mons = []; map.spawns.forEach(sp => { for (let i = 0; i < sp.n; i++) spawnMon(sp); }); initAtmos(); clouds = []; state = st; }
 
 // ───────── 시작 ─────────
 function boot() {
