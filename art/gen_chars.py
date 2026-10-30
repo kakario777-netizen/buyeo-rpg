@@ -186,12 +186,83 @@ def hair_paint(c, m, cx, cy, r0, r1, n=16, ys=None, sc=None):
             i = cols.index(cc)
             if 1 <= i <= 4: f.a[y, x] = hr[min(5, i + (2 if x < cx - 3 else 1))]
 
-def eye_front(c, x0, y0):
-    f = c.f
-    f.fill(f.R(x0, y0, x0 + 2, y0 + 3), EYE)
-    f.fill(f.R(x0, y0, x0 + 2, y0), EYE_D)            # 윗눈꺼풀
-    f.dot(x0 + 1, y0 + 3, EYE_L)                       # 아래 반사
-    f.dot(x0, y0 + 1, WHITE)                           # 하이라이트(왼쪽 위)
+def face_kind(c):
+    if c.kid: return 'kid'
+    if c.beard or c.hair.lower() in ('#ddd', '#eee', '#888', '#555'): return 'elder'
+    return 'f' if c.fem else 'm'
+
+LASH = '#1c1012'
+def iris_ramp(c):
+    base = c.L.get('eye', '#8c4a20')
+    return [hexc('#1e0e0a'), tone(base, -.45), hexc(base), tone(base, .28), tone(base, .55)]
+
+def eye_big(c, x0, y0, outer, w=5):
+    """큰 애니 눈. x0=왼쪽 열, outer=-1(바깥이 왼쪽) / +1(바깥이 오른쪽)"""
+    f = c.f; k = face_kind(c); ir = iris_ramp(c)
+    xs = list(range(x0, x0 + w))
+    ox = x0 if outer < 0 else x0 + w - 1           # 바깥쪽 열
+    ix = x0 + w - 1 if outer < 0 else x0            # 안쪽 열
+    def D(x, y, col): f.dot(x, y, col)
+    if k == 'elder':   # 가늘고 둥글게 휜 순한 눈
+        for x in xs[1:-1]: D(x, y0 + 2, LASH)
+        D(xs[0], y0 + 3, LASH); D(xs[-1], y0 + 3, LASH); D(ox + outer, y0 + 4, LASH)
+        for x in xs[1:-1]: D(x, y0 + 3, ir[1]); D(x, y0 + 4, ir[2])
+        D(xs[1], y0 + 3, WHITE)
+        return
+    if k == 'kid':
+        lash = [0]; top = 1; h = 7
+    elif k == 'f':
+        lash = [0]; top = 1; h = 7
+    else:
+        lash = [0, 1]; top = 2; h = 7
+    for r in lash:
+        for x in xs: D(x, y0 + r, LASH)
+    if k == 'f':       # 바깥 속눈썹: 위로 휙
+        D(ox + outer, y0, LASH); D(ox + outer * 2, y0 - 1, LASH); D(ox + outer, y0 + 1, LASH)
+        D(ox, y0 + 1, LASH)
+    elif k == 'm':     # 남자: 곧고 살짝 아래로 날카롭게
+        D(ox + outer, y0 + 1, LASH); D(ox + outer, y0 + 2, LASH)
+    else:
+        D(ox + outer, y0, LASH)
+    rows = h - top
+    for r in range(rows):
+        y = y0 + top + r; t = r / max(1, rows - 1)
+        ci = 0 if t < .35 else 1 if t < .55 else 2 if t < .8 else 3
+        for x in xs:
+            if (k == 'f' and r == 0 and x == ox): continue
+            edge = x in (xs[0], xs[-1])
+            D(x, y, ir[max(0, ci - 1)] if edge and ci < 3 else ir[ci - 1] if edge else ir[ci])
+    yb = y0 + h - 1
+    D(xs[0], yb, c.skin); D(xs[-1], yb, c.skin)        # 둥근 아래
+    if k == 'kid':
+        D(xs[0], y0 + top, ir[1]); D(xs[-1], y0 + top, ir[1])
+        D(xs[1] + 1, yb - 1, ir[4])
+    D(xs[-1] if outer > 0 else xs[0], yb - 1, ir[3])
+    # 하이라이트: 왼쪽 위 2×2 + 오른쪽 아래 1px
+    for dx in (0, 1):
+        for dy in (0, 1): D(x0 + 1 + dx - (1 if w == 4 else 0), y0 + top + dy, WHITE)
+    D(x0 + w - 2, yb - 1, WHITE)
+    if k == 'f': D(ox, yb, tone(c.skin, -.45))          # 아랫속눈썹 한 점
+
+def brows(c, x0, outer, w=5):
+    f = c.f; Y = c.Y; k = face_kind(c); bc = brow_col(c)
+    xs = list(range(x0, x0 + w))
+    o = xs if outer < 0 else xs[::-1]                   # 바깥 → 안쪽 순
+    if k == 'm':   # 굵고 기울어진(안쪽이 낮음) 눈썹
+        for i, x in enumerate(o):
+            yy = Y(19) + (1 if i >= 2 else 0) + (1 if i >= 4 else 0)
+            f.dot(x, yy, bc); f.dot(x, yy + 1, bc)
+    elif k == 'elder':
+        for i, x in enumerate(o[:4]): f.dot(x, Y(21) + (1 if i == 0 else 0), '#d8d4cc')
+    else:          # 얇은 아치
+        for i, x in enumerate(o[:4]): f.dot(x, Y(20) + (1 if i == 0 else 0), bc)
+
+def edge_hair(c, edges, extra=None):
+    """x별 앞머리 아랫선(행, Y기준) 위쪽만 머리카락"""
+    f = c.f; m = np.zeros((72, 48), bool)
+    for x, r in edges.items():
+        m[:max(0, c.Y(r)), x] = True
+    return m
 
 def blush(c, x0, y):
     f = c.f
@@ -290,47 +361,53 @@ def arm_front(c, sw, right=False):
 # ── 머리 (정면/뒷면) ──
 def head_front(c, back=False):
     f = c.f; Y = c.Y; skin = c.skin; fem = c.fem; hat = c.hat
-    hs = f.E(11, Y(11), 36, Y(35))
-    vol = f.E(10, Y(9), 37, Y(33))
-    if not fem or back:
-        for m in (f.E(8, Y(21), 13, Y(28)), mirror(f.E(8, Y(21), 13, Y(28)))):
-            f.part(m, skin, line='all')
-            f.lines(m & f.R(9, Y(23), 10, Y(25)) | mirror(m) & f.R(37, Y(23), 38, Y(25)), tone(skin, -.2))
-    f.part(hs, skin, line='all')
+    # 얼굴형: 위는 둥글고 납작, 볼은 통통, 턱은 살짝 뾰족
+    hs = f.E(11, Y(11), 36, Y(31)) | f.P([(11, Y(21)), (36, Y(21)), (36, Y(28)), (33, Y(33)), (27, Y(36)), (23.5, Y(37)), (20, Y(36)), (14, Y(33)), (11, Y(28))])
+    vol = f.E(10, Y(9), 37, Y(32))
     if back:
-        hm = vol | hs
+        for m in (f.E(8, Y(23), 11, Y(28)), mirror(f.E(8, Y(23), 11, Y(28)))):
+            f.part(m, skin, line='all')
+    f.part(hs, skin, line='all')
+    hr = ramp6(c.hair)
+    if back:
+        hm = vol | (hs & ~f.R(0, Y(33), 47, 99))
+        for x0 in (13, 17, 21, 25, 29):   # 뒷머리 끝 뾰족
+            hm |= f.P([(x0, Y(31)), (x0 + 5, Y(31)), (x0 + 2.5, Y(35))]) & f.R(12, 0, 35, 99)
         if fem:
             hair_paint(c, hm, 23.5, Y(23), 11, 13, n=20, ys=Y(19), sc=(23.5, Y(30)))
         else:
             hair_paint(c, hm, 23.5, Y(23), 11, 13, n=20, ys=Y(19), sc=(23.5, Y(2) if not c.kid else Y(8)))
-        f.dots([(18, Y(34)), (21, Y(35)), (26, Y(35)), (29, Y(34))], ramp6(c.hair)[1])
     else:
-        # 얼굴: 큰 눈, 볼터치, 작은 입
-        sk = ramp6(skin)
-        for ex in (16, 29):
-            eye_front(c, ex, Y(23))
-        blush(c, 15, Y(28)); blush(c, 30, Y(28))
-        f.dot(23, Y(28), sk[2])                                   # 코
-        mc = mix(skin, '#a83838', .55)
-        f.dot(23, Y(31), mc); f.dot(24, Y(31), mc)
-        if fem: f.dot(23, Y(32), mix(skin, '#c85050', .3)); f.dot(24, Y(32), mix(skin, '#c85050', .3))
+        k = face_kind(c); sk = ramp6(skin)
+        ey = Y(23) if k != 'elder' else Y(22)
+        eye_big(c, 17, ey, -1); eye_big(c, 26, ey, 1)
+        if k in ('f', 'kid'):
+            blush(c, 15, Y(30)); blush(c, 30, Y(30))
+        f.dot(24, Y(31), sk[1])                                     # 코 그림자
+        mc = mix(skin, '#a83838', .6); ml = mix(skin, '#a83838', .3)
+        f.dot(22, Y(33), ml); f.dot(23, Y(34), mc); f.dot(24, Y(34), mc); f.dot(25, Y(33), ml)
+        if k == 'f': f.dot(23, Y(33), mix(skin, '#e06060', .25)); f.dot(24, Y(33), mix(skin, '#e06060', .25))
+        if fem:   # 가운데 가르마 + 뾰족 앞머리
+            E = {9: 31, 10: 33, 11: 33, 12: 32, 13: 30, 14: 25, 15: 21, 16: 20, 17: 19, 18: 19, 19: 19, 20: 20, 21: 22,
+                 22: 19, 23: 16, 24: 16, 25: 19, 26: 22, 27: 20, 28: 19, 29: 19, 30: 19, 31: 20, 32: 21, 33: 25,
+                 34: 30, 35: 32, 36: 33, 37: 33, 38: 31}
+        elif k == 'kid':  # 짧게 자른 앞머리
+            E = {9: 27, 10: 28, 11: 28, 12: 27, 13: 25, 14: 22, 15: 20, 16: 19, 17: 20, 18: 21, 19: 19, 20: 19,
+                 21: 20, 22: 21, 23: 19, 24: 19, 25: 20, 26: 21, 27: 19, 28: 19, 29: 21, 30: 20, 31: 19, 32: 20,
+                 33: 22, 34: 25, 35: 27, 36: 28, 37: 28, 38: 27}
+        else:     # 옆으로 넘긴 앞머리 (가르마 오른쪽)
+            E = {9: 30, 10: 32, 11: 32, 12: 31, 13: 28, 14: 23, 15: 20, 16: 19, 17: 18, 18: 19, 19: 20, 20: 21,
+                 21: 22, 22: 20, 23: 18, 24: 19, 25: 20, 26: 21, 27: 18, 28: 17, 29: 16, 30: 17, 31: 18, 32: 20,
+                 33: 24, 34: 29, 35: 32, 36: 32, 37: 31, 38: 29}
+        lk = f.P([(11, Y(17)), (15, Y(18)), (15, Y(26)), (13, Y(31)), (11, Y(34)), (9, Y(28)), (9, Y(21))])
+        lock = lk | mirror(lk)
+        hm = (vol | lock) & edge_hair(c, E)
+        hair_paint(c, hm, 23.5, Y(22), 11, 13, n=20, ys=Y(17), sc=(23.5, Y(4)) if not fem else (23.5, Y(2)))
         if fem:
-            face = f.E(14, Y(14), 33, Y(48))
-            hm = vol & ~face
-            side_ = f.E(9, Y(14), 15, Y(31))
-            hm |= side_ | mirror(side_)
-            hm &= ~f.R(0, Y(31), 47, 99)
-            hair_paint(c, hm, 23.5, Y(22), 11, 13, n=20, ys=Y(17), sc=(23.5, Y(4)))
-            f.lines(f.R(23, Y(9), 23, Y(14)) & hm, ramp6(c.hair)[0])           # 가르마
-            f.lines(f.R(24, Y(9), 24, Y(13)) & hm, ramp6(c.hair)[1])
+            f.lines(f.R(23, Y(9), 24, Y(15)) & hm & f.R(23, 0, 23, 99), hr[0])
         else:
-            face = f.E(13, Y(16), 34, Y(48)) if not c.kid else f.E(12, Y(18), 35, Y(48))
-            hm = vol & ~face & ~f.R(0, Y(26), 47, 99)
-            if c.kid:  # 짧은 앞머리: 이마에 삐침
-                hm |= f.P([(17, Y(16)), (20, Y(16)), (19, Y(20))]) | f.P([(24, Y(16)), (27, Y(16)), (25, Y(20))]) | f.P([(28, Y(17)), (31, Y(17)), (30, Y(20))])
-            hair_paint(c, hm, 23.5, Y(22), 11, 13, n=18, ys=Y(17), sc=(23.5, Y(5)))
-        bc = brow_col(c)
-        f.fill(f.R(16, Y(21), 18, Y(21)), bc); f.fill(f.R(29, Y(21), 31, Y(21)), bc)
+            f.lines(f.L([(29, Y(10)), (29, Y(15))]) & hm, hr[1])
+        brows(c, 17, -1); brows(c, 26, 1)
     head_acc_front(c, hs, vol, back)
 
 def topknot(c, x0, back=False):
@@ -396,10 +473,10 @@ def head_acc_front(c, hs, vol, back):
         f.part(pl, RED, line='all'); f.dots([(22, Y(1)), (21, Y(3)), (25, Y(2))], tone(RED, .3))
     if hat == 'mask':
         if not back:
-            mk_ = hs & f.R(0, Y(28), 47, Y(36))
+            mk_ = hs & f.R(0, Y(30), 47, Y(38))
             f.part(mk_, '#2c2a34', tex=.5, line='all')
-            f.lines(f.R(13, Y(28), 34, Y(28)) & mk_, '#4a4858')
-            f.dots([(20, Y(31)), (21, Y(32)), (27, Y(31)), (26, Y(32))], '#1c1a24')
+            f.lines(f.R(13, Y(30), 34, Y(30)) & mk_, '#4a4858')
+            f.dots([(20, Y(33)), (21, Y(34)), (27, Y(33)), (26, Y(34))], '#1c1a24')
         else:
             f.part(f.R(11, Y(27), 36, Y(29)) & (hs | vol), '#2c2a34', line='all')
             f.part(f.E(21, Y(26), 26, Y(31)), '#2c2a34', line='all')
@@ -407,11 +484,11 @@ def head_acc_front(c, hs, vol, back):
             f.part(f.P([(24, Y(30)), (26, Y(30)), (28, Y(37)), (25, Y(38))]), '#34323e', line='all')
     if c.beard and not back:
         bc = '#ecebe6'
-        bm = f.P([(16, Y(29)), (31, Y(29)), (30, Y(34)), (24, Y(43)), (17, Y(34))])
+        bm = f.P([(15, Y(31)), (32, Y(31)), (31, Y(35)), (24, Y(44)), (16, Y(35))])
         f.part(bm, bc, line='all')
-        f.lines(f.L([(20, Y(32)), (22, Y(39))]) | f.L([(27, Y(32)), (25, Y(39))]) | f.L([(24, Y(33)), (24, Y(41))]), tone(bc, -.2))
-        f.fill(f.R(22, Y(31), 25, Y(31)), tone(bc, -.4))
-        f.dots([(18, Y(30)), (29, Y(30))], tone(bc, .3))
+        f.lines(f.L([(20, Y(34)), (22, Y(40))]) | f.L([(27, Y(34)), (25, Y(40))]) | f.L([(24, Y(35)), (24, Y(42))]), tone(bc, -.2))
+        f.fill(f.R(22, Y(33), 25, Y(33)), tone(bc, -.4))
+        f.dots([(17, Y(32)), (30, Y(32))], tone(bc, .3))
 
 def spear(f, x, top, bot=68):
     pole = f.R(x, top + 9, x + 1, bot)
@@ -529,37 +606,42 @@ def side(c):
 
 def head_side(c):
     f = c.f; Y = c.Y; skin = c.skin; hat = c.hat; fem = c.fem
-    hs = f.E(12, Y(11), 37, Y(35))
-    vol = f.E(10, Y(9), 36, Y(33))
-    sk = ramp6(skin)
+    hs = f.E(12, Y(11), 37, Y(31)) | f.P([(13, Y(22)), (37, Y(22)), (37, Y(29)), (35, Y(33)), (31, Y(36)), (27, Y(37)), (22, Y(34)), (16, Y(30))])
+    vol = f.E(10, Y(9), 36, Y(32))
+    sk = ramp6(skin); k = face_kind(c)
     if hat == 'bun':
         bun = f.E(5, Y(23), 15, Y(33))
         hair_paint(c, bun, 10, Y(28), 3, 4.5, n=10)
     f.part(hs, skin, line='all')
-    f.part(f.R(37, Y(26), 38, Y(28)) & ~f.R(38, Y(28), 38, Y(28)), skin, line=None)   # 코
-    f.dot(38, Y(28), sk[1]); f.dot(37, Y(28), sk[2])
-    # 눈 (3×4) — 앞쪽이라 오른쪽 열은 살짝 좁게
-    x0, y0 = 30, Y(23)
-    f.fill(f.R(x0, y0, x0 + 2, y0 + 3), EYE); f.fill(f.R(x0, y0, x0 + 2, y0), EYE_D)
-    f.dot(x0 + 1, y0 + 3, EYE_L); f.dot(x0, y0 + 1, WHITE)
-    blush(c, 30, Y(28))
-    mc = mix(skin, '#a83838', .55)
-    f.dot(34, Y(31), mc); f.dot(35, Y(31), mc)
-    if fem: f.dot(34, Y(32), mix(skin, '#c85050', .3))
-    face = f.E(21, Y(16), 50, Y(48)) if not fem else f.E(23, Y(15), 50, Y(48))
-    if c.kid: face = f.E(20, Y(18), 50, Y(48))
-    hm = vol & ~face
-    if fem: hm |= f.E(19, Y(13), 26, Y(29)) & ~f.R(0, Y(29), 47, 99)
-    hm &= ~f.R(0, Y(32), 47, 99) & ~f.R(20, Y(27), 47, 99)
-    if not c.kid: hm |= f.P([(28, Y(14)), (34, Y(16)), (31, Y(18)), (29, Y(20))]) & vol   # 앞머리 한 가닥
-    if c.kid:
-        hm |= f.P([(26, Y(17)), (29, Y(17)), (28, Y(21))]) | f.P([(30, Y(17)), (34, Y(18)), (32, Y(21))])
+    f.part(f.R(37, Y(28), 38, Y(30)) & ~f.R(38, Y(30), 38, Y(30)), skin, line=None)   # 코끝
+    f.dot(38, Y(30), sk[1]); f.dot(37, Y(31), sk[2])
+    ey = Y(23) if k != 'elder' else Y(22)
+    eye_big(c, 30, ey, -1, w=4)
+    if k in ('f', 'kid'): blush(c, 29, Y(30))
+    mc = mix(skin, '#a83838', .6)
+    f.dot(34, Y(34), mc); f.dot(35, Y(33), mix(skin, '#a83838', .3))
+    # 머리: 뒤·위를 덮고, 이마엔 뾰족 앞머리, 귀 앞 옆머리
+    if fem:
+        E = {x: 33 for x in range(5, 26)}; E.update({26: 30, 27: 22, 28: 19, 29: 20, 30: 21, 31: 19, 32: 18, 33: 19, 34: 20, 35: 18, 36: 17, 37: 16})
+    elif k == 'kid':
+        E = {x: 33 for x in range(5, 24)}; E.update({24: 27, 25: 23, 26: 20, 27: 19, 28: 20, 29: 21, 30: 19, 31: 19, 32: 21, 33: 19, 34: 19, 35: 20, 36: 18, 37: 17})
+    else:
+        E = {x: 33 for x in range(5, 25)}; E.update({25: 31, 26: 25, 27: 21, 28: 19, 29: 19, 30: 20, 31: 21, 32: 19, 33: 18, 34: 19, 35: 20, 36: 18, 37: 16})
+    hm = (vol | f.R(14, Y(20), 26, Y(33))) & edge_hair(c, E) & ~f.R(0, Y(33), 13, 99)
     sc = (10, Y(28)) if hat == 'bun' else ((21, Y(4)) if not c.kid else (22, Y(8)))
     hair_paint(c, hm, 23, Y(23), 11, 13, n=16, ys=Y(18), sc=sc)
-    f.fill(f.R(30, Y(21), 32, Y(21)), brow_col(c))
-    if not fem:
-        ear = f.E(19, Y(22), 24, Y(28))
-        f.part(ear, skin, line='all'); f.dot(21, Y(24), sk[1]); f.dot(21, Y(25), sk[1])
+    if not fem:   # 귀: 머리 위에 살짝
+        ear = f.E(19, Y(25), 22, Y(30))
+        f.part(ear, skin, line='br', rim=False)
+        f.dot(20, Y(27), sk[1]); f.dot(20, Y(28), sk[2])
+    # 눈썹
+    bc = brow_col(c)
+    if k == 'm':
+        for i, x in enumerate((29, 30, 31, 32)): yy = Y(19) + (1 if i >= 2 else 0); f.dot(x, yy, bc); f.dot(x, yy + 1, bc)
+    elif k == 'elder':
+        for x in (30, 31, 32): f.dot(x, Y(21), '#d8d4cc')
+    else:
+        f.dot(29, Y(21), bc); f.dot(30, Y(20), bc); f.dot(31, Y(20), bc); f.dot(32, Y(20), bc)
     if hat in ('topknot', 'band', 'mask'):
         topknot(c, 17)
     if hat == 'bun':
@@ -576,7 +658,7 @@ def head_side(c):
         f.part(cap, '#b8903a', cyl=.6, tex=.6, line='all')
         f.part(f.R(14, Y(16), 35, Y(18)), '#8a6420', line='all')
         f.dots([(22, Y(7)), (21, Y(9)), (23, Y(5))], tone('#b8903a', .35))
-        f.lines(f.L([(30, Y(19)), (31, Y(31))]), '#6a4a1a')
+        f.lines(f.L([(26, Y(19)), (25, Y(33))]), '#6a4a1a')
     if hat == 'helmet':
         ng = f.P([(9, Y(16)), (20, Y(16)), (20, Y(24)), (18, Y(31)), (10, Y(32))])
         f.part(ng, tone(IRON, .05), line='all')
@@ -592,7 +674,7 @@ def head_side(c):
         pl = f.P([(22, Y(0)), (26, Y(1)), (25, Y(5)), (17, Y(6)), (15, Y(3))])
         f.part(pl, RED, line='all'); f.dots([(20, Y(2)), (18, Y(4))], tone(RED, .3))
     if hat == 'mask':
-        mk_ = (hs | f.R(37, Y(26), 38, Y(28))) & f.R(26, Y(28), 47, Y(36))
+        mk_ = (hs | f.R(37, Y(28), 38, Y(30))) & f.R(27, Y(30), 47, Y(38))
         f.part(mk_, '#2c2a34', tex=.5, line='all')
         f.part(f.R(11, Y(27), 26, Y(29)) & (vol | hs), '#2c2a34', line='all')
         f.part(f.E(9, Y(26), 13, Y(30)), '#2c2a34', line='all')
@@ -600,10 +682,10 @@ def head_side(c):
         f.part(f.P([(11, Y(29)), (13, Y(29)), (13, Y(35)), (11, Y(35))]), tone('#34323e', -.15), line='all')
     if c.beard:
         bc = '#ecebe6'
-        bm = f.P([(27, Y(29)), (37, Y(29)), (36, Y(34)), (31, Y(43)), (26, Y(35))])
+        bm = f.P([(28, Y(31)), (38, Y(31)), (37, Y(35)), (32, Y(44)), (27, Y(36))])
         f.part(bm, bc, line='all')
-        f.lines(f.L([(30, Y(32)), (31, Y(39))]) | f.L([(33, Y(32)), (32, Y(37))]), tone(bc, -.2))
-        f.dot(35, Y(31), tone(bc, -.4)); f.dot(34, Y(31), tone(bc, -.4))
+        f.lines(f.L([(31, Y(34)), (32, Y(40))]) | f.L([(34, Y(34)), (33, Y(38))]), tone(bc, -.2))
+        f.dot(35, Y(33), tone(bc, -.4)); f.dot(36, Y(33), tone(bc, -.4))
 
 # ───────────────────────── 몬스터 (오른쪽 보기, 2프레임) ─────────────────────────
 def fur(f, m, base, dens=.08, seed=0, dx=-1, dy=1, hi=True):
