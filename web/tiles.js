@@ -4,7 +4,7 @@
 //  s  모래      ~  물       =  나무다리   W  성벽      K  절벽          C  동굴입구
 //  o  바위      F  울타리   f  마루
 
-const SOLID_TILES = { '~': 1, 'W': 1, 'K': 1, 'C': 1, 'o': 1, 'F': 1, 'r': 1 };
+const SOLID_TILES = { '~': 1, 'W': 1, 'K': 1, 'C': 1, 'o': 1, 'F': 1, 'r': 1, 'D': 1 };
 
 // ───────── 풀 ─────────
 const GRASS = '#5e9c3b', GRASS_D = '#4d8531';
@@ -91,7 +91,7 @@ function groundTile(map, x, y, f) {
     case '=': return kindAt(map, x - 1, y) === 'water' || kindAt(map, x + 1, y) === 'water' ? t.bridgeV : t.bridgeH;
     case '*': return t.flower[v % 3]; case 'g': return t.tall[v % 2];
     case 'W': return wallTile(map, x, y); case 'K': return cliffTile(map, x, y); case 'C': return t.cave;
-    case 'o': return t.rock[v % 2]; case 'F': return t.fence; case 'f': return t.floor;
+    case 'o': return t.rock[v % 2]; case 'F': return t.fence; case 'f': return t.floor; case 'D': return stoneWallTile(map, x, y);
     default: return t.grass[v];
   }
 }
@@ -139,6 +139,23 @@ function cliffTile(map, x, y) {
   CLIFF_CACHE.set(key, c); return c;
 }
 
+// 돌담 (낮은 돌 울타리)
+const DWALL_CACHE = new Map();
+function stoneWallTile(map, x, y) {
+  const isD = (i, j) => map.in(x + i, y + j) && map.g[y + j][x + i] === 'D';
+  const n = isD(0, -1), s = isD(0, 1), w = isD(-1, 0), e = isD(1, 0), base = kindAt(map, x, y + 1) === 'pave' || kindAt(map, x, y - 1) === 'pave' ? 1 : 0;
+  const key = '' + +n + +s + +w + +e + base + ((x + y) % 3);
+  let c = DWALL_CACHE.get(key); if (c) return c;
+  c = mk(T, T, g => {
+    g.drawImage(SPR.tiles.grass[(x + y) % 4], 0, 0); const r = rng(x * 13 + y * 7);
+    const stones = (x0, y0, w0, h0) => { R(g, x0, y0, w0, h0, '#6e6a60'); for (let yy = y0; yy < y0 + h0; yy += 3) for (let xx = x0 + ((yy / 3) % 2) * 2; xx < x0 + w0; xx += 4) { const c2 = ['#a8a296', '#9a9488', '#b4ae a0'.replace(' ', ''), '#8e887c'][Math.floor(r() * 4)]; R(g, xx, yy, Math.min(3, x0 + w0 - xx), 2, c2); P(g, xx, yy, '#c4beb0'); } };
+    const hz = w || e || (!n && !s);
+    if (hz) { stones(w ? 0 : 3, 5, 16 - (w ? 0 : 3) - (e ? 0 : 3), 9); R(g, w ? 0 : 3, 4, 16 - (w ? 0 : 3) - (e ? 0 : 3), 2, '#5f7a3c'); R(g, w ? 0 : 3, 14, 16 - (w ? 0 : 3) - (e ? 0 : 3), 1, 'rgba(0,0,0,.35)'); }
+    if (n || s) { stones(4, n ? 0 : 5, 8, (s ? 16 : 14) - (n ? 0 : 5)); R(g, 4, n ? 0 : 4, 8, 1, '#5f7a3c'); if (!s) R(g, 4, 14, 8, 1, 'rgba(0,0,0,.35)'); }
+  });
+  DWALL_CACHE.set(key, c); return c;
+}
+
 function buildTiles() {
   const t = SPR.tiles;
   t.grass = [grassTile(1), grassTile(2), grassTile(3), grassTile(4)];
@@ -163,7 +180,7 @@ const OBJ_DEF = {
   pagoda: { solid: 1 }, jangseung: { solid: 1 }, sotdae: { solid: 1 }, banner_r: { solid: 1 }, banner_b: { solid: 1 },
   torch: { solid: 1 }, sign: { solid: 1 }, well: { solid: 1 }, totem: { solid: 1 }, scarecrow: { solid: 1 }, laundry: { w: 2, solid: 1 },
   gatetower: { w: 6, dy: 8 }, cornertower: { w: 2, dy: 8 }, pavilion: { w: 3, h: 2, solid: 1 }, boulder: { w: 2, solid: 1 },
-  palacegate: { w: 8, dy: 8 },
+  palacegate: { w: 8, dy: 8 }, gatetower3: { w: 7, dy: 8 }, sidetower: { dy: 8 }, ruin: { w: 2, solid: 1 }, tomb: { w: 2, solid: 1 }, deadtree: { solid: 1 }, waterfall: { w: 2, flat: 1 },
 };
 
 function treePine(dark) { return mk(16, 32, g => { E(g, 8, 30, 7, 2, 'rgba(0,0,0,.3)'); R(g, 7, 23, 3, 8, '#6b4423'); P(g, 7, 24, '#8a5a2e'); R(g, 9, 25, 1, 5, '#4a2e17');
@@ -250,4 +267,26 @@ function buildObjects() {
     R(g, 0, 14, 48, 2, '#2e323a'); R(g, 0, 11, 2, 3, '#2e323a'); R(g, 46, 11, 2, 3, '#2e323a'); R(g, 22, 0, 4, 2, '#e0c040');
   });
   o.portal = [0, 1, 2, 3].map(f => mk(16, 16, g => { const a = f * Math.PI / 2; for (let i = 0; i < 8; i++) { const r2 = 5 + Math.sin(a + i) * 1.2, an = a / 2 + i * Math.PI / 4; P(g, Math.round(8 + Math.cos(an) * r2), Math.round(9 + Math.sin(an) * r2 * .6), i % 2 ? '#fff6b0' : '#ffd34d'); } E(g, 8, 9, 3, 1.5, 'rgba(255,230,120,.45)'); }));
+
+  // 3칸짜리 성문 누각
+  o.gatetower3 = mk(112, 76, g => {
+    const B = 76, gw = 48, L = 32; R(g, 0, B - 34, L, 34, '#8c897f'); R(g, L + gw, B - 34, L, 34, '#8c897f');
+    for (let y = B - 34; y < B; y += 4) { R(g, 0, y, L, 1, '#a19e94'); R(g, L + gw, y, L, 1, '#a19e94'); R(g, 0, y + 3, L, 1, '#64625b'); R(g, L + gw, y + 3, L, 1, '#64625b'); }
+    R(g, L, B - 34, gw, 10, '#8c897f'); for (let x = L; x < L + gw; x++) { const a = Math.sqrt(Math.max(0, 1 - Math.pow((x - L - gw / 2 + .5) / (gw / 2), 2))) * 9; R(g, x, B - 24 - a, 1, a + 1, '#8c897f'); P(g, x, Math.round(B - 24 - a), '#55534c'); }
+    R(g, L - 1, B - 24, 2, 24, '#55534c'); R(g, L + gw - 1, B - 24, 2, 24, '#55534c');
+    R(g, 6, B - 38, 100, 4, '#6e6b63'); R(g, 6, B - 38, 100, 1, '#a19e94');
+    R(g, 12, B - 57, 88, 19, '#efe6cf'); for (let x = 12; x < 100; x += 11) R(g, x, B - 57, 3, 19, '#a33a2a'); R(g, 97, B - 57, 3, 19, '#a33a2a');
+    R(g, 12, B - 44, 88, 2, '#7a2a1a'); for (let x = 16; x < 98; x += 4) R(g, x, B - 43, 1, 4, '#7a2a1a');
+    R(g, 12, B - 59, 88, 3, '#3f7a5e'); for (let x = 13; x < 100; x += 3) P(g, x, B - 58, (x % 2) ? '#e0c040' : '#c0392b');
+    for (let y = 0; y < 17; y++) { const inset = Math.round((1 - y / 17) * 22) + 2; R(g, inset, y, 112 - inset * 2, 1, y < 2 ? '#2e323a' : '#4a505c'); for (let x = inset + 1; x < 112 - inset - 1; x += 3) P(g, x, y, '#3a3f4a'); if (y % 5 === 4) R(g, inset, y, 112 - inset * 2, 1, '#5c6370'); }
+    R(g, 0, 16, 112, 2, '#2e323a'); R(g, 0, 13, 3, 3, '#2e323a'); R(g, 109, 13, 3, 3, '#2e323a'); P(g, 0, 12, '#2e323a'); P(g, 111, 12, '#2e323a'); for (let x = 2; x < 110; x += 3) P(g, x, 17, '#7a8090');
+    R(g, 46, B - 55, 20, 8, '#3a2a1a'); R(g, 47, B - 54, 18, 6, '#e0c040');
+  });
+  // 옆 성문 망루 (세로 성벽용)
+  o.sidetower = mk(24, 50, g => { const B = 50; R(g, 2, B - 28, 20, 28, '#8c897f'); for (let y = B - 28; y < B; y += 4) { R(g, 2, y, 20, 1, '#a19e94'); R(g, 2, y + 3, 20, 1, '#64625b'); } R(g, 3, B - 40, 18, 12, '#efe6cf'); R(g, 3, B - 40, 2, 12, '#a33a2a'); R(g, 19, B - 40, 2, 12, '#a33a2a'); R(g, 9, B - 37, 6, 6, '#3a2a1a');
+    for (let y = 0; y < 11; y++) { const inset = Math.round((1 - y / 11) * 7) + 1; R(g, inset, y, 24 - inset * 2, 1, y < 2 ? '#2e323a' : '#4a505c'); } R(g, 0, 10, 24, 2, '#2e323a'); P(g, 0, 9, '#2e323a'); P(g, 23, 9, '#2e323a'); });
+  o.ruin = mk(32, 26, g => { E(g, 16, 24, 15, 2, 'rgba(0,0,0,.3)'); R(g, 2, 14, 28, 10, '#8d877c'); R(g, 4, 6, 3, 10, '#5a2a1a'); R(g, 24, 9, 3, 7, '#5a2a1a'); R(g, 8, 10, 14, 6, '#c8bfa8'); R(g, 12, 12, 5, 4, '#2a2018'); for (let i = 0; i < 6; i++) R(g, 3 + i * 5, 11 + (i % 2) * 2, 4, 2, '#4a505c'); P(g, 20, 8, '#3f7a28'); R(g, 6, 20, 4, 1, '#5f7a3c'); });
+  o.tomb = mk(32, 22, g => { E(g, 16, 20, 15, 2, 'rgba(0,0,0,.25)'); E(g, 16, 13, 14, 8, '#4f8a30'); E(g, 14, 11, 9, 5, '#5e9c3b'); R(g, 13, 17, 6, 4, '#8d8a83'); R(g, 13, 17, 6, 1, '#a7a49b'); });
+  o.deadtree = mk(16, 30, g => { E(g, 8, 28, 6, 2, 'rgba(0,0,0,.3)'); R(g, 7, 10, 3, 19, '#4a3a2a'); R(g, 3, 8, 5, 2, '#4a3a2a'); R(g, 2, 4, 2, 5, '#4a3a2a'); R(g, 10, 12, 4, 2, '#4a3a2a'); R(g, 13, 7, 2, 6, '#4a3a2a'); R(g, 8, 3, 2, 8, '#4a3a2a'); P(g, 1, 3, '#4a3a2a'); P(g, 15, 6, '#4a3a2a'); });
+  o.waterfall = [0, 1].map(f => mk(32, 48, g => { R(g, 4, 0, 24, 40, '#5d9be0'); for (let y = 0; y < 40; y++) for (let x = 4; x < 28; x += 3) if ((y + x + f * 3) % 7 < 2) P(g, x + (y % 2), y, '#e6f3fc'); E(g, 16, 42, 14, 5, '#e6f3fc'); E(g, 16, 42, 10, 3, '#b8dcf6'); }));
 }

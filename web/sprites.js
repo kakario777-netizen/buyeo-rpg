@@ -74,6 +74,13 @@ function buildBuildings() {
   b.guild_mage = giwaHouse(5, 3, { pillar: '#e67e22', sign: true });
   b.guild_priest = giwaHouse(5, 3, { pillar: '#27ae60', sign: true });
   b.gatehouse = giwaHouse(4, 2, { pillar: '#a33a2a' });
+  // 민가 여러 모양
+  const walls = ['#e4d6b4', '#dccca6', '#e8dcc4', '#d4c49c'];
+  [3, 4, 5].forEach(w => walls.forEach((c, i) => { b['ch' + w + '_' + i] = chogaHouse(w, 3, { wall: c }); }));
+  b.gw4 = giwaHouse(4, 3, { pillar: '#7a4a2a' }); b.gw5 = giwaHouse(5, 3, { pillar: '#7a4a2a' });
+  b.hallbig = giwaHouse(8, 3, { sign: true }); b.hallside = giwaHouse(4, 3, { pillar: '#a33a2a' });
+  b.inn = chogaHouse(6, 3, { flag: '#c0392b' });
+  b.haunted = giwaHouse(5, 3, { pillar: '#3a2a2a' });
 }
 
 // ───────── 사람 (16x24) dir: 0아래 1왼쪽 2오른쪽 3위, fr: 0/1/2 걸음 ─────────
@@ -132,5 +139,13 @@ function buildMonsters() {
   m.boar = monFrames(24, 20, (g, f) => { const y = f ? -1 : 0, l = f ? 1 : 0; E(g, 12, 19, 10, 2, 'rgba(0,0,0,.3)'); E(g, 11, 11 + y, 9, 6, '#5a3a22'); for (let x = 5; x < 18; x += 2) R(g, x, 4 + y, 1, 3, '#3a2414'); E(g, 19, 12 + y, 4, 4, '#5a3a22'); R(g, 21, 12 + y, 3, 3, '#a08070'); P(g, 23, 13 + y, '#3a2414'); P(g, 19, 10 + y, '#ff3030'); R(g, 20, 15 + y, 1, 2, '#f4f0e0'); P(g, 21, 14 + y, '#f4f0e0'); [6 + l, 9 - l, 14 + l, 17 - l].forEach(x => R(g, x, 16, 2, 3, '#3a2414')); });
 }
 
+function buildMonsters2() {
+  const m = SPR.mons;
+  m.rat = monFrames(14, 12, (g, f) => { const y = f ? -1 : 0; E(g, 7, 11, 5, 1, 'rgba(0,0,0,.25)'); R(g, 0, 8 + y, 4, 1, '#c09080'); E(g, 6, 8 + y, 4, 2.6, '#7a7068'); E(g, 10.5, 7 + y, 2.4, 2, '#8a8078'); P(g, 9, 5 + y, '#c09080'); P(g, 12, 7 + y, '#111'); P(g, 13, 8 + y, '#e0a0a0'); R(g, 4, 10, 1, 1, '#5a5048'); R(g, 8, 10, 1, 1, '#5a5048'); });
+  m.snake = monFrames(18, 12, (g, f) => { E(g, 9, 11, 8, 1, 'rgba(0,0,0,.25)'); for (let x = 1; x < 14; x++) { const y = 8 + Math.round(Math.sin(x / 2 + f * 1.5) * 1.5); R(g, x, y, 1, 2, x % 3 ? '#4a8a3a' : '#c8b040'); } E(g, 15, 7, 2.5, 1.8, '#4a8a3a'); P(g, 16, 6, '#e0d040'); R(g, 17, 8, 2, 1, '#d02020'); });
+  m.wolf = monFrames(20, 17, (g, f) => { const y = f ? -1 : 0, l = f ? 1 : 0; E(g, 10, 16, 8, 1.5, 'rgba(0,0,0,.25)'); R(g, 0, 6 + y, 4, 2, '#6a6a70'); E(g, 9.5, 10 + y, 6, 3.2, '#7a7a82'); E(g, 9.5, 12 + y, 4, 1.4, '#c8c8cc'); E(g, 16, 7 + y, 3.2, 2.6, '#7a7a82'); R(g, 17, 7 + y, 3, 2, '#9a9aa0'); P(g, 19, 7 + y, '#111'); R(g, 14, 3 + y, 2, 3, '#55555a'); R(g, 17, 3 + y, 1, 3, '#55555a'); P(g, 16, 6 + y, '#e0c020'); [5 + l, 7 - l, 12 + l, 14 - l].forEach(x => R(g, x, 13, 1, 3, '#4a4a50')); });
+  m.bear = monFrames(26, 22, (g, f) => { const y = f ? -1 : 0, l = f ? 1 : 0; E(g, 13, 21, 11, 2, 'rgba(0,0,0,.3)'); E(g, 12, 12 + y, 10, 7, '#3a2a20'); E(g, 11, 10 + y, 7, 4, '#4a3a2c'); E(g, 21, 10 + y, 4.5, 4, '#3a2a20'); R(g, 23, 10 + y, 3, 3, '#7a6050'); P(g, 25, 10 + y, '#111'); P(g, 21, 8 + y, '#c03030'); R(g, 19, 5 + y, 2, 2, '#3a2a20'); R(g, 22, 5 + y, 2, 2, '#3a2a20'); E(g, 13, 13 + y, 3, 2, '#f0e0c0'); [5 + l, 9 - l, 15 + l, 19 - l].forEach(x => R(g, x, 17, 3, 4, '#2a1a10')); });
+}
+
 // ───────── 아이콘용 작은 화면 ─────────
-function buildAll() { buildTiles(); buildObjects(); buildBuildings(); buildMonsters(); }  // 바닥·물체는 tiles.js
+function buildAll() { buildTiles(); buildObjects(); buildBuildings(); buildMonsters(); buildMonsters2(); }  // 바닥·물체는 tiles.js

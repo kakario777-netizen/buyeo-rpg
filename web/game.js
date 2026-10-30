@@ -153,18 +153,18 @@ function render() {
   map.exits.forEach(e => { if (e.x >= x0 - 1 && e.x <= x1 + 1 && e.y >= y0 - 1 && e.y <= y1 + 1) ctx.drawImage(SPR.obj.portal[Math.floor(now / 150) % 4], e.x * T - cx, e.y * T - cy); });
   // 바닥에 붙는 물체 먼저
   const list = []; tags = [];
-  map.objs.forEach(o => {
-    if (o.x + o.w < x0 - 3 || o.x > x1 + 3 || o.y < y0 - 1 || o.y > y1 + 5) return; const d = OBJ_DEF[o.kind] || {}, im = SPR.obj[o.kind];
+  for (let oy = Math.max(0, y0 - 1); oy <= Math.min(map.h - 1, y1 + 5); oy++) for (const o of map.objRows[oy]) {
+    if (o.x + o.w < x0 - 4 || o.x > x1 + 4) continue; const d = OBJ_DEF[o.kind] || {}; let im = SPR.obj[o.kind]; if (Array.isArray(im)) im = im[Math.floor(now / 200) % im.length];
     const dx = (o.x + o.w / 2) * T - im.width / 2 - cx, dy = (o.y + 1) * T - im.height - cy;
     if (d.flat) ctx.drawImage(im, dx, dy); else list.push({ y: o.y * T + 15 + (d.dy || 0), draw: () => ctx.drawImage(im, dx, dy) });
-  });
-  map.blds.forEach(b => { const im = SPR.bld[b.key]; list.push({ y: (b.y + b.h) * T - 1, draw: () => { ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(b.x * T - cx + 6, (b.y + b.h) * T - cy - 4, b.w * T - 2, 6); ctx.drawImage(im, b.x * T - cx, (b.y + b.h) * T - im.height - cy); } }); });
+  }
+  map.blds.forEach(b => { if (b.x + b.w < x0 - 2 || b.x > x1 + 2 || b.y > y1 + 2 || b.y + b.h < y0 - 2) return; const im = SPR.bld[b.key]; list.push({ y: (b.y + b.h) * T - 1, draw: () => { ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(b.x * T - cx + 6, (b.y + b.h) * T - cy - 4, b.w * T - 2, 6); ctx.drawImage(im, b.x * T - cx, (b.y + b.h) * T - im.height - cy); } }); });
   npcEnts.forEach(n => { const px = lerp(n.fx, n.x, n.t) * T, py = lerp(n.fy, n.y, n.t) * T; list.push({ y: py + 15, draw: () => drawPerson(n.spr, n.dir, n.t < 1 ? [1, 0, 2, 0][Math.floor(now / 140) % 4] : 0, px - cx, py - cy, n.def.name, n.def.wander ? '#e8e0c8' : '#9fe0ff') }); });
   mons.forEach(m => { const px = lerp(m.fx, m.x, m.t) * T, py = lerp(m.fy, m.y, m.t) * T; if (px < cx - 32 || px > cx + VW + 32 || py < cy - 32 || py > cy + VH + 32) return; list.push({ y: py + 15, draw: () => { const fr = SPR.mons[m.def.sprite][(m.t < 1 || Math.floor(now / 400 + m.home.x) % 3 === 0) ? 1 : 0][m.face]; ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(px + 8 - cx, py + 15 - cy, fr.width / 2.6, 2, 0, 0, 7); ctx.fill(); ctx.drawImage(fr, Math.round(px + 8 - fr.width / 2 - cx), Math.round(py + 16 - fr.height - cy)); if (m.def.boss) tags.push([m.def.name, px + 8 - cx, py + 16 - fr.height - cy - 2, '#ff8a6a']); } }); });
   if (state === 'play') { const px = lerp(pe.fx, pl.x, pe.t) * T, py = lerp(pe.fy, pl.y, pe.t) * T; list.push({ y: py + 15.5, draw: () => drawPlayer(px - cx, py - cy) }); }
   list.sort((a, b) => a.y - b.y).forEach(o => o.draw());
   // 횃불 빛
-  map.objs.forEach(o => { if (o.kind !== 'torch' || o.x < x0 - 2 || o.x > x1 + 2 || o.y < y0 - 2 || o.y > y1 + 2) return; const gx = o.x * T + 8 - cx, gy = o.y * T - 4 - cy, rr = 16 + Math.sin(now / 90 + o.x) * 1.5; const gr = ctx.createRadialGradient(gx, gy, 1, gx, gy, rr); gr.addColorStop(0, 'rgba(255,190,90,.35)'); gr.addColorStop(1, 'rgba(255,190,90,0)'); ctx.fillStyle = gr; ctx.fillRect(gx - rr, gy - rr, rr * 2, rr * 2); });
+  for (let oy = Math.max(0, y0 - 2); oy <= Math.min(map.h - 1, y1 + 2); oy++) map.objRows[oy].forEach(o => { if (o.kind !== 'torch' || o.x < x0 - 2 || o.x > x1 + 2) return; const gx = o.x * T + 8 - cx, gy = o.y * T - 4 - cy, rr = 16 + Math.sin(now / 90 + o.x) * 1.5; const gr = ctx.createRadialGradient(gx, gy, 1, gx, gy, rr); gr.addColorStop(0, 'rgba(255,190,90,.35)'); gr.addColorStop(1, 'rgba(255,190,90,0)'); ctx.fillStyle = gr; ctx.fillRect(gx - rr, gy - rr, rr * 2, rr * 2); });
   // 구름 그림자
   ctx.fillStyle = 'rgba(10,20,30,.10)'; clouds.forEach(c => { ctx.beginPath(); ctx.ellipse(c.x - cx, c.y - cy, c.rx, c.ry, 0, 0, 7); ctx.ellipse(c.x - cx + c.rx * .55, c.y - cy - c.ry * .3, c.rx * .6, c.ry * .7, 0, 0, 7); ctx.fill(); });
   // 낙엽·꽃잎
@@ -312,7 +312,7 @@ function openSettings() {
 }
 
 // ───────── 저장 ─────────
-const SAVE_KEY = 'buyeo_save_v1';
+const SAVE_KEY = 'buyeo_save_v3';
 function save() { if (state !== 'play') return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(pl)); } catch (e) { } }
 window.save = save;
 function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && s.name ? s : null; } catch (e) { return null; } }
@@ -364,7 +364,7 @@ function startGame(isNew) {
   state = 'play';
   const m = MAPS[pl.map] ? pl.map : 'buyeo';
   if (isNew) { const s = MAPS.buyeo.start; enterMap('buyeo', s.x, s.y, s.dir); log(`${pl.name}님, 부여 성읍에 오신 걸 환영합니다.`, '#ffd166'); log('촌장(보라 옷, 절풍)에게 말을 걸어 보세요.', '#ccc'); }
-  else { enterMap(m, pl.x, pl.y, pl.dir); }
+  else { const mm = MAPS[m]; if (!mm.in(pl.x, pl.y) || mm.solid(pl.x, pl.y)) { const s = MAPS.buyeo.start; enterMap('buyeo', s.x, s.y, s.dir); } else enterMap(m, pl.x, pl.y, pl.dir); }
   hud.k = ''; save();
 }
 
@@ -376,7 +376,7 @@ function enterMapQuiet(id) { const st = state; state = 'dump'; map = MAPS[id]; n
 function boot() {
   resize(); buildAll(); Object.keys(NPCS).forEach(k => SPR.chars['npc_' + k] = charSet(NPCS[k].look)); refreshPlayerSprite();
   MAPS = buildMaps();
-  enterMap('buyeo', 11, 14, 0);
+  enterMap('buyeo', MAPS.buyeo.start.x, MAPS.buyeo.start.y, 0);
   setupControls(); setupTitle();
   requestAnimationFrame(loop);
 }
