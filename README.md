@@ -13,6 +13,7 @@
 ## 그래픽 (빌드 8~)
 - 타일 1칸 48px(예전의 3배), 모든 그림이 실제 PNG 이미지 (`godot/img`)
 - 직접 그린 그림: `art/gen_terrain.py`(바닥·성벽·절벽·돌담), `art/gen_buildings.py`(초가·기와·왕궁·성문), `art/gen_props.py`(장승·솟대·석탑·장독대·당나무 등), `art/gen_chars.py`(토끼·사슴·멧돼지·늑대·곰 등)
+- 캐릭터·NPC·동물: 사용자가 손본 그림(`art/ref/user/*.png`)을 `art/user_sprites.py` 로 잘라 2배 해상도 묶음으로 넣음 (동물은 아래·왼·오른·위 4방향). `gen_chars.py` 를 다시 돌리면 이 그림을 덮어쓰니 주의
 - 바닥 굽기: `art/bake_ground.py` — 흙길·물가·박석 등의 둥근 경계를 다듬어 16×16칸 조각(`godot/ground`)으로 합침
 
 ## 빌드 7 (원작 부여성 지도를 베이스로)

@@ -216,7 +216,8 @@ func open_dialog(n: Dictionary) -> void:
 	panel.visible = false
 	var d: Dictionary = n.def
 	var face := AtlasTexture.new(); var fr: AtlasTexture = n.frames[0][0]
-	face.atlas = fr.atlas; face.region = Rect2(fr.region.position + Vector2(6, 2), Vector2(36, 36))
+	var fk: float = fr.region.size.x / 48.0
+	face.atlas = fr.atlas; face.region = Rect2(fr.region.position + Vector2(6, 2) * fk, Vector2(36, 36) * fk)
 	dlg_face.texture = face
 	var i := [0]
 	var show := func(): pass

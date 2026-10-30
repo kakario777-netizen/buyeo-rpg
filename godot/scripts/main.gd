@@ -115,8 +115,8 @@ func mon_frames(key: String) -> Array:
 	if tex_cache.has(ck): return tex_cache[ck]
 	var t := tex("res://img/mon/%s.png" % key)
 	var out := []
-	var fw := t.get_width() / 2.0
-	for f in 2:
+	var fw := t.get_width() / 4.0   # 아래·왼·오른·위 4칸
+	for f in 4:
 		var a := AtlasTexture.new(); a.atlas = t; a.region = Rect2(f * fw, 0, fw, t.get_height()); out.append(a)
 	tex_cache[ck] = out
 	return out
@@ -139,11 +139,13 @@ func make_actor(name_text: String, name_col: Color) -> Node2D:
 		n.add_child(l)
 	return n
 
-func set_actor_frame(n: Node2D, t: Texture2D, flip := false) -> void:
+const ART_K := 0.5   # 캐릭터·동물 그림은 2배 해상도 → 반으로 줄여 그림
+
+func set_actor_frame(n: Node2D, t: Texture2D, flip := false, bob := 0.0) -> void:
 	var s: Sprite2D = n.get_node("S")
-	s.texture = t; s.flip_h = flip
-	var sz := t.get_size()
-	s.position = Vector2(T / 2.0 - sz.x / 2.0, 1 - sz.y)   # 원점이 칸 아래 끝(-1)
+	s.texture = t; s.flip_h = flip; s.scale = Vector2(ART_K, ART_K)
+	var sz := t.get_size() * ART_K
+	s.position = Vector2(T / 2.0 - sz.x / 2.0, 1 - sz.y - bob)   # 원점이 칸 아래 끝(-1)
 	if n.has_node("L"): (n.get_node("L") as Label).position = Vector2(-80, 1 - sz.y - 18)
 
 # ───────── 맵 진입 ─────────
@@ -236,7 +238,7 @@ func _spawn_mon(sp: Dictionary) -> void:
 			var def: Dictionary = G.MONSTERS[sp.mon]
 			var node := make_actor(def.name if def.get("boss", false) else "", Color("#ff8a6a")); ents.add_child(node)
 			mons.append({"id": sp.mon, "def": def, "x": x, "y": y, "fx": float(x), "fy": float(y), "t": 1.0,
-				"face": "l" if randf() < .5 else "r", "next": now + randf() * 2000, "home": Vector2i(x, y), "node": node, "frames": mon_frames(def.sprite)})
+				"dir": randi() % 4, "next": now + randf() * 2000, "home": Vector2i(x, y), "node": node, "frames": mon_frames(def.sprite)})
 			return
 
 # ───────── 바닥 조각 (화면 근처만 불러옴) ─────────
@@ -390,8 +392,9 @@ func _sync_nodes() -> void:
 	for m in mons:
 		var px: float = lerp(m.fx, float(m.x), m.t) * T; var py: float = lerp(m.fy, float(m.y), m.t) * T
 		m.node.position = Vector2(px, py + T - 1)
-		var fr: int = 1 if (m.t < 1.0 or int(now / 400 + m.home.x) % 3 == 0) else 0
-		set_actor_frame(m.node, m.frames[fr], m.face == "l")
+		# 그림은 방향마다 한 장 → 걸을 때 깡충깡충 흔들어 걷는 느낌
+		var bob: float = abs(sin(m.t * PI * 2.0)) * 3.0 if m.t < 1.0 else 0.0
+		set_actor_frame(m.node, m.frames[m.dir], false, bob)
 	for a in anim_objs:
 		a[0].texture = a[1][int(now / 200) % a[1].size()]
 
@@ -404,8 +407,7 @@ func _update_mons(dt: float) -> void:
 		var d := randi() % 4
 		var nx: int = m.x + DIRS[d].x; var ny: int = m.y + DIRS[d].y
 		if abs(nx - m.home.x) > 6 or abs(ny - m.home.y) > 6: continue
-		if d == 1: m.face = "l"
-		if d == 2: m.face = "r"
+		m.dir = d
 		if is_exit(nx, ny).size() > 0: continue
 		if not blocked(nx, ny, m): m.fx = float(m.x); m.fy = float(m.y); m.x = nx; m.y = ny; m.t = 0.0
 
