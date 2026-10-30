@@ -96,7 +96,7 @@ function drawGroundTile(g, map, x, y, dx, dy) {
   const t = SPR.tiles;
   const isC = (ch, i, j) => map.in(x + i, y + j) && map.g[y + j][x + i] === ch;
   switch (c) {
-    case '=': { const vert = kindAt(map, x - 1, y) === 'water' || kindAt(map, x + 1, y) === 'water' || isC(',', 0, -1) || isC(',', 0, 1); texBlit(g, 'water', x, y, dx, dy); g.drawImage(vert ? t.bridge_v : t.bridge_h, dx, dy); break; }
+    case '=': { const run = (dx, dy) => { let n = 1; for (const sg of [1, -1]) { let i = 1; while (isC('=', dx * i * sg, dy * i * sg)) { n++; i++; } } return n; }; const rh = run(1, 0), rv = run(0, 1); const bd = map.bdir && map.bdir[x + ',' + y]; const vert = bd !== undefined ? bd : (rv > rh || (rv === rh && (isC(',', 0, -1) || isC(',', 0, 1)))); texBlit(g, 'water', x, y, dx, dy); g.drawImage(vert ? t.bridge_v : t.bridge_h, dx, dy); break; }
     case '*': g.drawImage(t['flower_' + (v % 3)], dx, dy); break;
     case 'g': g.drawImage(t['tallgrass_' + (v % 2)], dx, dy); break;
     case 'o': g.drawImage(t['rock_' + (v % 2)], dx, dy); break;

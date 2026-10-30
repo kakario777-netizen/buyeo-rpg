@@ -56,7 +56,20 @@ class MapB {
     [...t, ...a].forEach(([x, y]) => { this.set(x, y, ','); this.clearObj(x, y); });
     this.gates[side] = { tiles: t, arrive: a, dir: { N: 0, S: 3, W: 2, E: 1 }[side], pos };
   }
-  finish() { for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if ('WK'.includes(this.g[y][x])) this.shade[y][x] = 1; this.objRows = Array.from({ length: this.h }, () => []); this.objs.forEach(o => { if (this.in(o.x, o.y)) this.objRows[o.y].push(o); }); return this; }
+  // 다리를 반듯한 네모로 (구불구불한 길이 물을 건너며 생긴 계단 모양 정리)
+  squareBridges() {
+    const seen = new Set();
+    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
+      if (this.g[y][x] !== '=' || seen.has(x + ',' + y)) continue;
+      const q = [[x, y]]; seen.add(x + ',' + y); let x0 = x, x1 = x, y0 = y, y1 = y;
+      while (q.length) { const [cx, cy] = q.pop(); x0 = Math.min(x0, cx); x1 = Math.max(x1, cx); y0 = Math.min(y0, cy); y1 = Math.max(y1, cy);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = cx + dx, ny = cy + dy, k = nx + ',' + ny; if (this.get(nx, ny) === '=' && !seen.has(k)) { seen.add(k); q.push([nx, ny]); } } }
+      const vert = (y1 - y0) >= (x1 - x0); this.bdir = this.bdir || {}; for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) this.bdir[i + ',' + j] = vert;
+      if ((x1 - x0 + 1) * (y1 - y0 + 1) > 40) continue;
+      for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) if (this.get(i, j) === '~') { this.set(i, j, '='); this.objs = this.objs.filter(o => !(o.x === i && o.y === j)); this.objSolid[j][i] = 0; }
+    }
+  }
+  finish() { this.squareBridges(); for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) if ('WK'.includes(this.g[y][x])) this.shade[y][x] = 1; this.objRows = Array.from({ length: this.h }, () => []); this.objs.forEach(o => { if (this.in(o.x, o.y)) this.objRows[o.y].push(o); }); return this; }
 }
 
 // 부드러운 잡음 (숲 밀도 등)
