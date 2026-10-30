@@ -225,24 +225,61 @@ function makeBuyeo() {
   // ── 출입구
   m.gate('N', 73); m.gate('W', 87); m.gate('E', 87); m.gate('S', 75);
   m.npc('gate', 70, 3); m.npc('gate2', 142, 84, 1); m.obj('jangseung', 70, 1); m.obj('jangseung', 76, 1); m.obj('jangseung', 1, 84); m.obj('jangseung', 1, 90); m.obj('jangseung', 144, 84); m.obj('jangseung', 144, 90);
-  // ── 집들: 길가를 따라 자연스럽게
-  const dens = (x, y) => { let d = .0; if (x < 52 && y > 92 && y < 140) d = .9; else if (x > 78 && y > 92 && y < 142) d = .95; else if (y > 60 && y < 92) d = .75; else if (x < 52 && y < 92) d = .55; else if (x > 92 && y < 92) d = .55; else if (y < 24) d = .25; else d = .5; if (x > 55 && x < 90 && y > 22 && y < 72) d = 0; return d * (.6 + nz(x, y) * .8); };
-  for (let y = 4; y < 138; y++) for (let x = 3; x < W - 3; x++) {
-    if (m.get(x, y) !== ',') continue; if (r() > dens(x, y) * .9) continue;
-    const pick = r() < .12 ? ['gw' + (r() < .5 ? 4 : 5)] : CH_KEYS[Math.floor(r() * CH_KEYS.length)]; const key = pick[0], w = key.startsWith('gw') ? +key[2] : pick[1];
-    const hx = x - (w >> 1);
-    if (m.get(x, y - 1) === '.' && m.areaFree(hx - 1, y - 4, w + 2, 4)) { m.bld(key, hx, y - 4, w, 3); if (r() < .3) addVillager(m, { x0: hx - 1, x1: hx + w, y0: y - 1, y1: y - 1 }, r); }
-    else if (m.get(x, y + 1) === '.' && m.areaFree(hx - 1, y + 1, w + 2, 5)) { m.bld(key, hx, y + 2, w, 3); }
+  // ── 집: 동네마다 길을 따라 줄지어, 뒤로 돌담
+  const zones = [[8, 92, 52, 140, .95], [50, 92, 71, 140, .8], [76, 92, 90, 140, .8], [78, 92, 142, 142, .95], [4, 62, 61, 86, .75], [86, 62, 141, 86, .75], [6, 22, 52, 61, .5], [94, 22, 140, 61, .5], [6, 5, 140, 22, .3]];
+  const zoneOf = (x, y) => zones.find(z => x >= z[0] && x <= z[2] && y >= z[1] && y <= z[3]);
+  const isRoad = (x, y) => m.get(x, y) === ',';
+  for (let y = 6; y < 142; y++) {
+    let x = 3;
+    while (x < W - 4) {
+      const z = zoneOf(x, y); if (!z || !isRoad(x, y) || !isRoad(x + 1, y) || m.get(x, y - 1) !== '.') { x++; continue; }
+      // 이 길을 따라 집 한 줄
+      const row = []; let cx2 = x;
+      while (cx2 < W - 4 && isRoad(cx2, y) && zoneOf(cx2, y) === z) {
+        const gw = r() < .12, w = gw ? 4 + (r() < .5 ? 1 : 0) : 3 + Math.floor(r() * 3), key = gw ? 'gw' + w : CH_KEYS.filter(k => k[1] === w)[Math.floor(r() * 4)][0];
+        let ok = true; for (let i = 0; i < w; i++) if (!isRoad(cx2 + i, y)) ok = false;
+        if (ok && r() < z[4] && m.areaFree(cx2, y - 4, w, 4) && m.areaFree(cx2 - 1, y - 5, w + 2, 1)) { m.bld(key, cx2, y - 4, w, 3); row.push([cx2, w]); cx2 += w + 1; }
+        else { if (row.length) break; cx2++; }
+      }
+      if (row.length >= 2) { // 돌담: 뒤쪽 + 양옆
+        const x0 = row[0][0] - 1, x1 = row[row.length - 1][0] + row[row.length - 1][1];
+        for (let i = x0; i <= x1; i++) if (m.areaFree(i, y - 5, 1, 1)) m.set(i, y - 5, 'D');
+        [x0, x1].forEach(i => { for (let j = y - 4; j <= y - 2; j++) if (m.areaFree(i, j, 1, 1)) m.set(i, j, 'D'); });
+        // 집 사이 빈칸에 장독·장작
+        row.slice(1).forEach(([hx]) => { if (r() < .5 && m.areaFree(hx - 1, y - 2, 1, 1)) m.obj(r() < .5 ? 'jars' : 'firewood', hx - 1, y - 2); });
+        if (r() < .4) addVillager(m, { x0: row[0][0], x1: x1 - 1, y0: y - 1, y1: y - 1 }, r);
+      }
+      x = Math.max(x + 1, cx2);
+    }
   }
-  // 뒷줄 집 (길에서 한 줄 안쪽)
-  m.blds.slice().forEach(b0 => { if (r() > .55 || !b0.key.startsWith('ch') && !b0.key.startsWith('gw')) return; const w = 3 + Math.floor(r() * 3), hx = b0.x + Math.floor(r() * 3) - 1, hy = b0.y - 4; if (m.areaFree(hx - 1, hy - 1, w + 2, 4)) m.bld(CH_KEYS.filter(k => k[1] === w)[Math.floor(r() * 4)][0], hx, hy, w, 3); });
-  // 바깥쪽 텃밭
-  for (let k = 0; k < 26; k++) { const x = 6 + Math.floor(r() * (W - 14)), y = 6 + Math.floor(r() * 130), w = 4 + Math.floor(r() * 4), h = 3 + Math.floor(r() * 2); if (m.areaFree(x - 1, y - 1, w + 2, h + 2) && !(x > 52 && x < 96 && y < 74)) { m.rect(x, y, w, h, r() < .7 ? 'h' : 'r'); if (r() < .5) m.obj('scarecrow', x + (w >> 1), y + (h >> 1)); } }
-  // ── 나무·꽃·장식 (길·건물 사이 빈 땅)
+  // 굽은 골목가에도 집 (한두 채씩, 길을 바라보게)
+  for (let y = 6; y < 142; y++) for (let x = 4; x < W - 4; x++) {
+    const z = zoneOf(x, y); if (!z || !isRoad(x, y) || r() > z[4] * .55) continue;
+    const gw = r() < .1, w = gw ? 4 : 3 + Math.floor(r() * 3), key = gw ? 'gw4' : CH_KEYS.filter(k => k[1] === w)[Math.floor(r() * 4)][0], hx = x - (w >> 1);
+    if (m.get(x, y - 1) === '.' && m.areaFree(hx - 1, y - 5, w + 2, 5)) { m.bld(key, hx, y - 4, w, 3); if (r() < .5 && m.areaFree(hx + w + 1, y - 2, 1, 1)) m.obj(['jars', 'haystack', 'firewood'][Math.floor(r() * 3)], hx + w + 1, y - 2); }
+    else if (m.get(x, y + 1) === '.' && m.areaFree(hx - 1, y + 1, w + 2, 6)) { m.bld(key, hx, y + 2, w, 3); }
+    else if (m.get(x - 1, y) === '.' && m.areaFree(x - w - 2, y - 2, w + 2, 5)) { m.bld(key, x - w - 1, y - 2, w, 3); }
+    else if (m.get(x + 1, y) === '.' && m.areaFree(x + 1, y - 2, w + 2, 5)) { m.bld(key, x + 2, y - 2, w, 3); }
+  }
+  // 텃밭: 동네 뒤편에 몇 군데
+  for (let k = 0; k < 18; k++) { const x = 6 + Math.floor(r() * (W - 14)), y = 6 + Math.floor(r() * 130), w = 5 + Math.floor(r() * 4), h = 3 + Math.floor(r() * 2); if (m.areaFree(x - 1, y - 1, w + 2, h + 2) && m.nearKind(x + (w >> 1), y + (h >> 1), 6, 'D') && !(x > 52 && x < 96 && y < 74)) { m.rect(x, y, w, h, r() < .7 ? 'h' : 'r'); if (r() < .5) m.obj('scarecrow', x + (w >> 1), y + (h >> 1)); m.obj('haystack', x + w, y); } }
+  // ── 나무: 가장자리 숲, 숲 덩어리, 큰길 가로수 (외톨이 나무는 없앰)
+  const roadside = new Set();
+  const lineTrees = (pts) => pts.forEach(([x, y]) => { if (m.areaFree(x, y, 1, 1)) { m.tree(x, y, r, 'oak'); roadside.add(x + ',' + y); } });
+  const av = []; for (let y = 74; y < 140; y += 3) { av.push([70, y], [76, y]); } for (let x = 4; x < W - 4; x += 3) { if (x > 60 && x < 86) continue; av.push([x, 84], [x, 90]); }
+  for (let y = 22; y < 58; y += 3) { av.push([49, y], [96, y]); } for (let x = 52; x < 95; x += 3) av.push([x, 17]); lineTrees(av);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    if (m.g[y][x] !== '.' || !m.free(x, y)) continue; const edge = Math.min(x, y, W - 1 - x) < 3 + nz(x, y) * 5; if (m.nearKind(x, y, 1, ',p=C')) { if (r() < .04) m.set(x, y, '*'); continue; }
-    const v = r(), f = nz(x, y); if (edge || v < Math.max(0, f - .45) * 1.2) m.tree(x, y, r); else if (v < .05 && m.nearKind(x, y, 2, 'h')) m.obj('haystack', x, y); else if (v < .03) m.obj(['jars', 'haystack', 'bush', 'stones', 'chicken', 'firewood'][Math.floor(r() * 6)], x, y); else if (nz2(x, y) > .7) m.set(x, y, 'g'); else if (v < .1) m.set(x, y, '*');
+    if (!'.'.includes(m.g[y][x]) || !m.free(x, y)) continue; const f = nz(x, y), e = Math.min(x, y, W - 1 - x) < 3 + f * 6;
+    if (m.nearKind(x, y, 1, ',p=CD')) continue;
+    if (e) m.tree(x, y, r, f > .5 ? 'dark' : null);
+    else if (f > .66 && r() < .75) m.tree(x, y, r, f > .78 ? 'dark' : null);
+    else if (f > .6 && r() < .2) m.obj('bush', x, y);
   }
+  const isTree = (x, y) => m.objs.some(o => o.x === x && o.y === y && ['pine', 'pine2', 'oak'].includes(o.kind));
+  const lonely = m.objs.filter(o => ['pine', 'pine2', 'oak'].includes(o.kind) && !roadside.has(o.x + ',' + o.y) && Math.min(o.x, o.y, W - 1 - o.x) > 8 && ![[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].some(([dx, dy]) => isTree(o.x + dx, o.y + dy)));
+  lonely.forEach(o => { m.objs.splice(m.objs.indexOf(o), 1); m.objSolid[o.y][o.x] = 0; });
+  // 꽃밭·풀숲은 덩어리로
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (m.g[y][x] !== '.' || !m.free(x, y)) continue; const q = nz2(x, y); if (q > .74) m.set(x, y, '*'); else if (q < .17) m.set(x, y, 'g'); }
   for (let y = 136; y < H; y++) for (let x = 0; x < W; x++) if (m.g[y][x] === '~' && r() < .03) m.obj('lily', x, y); else if ('.s'.includes(m.get(x, y)) && m.free(x, y) && m.nearKind(x, y, 1, '~') && r() < .08) m.obj('reeds', x, y);
   // 마을 사람
   [[70, 64, 'v_child'], [77, 68, 'v_merchant'], [40, 107, 'v_merchant'], [25, 110, 'v_woman'], [60, 90, 'v_farmer'], [100, 108, 'v_woman'], [115, 130, 'v_child'], [130, 120, 'v_elder'], [45, 70, 'v_farmer'], [110, 75, 'v_child'], [80, 110, 'v_merchant']].forEach(([x, y, id]) => { for (let k = 0; k < 12; k++) { const xx = x + (k % 4) - 1, yy = y + (k >> 2) - 1; if (m.free(xx, yy)) { m.npc(id, xx, yy); break; } } });
