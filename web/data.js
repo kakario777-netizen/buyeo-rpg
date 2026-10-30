@@ -113,7 +113,7 @@ const SHOPS = {
 // ───────── 세계 구조 (지도 화면에 쓰임) ─────────
 // 맵 자체는 game.js의 만들기 함수가 생성
 const WORLD = {
-  buyeo:    { name: '부여 성읍',   kind: 'town',  lv: '',      gx: 1, gy: 1, desc: '처음 시작하는 큰 성읍. 사방 성문, 관청, 장터 거리, 성황당, 연못 공원' },
+  buyeo:    { name: '부여성',   kind: 'town',  lv: '',      gx: 1, gy: 1, desc: '처음 시작하는 성. 사방 성문과 성벽, 가운데 왕궁, 남서 장거리, 남동 주택가, 좌·우 성황당' },
   solsup:   { name: '북쪽 솔숲',   kind: 'field', lv: '1~10',  gx: 1, gy: 0, desc: '토끼·다람쥐 → 개울 건너 여우·사슴 → 절벽 위 큰 멧돼지' },
   namfield: { name: '남쪽 들판',   kind: 'field', lv: '1~6',   gx: 1, gy: 2, desc: '들쥐·토끼가 사는 들판과 독사가 나오는 늪, 작은 마을' },
   westhill: { name: '서쪽 산길',   kind: 'field', lv: '5~15',  gx: 0, gy: 1, desc: '다람쥐 숲 → 늑대 고개 → 반달곰 골짜기, 폭포와 흉가' },
