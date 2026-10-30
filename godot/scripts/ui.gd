@@ -172,7 +172,7 @@ func _build_panels() -> void:
 	var head := HBoxContainer.new(); v.add_child(head)
 	panel_title = lbl("", 20, GOLD, serif); panel_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL; head.add_child(panel_title)
 	head.add_child(btn("✕", close_panels, "wood", 16))
-	var sc := ScrollContainer.new(); sc.custom_minimum_size = Vector2(680, 400); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; v.add_child(sc)
+	var sc := ScrollContainer.new(); sc.custom_minimum_size = Vector2(680, 330); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; v.add_child(sc)
 	panel_body = VBoxContainer.new(); panel_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL; panel_body.add_theme_constant_override("separation", 6); sc.add_child(panel_body)
 	# 대화창
 	dlg = framed(Vector2(700, 0)); dlg.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); dlg.visible = false; root.add_child(dlg)
@@ -342,9 +342,9 @@ func open_world() -> void:
 	var b := open_panel("세계 지도")
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); b.add_child(h)
 	var tip := hint("장소를 누르면 설명이 나와요.")
-	var gmap := Control.new(); gmap.custom_minimum_size = Vector2(380, 330)
+	var gmap := Control.new(); gmap.custom_minimum_size = Vector2(352, 320)
 	var W: Dictionary = game.G.WORLD
-	var pos := func(k): return Vector2(40 + W[k].gx * 100, 40 + W[k].gy * 80)
+	var pos := func(k): return Vector2(16 + W[k].gx * 86, 26 + W[k].gy * 74)
 	gmap.draw.connect(func():
 		gmap.draw_style_box(sb(Color("#26301c"), GOLD2, 1, 8, 0), Rect2(Vector2.ZERO, gmap.custom_minimum_size))
 		for l in game.G.WORLD_LINKS:
