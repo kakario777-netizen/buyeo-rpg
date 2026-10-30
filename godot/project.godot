@@ -1,0 +1,36 @@
+; 부여전기 — Godot 4.3 프로젝트
+config_version=5
+
+[application]
+
+config/name="부여전기"
+config/description="바람의나라 시스템을 고구려·부여 고대풍으로 옮긴 혼자 하는 RPG"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+boot_splash/bg_color=Color(0.07, 0.05, 0.03, 1)
+boot_splash/show_image=false
+config/icon="res://icon.png"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=600
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[gui]
+
+theme/custom_font="res://fonts/NotoSansKR-Medium.otf"
+theme/default_font_antialiasing=1
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+environment/defaults/default_clear_color=Color(0.105, 0.165, 0.105, 1)
