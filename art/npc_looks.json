@@ -1,0 +1,162 @@
+{
+ "jumo": {
+  "cloth": "#b5523b",
+  "cloth2": "#f2d39b",
+  "pants": "#6b4a3a",
+  "hair": "#2a1c14",
+  "hat": "bun"
+ },
+ "smith": {
+  "cloth": "#5a4a3a",
+  "cloth2": "#3a2a1a",
+  "pants": "#3b3b3b",
+  "skin": "#c98d5e",
+  "hair": "#1a1a1a",
+  "hat": "band",
+  "apron": true
+ },
+ "tailor": {
+  "cloth": "#3f7f9e",
+  "cloth2": "#e8e0c8",
+  "pants": "#5a5a7a",
+  "hair": "#2a1c14",
+  "hat": "bun"
+ },
+ "chief": {
+  "cloth": "#7a5ea8",
+  "cloth2": "#e8d8a0",
+  "pants": "#4a3a6a",
+  "hair": "#ddd",
+  "beard": true,
+  "hat": "jeolpung"
+ },
+ "gate": {
+  "cloth": "#8a3a2a",
+  "cloth2": "#c9a44a",
+  "pants": "#3a2a2a",
+  "hair": "#1a1a1a",
+  "hat": "helmet",
+  "spear": true
+ },
+ "gate2": {
+  "cloth": "#8a3a2a",
+  "cloth2": "#c9a44a",
+  "pants": "#3a2a2a",
+  "hair": "#1a1a1a",
+  "hat": "helmet",
+  "spear": true
+ },
+ "shrine": {
+  "cloth": "#f0f0f0",
+  "cloth2": "#c0392b",
+  "pants": "#e0e0e0",
+  "hair": "#111",
+  "hat": "bun"
+ },
+ "storage": {
+  "cloth": "#6a6a4a",
+  "cloth2": "#d0c090",
+  "pants": "#4a4a3a",
+  "hair": "#555",
+  "beard": true,
+  "hat": "topknot"
+ },
+ "m_warrior": {
+  "cloth": "#c0392b",
+  "cloth2": "#222",
+  "pants": "#3a1a1a",
+  "hair": "#111",
+  "hat": "helmet",
+  "spear": true
+ },
+ "m_rogue": {
+  "cloth": "#3a3550",
+  "cloth2": "#6c5ce7",
+  "pants": "#222",
+  "hair": "#111",
+  "hat": "mask"
+ },
+ "m_mage": {
+  "cloth": "#e67e22",
+  "cloth2": "#7a2a0a",
+  "pants": "#5a2a0a",
+  "hair": "#888",
+  "beard": true,
+  "hat": "jeolpung"
+ },
+ "m_priest": {
+  "cloth": "#ecf0e0",
+  "cloth2": "#27ae60",
+  "pants": "#c8d0b8",
+  "hair": "#eee",
+  "beard": true,
+  "hat": "topknot"
+ },
+ "g_jumo": {
+  "cloth": "#9a6a2a",
+  "cloth2": "#f2d39b",
+  "pants": "#5a3a2a",
+  "hair": "#2a1c14",
+  "hat": "topknot"
+ },
+ "v_child": {
+  "cloth": "#e8a040",
+  "cloth2": "#c0392b",
+  "pants": "#e8e0d0",
+  "hair": "#2a1c14",
+  "hat": "topknot"
+ },
+ "v_farmer": {
+  "cloth": "#9a8a6a",
+  "cloth2": "#6a5a3a",
+  "pants": "#c8c0a8",
+  "skin": "#d8a070",
+  "hair": "#2a1c14",
+  "hat": "band"
+ },
+ "v_woman": {
+  "cloth": "#e8e0d0",
+  "cloth2": "#3f7f9e",
+  "pants": "#d0c8b8",
+  "hair": "#1a1410",
+  "hat": "bun"
+ },
+ "v_elder": {
+  "cloth": "#d8d0c0",
+  "cloth2": "#8a7a5a",
+  "pants": "#c8c0b0",
+  "hair": "#ddd",
+  "beard": true,
+  "hat": "topknot"
+ },
+ "v_merchant": {
+  "cloth": "#6a8a4a",
+  "cloth2": "#e8d8a0",
+  "pants": "#8a7a5a",
+  "hair": "#2a1c14",
+  "hat": "band"
+ },
+ "r_jumo": {
+  "cloth": "#8a5a3a",
+  "cloth2": "#f2d39b",
+  "pants": "#5a3a2a",
+  "hair": "#2a1c14",
+  "hat": "bun"
+ },
+ "hermit": {
+  "cloth": "#5a6a3a",
+  "cloth2": "#c9a44a",
+  "pants": "#4a4a3a",
+  "hair": "#888",
+  "beard": true,
+  "hat": "topknot"
+ },
+ "v_guard": {
+  "cloth": "#2a4a7a",
+  "cloth2": "#c9a44a",
+  "pants": "#2a2a3a",
+  "hair": "#1a1a1a",
+  "hat": "helmet",
+  "spear": true
+ }
+}
