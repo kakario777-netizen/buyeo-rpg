@@ -52,7 +52,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          { echo '```'; grep -iE "error|warn|fail|export|keystore|template" godot_build.log | tail -60; echo '```'; } > tail.txt || true
+          { echo "```"; tail -60 godot_build.log; echo; cat $HOME/.config/godot/editor_settings-4.3.tres; echo "```"; } > tail.txt || true
           gh release create "fail-${{ github.run_number }}" --prerelease --title "빌드 실패 기록 ${{ github.run_number }}" --notes-file tail.txt || true
       - name: 릴리스로 올리기 (폰에서 바로 받기)
         env:
