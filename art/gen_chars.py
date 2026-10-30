@@ -128,29 +128,39 @@ def finish(fig, shadow):
     base.a[al] = cv.a[al]
     return base
 
-# ───────────────────────── 사람 ─────────────────────────
-SKIN = '#f0c8a0'; SHOE = '#4a3426'; WOOD = '#7a5030'; IRON = '#7c7f88'; GOLD = '#e0b840'; RED = '#c0392b'
-EYE = '#2a1818'
+# ───────────────────────── 사람 (꼬마 2.3등신, 바람의나라 느낌) ─────────────────────────
+# 프레임 48×72, 발바닥 y=69. 머리(머리카락 포함) y≈9..35 (약 25px, 키의 40%+), 몸 y≈33..69.
+# 좌표 규칙: 위쪽(머리·몸통)은 c.Y(v) = v + 아이 오프셋 + 흔들림(b). 다리는 바닥 기준 고정.
+SKIN = '#f4cda8'; SHOE = '#4a3426'; WOOD = '#7a5030'; IRON = '#7c7f88'; GOLD = '#e0b840'; RED = '#c0392b'
+EYE = '#2a1818'; EYE_D = '#160c10'; EYE_L = '#6a4038'; WHITE = '#fbf8f0'; DONGJEONG = '#f6f2e6'
 
 def mirror(m): return m[:, ::-1]
-
-def person(d, fr, L):
-    """d: 0아래 1왼 2오른 3위, fr: 0서기 1왼발 2오른발"""
-    if d == 1:
-        c = person(2, fr, L); return c.flip()
-    f = Fig(48, 72, seed=hash(json.dumps(L, sort_keys=True)) % 1000 + d * 7)
-    skin = L.get('skin', SKIN); hair = L.get('hair', '#2a1c14'); cl = L.get('cloth', '#4a7ab0')
-    cl2 = L.get('cloth2', '#e8d8a0'); pa = L.get('pants', '#e8e0d0'); sash = L.get('sash', cl2)
-    hat = L.get('hat', 'topknot'); fem = L.get('female', hat == 'bun')
-    b = -1 if fr else 0
-    if d == 0: front(f, fr, b, L, skin, hair, cl, cl2, pa, sash, hat, fem)
-    elif d == 2: side(f, fr, b, L, skin, hair, cl, cl2, pa, sash, hat, fem)
-    else: back(f, fr, b, L, skin, hair, cl, cl2, pa, sash, hat, fem)
-    return finish(f, (24, 68.5, 11.5, 3.2))
-
 def sh(pts, dx=0, dy=0): return [(x + dx, y + dy) for x, y in pts]
 
-# ── 공통 조각: 머리 장식 (정면/뒷면 공통 좌표, 측면은 별도) ──
+class _P: pass
+
+def person(d, fr, L):
+    """d: 0아래 1왼 2오른 3위, fr: 0서기 1걸음1 2걸음2"""
+    if d == 1:
+        return person(2, fr, L).flip()
+    f = Fig(48, 72, seed=hash(json.dumps(L, sort_keys=True)) % 1000 + d * 7)
+    c = _P(); c.f = f; c.L = L; c.fr = fr; c.d = d
+    c.skin = L.get('skin', SKIN); c.hair = L.get('hair', '#2a1c14')
+    c.cl = L.get('cloth', '#4a7ab0'); c.cl2 = L.get('cloth2', '#e8d8a0')
+    c.pa = L.get('pants', '#e8e0d0'); c.sash = L.get('sash', c.cl2)
+    c.hat = L.get('hat', 'topknot'); c.fem = L.get('female', c.hat == 'bun')
+    c.kid = bool(L.get('kid')); c.beard = L.get('beard'); c.hold = L.get('spear')
+    # 몸 흔들림: 앞/뒤는 발 드는 프레임에 1px 위로, 옆은 다리 벌린 프레임에 1px 아래로
+    c.b = (-1 if fr else 0) if d != 2 else (1 if fr else 0)
+    c.oy = 5 if c.kid else 0
+    c.Y = lambda v: v + c.oy + c.b + 3
+    c.tt = c.Y(32)                                   # 몸통 위(어깨)
+    c.hem = c.tt + (11 if c.fem else (13 if c.kid else 17))  # 저고리 밑단
+    if d == 0: front(c)
+    elif d == 2: side(c)
+    else: back(c)
+    return finish(f, (24, 68.5, 11, 3.2))
+
 def feather(f, base, tip, w=3):
     (x0, y0), (x1, y1) = base, tip
     dx, dy = x1 - x0, y1 - y0; ln = math.hypot(dx, dy); nx, ny = -dy / ln * w / 2, dx / ln * w / 2
@@ -160,392 +170,440 @@ def feather(f, base, tip, w=3):
     f.lines(f.L([(x0, y0), (x1, y1)]) & m, tone('#f4f2ea', -.3))
     f.dot(x1, y1, '#3a3030')
 
-def legs_front(f, fr, pa, back=False):
-    """바지 + 대님 + 신발 (정면/뒷면)"""
+def hair_paint(c, m, cx, cy, r0, r1, n=16, ys=None, sc=None):
+    """머리카락: 4단 명암 + 결(sc로 모임) + 왼쪽 위 윤기 띠(2단 밝게)"""
+    f = c.f; hr = ramp6(c.hair)
+    f.part(m, c.hair, line='all')
+    f.strands(m, hr, *(sc or (cx, cy)), n=n)
+    H, W = m.shape; yy, xx = np.mgrid[0:H, 0:W]
+    dd = np.hypot(xx + .5 - cx, (yy + .5 - cy) * 1.1)
+    band = m & (dd >= r0) & (dd < r1) & (xx < cx + 4) & (yy < cy)
+    if ys is not None: band &= (yy < ys)
+    cols = [tuple(int(v) for v in q[:3]) for q in hr]
+    for y, x in zip(*np.nonzero(band)):
+        cc = tuple(int(v) for v in f.a[y, x][:3])
+        if cc in cols:
+            i = cols.index(cc)
+            if 1 <= i <= 4: f.a[y, x] = hr[min(5, i + (2 if x < cx - 3 else 1))]
+
+def eye_front(c, x0, y0):
+    f = c.f
+    f.fill(f.R(x0, y0, x0 + 2, y0 + 3), EYE)
+    f.fill(f.R(x0, y0, x0 + 2, y0), EYE_D)            # 윗눈꺼풀
+    f.dot(x0 + 1, y0 + 3, EYE_L)                       # 아래 반사
+    f.dot(x0, y0 + 1, WHITE)                           # 하이라이트(왼쪽 위)
+
+def blush(c, x0, y):
+    f = c.f
+    f.dot(x0, y, mix(c.skin, '#ff7878', .38)); f.dot(x0 + 1, y, mix(c.skin, '#ff7878', .5)); f.dot(x0 + 2, y, mix(c.skin, '#ff7878', .38))
+
+def brow_col(c):
+    return tone(c.hair, -.1) if c.hair.lower() not in ('#ddd', '#eee') else tone('#b0aaa0', -.1)
+
+# ── 다리/치마 ──
+def legs_front(c, fr, back=False):
+    f = c.f; pa = c.pa
     lift = {0: (0, 0), 1: (-2, 0), 2: (0, -2)}[fr]
-    pas = tone(pa, -.4)
+    top = c.hem - 3
     for side_, lo in ((0, lift[0]), (1, lift[1])):
-        leg = f.P([(14, 50), (24, 50), (24, 57), (23, 62 + lo), (16, 62 + lo), (13, 57)])
-        shoe = f.E(15, 62 + lo, 22, 70 + lo) & f.R(0, 63 + lo, 47, 69 + lo)
-        tie = f.R(16, 59 + lo, 22, 61 + lo) & leg
+        leg = f.P([(13, top), (24, top), (24, 59), (23, 63 + lo), (15, 63 + lo), (13, 59)])
+        shoe = f.E(14, 64 + lo, 22, 72 + lo) & f.R(0, 64 + lo, 47, 69 + lo)
+        tie = f.R(14, 61 + lo, 23, 62 + lo) & leg
         if side_: leg, shoe, tie = mirror(leg), mirror(shoe), mirror(tie)
         f.part(shoe, SHOE, line='all')
-        if not back:  # 신발 코 하이라이트
-            xs = 17 if not side_ else 29
-            f.dots([(xs, 64 + lo), (xs + 1, 64 + lo)], tone(SHOE, .35))
-        f.part(leg, pa, cyl=.6, tex=.4, line='all')
+        if not back:
+            xs = 16 if not side_ else 30
+            f.dots([(xs, 66 + lo), (xs + 1, 66 + lo)], tone(SHOE, .4))
+        f.part(leg, pa, cyl=.6, tex=.3, line='all')
         f.part(tie, tone(pa, -.3), line='all')
-        # 주름(바지가 대님 위로 불룩)
-        x0 = 15 if not side_ else 26
-        f.dots([(x0 + 2, 57 + lo), (x0 + 3, 58 + lo), (x0 + 5, 56 + lo), (x0 + 5, 57 + lo)], tone(pa, -.18))
-    # 가랑이 갈라짐
-    f.lines(f.R(23, 56, 24, 62), pas)
+        x0 = 14 if not side_ else 26
+        f.dots([(x0 + 2, 59 + lo), (x0 + 3, 60 + lo), (x0 + 5, 58 + lo)], tone(pa, -.18))
 
-def skirt_front(f, fr, pa, back=False):
-    toe = {0: (0, 0), 1: (1, -1), 2: (-1, 1)}[fr]
-    # 신발 코
-    if not back or True:
-        for i, x in enumerate((16, 27)):
-            m = f.E(x, 64 + (1 - toe[i]) , x + 5, 71) & f.R(0, 0, 47, 69)
-            f.part(m, SHOE, line='all')
+def skirt_front(c, fr, back=False):
+    f = c.f; pa = c.pa
+    up = {0: (0, 0), 1: (1, 0), 2: (0, 1)}[fr]
+    for i, x in enumerate((15, 26)):
+        m = f.E(x, 64 + up[i], x + 6, 71) & f.R(0, 0, 47, 69)
+        f.part(m, SHOE, line='all')
     sw = {0: 0, 1: -1, 2: 1}[fr]
-    sk = f.P([(15, 46), (33, 46), (36, 58), (38 + sw, 67), (24, 68), (10 + sw, 67), (12, 58)])
-    f.part(sk, pa, cyl=.7, tex=.3, line='all')
-    # 주름(치마 주름 선)
-    for x in (16, 20, 24, 28, 32):
-        xx = x + (x - 24) * .25
-        f.lines(f.L([(x, 50), (xx + sw * .5, 66)]) & sk & ~S(~sk, 0, 1), tone(pa, -.2))
-    f.lines(f.R(0, 66, 47, 67) & sk & S(~sk, 0, 1), tone(pa, -.35))
-    # 밑단 선(테두리)
+    st = c.tt + 8
+    sk = f.P([(15, st), (32, st), (35, 56), (38 + sw, 66), (31, 67), (16, 67), (9 + sw, 66), (12, 56)])
+    f.part(sk, pa, cyl=.7, tex=.25, line='all')
+    for x in (17, 21, 26, 30):
+        xx = x + (x - 23.5) * .35 + sw * .5
+        f.lines(f.L([(x, st + 4), (xx, 66)]) & sk & ~S(~sk, 0, 1), tone(pa, -.2))
+    f.lines(sk & S(~sk, 0, 2), tone(pa, -.3))
 
-def torso_front(f, b, cl, cl2, sash, back=False, fem=False, apron=False):
-    hem = 49 if fem else 52
-    t = f.P(sh([(16, 31), (31, 31), (34, 35), (35, hem), (12, hem), (13, 35)], 0, b))
-    f.part(t, cl, cyl=.5, tex=.5, line='all')
-    # 밑단 선(撰) — 고구려 옷의 테두리 장식
-    f.part(t & f.R(0, hem - 2 + b, 47, hem + b), cl2, line='br')
+# ── 몸통/팔 (정면·뒷면) ──
+def torso_front(c, back=False):
+    f = c.f; tt, hem, cl, cl2 = c.tt, c.hem, c.cl, c.cl2
+    t = f.P([(16, tt), (31, tt), (34, tt + 4), (35 + (1 if c.fem else 0), hem), (12 - (1 if c.fem else 0), hem), (13, tt + 4)])
+    f.part(t, cl, cyl=.5, tex=.4, line='all')
+    if not c.fem:
+        f.part(t & f.R(0, hem - 1, 47, hem), cl2, line='br')     # 밑단 선(撰)
     if not back:
-        # 깃: 왼쪽 위에서 오른쪽 아래로 여민 깃 (V)
-        k2 = f.P(sh([(25, 31), (29, 31), (28, 36), (25, 36)], 0, b)) & t
+        k2 = f.P([(26, tt), (30, tt), (29, tt + 5), (26, tt + 5)]) & t
         f.part(k2, cl2, line='all')
-        k1 = f.P(sh([(18, 31), (22, 31), (32, 43), (28, 44)], 0, b)) & t
+        k1 = f.P([(17, tt), (21, tt), (31, tt + 9), (28, tt + 11)]) & t
         f.part(k1, cl2, line='all')
-        f.dot(23, 31 + b, tone(cl, -.5)); f.dot(24, 31 + b, tone(cl, -.5))
+        f.lines(f.L([(19, tt), (29, tt + 9)]) & k1 & ~S(~k1, 0, -1) & S(k1, 0, 1), DONGJEONG)   # 동정
     else:
-        k = f.P(sh([(17, 31), (30, 31), (29, 34), (18, 34)], 0, b)) & t
+        k = f.R(17, tt, 30, tt + 2) & t
         f.part(k, cl2, line='all')
-        f.lines(f.R(23, 35 + b, 23, hem - 3 + b), tone(cl, -.3))  # 등솔기
-    # 옷 주름
-    fc = tone(cl, -.25)
-    f.dots(sh([(15, 38), (16, 39), (16, 40), (33, 37), (32, 38), (32, 39), (19, 47), (20, 48)], 0, b), fc)
-    if apron and not back:
-        ap = f.P(sh([(17, 37), (30, 37), (31, 60 - b), (16, 60 - b)], 0, b))
+        f.lines(f.R(23, tt + 3, 23, hem - 2), tone(cl, -.3))
+    f.dots([(15, tt + 6), (15, tt + 7), (32, tt + 6), (32, tt + 7)], tone(cl, -.22))
+    if c.L.get('apron') and not back:
+        ap = f.P([(17, tt + 7), (30, tt + 7), (31, hem + 6), (16, hem + 6)])
         f.part(ap, '#7a5a3a', tex=.8, line='all')
-        f.lines(f.L(sh([(18, 37), (20, 31)], 0, b)), '#5a3a22'); f.lines(f.L(sh([(29, 37), (27, 31)], 0, b)), '#5a3a22')
-        f.dots(sh([(20, 50), (21, 52), (26, 49), (27, 51)], 0, b), tone('#7a5a3a', -.3))
-    # 허리띠
-    belt = t & f.R(0, 43 + b, 47, 45 + b)
-    if apron: belt = belt | (f.R(13, 43 + b, 35, 45 + b))
-    f.part(belt, sash, line='all')
+        f.lines(f.L([(18, tt + 7), (20, tt + 1)]), '#5a3a22'); f.lines(f.L([(29, tt + 7), (27, tt + 1)]), '#5a3a22')
+        f.dots([(20, hem), (21, hem + 2), (26, hem - 1), (27, hem + 1)], tone('#7a5a3a', -.3))
+    if c.fem:
+        if not back:   # 고름
+            f.part(f.E(25, tt + 7, 30, tt + 11), c.sash, line='all')
+            f.part(f.P([(25, tt + 10), (27, tt + 10), (26, tt + 21), (23, tt + 20)]), c.sash, line='all')
+            f.part(f.P([(28, tt + 10), (30, tt + 10), (31, tt + 17), (28, tt + 17)]), tone(c.sash, -.12), line='all')
+            f.dot(26, tt + 8, tone(c.sash, .35))
+        return
+    by = hem - 8
+    belt = (t | (f.R(13, by, 34, by + 2) if c.L.get('apron') else f.none())) & f.R(0, by, 47, by + 2)
+    f.part(belt, c.sash, line='all')
     if not back:
-        knot = f.E(26, 41 + b, 31, 46 + b)
-        f.part(knot, sash, line='all')
-        e1 = f.P(sh([(27, 46), (29, 46), (28, 54), (26, 54)], 0, b)); e2 = f.P(sh([(29, 46), (31, 46), (32, 53), (30, 53)], 0, b))
-        f.part(e1, sash, line='all'); f.part(e2, tone(sash, -.1), line='all')
+        f.part(f.E(26, by - 1, 30, by + 3), c.sash, line='all')
+        f.part(f.P([(26, by + 3), (28, by + 3), (27, hem + 2), (25, hem + 2)]), c.sash, line='all')
+        f.part(f.P([(28, by + 3), (30, by + 3), (31, hem + 1), (29, hem + 1)]), tone(c.sash, -.12), line='all')
+        f.dot(27, by, tone(c.sash, .35))
     else:
-        f.lines(f.R(13, 44 + b, 35, 44 + b), tone(sash, -.15))
+        f.lines(f.R(12, by + 1, 35, by + 1), tone(c.sash, -.15))
 
-def arm_front(f, b, cl, cl2, skin, sw, right=False, hold=False):
-    """정면 팔 (왼쪽 기준, right=True면 좌우반전). sw: -1 뒤로, 1 앞으로"""
-    dy = sw * 2
-    sl = f.P(sh([(14, 32), (17, 34), (17, 46 + dy), (10, 47 + dy), (9, 39), (11, 34)], 0, b))
-    cuff = sl & f.R(0, 45 + dy + b, 47, 48 + dy + b)
-    hand = f.E(10, 46 + dy + b, 15, 51 + dy + b)
+def arm_front(c, sw, right=False):
+    f = c.f; tt = c.tt; dy = sw
+    sl = f.P([(14, tt), (18, tt + 2), (18, tt + 10 + dy), (10, tt + 11 + dy), (9, tt + 6), (11, tt + 1)])
+    cuff = sl & f.R(0, tt + 9 + dy, 47, tt + 11 + dy)
+    hand = f.E(10, tt + 10 + dy, 15, tt + 15 + dy)
     if right: sl, cuff, hand = mirror(sl), mirror(cuff), mirror(hand)
-    f.part(sl, cl, cyl=.5, tex=.4, line='all')
-    f.part(cuff, cl2, line='all')
-    f.part(hand, skin, line='all')
-    # 소매 주름
+    f.part(sl, c.cl, cyl=.5, tex=.3, line='all')
+    f.part(cuff, c.cl2, line='all')
+    f.part(hand, c.skin, line='all')
     x = 11 if not right else 36
-    f.dots(sh([(x, 40 + dy), (x + (1 if not right else -1), 41 + dy)], 0, b), tone(cl, -.25))
+    f.dots([(x, tt + 5 + dy), (x + (1 if not right else -1), tt + 6 + dy)], tone(c.cl, -.25))
 
-def head_front(f, b, skin, hair, hat, fem, beard, back=False):
-    hs = f.E(12, 8 + b, 35, 31 + b)
-    hr = ramp6(hair)
-    if hat == 'bun' and back:
-        pass
-    # 귀
-    if not (fem and back):
-        for m in (f.E(9, 19 + b, 14, 25 + b), mirror(f.E(9, 19 + b, 14, 25 + b))):
+# ── 머리 (정면/뒷면) ──
+def head_front(c, back=False):
+    f = c.f; Y = c.Y; skin = c.skin; fem = c.fem; hat = c.hat
+    hs = f.E(11, Y(11), 36, Y(35))
+    vol = f.E(10, Y(9), 37, Y(33))
+    if not fem or back:
+        for m in (f.E(8, Y(21), 13, Y(28)), mirror(f.E(8, Y(21), 13, Y(28)))):
             f.part(m, skin, line='all')
+            f.lines(m & f.R(9, Y(23), 10, Y(25)) | mirror(m) & f.R(37, Y(23), 38, Y(25)), tone(skin, -.2))
     f.part(hs, skin, line='all')
-    if not back:
-        # 얼굴
-        sk = ramp6(skin)
-        for ex in (17, 29):
-            f.fill(f.R(ex, 21 + b, ex + 1, 23 + b), EYE); f.dot(ex, 21 + b, '#f8f0e8')
-            f.dot(ex + (1 if ex > 24 else 0), 23 + b, '#5a3a3a')
-        if fem:
-            f.dot(16, 21 + b, EYE); f.dot(31, 21 + b, EYE)
-        for bx in (16, 30):
-            f.dot(bx, 25 + b, mix(skin, '#e86a6a', .45)); f.dot(bx + 1, 25 + b, mix(skin, '#e86a6a', .3))
-        f.dot(23, 25 + b, sk[2]); f.dot(24, 24 + b, sk[4])
-        f.dot(23, 28 + b, mix(skin, '#a03030', .5 if fem else .35)); f.dot(24, 28 + b, mix(skin, '#a03030', .5 if fem else .35))
-        # 눈썹
-        bc = tone(hair, .1) if hair.lower() in ('#ddd', '#eee') else tone(hair, 0)
-        f.fill(f.R(16, 19 + b, 19, 19 + b), bc); f.fill(f.R(28, 19 + b, 31, 19 + b), bc)
-        f.dot(16, 20 + b, bc); f.dot(31, 20 + b, bc)
-    # 머리카락
-    vol = f.E(11, 7 + b, 36, 30 + b)
     if back:
-        hm = vol & ~f.R(0, 29 + b, 47, 40)
-        hm |= f.E(13, 20 + b, 34, 31 + b) & ~f.R(0, 30 + b, 47, 99)
-        f.part(hm, hair, line='all')
-        cx, cy = (24, 4 + b) if hat != 'bun' else (24, 23 + b)
-        f.strands(hm, hr, cx, cy, n=18, sheen=(10, 12) if hat != 'bun' else (11, 13))
-        # 목덜미 잔머리
-        f.dots([(18, 29 + b), (21, 30 + b), (26, 30 + b), (29, 29 + b)], hr[2])
+        hm = vol | hs
+        if fem:
+            hair_paint(c, hm, 23.5, Y(23), 11, 13, n=20, ys=Y(19), sc=(23.5, Y(30)))
+        else:
+            hair_paint(c, hm, 23.5, Y(23), 11, 13, n=20, ys=Y(19), sc=(23.5, Y(2) if not c.kid else Y(8)))
+        f.dots([(18, Y(34)), (21, Y(35)), (26, Y(35)), (29, Y(34))], ramp6(c.hair)[1])
     else:
-        face = f.E(14, 15 + b, 33, 40 + b) if not fem else (f.E(14, 14 + b, 33, 40 + b))
-        hm = vol & ~face
+        # 얼굴: 큰 눈, 볼터치, 작은 입
+        sk = ramp6(skin)
+        for ex in (16, 29):
+            eye_front(c, ex, Y(23))
+        blush(c, 15, Y(28)); blush(c, 30, Y(28))
+        f.dot(23, Y(28), sk[2])                                   # 코
+        mc = mix(skin, '#a83838', .55)
+        f.dot(23, Y(31), mc); f.dot(24, Y(31), mc)
+        if fem: f.dot(23, Y(32), mix(skin, '#c85050', .3)); f.dot(24, Y(32), mix(skin, '#c85050', .3))
         if fem:
-            hm |= f.E(10, 13 + b, 16, 29 + b) | mirror(f.E(10, 13 + b, 16, 29 + b))  # 옆머리 볼륨
-            hm &= ~f.R(0, 29 + b, 47, 99)
+            face = f.E(14, Y(14), 33, Y(48))
+            hm = vol & ~face
+            side_ = f.E(9, Y(14), 15, Y(31))
+            hm |= side_ | mirror(side_)
+            hm &= ~f.R(0, Y(31), 47, 99)
+            hair_paint(c, hm, 23.5, Y(22), 11, 13, n=20, ys=Y(17), sc=(23.5, Y(4)))
+            f.lines(f.R(23, Y(9), 23, Y(14)) & hm, ramp6(c.hair)[0])           # 가르마
+            f.lines(f.R(24, Y(9), 24, Y(13)) & hm, ramp6(c.hair)[1])
         else:
-            hm &= ~f.R(0, 25 + b, 47, 99)
-        f.part(hm, hair, line='all')
-        if fem:
-            f.strands(hm, hr, 24, 2 + b, n=20, sheen=(10, 12))
-            f.lines(f.R(23, 7 + b, 23, 14 + b), hr[0])  # 가르마
-        else:
-            f.strands(hm, hr, 24, 3 + b, n=18, sheen=(9, 11))
-    # ── 모자/머리 장식 ──
+            face = f.E(13, Y(16), 34, Y(48)) if not c.kid else f.E(12, Y(18), 35, Y(48))
+            hm = vol & ~face & ~f.R(0, Y(26), 47, 99)
+            if c.kid:  # 짧은 앞머리: 이마에 삐침
+                hm |= f.P([(17, Y(16)), (20, Y(16)), (19, Y(20))]) | f.P([(24, Y(16)), (27, Y(16)), (25, Y(20))]) | f.P([(28, Y(17)), (31, Y(17)), (30, Y(20))])
+            hair_paint(c, hm, 23.5, Y(22), 11, 13, n=18, ys=Y(17), sc=(23.5, Y(5)))
+        bc = brow_col(c)
+        f.fill(f.R(16, Y(21), 18, Y(21)), bc); f.fill(f.R(29, Y(21), 31, Y(21)), bc)
+    head_acc_front(c, hs, vol, back)
+
+def topknot(c, x0, back=False):
+    f = c.f; Y = c.Y; hr = ramp6(c.hair)
+    if c.kid:
+        k = f.E(x0 + 1, Y(5), x0 + 8, Y(12))
+        f.part(k, c.hair, line='all'); f.strands(k, hr, x0 + 3, Y(4), n=8)
+        f.part(f.R(x0 + 1, Y(10), x0 + 8, Y(11)) & k, RED, line='all')
+        f.dot(x0 + 3, Y(7), hr[5])
+        return
+    k = f.E(x0, Y(2), x0 + 9, Y(12))
+    f.part(k, c.hair, line='all'); f.strands(k, hr, x0 + 2, Y(1), n=10)
+    f.part(f.R(x0, Y(10), x0 + 9, Y(11)) & k, tone(c.hair, -.35) if c.hat != 'band' else RED, line='all')
+    f.dot(x0 + 2, Y(4), hr[5]); f.dot(x0 + 3, Y(3), hr[5]); f.dot(x0 + 2, Y(5), hr[4])
+    f.part(f.R(x0 + 6, Y(5), x0 + 11, Y(6)), GOLD, line=None)        # 동곳
+
+def head_acc_front(c, hs, vol, back):
+    f = c.f; Y = c.Y; hat = c.hat
     if hat in ('topknot', 'band', 'mask'):
-        k = f.E(19, 1 + b, 28, 10 + b)
-        f.part(k, hair, line='all'); f.strands(k, hr, 21, 0 + b, n=10)
-        f.part(f.R(19, 8 + b, 28, 9 + b) & k, tone(hair, -.35) if hat != 'band' else RED, line='all')
-        f.dot(21, 3 + b, hr[5]); f.dot(22, 2 + b, hr[5])
-        # 동곳(상투 비녀)
-        f.part(f.R(26, 4 + b, 30, 5 + b), GOLD, line=None)
+        topknot(c, 19)
     if hat == 'bun':
         if back:
-            bun = f.E(18, 18 + b, 29, 28 + b)
-            f.part(bun, hair, line='all'); f.strands(bun, hr, 23.5, 23 + b, n=10, sheen=(3, 4))
-            f.part(f.R(12, 22 + b, 35, 23 + b), GOLD, line='all')
-            f.part(f.E(34, 20 + b, 38, 25 + b), GOLD, line='all'); f.dot(35, 21 + b, '#fff8d0'); f.dot(36, 22 + b, RED)
+            bun = f.E(18, Y(24), 29, Y(34))
+            hair_paint(c, bun, 23.5, Y(29), 3, 4.5, n=10)
+            f.part(f.R(12, Y(28), 35, Y(29)), GOLD, line='all')
+            f.part(f.E(34, Y(26), 38, Y(31)), GOLD, line='all'); f.dot(35, Y(27), '#fff8d0'); f.dot(36, Y(28), RED)
         else:
-            # 비녀 양 끝
-            f.part(f.R(7, 23 + b, 11, 24 + b), GOLD, line='all')
-            f.part(f.R(36, 23 + b, 39, 24 + b), GOLD, line='all')
-            f.part(f.E(38, 21 + b, 42, 26 + b), GOLD, line='all'); f.dot(39, 22 + b, '#fff8d0'); f.dot(40, 23 + b, RED)
+            f.part(f.R(7, Y(31), 9, Y(32)), GOLD, line='all')
+            f.part(f.R(38, Y(31), 39, Y(32)), GOLD, line='all')
+            f.part(f.E(39, Y(29), 43, Y(34)), GOLD, line='all'); f.dot(40, Y(30), '#fff8d0'); f.dot(41, Y(31), RED)
     if hat == 'band':
-        bd = f.R(0, 14 + b, 47, 16 + b) & (vol | hs)
-        f.part(bd, RED, line='all')
+        bd = f.R(0, Y(16), 47, Y(18)) & (vol | hs)
+        f.part(bd, RED, line='all'); f.lines(bd & f.R(0, Y(16), 47, Y(16)), tone(RED, .3))
         if back:
-            f.part(f.E(21, 13 + b, 26, 17 + b), RED, line='all')
-            f.part(f.P(sh([(22, 17), (24, 17), (22, 27), (20, 26)], 0, b)), tone(RED, -.1), line='all')
-            f.part(f.P(sh([(24, 17), (26, 17), (28, 25), (26, 26)], 0, b)), tone(RED, -.15), line='all')
+            f.part(f.E(21, Y(15), 26, Y(19)), RED, line='all')
+            f.part(f.P([(22, Y(19)), (24, Y(19)), (22, Y(29)), (20, Y(28))]), tone(RED, -.1), line='all')
+            f.part(f.P([(24, Y(19)), (26, Y(19)), (28, Y(27)), (26, Y(28))]), tone(RED, -.15), line='all')
     if hat == 'jeolpung':
-        cap = f.P(sh([(15, 15), (33, 15), (29, 6), (24, 1), (19, 6)], 0, b))
-        if not back: feather(f, (19, 12 + b), (13, 0 + b), 4); feather(f, (28, 12 + b), (34, 0 + b), 4)
+        if not back: feather(f, (18, Y(12)), (11, Y(0)), 4); feather(f, (29, Y(12)), (36, Y(0)), 4)
+        cap = f.P([(14, Y(18)), (33, Y(18)), (30, Y(8)), (24, Y(3)), (17, Y(8))])
         f.part(cap, '#b8903a', cyl=.6, tex=.6, line='all')
-        f.part(f.R(14, 13 + b, 33, 15 + b), '#8a6420', line='all')
-        f.lines(f.L(sh([(24, 2), (24, 12)], 0, b)) & cap, tone('#b8903a', -.25))
-        f.dots(sh([(21, 6), (20, 8), (22, 4)], 0, b), tone('#b8903a', .3))
-        if back: feather(f, (19, 12 + b), (13, 0 + b), 4); feather(f, (28, 12 + b), (34, 0 + b), 4)
-        if not back:  # 턱끈
-            f.lines(f.L(sh([(13, 17), (16, 29)], 0, b)) | f.L(sh([(34, 17), (31, 29)], 0, b)), '#6a4a1a')
+        f.part(f.R(13, Y(16), 34, Y(18)), '#8a6420', line='all')
+        f.lines(f.L([(24, Y(4)), (24, Y(14))]) & cap, tone('#b8903a', -.25))
+        f.dots([(20, Y(9)), (21, Y(7)), (22, Y(6))], tone('#b8903a', .35))
+        if back: feather(f, (18, Y(12)), (11, Y(0)), 4); feather(f, (29, Y(12)), (36, Y(0)), 4)
+        if not back:
+            f.lines(f.L([(12, Y(19)), (13, Y(30))]) | f.L([(35, Y(19)), (34, Y(30))]), '#6a4a1a')
     if hat == 'helmet':
-        dome = f.E(11, 5 + b, 36, 28 + b) & f.R(0, 0, 47, 15 + b)
-        guards = f.P(sh([(11, 14), (16, 14), (16, 27), (12, 27)], 0, b)) | mirror(f.P(sh([(11, 14), (16, 14), (16, 27), (12, 27)], 0, b)))
-        if back: guards = f.P(sh([(11, 14), (36, 14), (35, 29), (12, 29)], 0, b))
+        dome = f.E(10, Y(7), 37, Y(32)) & f.R(0, 0, 47, Y(17))
+        g = f.P([(9, Y(17)), (15, Y(17)), (15, Y(29)), (10, Y(30))])
+        guards = g | mirror(g)
+        if back: guards = f.P([(9, Y(17)), (38, Y(17)), (37, Y(32)), (10, Y(32))])
         f.part(guards, tone(IRON, -.1), line='all')
-        for y in (19, 23, 27): f.lines(f.R(0, y + b, 47, y + b) & guards, tone(IRON, -.4))
-        for x in range(12, 36, 3): f.lines(f.R(x, 14 + b, x, 29 + b) & guards, tone(IRON, -.25))
+        for y in (21, 25, 29): f.lines(f.R(0, Y(y), 47, Y(y)) & guards, tone(IRON, -.4))
+        for x in range(11, 37, 3): f.lines(f.R(x, Y(17), x, Y(32)) & guards, tone(IRON, -.25))
         f.part(dome, IRON, cyl=.7, line='all')
-        for x in (17, 21, 26, 30): f.lines(f.L(sh([(24, 5), (x + (x - 24) * .3, 15)], 0, b)) & dome, tone(IRON, -.3))
-        f.part(f.R(10, 14 + b, 37, 16 + b), '#a08040', line='all')
-        for x in (13, 18, 24, 29, 34): f.dot(x, 15 + b, '#f0e0a0')
-        f.part(f.R(23, 2 + b, 24, 5 + b), GOLD, line='all')
-        pl = f.P(sh([(23.5, 0), (28, 2), (27, 5), (20, 5), (19, 2)], 0, b))
-        f.part(pl, RED, line='all'); f.dots(sh([(22, 1), (21, 3), (25, 2)], 0, b), tone(RED, .3))
+        for x in (16, 21, 26, 31): f.lines(f.L([(23.5, Y(7)), (x + (x - 23.5) * .3, Y(17))]) & dome, tone(IRON, -.3))
+        f.dots([(15, Y(11)), (16, Y(10)), (17, Y(9))], tone(IRON, .45))
+        f.part(f.R(9, Y(16), 38, Y(18)), '#a08040', line='all')
+        for x in (12, 17, 23, 30, 35): f.dot(x, Y(17), '#f0e0a0')
+        f.part(f.R(23, Y(4), 24, Y(7)), GOLD, line='all')
+        pl = f.P([(23.5, Y(0)), (28, Y(2)), (27, Y(5)), (20, Y(5)), (19, Y(2))])
+        f.part(pl, RED, line='all'); f.dots([(22, Y(1)), (21, Y(3)), (25, Y(2))], tone(RED, .3))
     if hat == 'mask':
         if not back:
-            mk_ = hs & f.R(0, 24 + b, 47, 31 + b)
+            mk_ = hs & f.R(0, Y(28), 47, Y(36))
             f.part(mk_, '#2c2a34', tex=.5, line='all')
-            f.lines(f.L(sh([(14, 24), (33, 24)], 0, b)) & mk_, '#4a4858')
-            f.dots(sh([(20, 28), (21, 29), (27, 27), (26, 29)], 0, b), '#1c1a24')
+            f.lines(f.R(13, Y(28), 34, Y(28)) & mk_, '#4a4858')
+            f.dots([(20, Y(31)), (21, Y(32)), (27, Y(31)), (26, Y(32))], '#1c1a24')
         else:
-            f.part(f.R(12, 24 + b, 35, 26 + b) & (hs | vol), '#2c2a34', line='all')
-            f.part(f.E(21, 23 + b, 26, 28 + b), '#2c2a34', line='all')
-            f.part(f.P(sh([(22, 27), (24, 27), (23, 34), (20, 33)], 0, b)), '#34323e', line='all')
-            f.part(f.P(sh([(24, 27), (26, 27), (28, 33), (25, 34)], 0, b)), '#34323e', line='all')
-    if beard and not back:
-        bm = f.P(sh([(16, 26), (31, 26), (30, 31), (24, 41), (17, 31)], 0, b))
+            f.part(f.R(11, Y(27), 36, Y(29)) & (hs | vol), '#2c2a34', line='all')
+            f.part(f.E(21, Y(26), 26, Y(31)), '#2c2a34', line='all')
+            f.part(f.P([(22, Y(30)), (24, Y(30)), (23, Y(38)), (20, Y(37))]), '#34323e', line='all')
+            f.part(f.P([(24, Y(30)), (26, Y(30)), (28, Y(37)), (25, Y(38))]), '#34323e', line='all')
+    if c.beard and not back:
         bc = '#ecebe6'
+        bm = f.P([(16, Y(29)), (31, Y(29)), (30, Y(34)), (24, Y(43)), (17, Y(34))])
         f.part(bm, bc, line='all')
-        f.lines(f.L(sh([(20, 30), (22, 37)], 0, b)) | f.L(sh([(27, 30), (25, 37)], 0, b)) | f.L(sh([(24, 30), (24, 38)], 0, b)), tone(bc, -.2))
-        f.fill(f.R(22, 28 + b, 25, 28 + b), tone(bc, -.35))  # 입
-        f.dots(sh([(18, 27), (29, 27)], 0, b), tone(bc, .3))
+        f.lines(f.L([(20, Y(32)), (22, Y(39))]) | f.L([(27, Y(32)), (25, Y(39))]) | f.L([(24, Y(33)), (24, Y(41))]), tone(bc, -.2))
+        f.fill(f.R(22, Y(31), 25, Y(31)), tone(bc, -.4))
+        f.dots([(18, Y(30)), (29, Y(30))], tone(bc, .3))
 
-def spear(f, x, b, top=0):
-    pole = f.R(x, 9 + top + b, x + 1, 67 + b)
+def spear(f, x, top, bot=68):
+    pole = f.R(x, top + 9, x + 1, bot)
     f.part(pole, WOOD, line='all')
-    hd = f.P(sh([(x + 1, top), (x + 4, top + 5), (x + 1, top + 10), (x - 2, top + 5)], 0, b))
-    f.part(hd, '#c8ccd4', line='all'); f.lines(f.R(x, top + 2 + b, x, top + 8 + b) & hd, '#f4f6ff')
-    tas = f.P(sh([(x - 1, top + 10), (x + 3, top + 10), (x + 4, top + 15), (x - 2, top + 15)], 0, b))
-    f.part(tas, RED, line='all'); f.dot(x, top + 12 + b, tone(RED, .3))
+    hd = f.P([(x + 1, top), (x + 4, top + 5), (x + 1, top + 10), (x - 2, top + 5)])
+    f.part(hd, '#c8ccd4', line='all'); f.lines(f.R(x, top + 2, x, top + 8) & hd, '#f4f6ff')
+    tas = f.P([(x - 1, top + 10), (x + 3, top + 10), (x + 4, top + 15), (x - 2, top + 15)])
+    f.part(tas, RED, line='all'); f.dot(x, top + 12, tone(RED, .3))
 
-def front(f, fr, b, L, skin, hair, cl, cl2, pa, sash, hat, fem):
-    hold = L.get('spear')
-    swl = {0: 0, 1: -1, 2: 1}[fr]; swr = 0 if hold else -swl
-    if fem: skirt_front(f, fr, pa)
-    else: legs_front(f, fr, pa)
-    torso_front(f, b, cl, cl2, sash, fem=fem, apron=L.get('apron'))
-    arm_front(f, b, cl, cl2, skin, swl)
-    if hold: spear(f, 37, b)
-    arm_front(f, b, cl, cl2, skin, swr, right=True)
-    head_front(f, b, skin, hair, hat, fem, L.get('beard'))
+def front(c):
+    fr = c.fr
+    swl = {0: 0, 1: 2, 2: -2}[fr]; swr = 0 if c.hold else -swl
+    if c.fem: skirt_front(c, fr)
+    else: legs_front(c, fr)
+    torso_front(c)
+    arm_front(c, swl)
+    if c.hold: spear(c.f, 36, c.Y(2))
+    arm_front(c, swr, right=True)
+    head_front(c)
 
-def back(f, fr, b, L, skin, hair, cl, cl2, pa, sash, hat, fem):
-    hold = L.get('spear')
-    # 뒤에서 보면 왼발=화면 오른쪽
+def back(c):
+    fr = c.fr
     frb = {0: 0, 1: 2, 2: 1}[fr]
-    swl = {0: 0, 1: 1, 2: -1}[fr]; swr = -swl
-    if hold: swl = 0
-    if fem: skirt_front(f, frb, pa, back=True)
-    else: legs_front(f, frb, pa, back=True)
-    torso_front(f, b, cl, cl2, sash, back=True, fem=fem)
-    if L.get('apron'):
-        f.lines(f.L(sh([(14, 44), (24, 47), (34, 44)], 0, b)), '#5a3a22')
-        f.part(f.E(22, 44 + b, 26, 48 + b), '#7a5a3a', line='all')
-    arm_front(f, b, cl, cl2, skin, swr, right=True)
-    head_front(f, b, skin, hair, hat, fem, False, back=True)
-    if hold: spear(f, 9, b)
-    arm_front(f, b, cl, cl2, skin, swl)
+    swl = {0: 0, 1: -2, 2: 2}[fr]; swr = -swl
+    if c.hold: swl = 0
+    if c.fem: skirt_front(c, frb, back=True)
+    else: legs_front(c, frb, back=True)
+    torso_front(c, back=True)
+    if c.L.get('apron'):
+        hem = c.hem
+        f = c.f
+        f.lines(f.L([(13, hem - 7), (24, hem - 5), (34, hem - 7)]), '#5a3a22')
+    arm_front(c, swr, right=True)
+    head_front(c, back=True)
+    if c.hold: spear(c.f, 10, c.Y(2))
+    arm_front(c, swl)
 
 # ── 측면 (오른쪽 보기) ──
-def side_arm(f, b, cl, cl2, skin, hand, rel=0):
-    sx, sy = 24, 33 + b
-    hx, hy = hand[0], hand[1] + b
+def side_arm(c, hand, rel=0):
+    f = c.f; cl, cl2, skin = c.cl, c.cl2, c.skin
+    sx, sy = 24, c.tt + 3
+    hx, hy = hand
     dx, dy = hx - sx, hy - sy; ln = math.hypot(dx, dy); nx, ny = -dy / ln, dx / ln
-    w0, w1 = 3.5, 3.6
-    sl = f.P([(sx + nx * w0 - dx * .08, sy + ny * w0 - 2), (sx - nx * w0, sy - ny * w0 - 2),
-              (hx - nx * w1 - dx * .12, hy - ny * w1 - dy * .12), (hx + nx * w1 - dx * .12, hy + ny * w1 - dy * .12)])
+    w0, w1 = 3.5, 3.8
+    sl = f.P([(sx + nx * w0, sy + ny * w0), (sx - nx * w0, sy - ny * w0),
+              (hx - nx * w1 - dx * .14, hy - ny * w1 - dy * .14), (hx + nx * w1 - dx * .14, hy + ny * w1 - dy * .14)])
     sl |= f.E(sx - 4, sy - 3, sx + 4, sy + 4)
-    cuffl = f.L([(hx - nx * 4 - dx * .16, hy - ny * 4 - dy * .16), (hx + nx * 4 - dx * .16, hy + ny * 4 - dy * .16)], 3) & sl
-    hm = f.E(hx - 2.5, hy - 2, hx + 2.5, hy + 3)
-    f.part(sl, cl, tex=.4, cyl=.7, line='all', rel=rel)
+    cuffl = f.L([(hx - nx * 4 - dx * .2, hy - ny * 4 - dy * .2), (hx + nx * 4 - dx * .2, hy + ny * 4 - dy * .2)], 2) & sl
+    hm = f.E(hx - 2.5, hy - 2.5, hx + 2.5, hy + 2.5)
+    f.part(sl, cl, tex=.3, cyl=.7, line='all', rel=rel)
     f.part(cuffl, cl2, line='all', rel=rel)
     f.part(hm, skin, line='all', rel=rel)
-    f.dots([(int(sx + dx * .5) - 1, int(sy + dy * .5))], tone(cl, -.3))
 
-def side_leg(f, ax, lift, pa, rel=0, foot_up=False):
-    leg = f.P([(18, 49), (30, 49), (31, 55), (ax + 4, 62 + lift), (ax - 3, 62 + lift), (17, 55)])
-    tie = leg & f.R(0, 59 + lift, 47, 61 + lift)
+def side_leg(c, ax, lift, rel=0, foot_up=False):
+    f = c.f; pa = c.pa; top = c.hem - 3
+    leg = f.P([(18, top), (30, top), (31, top + 4), (ax + 4, 63 + lift), (ax - 4, 63 + lift), (17, top + 4)])
+    tie = leg & f.R(0, 61 + lift, 47, 62 + lift)
     if foot_up:
-        shoe = f.P([(ax - 4, 62 + lift), (ax + 3, 62 + lift), (ax + 5, 67 + lift), (ax - 2, 68 + lift), (ax - 4, 66 + lift)])
+        shoe = f.P([(ax - 4, 63 + lift), (ax + 3, 63 + lift), (ax + 6, 67 + lift), (ax + 1, 69 + lift), (ax - 4, 67 + lift)])
     else:
-        shoe = f.E(ax - 4, 62 + lift, ax + 7, 70 + lift) & f.R(0, 0, 47, 69 + lift)
+        shoe = f.E(ax - 5, 64 + lift, ax + 7, 72 + lift) & f.R(0, 0, 47, 69 + lift)
     f.part(shoe, SHOE, line='all', rel=rel)
-    f.part(leg, pa, cyl=.5, tex=.4, line='all', rel=rel)
+    f.part(leg, pa, cyl=.5, tex=.3, line='all', rel=rel)
     f.part(tie, tone(pa, -.3), line='all', rel=rel)
-    f.dot(ax + 5, 64 + lift, tone(SHOE, .35))
+    if not foot_up: f.dot(ax + 4, 66 + lift, tone(SHOE, .4))
 
-def side(f, fr, b, L, skin, hair, cl, cl2, pa, sash, hat, fem):
-    hold = L.get('spear'); hem = 49 if fem else 52
-    near = {0: (25, 0), 1: (31, -2), 2: (17, -2)}[fr]   # 가까운 손 위치
-    far = {0: None, 1: (17, 46), 2: (31, 46)}[fr]
-    if hold: near = (33, 45)
-    if hold: spear_x = 33
-    # 뒤쪽 팔 (먼 팔)
-    if far: side_arm(f, b, cl, cl2, skin, far, rel=-1)
-    # 다리
-    if fem:
-        toes = {0: [(27, 0)], 1: [(30, 0), (18, -1)], 2: [(19, -1), (29, 0)]}[fr]
+def side(c):
+    f = c.f; fr = c.fr; tt, hem, cl, cl2, pa = c.tt, c.hem, c.cl, c.cl2, c.pa
+    near = {0: (25, tt + 13), 1: (18, tt + 12), 2: (31, tt + 12)}[fr]
+    far = {0: None, 1: (31, tt + 12), 2: (17, tt + 12)}[fr]
+    if c.hold: near = (31, tt + 10); far = None
+    if far: side_arm(c, far, rel=-1)
+    if c.fem:
+        toes = {0: [(26, 0)], 1: [(19, -1), (30, 0)], 2: [(30, 0), (19, -1)]}[fr]
         for i, (tx, tl) in enumerate(toes):
-            m = f.E(tx - 4, 63 + tl, tx + 6, 71 + tl) & f.R(0, 0, 47, 69 + tl)
-            f.part(m, SHOE, line='all', rel=-1 if i else 0)
-        sw = {0: 0, 1: 2, 2: -1}[fr]
-        sk = f.P([(17, 46), (31, 46), (34, 57), (35 + sw, 67), (24, 68), (13 + sw // 2, 67), (15, 57)])
-        f.part(sk, pa, cyl=.6, tex=.3, line='all')
-        for x in (17, 21, 25, 29): f.lines(f.L([(x, 50), (x + (x - 23) * .3 + sw * .5, 66)]) & sk & ~S(~sk, 0, 1), tone(pa, -.2))
+            m = f.E(tx - 4, 64 + tl, tx + 6, 71 + tl) & f.R(0, 0, 47, 69 + tl)
+            f.part(m, SHOE, line='all', rel=-1 if (fr and i == 0) else 0)
+        sw = {0: 0, 1: 2, 2: 2}[fr]
+        st = tt + 8
+        sk = f.P([(17, st), (30, st), (33, 56), (35 + sw, 66), (24, 67), (13 - sw // 2, 66), (15, 56)])
+        f.part(sk, pa, cyl=.6, tex=.25, line='all')
+        for x in (18, 22, 26, 30): f.lines(f.L([(x, st + 4), (x + (x - 23) * .35 + sw * .5, 66)]) & sk & ~S(~sk, 0, 1), tone(pa, -.2))
+        f.lines(sk & S(~sk, 0, 2), tone(pa, -.3))
     else:
-        if fr == 0: side_leg(f, 23, 0, pa)
+        if fr == 0:
+            side_leg(c, 22, 0, rel=-1); side_leg(c, 25, 0)
         elif fr == 1:
-            side_leg(f, 17, -1, pa, rel=-1, foot_up=True); side_leg(f, 28, 0, pa)
+            side_leg(c, 17, -1, rel=-1, foot_up=True); side_leg(c, 30, 0)
         else:
-            side_leg(f, 28, 0, pa, rel=-1); side_leg(f, 17, -1, pa, foot_up=True)
-    # 몸통
-    t = f.P(sh([(19, 31), (29, 31), (32, 35), (33, hem), (15, hem), (16, 35)], 0, b))
-    f.part(t, cl, cyl=.6, tex=.5, line='all')
-    f.part(t & f.R(0, hem - 2 + b, 47, hem + b), cl2, line='br')
-    k = f.P(sh([(26, 31), (30, 31), (33, 42), (30, 43)], 0, b)) & t
+            side_leg(c, 30, 0, rel=-1); side_leg(c, 17, -1, foot_up=True)
+    t = f.P([(18, tt), (29, tt), (32, tt + 4), (33 + (1 if c.fem else 0), hem), (15 - (1 if c.fem else 0), hem), (16, tt + 4)])
+    f.part(t, cl, cyl=.6, tex=.4, line='all')
+    if not c.fem: f.part(t & f.R(0, hem - 1, 47, hem), cl2, line='br')
+    k = f.P([(26, tt), (30, tt), (33, tt + 9), (30, tt + 10)]) & t
     f.part(k, cl2, line='all')
-    f.dots(sh([(18, 38), (18, 39), (19, 47), (20, 48), (30, 46)], 0, b), tone(cl, -.25))
-    if L.get('apron'):
-        ap = f.P(sh([(28, 37), (33, 37), (35, 60 - b), (29, 60 - b)], 0, b))
+    f.lines(f.L([(28, tt), (32, tt + 8)]) & k & S(k, 1, 0), DONGJEONG)
+    f.dots([(18, tt + 6), (18, tt + 7)], tone(cl, -.25))
+    if c.L.get('apron'):
+        ap = f.P([(28, tt + 7), (33, tt + 7), (35, hem + 6), (29, hem + 6)])
         f.part(ap, '#7a5a3a', tex=.8, line='all')
-        f.lines(f.L(sh([(29, 37), (27, 31)], 0, b)), '#5a3a22')
-    belt = (t | f.R(15, 43 + b, 34, 45 + b) & f.R(0, 0, 33 if not L.get('apron') else 35, 99)) & f.R(0, 43 + b, 47, 45 + b)
-    f.part(belt, sash, line='all')
-    f.part(f.E(30, 41 + b, 34, 46 + b), sash, line='all')
-    f.part(f.P(sh([(31, 46), (33, 46), (34, 54), (32, 54)], 0, b)), sash, line='all')
-    if hold: spear(f, spear_x, b)
-    # 머리
-    head_side(f, b, skin, hair, hat, fem, L.get('beard'))
-    # 가까운 팔
-    side_arm(f, b, cl, cl2, skin, (near[0], 48 + near[1]) if not hold else near, rel=1)
+        f.lines(f.L([(29, tt + 7), (27, tt + 1)]), '#5a3a22')
+    if c.fem:
+        f.part(f.E(29, tt + 7, 34, tt + 11), c.sash, line='all')
+        f.part(f.P([(30, tt + 10), (32, tt + 10), (33, tt + 20), (31, tt + 20)]), c.sash, line='all')
+        f.dot(30, tt + 8, tone(c.sash, .35))
+    else:
+        by = hem - 8
+        belt = (t | (f.R(15, by, 35, by + 2) if c.L.get('apron') else f.none())) & f.R(0, by, 47, by + 2)
+        f.part(belt, c.sash, line='all')
+        f.part(f.E(29, by - 1, 33, by + 3), c.sash, line='all')
+        f.part(f.P([(30, by + 3), (32, by + 3), (33, hem + 2), (31, hem + 2)]), c.sash, line='all')
+    if c.hold: spear(f, 32, c.Y(2))
+    head_side(c)
+    side_arm(c, near, rel=1)
 
-def head_side(f, b, skin, hair, hat, fem, beard):
-    hs = f.E(12, 8 + b, 35, 31 + b)
-    hr = ramp6(hair); sk = ramp6(skin)
+def head_side(c):
+    f = c.f; Y = c.Y; skin = c.skin; hat = c.hat; fem = c.fem
+    hs = f.E(12, Y(11), 37, Y(35))
+    vol = f.E(10, Y(9), 36, Y(33))
+    sk = ramp6(skin)
     if hat == 'bun':
-        bun = f.E(6, 18 + b, 17, 29 + b)
-        f.part(bun, hair, line='all'); f.strands(bun, hr, 11.5, 23.5 + b, n=10, sheen=(3, 4.5))
+        bun = f.E(5, Y(23), 15, Y(33))
+        hair_paint(c, bun, 10, Y(28), 3, 4.5, n=10)
     f.part(hs, skin, line='all')
-    f.dot(36, 24 + b, sk[3]); f.dot(36, 25 + b, sk[2])  # 코
-    # 눈
-    f.fill(f.R(30, 21 + b, 31, 23 + b), EYE); f.dot(30, 21 + b, '#f8f0e8'); f.dot(31, 23 + b, '#5a3a3a')
-    if fem: f.dot(29, 21 + b, EYE)
-    f.dot(31, 25 + b, mix(skin, '#e86a6a', .45)); f.dot(32, 25 + b, mix(skin, '#e86a6a', .3))
-    f.dot(33, 28 + b, mix(skin, '#a03030', .45)); f.dot(34, 28 + b, mix(skin, '#a03030', .3))
-    f.fill(f.R(29, 19 + b, 32, 19 + b), tone(hair, 0))
-    vol = f.E(11, 7 + b, 36, 30 + b)
-    face = f.E(21, 14 + b, 42, 40 + b)
+    f.part(f.R(37, Y(26), 38, Y(28)) & ~f.R(38, Y(28), 38, Y(28)), skin, line=None)   # 코
+    f.dot(38, Y(28), sk[1]); f.dot(37, Y(28), sk[2])
+    # 눈 (3×4) — 앞쪽이라 오른쪽 열은 살짝 좁게
+    x0, y0 = 30, Y(23)
+    f.fill(f.R(x0, y0, x0 + 2, y0 + 3), EYE); f.fill(f.R(x0, y0, x0 + 2, y0), EYE_D)
+    f.dot(x0 + 1, y0 + 3, EYE_L); f.dot(x0, y0 + 1, WHITE)
+    blush(c, 30, Y(28))
+    mc = mix(skin, '#a83838', .55)
+    f.dot(34, Y(31), mc); f.dot(35, Y(31), mc)
+    if fem: f.dot(34, Y(32), mix(skin, '#c85050', .3))
+    face = f.E(21, Y(16), 50, Y(48)) if not fem else f.E(23, Y(15), 50, Y(48))
+    if c.kid: face = f.E(20, Y(18), 50, Y(48))
     hm = vol & ~face
-    if fem: hm |= f.E(18, 12 + b, 25, 27 + b) & ~f.R(0, 27 + b, 47, 99)
-    hm &= ~f.R(0, 30 + b, 47, 99)
-    f.part(hm, hair, line='all')
-    f.strands(hm, hr, 22 if hat != 'bun' else 12, 3 + b if hat != 'bun' else 23 + b, n=16, sheen=(9, 11) if hat != 'bun' else (10, 12))
+    if fem: hm |= f.E(19, Y(13), 26, Y(29)) & ~f.R(0, Y(29), 47, 99)
+    hm &= ~f.R(0, Y(32), 47, 99) & ~f.R(20, Y(27), 47, 99)
+    if not c.kid: hm |= f.P([(28, Y(14)), (34, Y(16)), (31, Y(18)), (29, Y(20))]) & vol   # 앞머리 한 가닥
+    if c.kid:
+        hm |= f.P([(26, Y(17)), (29, Y(17)), (28, Y(21))]) | f.P([(30, Y(17)), (34, Y(18)), (32, Y(21))])
+    sc = (10, Y(28)) if hat == 'bun' else ((21, Y(4)) if not c.kid else (22, Y(8)))
+    hair_paint(c, hm, 23, Y(23), 11, 13, n=16, ys=Y(18), sc=sc)
+    f.fill(f.R(30, Y(21), 32, Y(21)), brow_col(c))
     if not fem:
-        ear = f.E(20, 19 + b, 24, 24 + b)
-        f.part(ear, skin, line='all'); f.dot(22, 21 + b, sk[1])
+        ear = f.E(19, Y(22), 24, Y(28))
+        f.part(ear, skin, line='all'); f.dot(21, Y(24), sk[1]); f.dot(21, Y(25), sk[1])
     if hat in ('topknot', 'band', 'mask'):
-        k = f.E(17, 1 + b, 26, 10 + b)
-        f.part(k, hair, line='all'); f.strands(k, hr, 19, 0 + b, n=10)
-        f.part(f.R(17, 8 + b, 26, 9 + b) & k, tone(hair, -.35) if hat != 'band' else RED, line='all')
-        f.dot(19, 3 + b, hr[5]); f.dot(20, 2 + b, hr[5])
-        f.part(f.R(24, 4 + b, 28, 5 + b), GOLD, line=None)
+        topknot(c, 17)
     if hat == 'bun':
-        f.part(f.E(9, 21 + b, 13, 25 + b), GOLD, line='all'); f.dot(10, 22 + b, '#fff8d0'); f.dot(11, 23 + b, RED)
+        f.part(f.R(3, Y(28), 17, Y(29)) & ~hs, GOLD, line='all')
+        f.part(f.E(1, Y(26), 5, Y(31)), GOLD, line='all'); f.dot(2, Y(27), '#fff8d0'); f.dot(3, Y(28), RED)
     if hat == 'band':
-        f.part(f.R(0, 14 + b, 47, 16 + b) & (vol | hs), RED, line='all')
-        f.part(f.E(8, 12 + b, 13, 18 + b), RED, line='all')
-        f.part(f.P(sh([(9, 17), (11, 17), (6, 27), (4, 26)], 0, b)), tone(RED, -.1), line='all')
-        f.part(f.P(sh([(11, 17), (13, 17), (10, 26), (8, 26)], 0, b)), tone(RED, -.2), line='all')
+        f.part(f.R(0, Y(16), 47, Y(18)) & (vol | hs), RED, line='all')
+        f.part(f.E(7, Y(14), 12, Y(20)), RED, line='all')
+        f.part(f.P([(8, Y(19)), (10, Y(19)), (5, Y(29)), (3, Y(28))]), tone(RED, -.1), line='all')
+        f.part(f.P([(10, Y(19)), (12, Y(19)), (9, Y(28)), (7, Y(28))]), tone(RED, -.2), line='all')
     if hat == 'jeolpung':
-        feather(f, (19, 12 + b), (12, 0 + b), 4); feather(f, (23, 12 + b), (19, 0 + b), 4)
-        cap = f.P(sh([(15, 15), (34, 15), (31, 6), (26, 1), (20, 5)], 0, b))
+        feather(f, (18, Y(12)), (11, Y(0)), 4); feather(f, (22, Y(12)), (18, Y(0)), 4)
+        cap = f.P([(15, Y(18)), (34, Y(18)), (31, Y(8)), (26, Y(3)), (20, Y(6))])
         f.part(cap, '#b8903a', cyl=.6, tex=.6, line='all')
-        f.part(f.R(14, 13 + b, 34, 15 + b), '#8a6420', line='all')
-        f.dots(sh([(22, 5), (21, 7), (23, 4)], 0, b), tone('#b8903a', .3))
-        f.lines(f.L(sh([(29, 17), (31, 29)], 0, b)), '#6a4a1a')
+        f.part(f.R(14, Y(16), 35, Y(18)), '#8a6420', line='all')
+        f.dots([(22, Y(7)), (21, Y(9)), (23, Y(5))], tone('#b8903a', .35))
+        f.lines(f.L([(30, Y(19)), (31, Y(31))]), '#6a4a1a')
     if hat == 'helmet':
-        ng = f.P(sh([(10, 14), (24, 14), (24, 22), (21, 29), (11, 30)], 0, b))
+        ng = f.P([(9, Y(16)), (20, Y(16)), (20, Y(24)), (18, Y(31)), (10, Y(32))])
         f.part(ng, tone(IRON, .05), line='all')
-        for y in (19, 24): f.lines(f.R(0, y + b, 47, y + b) & ng, tone(IRON, -.4))
-        for x in range(12, 24, 3): f.lines(f.R(x, 14 + b, x, 30 + b) & ng, tone(IRON, -.25))
-        dome = f.E(11, 5 + b, 36, 28 + b) & f.R(0, 0, 47, 15 + b)
+        for y in (21, 26): f.lines(f.R(0, Y(y), 47, Y(y)) & ng, tone(IRON, -.4))
+        for x in range(11, 20, 3): f.lines(f.R(x, Y(16), x, Y(32)) & ng, tone(IRON, -.25))
+        dome = f.E(10, Y(7), 37, Y(32)) & f.R(0, 0, 47, Y(17))
         f.part(dome, IRON, cyl=.7, line='all')
-        for x in (16, 21, 27, 32): f.lines(f.L(sh([(24, 5), (x, 15)], 0, b)) & dome, tone(IRON, -.3))
-        f.part(f.R(10, 14 + b, 37, 16 + b) & ~f.R(37, 16 + b, 37, 16 + b), '#a08040', line='all')
-        for x in (13, 19, 25, 31): f.dot(x, 15 + b, '#f0e0a0')
-        f.part(f.R(23, 2 + b, 24, 5 + b), GOLD, line='all')
-        pl = f.P(sh([(22, 0), (26, 1), (25, 5), (17, 6), (15, 3)], 0, b))
-        f.part(pl, RED, line='all'); f.dots(sh([(20, 2), (18, 4)], 0, b), tone(RED, .3))
+        for x in (16, 21, 27, 32): f.lines(f.L([(23.5, Y(7)), (x, Y(17))]) & dome, tone(IRON, -.3))
+        f.dots([(15, Y(11)), (16, Y(10)), (17, Y(9))], tone(IRON, .45))
+        f.part(f.R(9, Y(16), 38, Y(18)), '#a08040', line='all')
+        for x in (12, 18, 24, 30, 35): f.dot(x, Y(17), '#f0e0a0')
+        f.part(f.R(23, Y(4), 24, Y(7)), GOLD, line='all')
+        pl = f.P([(22, Y(0)), (26, Y(1)), (25, Y(5)), (17, Y(6)), (15, Y(3))])
+        f.part(pl, RED, line='all'); f.dots([(20, Y(2)), (18, Y(4))], tone(RED, .3))
     if hat == 'mask':
-        mk_ = (hs | f.R(36, 24 + b, 37, 29 + b)) & f.R(25, 24 + b, 47, 31 + b) & (hs | f.R(36, 24 + b, 37, 29 + b))
+        mk_ = (hs | f.R(37, Y(26), 38, Y(28))) & f.R(26, Y(28), 47, Y(36))
         f.part(mk_, '#2c2a34', tex=.5, line='all')
-        f.part(f.R(12, 24 + b, 25, 26 + b) & (vol | hs), '#2c2a34', line='all')
-        f.part(f.E(9, 22 + b, 14, 27 + b), '#2c2a34', line='all')
-        f.part(f.P(sh([(9, 26), (12, 26), (8, 33), (6, 32)], 0, b)), '#34323e', line='all')
-    if beard:
+        f.part(f.R(11, Y(27), 26, Y(29)) & (vol | hs), '#2c2a34', line='all')
+        f.part(f.E(9, Y(26), 13, Y(30)), '#2c2a34', line='all')
+        f.part(f.P([(9, Y(29)), (11, Y(29)), (10, Y(37)), (8, Y(36))]), '#34323e', line='all')
+        f.part(f.P([(11, Y(29)), (13, Y(29)), (13, Y(35)), (11, Y(35))]), tone('#34323e', -.15), line='all')
+    if c.beard:
         bc = '#ecebe6'
-        bm = f.P(sh([(27, 26), (36, 26), (35, 31), (31, 41), (26, 32)], 0, b))
+        bm = f.P([(27, Y(29)), (37, Y(29)), (36, Y(34)), (31, Y(43)), (26, Y(35))])
         f.part(bm, bc, line='all')
-        f.lines(f.L(sh([(30, 30), (31, 38)], 0, b)) | f.L(sh([(33, 30), (32, 36)], 0, b)), tone(bc, -.2))
-        f.dot(35, 28 + b, tone(bc, -.35))
+        f.lines(f.L([(30, Y(32)), (31, Y(39))]) | f.L([(33, Y(32)), (32, Y(37))]), tone(bc, -.2))
+        f.dot(35, Y(31), tone(bc, -.4)); f.dot(34, Y(31), tone(bc, -.4))
 
 # ───────────────────────── 몬스터 (오른쪽 보기, 2프레임) ─────────────────────────
 def fur(f, m, base, dens=.08, seed=0, dx=-1, dy=1, hi=True):
@@ -912,7 +970,9 @@ if __name__ == '__main__':
             out.append(char_sheet(dict(base, hat='topknot'), 'player_m_%d' % i))
             out.append(char_sheet(dict(base, hat='bun', female=True), 'player_f_%d' % i))
         looks = json.load(open(os.path.join(ROOT, 'npc_looks.json')))
-        for k, v in looks.items(): out.append(char_sheet(v, 'npc_' + k))
+        for k, v in looks.items():
+            if 'child' in k: v = dict(v, kid=True)   # 아이: 더 작고 짧은 머리
+            out.append(char_sheet(v, 'npc_' + k))
     if which in ('all', 'mon'):
         for k, fn in MONS.items(): out.append(save_sheet([fn(0), fn(1)], 'mon/%s.png' % k))
     print('\n'.join(os.path.relpath(p) for p in out))
