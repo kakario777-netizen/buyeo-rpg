@@ -1,7 +1,7 @@
 """부여전기 캐릭터·몬스터 스프라이트 생성 (48×72 캐릭터, 몬스터 2프레임)
 
 실행: python3 art/gen_chars.py   (저장소 루트에서)
-출력: web/img/chr/*.png, web/img/mon/*.png
+출력: godot/img/chr/*.png, godot/img/mon/*.png
 """
 import sys, os, json, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

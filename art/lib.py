@@ -11,7 +11,7 @@ from PIL import Image
 import os, math, random
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(ROOT, '..', 'web', 'img')
+OUT = os.path.join(ROOT, '..', 'godot', 'img')
 T = 48
 
 def hexc(h):

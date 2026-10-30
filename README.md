@@ -1,8 +1,9 @@
 # 부여전기 (扶餘傳記)
 
-> **지금은 고도(Godot 4.3) 엔진 버전이 본체예요** — `godot/` 폴더. `web/` 은 예전 웹 버전(맵 만들기·바닥 굽기 도구로 계속 사용).
+> **고도(Godot 4.3) 엔진 게임** — 모든 게 `godot/` 폴더 + `art/` 파이썬 도구로 끝남 (예전 웹 버전은 깃 태그 `web-final` 에 보관).
 >
-> - 맵이나 데이터를 바꾸면: `node tools/export_data.js` → `python3 tools/bake_ground.py` (바닥 이미지 다시 굽기)
+> - 맵·데이터 원본: `godot/data/game.json`(직업·아이템·몬스터·NPC·상점·세계), `godot/data/map_<맵>.json`(바닥 글자 줄·물체·건물·NPC·출구·구역)
+> - 맵이나 바닥 그림을 바꾸면: `python3 art/bake_ground.py [맵]` (바닥 조각 이미지 다시 굽기)
 > - main 에 올리면 GitHub Actions 가 고도로 APK 를 만들어 릴리스에 올림 (고정 디버그 서명이라 덮어 설치 가능)
 > - PC 확인: `godot --path godot` (방향키·스페이스), 자동 화면 찍기: `BUYEO_SHOT=폴더 godot --path godot`
 
@@ -10,9 +11,9 @@
 이름·그림·맵은 모두 새로 만든 것 (원작 리소스 사용 안 함).
 
 ## 그래픽 (빌드 8~)
-- 타일 1칸 48px(예전의 3배), 모든 그림이 실제 PNG 이미지 (`web/img`)
+- 타일 1칸 48px(예전의 3배), 모든 그림이 실제 PNG 이미지 (`godot/img`)
 - 직접 그린 그림: `art/gen_terrain.py`(바닥·성벽·절벽·돌담), `art/gen_buildings.py`(초가·기와·왕궁·성문), `art/gen_props.py`(장승·솟대·석탑·장독대·당나무 등), `art/gen_chars.py`(토끼·사슴·멧돼지·늑대·곰 등)
-- 오픈소스 가공: `art/gen_na.py` — [Ninja Adventure Asset Pack](https://pixel-boy.itch.io/ninja-adventure-asset-pack) (Pixel-boy & AAA, **CC0**)에서 캐릭터·얼굴·몬스터·나무·바위·소품을 Scale3x로 3배 확대해 가공 → `web/img/na` (같은 이름이 있으면 이쪽을 우선 사용)
+- 바닥 굽기: `art/bake_ground.py` — 흙길·물가·박석 등의 둥근 경계를 다듬어 16×16칸 조각(`godot/ground`)으로 합침
 
 ## 빌드 7 (원작 부여성 지도를 베이스로)
 - 원작 부여성 지도 그림을 칸으로 나눠 124×132칸으로 옮김: 사방 성벽·성문, 가운데 이중 담장 왕궁(정전·별전·정원), 직각 수로 두 줄과 돌다리, 담장 두른 마당 건물들, 돌 아치 굴 입구, 북쪽 절벽숲·좌우 바깥길
@@ -66,8 +67,9 @@
 | 돈 | 전 |
 
 ## 구조
-- `web/` — 게임 본체 (`index.html`을 브라우저에서 열면 바로 실행)
-  - `data.js` 직업·아이템·몬스터·NPC·세계 구조 / `sprites.js` 도트 그림 / `maps.js` 맵 / `game.js` 본체
-- `android/` — 앱 포장 (WebView)
+- `godot/` — 게임 본체 (고도 4.3, GL 호환 렌더러, 가로 화면)
+  - `scripts/main.gd` 세계·이동·NPC·몬스터·저장 / `scripts/ui.gd` 화면(HUD·창·대화·타이틀)
+  - `data/` 게임·맵 데이터(JSON) / `img/` 그림 / `ground/` 미리 구운 바닥 / `fonts/` 한글 글꼴
+- `art/` — 그림 만드는 파이썬 스크립트 (`STYLE.md` 그림 규칙)
 - main에 올리면 GitHub Actions가 APK 자동 빌드 → 릴리스 등록
 - **항상 최신 APK**: https://github.com/kakario777-netizen/buyeo-rpg/releases/latest/download/buyeo.apk

@@ -1,7 +1,7 @@
 """부여전기 지면 텍스처 + 지형 타일 생성기
 
 실행: python3 art/gen_terrain.py   (저장소 어디서 실행해도 됨)
-출력: web/img/ground/*.png (384x384, 이음매 없음), web/img/tile/*.png (48x48)
+출력: godot/img/ground/*.png (384x384, 이음매 없음), godot/img/tile/*.png (48x48)
 
 이음매 설계:
 - 지면 텍스처는 모두 주기 384 잡음 + 손으로 찍는 디테일은 384로 감싸서(모듈로) 그림.

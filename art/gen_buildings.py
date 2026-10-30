@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """부여전기 — 건물(bld/) · 대형 구조물(obj/) 도트 그림 생성기.
 
-예전 16px 코드 그림(web/sprites.js chogaHouse/giwaHouse, web/tiles.js buildObjects)을
+예전 16px 코드 그림(웹 버전 초가·기와집)을
 48px 타일 기준(3배)으로 다시 그린다. 빛은 왼쪽 위, 그림 아랫변 = 땅선.
 실행: python3 art/gen_buildings.py
 """
