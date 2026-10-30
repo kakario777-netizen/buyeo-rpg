@@ -81,6 +81,8 @@ function buildBuildings() {
   b.hallbig = giwaHouse(8, 3, { sign: true }); b.hallside = giwaHouse(4, 3, { pillar: '#a33a2a' });
   b.inn = chogaHouse(6, 3, { flag: '#c0392b' });
   b.haunted = giwaHouse(5, 3, { pillar: '#3a2a2a' });
+  b.palace = giwaHouse(12, 4, { sign: true }); b.jail = chogaHouse(6, 3, { wall: '#9a948a' }); b.armory = chogaHouse(5, 3, { wall: '#cbb894', flag: '#7a2a1a' });
+  b.theater = giwaHouse(6, 3, { pillar: '#c0392b', sign: true }); b.stable = chogaHouse(6, 3, { wall: '#d8c8a0', flag: '#2a5a9a' });
 }
 
 // ───────── 사람 (16x24) dir: 0아래 1왼쪽 2오른쪽 3위, fr: 0/1/2 걸음 ─────────
