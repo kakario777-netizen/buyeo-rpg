@@ -45,14 +45,14 @@ jobs:
         run: |
           sed -i "s/^version\/code=.*/version\/code=${{ github.run_number }}/; s/^version\/name=.*/version\/name=\"2.${{ github.run_number }}\"/" export_presets.cfg
           $HOME/godot --headless --import --path . > ../godot_build.log 2>&1 || true
-          $HOME/godot --headless --path . --export-debug "Android" ../buyeo.apk >> ../godot_build.log 2>&1 || true
+          $HOME/godot --headless --path . --verbose --export-debug "Android" ../buyeo.apk >> ../godot_build.log 2>&1 || true
           ls -la ../buyeo.apk
       - name: 실패하면 기록 남기기
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          { grep -v '^\s*$' godot_build.log | grep -v 'at: ' | tail -25; echo '----'; grep -i android $HOME/.config/godot/editor_settings-4.3.tres; } > tail.txt 2>&1 || true
+          { grep -n -B2 -A12 'configuration errors' godot_build.log | cat -A | cut -c1-300; echo '----'; ls -la $HOME/.local/share/godot/export_templates/*/; ls $ANDROID_SDK_ROOT; } > tail.txt 2>&1 || true
           gh release create "fail-${{ github.run_number }}" --prerelease --title "빌드 실패 기록 ${{ github.run_number }}" --notes-file tail.txt || true
       - name: 릴리스로 올리기 (폰에서 바로 받기)
         env:
