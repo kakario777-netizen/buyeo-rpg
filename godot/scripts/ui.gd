@@ -19,6 +19,7 @@ var hud: Control
 var hp_fill: ColorRect; var mp_fill: ColorRect; var exp_fill: ColorRect
 var hp_lbl: Label; var mp_lbl: Label; var name_lbl: Label; var job_lbl: Label; var lv_lbl: Label; var money_lbl: Label
 var zone_lbl: Label
+var quest_lbl: Label
 var log_box: VBoxContainer
 var banner_lbl: Label
 var fade_rect: ColorRect
@@ -113,6 +114,8 @@ func _build_play_ui() -> void:
 	var hb := _bar(v, Color("#c0352a")); hp_fill = hb[1]; hp_lbl = hb[2]
 	var mb := _bar(v, Color("#2a56c0")); mp_fill = mb[1]; mp_lbl = mb[2]
 	money_lbl = lbl("", 13, GOLD); v.add_child(money_lbl)
+	quest_lbl = lbl("", 14, Color("#9fe0ff")); quest_lbl.position = Vector2(16, 132); quest_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	quest_lbl.add_theme_color_override("font_outline_color", Color.BLACK); quest_lbl.add_theme_constant_override("outline_size", 4); play_ui.add_child(quest_lbl)
 	# 지역 이름
 	var zp := PanelContainer.new(); var zs := sb(Color("#2a1e12"), GOLD2, 1, 3, 6); zs.content_margin_left = 14; zs.content_margin_right = 14
 	zp.add_theme_stylebox_override("panel", zs); zp.set_anchors_preset(Control.PRESET_TOP_RIGHT); zp.position = Vector2(-12, 10); zp.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -244,6 +247,25 @@ func open_dialog(n: Dictionary) -> void:
 	var fk: float = fr.region.size.x / 48.0
 	face.atlas = fr.atlas; face.region = Rect2(fr.region.position + Vector2(6, 2) * fk, Vector2(36, 36) * fk)
 	dlg_face.texture = face
+	if n.id == "chief":
+		var qs: String = game.quest_state()
+		var q: Dictionary = game.cur_quest()
+		if qs == "offer" or qs == "active" or qs == "ready":
+			dlg_name.text = d.name
+			for c in dlg_btns.get_children(): c.queue_free()
+			if qs == "offer":
+				dlg_text.text = "〈%s〉\n%s" % [q.title, q.start]
+				dlg_btns.add_child(btn("맡겠습니다", func(): game.quest_accept(); close_panels(), "green"))
+				dlg_btns.add_child(btn("다음에", close_panels))
+			elif qs == "active":
+				dlg_text.text = "〈%s〉 %d/%d\n%s" % [q.title, game.quest_progress(), int(q.n), q.wait]
+				dlg_btns.add_child(btn("닫기", close_panels))
+			else:
+				dlg_text.text = "〈%s〉 다 했군!\n%s" % [q.title, q.done]
+				dlg_btns.add_child(btn("보고하기", func(): game.quest_complete(); close_panels(), "green"))
+			for c in dlg_btns.get_children(): if c is Button: c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			dlg.visible = true; dlg.size = Vector2.ZERO; _center(dlg)
+			return
 	var i := [0]
 	var show := func(): pass
 	show = func():
@@ -254,6 +276,7 @@ func open_dialog(n: Dictionary) -> void:
 			dlg_btns.add_child(btn("사기", func(): open_shop(d.shop, "buy")))
 			dlg_btns.add_child(btn("팔기", func(): open_shop(d.shop, "sell")))
 		if d.has("job"): dlg_btns.add_child(btn("수련 안내", func(): open_job(d.job)))
+		if d.get("storage", false): dlg_btns.add_child(btn("창고", open_storage, "green"))
 		dlg_btns.add_child(btn("닫기", close_panels))
 		for c in dlg_btns.get_children(): if c is Button: c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	show.call()
@@ -330,6 +353,20 @@ func open_bag(sel := -1) -> void:
 	else:
 		b.add_child(hint("물건을 누르면 쓰거나 갖출 수 있어요."))
 	b.add_child(lbl("소지금 %s 전" % _comma(game.pl.money), 15, GOLD))
+
+func open_storage() -> void:
+	var b := open_panel("창고")
+	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 16); b.add_child(h)
+	for side in ["bag", "store"]:
+		var v := VBoxContainer.new(); v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 4); h.add_child(v)
+		var arr: Array = game.pl.inv if side == "bag" else game.pl.get("store", [])
+		v.add_child(lbl("가방 (%d/24)" % arr.size() if side == "bag" else "창고 (%d/40)" % arr.size(), 16, GOLD, serif))
+		if arr.is_empty(): v.add_child(hint("비어 있어요."))
+		for i in arr.size():
+			var it: Dictionary = game.G.ITEMS[arr[i].id]
+			var nm := lbl(it.name + ("  ×%d" % arr[i].n if int(arr[i].n) > 1 else ""), 14); nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var bt := btn("맡기기 ▶" if side == "bag" else "◀ 찾기", (func(): game.store_put(i); open_storage()) if side == "bag" else (func(): game.store_take(i); open_storage()))
+			v.add_child(_row([nm, bt]))
 
 const EQ_SLOTS := [["helm", "머리"], ["weapon", "무기"], ["armor", "몸"], ["shield", "방패"], ["boots", "발"], ["acc", "장신구"]]
 func open_equip() -> void:
@@ -479,7 +516,7 @@ func _comma(n: int) -> String:
 
 func update_hud() -> void:
 	var pl: Dictionary = game.pl
-	var k := "%s/%s/%s/%s/%s/%s/%s" % [pl.hp, pl.mp, pl.lv, pl.money, pl.exp, game.heal_count(), pl.dead]
+	var k := "%s/%s/%s/%s/%s/%s/%s/%s" % [pl.hp, pl.mp, pl.lv, pl.money, pl.exp, game.heal_count(), pl.dead, game.quest_hint()]
 	if k == hud_key: return
 	hud_key = k; pot_btn.queue_redraw()
 	name_lbl.text = pl.name; job_lbl.text = game.G.JOBS[pl.job].name; lv_lbl.text = "Lv %d" % pl.lv
@@ -489,6 +526,7 @@ func update_hud() -> void:
 	hp_fill.size.x = bw * float(pl.hp) / pl.maxHp; hp_lbl.text = "체력 %d/%d" % [pl.hp, pl.maxHp]
 	mp_fill.size.x = bw * float(pl.mp) / pl.maxMp; mp_lbl.text = "마력 %d/%d" % [pl.mp, pl.maxMp]
 	money_lbl.text = "엽전 %s 전" % _comma(pl.money)
+	quest_lbl.text = game.quest_hint() if not pl.dead else "할 일 · 혼령이 되었어요 — 부여성 서쪽 성황당 무녀에게"
 	exp_fill.size.x = exp_fill.get_parent().size.x * float(pl.exp) / game.exp_need(pl.lv)
 
 func set_zone(s: String) -> void:

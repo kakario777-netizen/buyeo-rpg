@@ -87,7 +87,7 @@ func new_player() -> Dictionary:
 		"hp": 50, "maxHp": 50, "mp": 20, "maxMp": 20, "str": 5, "dex": 5, "int": 5, "con": 5, "money": 100,
 		"inv": [{"id": "acorn", "n": 5}, {"id": "herb", "n": 3}, {"id": "return_bell", "n": 1}],
 		"eq": {"weapon": "wood_sword", "helm": null, "armor": "hemp_cloth", "shield": null, "boots": "straw_shoes", "acc": null},
-		"map": "buyeo", "x": 0, "y": 0, "dir": 0, "visited": ["buyeo"], "dead": false, "skills": []}
+		"map": "buyeo", "x": 0, "y": 0, "dir": 0, "visited": ["buyeo"], "dead": false, "skills": [], "qi": 0, "qon": false, "qcnt": 0, "store": []}
 
 func exp_need(lv: int) -> int:
 	return int(floor(30.0 * pow(lv, 1.8)))
@@ -400,6 +400,7 @@ func kill_mon(m: Dictionary) -> void:
 	m.dying = now; m.aggro = false
 	ui.log_msg("%s을(를) 쓰러뜨렸습니다. 경험치 +%d" % [m.def.name, int(m.def.exp)], Color("#ffe08a"))
 	gain_exp(int(m.def.exp))
+	quest_on_kill(m.id)
 	# 전리품: 엽전 + 물건
 	var lv: int = int(m.def.lv)
 	if randf() < 0.75: drops.append({"x": m.x, "y": m.y, "id": "money", "n": lv * (2 + randi() % 4) + randi() % 3})
@@ -583,6 +584,86 @@ func _ranged_target(rng: int):
 		if best != null and d == pl.dir: break
 	if best != null: pl.dir = best_dir
 	return best
+
+# ───────── 퀘스트 (촌장의 초보 의뢰, 순서대로) ─────────
+func cur_quest() -> Dictionary:
+	var i: int = int(pl.get("qi", 0))
+	if i >= G.QUESTS.size(): return {}
+	return G.QUESTS[i]
+
+func quest_progress() -> int:
+	var q := cur_quest()
+	if q.is_empty(): return 0
+	if q.kind == "collect": return mini(int(q.n), item_count(q.target))
+	return mini(int(q.n), int(pl.get("qcnt", 0)))
+
+func quest_state() -> String:
+	# none(없음) / locked(조건 미달) / offer(받을 수 있음) / active(진행 중) / ready(보고 가능)
+	var q := cur_quest()
+	if q.is_empty(): return "none"
+	if not pl.get("qon", false):
+		if q.get("need_job", false) and pl.job == "peasant": return "locked"
+		return "offer"
+	return "ready" if quest_progress() >= int(q.n) else "active"
+
+func quest_accept() -> void:
+	pl.qon = true; pl.qcnt = 0
+	ui.log_msg("의뢰를 맡았습니다: %s" % cur_quest().title, Color("#9fe0ff"))
+	ui.hud_key = ""
+
+func quest_complete() -> void:
+	var q := cur_quest()
+	if q.kind == "collect":
+		var need: int = int(q.n)
+		for i in range(pl.inv.size() - 1, -1, -1):
+			if need <= 0: break
+			if pl.inv[i].id == q.target:
+				var take: int = mini(need, int(pl.inv[i].n)); need -= take; remove_at(i, take)
+	var r: Dictionary = q.reward
+	pl.money += int(r.get("money", 0))
+	for it in r.get("items", []): add_item(it[0], int(it[1]))
+	ui.log_msg("의뢰 완료: %s — 엽전 %d전, 경험치 %d" % [q.title, int(r.get("money", 0)), int(r.get("exp", 0))], Color("#ffe066"))
+	for it in r.get("items", []): ui.log_msg("받은 물건: %s ×%d" % [G.ITEMS[it[0]].name, int(it[1])], Color("#c8f0a0"))
+	pl.qi = int(pl.get("qi", 0)) + 1; pl.qon = false; pl.qcnt = 0
+	gain_exp(int(r.get("exp", 0)))
+	ui.hud_key = ""
+	save_game()
+
+func quest_on_kill(mid: String) -> void:
+	var q := cur_quest()
+	if q.is_empty() or not pl.get("qon", false) or q.kind != "kill" or q.target != mid: return
+	pl.qcnt = int(pl.get("qcnt", 0)) + 1
+	if int(pl.qcnt) <= int(q.n):
+		ui.log_msg("%s %d/%d" % [q.title, int(pl.qcnt), int(q.n)], Color("#9fe0ff"))
+		if int(pl.qcnt) == int(q.n): ui.log_msg("다 잡았습니다! 촌장에게 돌아가 보고하세요.", Color("#ffe066"))
+	ui.hud_key = ""
+
+func quest_hint() -> String:
+	var q := cur_quest()
+	match quest_state():
+		"offer": return "할 일 · 부여성 왕궁의 촌장에게 말 걸기"
+		"locked": return "할 일 · 5레벨에 국내 성읍 수련처에서 직업 고르기" if int(pl.lv) >= 5 else "할 일 · 5레벨까지 사냥하기 (지금 %d레벨)" % int(pl.lv)
+		"active": return "할 일 · %s %d/%d" % [q.title, quest_progress(), int(q.n)]
+		"ready": return "할 일 · 촌장에게 돌아가 보고하기"
+	return ""
+
+# ───────── 창고 ─────────
+func store_put(idx: int) -> void:
+	if not pl.has("store"): pl.store = []
+	var s: Dictionary = pl.inv[idx]
+	if pl.store.size() >= 40 and not (is_stack(s.id) and pl.store.any(func(x): return x.id == s.id)):
+		ui.log_msg("창고가 가득 찼어요.", Color("#ff9a7a")); return
+	var done := false
+	if is_stack(s.id):
+		for x in pl.store:
+			if x.id == s.id: x.n += int(s.n); done = true; break
+	if not done: pl.store.append({"id": s.id, "n": int(s.n)})
+	pl.inv.remove_at(idx)
+
+func store_take(idx: int) -> void:
+	var s: Dictionary = pl.store[idx]
+	if not add_item(s.id, int(s.n)): ui.log_msg("가방이 가득 찼어요.", Color("#ff9a7a")); return
+	pl.store.remove_at(idx)
 
 # ───────── 가방·장비 ─────────
 func is_stack(id: String) -> bool:
@@ -924,6 +1005,14 @@ func _draw_fx() -> void:
 			var rr := 14.0 + i * 7 + lk * 30
 			fx.draw_arc(c + Vector2(0, -24 - lk * 50), rr, 0, TAU, 32, Color(1, .9, .4, (1 - lk) * (.5 - i * .08)), 3)
 		fx.draw_rect(Rect2(c + Vector2(-14, -120), Vector2(28, 120)), Color(1, .95, .6, (1 - lk) * .25))
+	# 촌장 머리 위 표시 (! 받을 의뢰, ? 보고할 의뢰)
+	var qs := quest_state() if state == "play" else "none"
+	if qs == "offer" or qs == "ready":
+		for n in npcs:
+			if n.id != "chief": continue
+			var p := _actor_px(n) + Vector2(0, -96 + sin(now / 250.0) * 4)
+			fx.draw_circle(p, 13, Color(0, 0, 0, .7)); fx.draw_circle(p, 11, Color("#ffd23f") if qs == "offer" else Color("#7dff8a"))
+			fx.draw_string(ThemeDB.fallback_font, p + Vector2(-10, 7), "!" if qs == "offer" else "?", HORIZONTAL_ALIGNMENT_CENTER, 20, 20, Color("#3a2a00"))
 	# 기술 효과
 	for i in range(skill_fx.size() - 1, -1, -1):
 		var e: Dictionary = skill_fx[i]
@@ -964,7 +1053,8 @@ func start_game(is_new: bool) -> void:
 		var s: Dictionary = maps.buyeo.start
 		enter_map("buyeo", int(s.x), int(s.y), int(s.dir), true)
 		ui.log_msg("%s님, 부여성에 오신 걸 환영합니다." % pl.name, Color("#ffd166"))
-		ui.log_msg("왕궁 안 촌장(보라 옷, 절풍)에게 말을 걸어 보세요.", Color("#cccccc"))
+		ui.log_msg("북쪽 왕궁 안 촌장(머리 위 ! 표시)에게 말을 걸어 보세요.", Color("#cccccc"))
+		ui.log_msg("방향키로 걷고, 사람 앞에서 행동 버튼을 누르면 말을 겁니다.", Color("#cccccc"))
 		ui.banner(map.name)
 	else:
 		var m: String = pl.map if maps.has(pl.map) else "buyeo"
@@ -1075,4 +1165,10 @@ func _shots() -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(dir + "/21_skill.png")
 	ui.open_skills(); await _snap(dir, "22_skills")
+	pl.qi = 0; quest_accept(); for k in 5: quest_on_kill("rabbit")
+	enter_map("buyeo", 63, 46, 3, true); ui.close_panels()
+	for n in npcs:
+		if n.id == "chief": talk(n)
+	await _snap(dir, "23_quest_ready")
+	ui.open_storage(); await _snap(dir, "24_storage")
 	get_tree().quit()
