@@ -51,6 +51,9 @@ var regen_t := 0.0
 var pot_cd := 0.0
 var hurt_t := -9999.0         # 플레이어가 맞은 시각 (붉게 깜빡)
 var lvl_fx := -9999.0         # 레벨업 빛
+var sk_cd: Dictionary = {}    # 기술 → 다시 쓸 수 있는 시각
+var skill_fx: Array = []      # 기술 효과 그림
+var atk_buff := 0.0; var atk_buff_until := -1.0
 
 # ───────── 시작 ─────────
 func _ready() -> void:
@@ -84,7 +87,7 @@ func new_player() -> Dictionary:
 		"hp": 50, "maxHp": 50, "mp": 20, "maxMp": 20, "str": 5, "dex": 5, "int": 5, "con": 5, "money": 100,
 		"inv": [{"id": "acorn", "n": 5}, {"id": "herb", "n": 3}, {"id": "return_bell", "n": 1}],
 		"eq": {"weapon": "wood_sword", "helm": null, "armor": "hemp_cloth", "shield": null, "boots": "straw_shoes", "acc": null},
-		"map": "buyeo", "x": 0, "y": 0, "dir": 0, "visited": ["buyeo"], "dead": false}
+		"map": "buyeo", "x": 0, "y": 0, "dir": 0, "visited": ["buyeo"], "dead": false, "skills": []}
 
 func exp_need(lv: int) -> int:
 	return int(floor(30.0 * pow(lv, 1.8)))
@@ -369,7 +372,8 @@ func atk_range() -> Vector2i:
 	var w: Dictionary = G.ITEMS.get(str(pl.eq.weapon), {})
 	var a: Array = w.get("atk", [1, 2])
 	var bonus: int = int(pl.str / 2) + int(pl.lv / 3)
-	return Vector2i(int(a[0]) + bonus, int(a[1]) + bonus)
+	var k: float = 1.0 + (atk_buff if now < atk_buff_until else 0.0)
+	return Vector2i(int((int(a[0]) + bonus) * k), int((int(a[1]) + bonus) * k))
 
 func def_total() -> int:
 	var d: int = int(pl.con / 3)
@@ -435,14 +439,16 @@ func gain_exp(n: int) -> void:
 	pl.exp += n
 	while pl.exp >= exp_need(pl.lv):
 		pl.exp -= exp_need(pl.lv); pl.lv += 1
-		pl.str += 1; pl.dex += 1; pl.int += 1; pl.con += 1
-		pl.maxHp += 12 + int(pl.con / 2); pl.maxMp += 5 + int(pl.int / 3)
+		var gr: Dictionary = G.JOB_GROW.get(pl.job, G.JOB_GROW.peasant)
+		for st in gr.stat: pl[st] = int(pl[st]) + int(gr.stat[st])
+		pl.maxHp += int(gr.hp) + int(pl.con / 3); pl.maxMp += int(gr.mp) + int(pl.int / 3)
 		pl.hp = pl.maxHp; pl.mp = pl.maxMp
 		lvl_fx = now
 		ui.banner("레벨 %d!" % pl.lv)
 		ui.log_msg("레벨이 올랐습니다! (Lv %d) 체력·마력이 가득 찼어요." % pl.lv, Color("#ffe066"))
 		if pl.lv == 5 and pl.job == "peasant":
 			ui.log_msg("이제 동쪽 국내 성읍 수련처에서 직업을 고를 수 있어요.", Color("#9fe0ff"))
+		if pl.job != "peasant": _learn_skills()
 		save_game()
 
 func mon_attack(m: Dictionary) -> void:
@@ -475,6 +481,108 @@ func _actor_px(e: Dictionary) -> Vector2:
 
 func _player_px() -> Vector2:
 	return Vector2(lerp(pe.fx, float(pl.x), pe.t) * T + T / 2.0, lerp(pe.fy, float(pl.y), pe.t) * T + T)
+
+# ───────── 직업·기술 ─────────
+func join_job(job: String) -> void:
+	if pl.job != "peasant": ui.log_msg("이미 %s의 길을 걷고 있어요." % G.JOBS[pl.job].name, Color("#aaaaaa")); return
+	if int(pl.lv) < 5: ui.log_msg("5레벨이 되어야 입문할 수 있어요. (지금 %d레벨)" % int(pl.lv), Color("#ff9a7a")); return
+	pl.job = job
+	var en: Dictionary = G.JOB_GROW[job].get("enter", {})
+	for k in en: pl[k] = int(pl[k]) + int(en[k])
+	pl.hp = pl.maxHp; pl.mp = pl.maxMp; lvl_fx = now
+	ui.banner("%s 입문" % G.JOBS[job].name)
+	ui.log_msg("%s에 들었습니다. 이제 %s입니다!" % [G.JOBS[job].hall, G.JOBS[job].name], Color("#ffe066"))
+	_learn_skills()
+	ui.refresh_skill_btns(); ui.hud_key = ""
+	save_game()
+
+func _learn_skills() -> void:
+	for k in G.SKILLS:
+		var sk: Dictionary = G.SKILLS[k]
+		if sk.job == pl.job and int(sk.lv) <= int(pl.lv) and not pl.skills.has(k):
+			pl.skills.append(k)
+			ui.log_msg("새 기술을 익혔습니다: %s — %s" % [sk.name, sk.desc], Color("#9fe0ff"))
+	ui.refresh_skill_btns()
+
+func skill_ready(k: String) -> float:
+	# 0이면 바로 쓸 수 있음, 아니면 남은 비율 (0~1)
+	var sk: Dictionary = G.SKILLS[k]
+	var t: float = float(sk_cd.get(k, 0.0))
+	if now >= t: return 0.0
+	return (t - now) / float(sk.cd)
+
+func use_skill(i: int) -> void:
+	if i >= pl.skills.size(): return
+	var k: String = pl.skills[i]; var sk: Dictionary = G.SKILLS[k]
+	if pl.dead: ui.log_msg("혼령은 기술을 쓸 수 없어요.", Color("#aab4ff")); return
+	if skill_ready(k) > 0 or now < act_cd: return
+	if int(pl.mp) < int(sk.mp): ui.log_msg("마력이 모자라요.", Color("#7ab8ff")); return
+	var used := false
+	match str(sk.kind):
+		"melee":
+			var tgt = _mon_at(Vector2i(pl.x, pl.y) + DIRS[pl.dir])
+			if tgt == null:
+				for d in 4:
+					var m = _mon_at(Vector2i(pl.x, pl.y) + DIRS[d])
+					if m != null: pl.dir = d; tgt = m; break
+			if tgt == null: ui.log_msg("앞에 적이 없어요.", Color("#aaaaaa")); return
+			pe.swing = now; skill_fx.append({"kind": "slash", "t0": now, "p": _actor_px(tgt)})
+			var r := atk_range()
+			var dmg: int = int((r.x + randi() % (r.y - r.x + 1)) * float(sk.mul))
+			_skill_hit(tgt, dmg, randf() < 0.05 + float(sk.get("crit", 0.0)))
+			used = true
+		"ranged":
+			var tgt = _ranged_target(int(sk.range))
+			if tgt == null: ui.log_msg("%d칸 안에 겨눌 적이 없어요." % int(sk.range), Color("#aaaaaa")); return
+			var dmg: int
+			if sk.has("mul"):
+				var r := atk_range(); dmg = int((r.x + randi() % (r.y - r.x + 1)) * float(sk.mul))
+			else:
+				dmg = int(float(sk.base) + float(pl.int) * float(sk.int) + int(pl.lv) / 2 + randi() % 4)
+			skill_fx.append({"kind": "bolt", "t0": now, "a": _player_px() + Vector2(0, -26), "b": _actor_px(tgt) + Vector2(0, -20), "col": Color(sk.col)})
+			_skill_hit(tgt, dmg, false)
+			used = true
+		"heal":
+			if pl.hp >= pl.maxHp: ui.log_msg("체력이 이미 가득해요.", Color("#aaaaaa")); return
+			var h: int = int(float(sk.base) + float(pl.int) * float(sk.int))
+			pl.hp = mini(pl.maxHp, int(pl.hp) + h)
+			add_float_px(_player_px() + Vector2(0, -56), "+%d" % h, Color("#7dff8a"), 18)
+			skill_fx.append({"kind": "heal", "t0": now})
+			used = true
+		"buff":
+			atk_buff_until = now + float(sk.dur); atk_buff = float(sk.atk)
+			ui.log_msg("기합! %d초 동안 공격력이 오릅니다." % int(float(sk.dur) / 1000), Color("#ffb070"))
+			skill_fx.append({"kind": "heal", "t0": now, "col": Color("#ff9a40")})
+			used = true
+	if used:
+		pl.mp = int(pl.mp) - int(sk.mp)
+		sk_cd[k] = now + float(sk.cd)
+		act_cd = now + 300
+
+func _skill_hit(m: Dictionary, dmg: int, crit: bool) -> void:
+	if crit: dmg = int(dmg * 1.6)
+	m.aggro = true; m.hpshow = now; m.flash = now
+	if m.atk_t < now + 400: m.atk_t = now + 400
+	m.hp -= dmg
+	add_float_px(_actor_px(m) + Vector2(0, -50), str(dmg), Color("#ffd23f") if crit else Color("#ffe6a0"), 22 if crit else 19)
+	if m.hp <= 0: kill_mon(m)
+
+func _ranged_target(rng: int):
+	# 바라보는 쪽 일직선 → 없으면 다른 세 방향에서 가장 가까운 적 쪽으로 돌아섬
+	var order := [pl.dir]
+	for d in 4: if d != pl.dir: order.append(d)
+	var best = null; var best_d := 99; var best_dir: int = int(pl.dir)
+	for d in order:
+		for s in range(1, rng + 1):
+			var p: Vector2i = Vector2i(pl.x, pl.y) + DIRS[d] * s
+			if solid(p.x, p.y): break
+			var m = _mon_at(p)
+			if m != null:
+				if s < best_d or d == pl.dir and best == null: best = m; best_d = s; best_dir = d
+				break
+		if best != null and d == pl.dir: break
+	if best != null: pl.dir = best_dir
+	return best
 
 # ───────── 가방·장비 ─────────
 func is_stack(id: String) -> bool:
@@ -816,6 +924,24 @@ func _draw_fx() -> void:
 			var rr := 14.0 + i * 7 + lk * 30
 			fx.draw_arc(c + Vector2(0, -24 - lk * 50), rr, 0, TAU, 32, Color(1, .9, .4, (1 - lk) * (.5 - i * .08)), 3)
 		fx.draw_rect(Rect2(c + Vector2(-14, -120), Vector2(28, 120)), Color(1, .95, .6, (1 - lk) * .25))
+	# 기술 효과
+	for i in range(skill_fx.size() - 1, -1, -1):
+		var e: Dictionary = skill_fx[i]
+		var k: float = (now - e.t0) / (220.0 if e.kind == "bolt" else 450.0)
+		if k >= 1.0: skill_fx.remove_at(i); continue
+		if e.kind == "bolt":
+			var p: Vector2 = e.a.lerp(e.b, k)
+			fx.draw_circle(p, 9, Color(e.col, .35)); fx.draw_circle(p, 5, e.col); fx.draw_circle(p, 2.5, Color.WHITE)
+			fx.draw_line(p, e.a.lerp(e.b, max(0.0, k - .25)), Color(e.col, .6), 3)
+		elif e.kind == "slash":
+			for j in 3:
+				var o := Vector2(-18 + j * 14, -40)
+				fx.draw_line(e.p + o + Vector2(-10, -10) * (1 - k), e.p + o + Vector2(14, 22), Color(1, 1, 1, 1 - k), 4)
+		elif e.kind == "heal":
+			var c := _player_px(); var col: Color = e.get("col", Color("#9dffb0"))
+			for j in 6:
+				var a := j / 6.0 * TAU + k * 3
+				fx.draw_circle(c + Vector2(cos(a) * 20, -20 - k * 40 + sin(a) * 6), 3, Color(col, 1 - k))
 	# 칼 휘두르기
 	var sw: float = (now - pe.swing) / 200.0
 	if state == "play" and sw >= 0 and sw < 1:
@@ -848,6 +974,7 @@ func start_game(is_new: bool) -> void:
 			enter_map("buyeo", int(s.x), int(s.y), int(s.dir))
 		else: enter_map(m, int(pl.x), int(pl.y), int(pl.dir))
 	player_node.visible = true
+	ui.refresh_skill_btns()
 	save_game()
 
 func save_game() -> void:
@@ -933,4 +1060,19 @@ func _shots() -> void:
 	ui.open_shop("tavern", "buy"); await _snap(dir, "18_shop")
 	ui.close_panels()
 	player_die(m); await _snap(dir, "19_ghost")
+	revive()
+	# 직업·기술 확인: 5레벨로 올려 술사 입문 → 불씨
+	while int(pl.lv) < 5: gain_exp(exp_need(pl.lv))
+	enter_map("gungnae", 27, 68, 3, true)
+	for n in npcs:
+		if n.id == "m_mage": talk(n)
+	ui.open_job("mage"); await _snap(dir, "20_job")
+	join_job("mage"); ui.close_panels()
+	enter_map("solsup", 48, 52, 2, true)
+	var t: Dictionary = mons[0]
+	t.x = 52; t.y = 52; t.fx = 52.0; t.fy = 52.0; t.t = 1.0; t.next = now + 99999
+	use_skill(0); await get_tree().create_timer(0.08).timeout
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(dir + "/21_skill.png")
+	ui.open_skills(); await _snap(dir, "22_skills")
 	get_tree().quit()

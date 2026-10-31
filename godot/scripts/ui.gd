@@ -23,6 +23,7 @@ var log_box: VBoxContainer
 var banner_lbl: Label
 var fade_rect: ColorRect
 var pad: Control; var act_btn: Control; var pot_btn: Control; var run_btn: Control
+var sk_btns: Array = []
 var panel: PanelContainer; var panel_title: Label; var panel_body: VBoxContainer
 var dlg: PanelContainer; var dlg_face: TextureRect; var dlg_name: Label; var dlg_text: Label; var dlg_btns: HBoxContainer
 var title_layer: Control; var title_menu: VBoxContainer; var create_box: PanelContainer
@@ -133,6 +134,11 @@ func _build_play_ui() -> void:
 	pot_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE; pot_btn.draw.connect(_draw_round.bind(pot_btn, Color("#3f8a5e"), "약초")); play_ui.add_child(pot_btn)
 	run_btn = Control.new(); run_btn.size = Vector2(66, 66); run_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); run_btn.position = Vector2(-114, -216)
 	run_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE; run_btn.draw.connect(_draw_round.bind(run_btn, Color("#3a6aa8"), "달리기")); play_ui.add_child(run_btn)
+	# 기술 버튼 2개 (익힌 기술만 보임)
+	for i in 2:
+		var sbt := Control.new(); sbt.size = Vector2(68, 68); sbt.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		sbt.position = [Vector2(-218, -190), Vector2(-300, -122)][i]; sbt.mouse_filter = Control.MOUSE_FILTER_IGNORE; sbt.visible = false
+		sbt.set_meta("i", i); sbt.draw.connect(_draw_skill.bind(sbt)); play_ui.add_child(sbt); sk_btns.append(sbt)
 	# 대화 기록
 	log_box = VBoxContainer.new(); log_box.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); log_box.position = Vector2(220, -150); log_box.size = Vector2(520, 130)
 	log_box.alignment = BoxContainer.ALIGNMENT_END; log_box.mouse_filter = Control.MOUSE_FILTER_IGNORE; log_box.add_theme_constant_override("separation", 2); play_ui.add_child(log_box)
@@ -156,6 +162,21 @@ func _draw_pad() -> void:
 		pad.draw_string(ThemeDB.fallback_font if root.theme == null else root.get_theme_default_font(), r.position + Vector2(0, r.size.y / 2 + 8), arrows[d], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 22, GOLD)
 	pad.draw_circle(Vector2(k * 1.5, k * 1.5), 22, Color("#4a120c"))
 	pad.draw_circle(Vector2(k * 1.5, k * 1.5), 18, RED)
+
+func refresh_skill_btns() -> void:
+	for b in sk_btns: b.visible = b.get_meta("i") < game.pl.get("skills", []).size()
+
+func _draw_skill(c: Control) -> void:
+	var i: int = c.get_meta("i")
+	if i >= game.pl.skills.size(): return
+	var k: String = game.pl.skills[i]; var sk: Dictionary = game.G.SKILLS[k]
+	var col := Color(game.G.JOBS[game.pl.job].get("color", "#666666"))
+	_draw_round(c, col, sk.short)
+	var r := c.size.x / 2
+	var cd: float = game.skill_ready(k)
+	if cd > 0: c.draw_arc(Vector2(r, r), (r - 4) / 2, -PI / 2, -PI / 2 + TAU * cd, 32, Color(0, 0, 0, .6), r - 4)
+	if int(game.pl.mp) < int(sk.mp): c.draw_circle(Vector2(r, r), r - 3, Color(0, 0, .2, .45))
+	c.draw_string(root.get_theme_default_font(), Vector2(0, c.size.y - 6), "%d" % int(sk.mp), HORIZONTAL_ALIGNMENT_CENTER, c.size.x, 11, Color("#9fd0ff"))
 
 func _draw_round(c: Control, col: Color, text: String) -> void:
 	var r := c.size.x / 2
@@ -354,20 +375,42 @@ func _job_card(k: String) -> PanelContainer:
 	var v := VBoxContainer.new(); p.add_child(v)
 	v.add_child(lbl("%s  · %s" % [j.name, j.hall], 17, Color(j.color), serif))
 	var d := lbl(j.desc, 13, DIM); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(d)
-	v.add_child(lbl("   ".join(j.skills.map(func(x): return x + "(잠김)")), 13, Color("#bbbbaa")))
+	v.add_child(lbl("배우는 기술: " + ", ".join(j.skills), 13, Color("#bbbbaa")))
 	return p
 
 func open_skills() -> void:
 	var b := open_panel("기술")
-	b.add_child(lbl("지금 직업: " + game.G.JOBS[game.pl.job].name, 16))
-	b.add_child(hint(game.G.JOBS.peasant.desc))
-	for k in ["warrior", "rogue", "mage", "priest"]: b.add_child(_job_card(k))
+	var pj: String = game.pl.job
+	b.add_child(lbl("지금 직업: " + game.G.JOBS[pj].name, 16))
+	if pj == "peasant":
+		b.add_child(hint(game.G.JOBS.peasant.desc))
+		for k in ["warrior", "rogue", "mage", "priest"]: b.add_child(_job_card(k))
+		return
+	for k in game.G.SKILLS:
+		var sk: Dictionary = game.G.SKILLS[k]
+		if sk.job != pj: continue
+		var have: bool = game.pl.skills.has(k)
+		var p := PanelContainer.new(); var st := sb(Color("#2a2014"), Color(game.G.JOBS[pj].color) if have else Color("#444"), 0, 6, 10); st.border_width_left = 4; st.shadow_size = 0
+		p.add_theme_stylebox_override("panel", st)
+		var v := VBoxContainer.new(); p.add_child(v)
+		v.add_child(lbl("%s   마력 %d · 다시 쓰기 %.1f초%s" % [sk.name, int(sk.mp), float(sk.cd) / 1000.0, "" if have else "   (%d레벨에 익힘)" % int(sk.lv)], 16, INK if have else DIM))
+		var d := lbl(sk.desc, 13, DIM); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(d)
+		b.add_child(p)
+	b.add_child(hint("익힌 기술은 행동 버튼 옆 둥근 버튼으로 씁니다."))
 
 func open_job(k: String) -> void:
 	var j: Dictionary = game.G.JOBS[k]
 	var b := open_panel(j.hall)
 	b.add_child(_job_card(k))
-	b.add_child(hint("5레벨이 되면 여기서 %s의 길을 택할 수 있어요. (다음 빌드)" % j.name))
+	if game.pl.job == "peasant":
+		if int(game.pl.lv) >= 5:
+			b.add_child(btn("%s의 길을 택하기 (한 번 정하면 바꿀 수 없어요)" % j.name, func(): game.join_job(k); close_panels(), "red", 16))
+		else:
+			b.add_child(hint("5레벨이 되면 여기서 %s의 길을 택할 수 있어요. (지금 %d레벨)" % [j.name, int(game.pl.lv)]))
+	elif game.pl.job == k:
+		b.add_child(hint("이미 %s입니다. 레벨이 오르면 새 기술을 익혀요." % j.name))
+	else:
+		b.add_child(hint("이미 다른 길을 걷고 있어요."))
 
 func open_world() -> void:
 	var b := open_panel("세계 지도")
@@ -440,6 +483,8 @@ func update_hud() -> void:
 	if k == hud_key: return
 	hud_key = k; pot_btn.queue_redraw()
 	name_lbl.text = pl.name; job_lbl.text = game.G.JOBS[pl.job].name; lv_lbl.text = "Lv %d" % pl.lv
+	var js := StyleBoxFlat.new(); js.bg_color = Color(game.G.JOBS[pl.job].get("color", "#a3352a")); js.set_corner_radius_all(3); js.content_margin_left = 5; js.content_margin_right = 5
+	job_lbl.get_parent().add_theme_stylebox_override("panel", js)
 	var bw: float = hp_fill.get_parent().size.x - 2
 	hp_fill.size.x = bw * float(pl.hp) / pl.maxHp; hp_lbl.text = "체력 %d/%d" % [pl.hp, pl.maxHp]
 	mp_fill.size.x = bw * float(pl.mp) / pl.maxMp; mp_lbl.text = "마력 %d/%d" % [pl.mp, pl.maxMp]
@@ -528,6 +573,7 @@ func _go(is_new: bool) -> void:
 	game.start_game(is_new)
 
 func _process(delta: float) -> void:
+	for b in sk_btns: if b.visible: b.queue_redraw()
 	if title_layer.visible and create_box.visible:
 		prev_t += delta
 		if prev_t > .18:
@@ -551,6 +597,8 @@ func _press(id: int, p: Vector2) -> bool:
 	if _hit(pad, p, 30): touches[id] = "pad"; _set_pad(_pad_dir_at(p)); return true
 	if _hit(act_btn, p, 10): touches[id] = "act"; game.input_act = true; act_btn.queue_redraw(); return true
 	if _hit(run_btn, p, 6): game.toggle_run(); return true
+	for b in sk_btns:
+		if _hit(b, p, 4): game.use_skill(b.get_meta("i")); return true
 	if _hit(pot_btn, p, 6): game.quick_heal(); return true
 	return false
 
