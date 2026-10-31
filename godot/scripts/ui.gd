@@ -168,6 +168,10 @@ func _draw_round(c: Control, col: Color, text: String) -> void:
 	var fs := int(r * .42) if text.length() <= 2 else int(r * .36)
 	c.draw_string(serif, Vector2(0, r + fs * .35), text, HORIZONTAL_ALIGNMENT_CENTER, c.size.x, fs, Color("#fff6e0"))
 	if c == run_btn and pressed: c.draw_arc(Vector2(r, r), r + 3, 0, TAU, 40, Color("#ffe9a0"), 3)
+	if c == pot_btn and game.state == "play":
+		var n: int = game.heal_count()
+		c.draw_circle(Vector2(c.size.x - 8, 10), 13, Color.BLACK); c.draw_circle(Vector2(c.size.x - 8, 10), 11, Color("#7a1e14") if n == 0 else Color("#2c5a2a"))
+		c.draw_string(root.get_theme_default_font(), Vector2(c.size.x - 21, 15), str(n), HORIZONTAL_ALIGNMENT_CENTER, 26, 13, Color.WHITE)
 
 # ───────── 창 ─────────
 func _build_panels() -> void:
@@ -253,39 +257,57 @@ func open_shop(id: String, mode: String) -> void:
 	var tb := btn("사기", func(): open_shop(id, "buy"), "red" if mode == "buy" else "wood"); tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL; tabs.add_child(tb)
 	var ts := btn("팔기", func(): open_shop(id, "sell"), "red" if mode == "sell" else "wood"); ts.size_flags_horizontal = Control.SIZE_EXPAND_FILL; tabs.add_child(ts)
 	b.add_child(tabs)
-	var items: Array = []
+	b.add_child(lbl("소지금 %s 전" % _comma(game.pl.money), 15, GOLD))
 	if mode == "buy":
-		for k in sh.sells: items.append([game.G.ITEMS[k], 1, "price"])
+		for k in sh.sells:
+			var it: Dictionary = game.G.ITEMS[k]
+			var nm := lbl(it.name + ("  Lv%d" % it.lv if it.has("lv") else ""), 15); nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if int(it.get("lv", 0)) > int(game.pl.lv): nm.add_theme_color_override("font_color", Color("#c08070"))
+			var info := lbl(item_info(it), 12, DIM); info.custom_minimum_size = Vector2(170, 0)
+			var pr := lbl("%d 전" % int(it.price), 14, GOLD); pr.custom_minimum_size = Vector2(80, 0)
+			var bt := btn("사기", func(): game.buy(k); open_shop(id, "buy"), "green")
+			bt.disabled = game.pl.money < int(it.price)
+			b.add_child(_row([nm, info, pr, bt]))
 	else:
-		for s in game.pl.inv:
-			var it: Dictionary = game.G.ITEMS[s.id]
-			if it.has("sell"): items.append([it, s.n, "sell"])
-		if items.is_empty(): b.add_child(hint("팔 물건이 없어요."))
-	for e in items:
-		var it: Dictionary = e[0]
-		var nm := lbl(it.name + ("  ×%d" % e[1] if mode == "sell" else "") + ("  Lv%d" % it.lv if it.has("lv") else ""), 15)
-		nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var info := lbl(item_info(it), 12, DIM); info.custom_minimum_size = Vector2(170, 0)
-		var pr := lbl("%d 전" % it[e[2]], 14, GOLD); pr.custom_minimum_size = Vector2(80, 0)
-		var bt := btn("사기" if mode == "buy" else "팔기", func(): pass); bt.disabled = true
-		b.add_child(_row([nm, info, pr, bt]))
-	b.add_child(hint("사고팔기는 다음 빌드에서 열려요."))
+		var any := false
+		for i in game.pl.inv.size():
+			var s: Dictionary = game.pl.inv[i]; var it: Dictionary = game.G.ITEMS[s.id]
+			var price: int = game.sell_price(s.id)
+			if price <= 0: continue
+			any = true
+			var nm := lbl("%s  ×%d" % [it.name, s.n], 15); nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var pr := lbl("개당 %d 전" % price, 14, GOLD); pr.custom_minimum_size = Vector2(110, 0)
+			var row := _row([nm, pr, btn("1개 팔기", func(): game.sell(i); open_shop(id, "sell"))])
+			if int(s.n) > 1: row.add_child(btn("모두", func(): game.sell(i, true); open_shop(id, "sell")))
+			b.add_child(row)
+		if not any: b.add_child(hint("팔 물건이 없어요."))
 
-func open_bag() -> void:
+func open_bag(sel := -1) -> void:
 	var b := open_panel("가방")
 	var grid := GridContainer.new(); grid.columns = 8; grid.add_theme_constant_override("h_separation", 6); grid.add_theme_constant_override("v_separation", 6); b.add_child(grid)
-	var tip := hint("물건을 누르면 설명이 나와요.")
 	for i in 24:
 		var slot := Button.new(); slot.custom_minimum_size = Vector2(72, 60)
-		var st := sb(Color("#2e2216"), Color("#5a4426"), 1, 6, 4); st.shadow_size = 0
+		var st := sb(Color("#4a3418") if i == sel else Color("#2e2216"), GOLD if i == sel else Color("#5a4426"), 2 if i == sel else 1, 6, 4); st.shadow_size = 0
 		slot.add_theme_stylebox_override("normal", st); slot.add_theme_stylebox_override("hover", st); slot.add_theme_stylebox_override("pressed", st); slot.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 		if i < game.pl.inv.size():
 			var s: Dictionary = game.pl.inv[i]; var it: Dictionary = game.G.ITEMS[s.id]
-			slot.text = "%s\n×%d" % [it.name, s.n]; slot.add_theme_font_size_override("font_size", 12)
-			slot.pressed.connect(func(): tip.text = "%s — %s%s\n쓰기·버리기는 다음 빌드에서" % [it.name, item_info(it) if item_info(it) != "" else "잡동사니", (" · 되팔 값 %d전" % it.sell) if it.has("sell") else ""])
+			slot.text = it.name + ("\n×%d" % s.n if int(s.n) > 1 else ""); slot.add_theme_font_size_override("font_size", 12)
+			slot.pressed.connect(func(): open_bag(i))
 		else: slot.modulate.a = .45
 		grid.add_child(slot)
-	b.add_child(tip)
+	if sel >= 0 and sel < game.pl.inv.size():
+		var s: Dictionary = game.pl.inv[sel]; var it: Dictionary = game.G.ITEMS[s.id]
+		var info := item_info(it)
+		var t := "%s%s — %s" % [it.name, ("  ×%d" % s.n) if int(s.n) > 1 else "", info if info != "" else "잡동사니 (상인에게 팔 수 있어요)"]
+		if it.has("lv"): t += "  · %d레벨부터" % int(it.lv)
+		b.add_child(lbl(t, 15))
+		var acts := HBoxContainer.new(); acts.add_theme_constant_override("separation", 8)
+		if it.type == "use": acts.add_child(btn("쓰기", func(): game.use_item(sel); if panel.visible: open_bag(mini(sel, game.pl.inv.size() - 1)), "green"))
+		elif game.pl.eq.has(it.type): acts.add_child(btn("갖추기", func(): game.equip(sel); open_bag(), "green"))
+		acts.add_child(btn("내려놓기", func(): game.drop_item(sel); open_bag()))
+		b.add_child(acts)
+	else:
+		b.add_child(hint("물건을 누르면 쓰거나 갖출 수 있어요."))
 	b.add_child(lbl("소지금 %s 전" % _comma(game.pl.money), 15, GOLD))
 
 const EQ_SLOTS := [["helm", "머리"], ["weapon", "무기"], ["armor", "몸"], ["shield", "방패"], ["boots", "발"], ["acc", "장신구"]]
@@ -302,6 +324,8 @@ func open_equip() -> void:
 		if key != null:
 			var it: Dictionary = game.G.ITEMS[key]
 			v.add_child(lbl(it.name, 15)); v.add_child(lbl(item_info(it), 12, DIM))
+			var slot: String = s[0]
+			v.add_child(btn("벗기", func(): game.unequip(slot); open_equip()))
 		else: v.add_child(lbl("비어 있음", 14, DIM))
 		g.add_child(p)
 
@@ -312,14 +336,16 @@ func open_stats() -> void:
 	var df := 0
 	for s in EQ_SLOTS:
 		var k = pl.eq.get(s[0])
-		if k != null: df += int(game.G.ITEMS[k].get("def", 0))
+		pass
+	df = game.def_total()
+	var ar: Vector2i = game.atk_range()
 	var rows := [["이름", pl.name], ["직업", game.G.JOBS[pl.job].name], ["레벨", pl.lv], ["경험치", "%d / %d" % [pl.exp, game.exp_need(pl.lv)]], ["체력", "%d / %d" % [pl.hp, pl.maxHp]], ["마력", "%d / %d" % [pl.mp, pl.maxMp]],
-		["힘", pl.str], ["민첩", pl.dex], ["지력", pl.int], ["기골", pl.con], ["공격", ("%d ~ %d" % [w.atk[0] + int(pl.str / 2), w.atk[1] + int(pl.str / 2)]) if w.has("atk") else "-"], ["방어", df]]
+		["힘", pl.str], ["민첩", pl.dex], ["지력", pl.int], ["기골", pl.con], ["공격", "%d ~ %d" % [ar.x, ar.y]], ["방어", df]]
 	var g := GridContainer.new(); g.columns = 4; g.add_theme_constant_override("h_separation", 24); g.add_theme_constant_override("v_separation", 8); b.add_child(g)
 	for r in rows:
 		var a := lbl(r[0], 15, Color("#c9b88a")); a.custom_minimum_size = Vector2(70, 0); g.add_child(a)
 		var c := lbl(str(r[1]), 15); c.custom_minimum_size = Vector2(220, 0); g.add_child(c)
-	b.add_child(hint("레벨이 오르면 체력·마력과 능력치가 함께 오릅니다. (다음 빌드)"))
+	b.add_child(hint("레벨이 오르면 체력·마력과 힘·민첩·지력·기골이 함께 오릅니다.\n힘: 공격 · 민첩: 명중·회피·공격 속도 · 기골: 방어·체력 · 지력: 마력"))
 
 func _job_card(k: String) -> PanelContainer:
 	var j: Dictionary = game.G.JOBS[k]
@@ -410,9 +436,9 @@ func _comma(n: int) -> String:
 
 func update_hud() -> void:
 	var pl: Dictionary = game.pl
-	var k := "%s/%s/%s/%s/%s" % [pl.hp, pl.mp, pl.lv, pl.money, pl.exp]
+	var k := "%s/%s/%s/%s/%s/%s/%s" % [pl.hp, pl.mp, pl.lv, pl.money, pl.exp, game.heal_count(), pl.dead]
 	if k == hud_key: return
-	hud_key = k
+	hud_key = k; pot_btn.queue_redraw()
 	name_lbl.text = pl.name; job_lbl.text = game.G.JOBS[pl.job].name; lv_lbl.text = "Lv %d" % pl.lv
 	var bw: float = hp_fill.get_parent().size.x - 2
 	hp_fill.size.x = bw * float(pl.hp) / pl.maxHp; hp_lbl.text = "체력 %d/%d" % [pl.hp, pl.maxHp]
@@ -474,7 +500,7 @@ func _build_title() -> void:
 		var b := Button.new(); b.custom_minimum_size = Vector2(40, 40); b.set_meta("i", i)
 		b.pressed.connect(func(): game.pl.color = i; _refresh_create()); cr.add_child(b); color_btns.append(b)
 	cv.add_child(btn("부여성으로", _on_start, "red", 18))
-	var ver := lbl("고도 엔진 빌드 · 전투와 성장은 다음 빌드부터", 12, Color("#998877")); ver.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); ver.position = Vector2(-160, -26); ver.size = Vector2(320, 20); ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; title_layer.add_child(ver)
+	var ver := lbl("고도 엔진 빌드 · 사냥과 성장", 12, Color("#998877")); ver.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); ver.position = Vector2(-160, -26); ver.size = Vector2(320, 20); ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; title_layer.add_child(ver)
 
 func show_title(has_save: bool) -> void:
 	if has_save:
@@ -525,7 +551,7 @@ func _press(id: int, p: Vector2) -> bool:
 	if _hit(pad, p, 30): touches[id] = "pad"; _set_pad(_pad_dir_at(p)); return true
 	if _hit(act_btn, p, 10): touches[id] = "act"; game.input_act = true; act_btn.queue_redraw(); return true
 	if _hit(run_btn, p, 6): game.toggle_run(); return true
-	if _hit(pot_btn, p, 6): log_msg("약초 쓰기는 다음 빌드에서 열려요.", Color("#aaaaaa")); return true
+	if _hit(pot_btn, p, 6): game.quick_heal(); return true
 	return false
 
 func _release(id: int) -> void:

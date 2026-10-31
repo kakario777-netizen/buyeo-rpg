@@ -45,6 +45,12 @@ var water_tiles: Array = []
 var clouds: Array = []
 var parts: Array = []
 var floats: Array = []
+var drops: Array = []         # 바닥에 떨어진 물건 {x, y, id, n} (id == "money" 이면 엽전)
+var respawns: Array = []      # {t, sp}
+var regen_t := 0.0
+var pot_cd := 0.0
+var hurt_t := -9999.0         # 플레이어가 맞은 시각 (붉게 깜빡)
+var lvl_fx := -9999.0         # 레벨업 빛
 
 # ───────── 시작 ─────────
 func _ready() -> void:
@@ -78,7 +84,7 @@ func new_player() -> Dictionary:
 		"hp": 50, "maxHp": 50, "mp": 20, "maxMp": 20, "str": 5, "dex": 5, "int": 5, "con": 5, "money": 100,
 		"inv": [{"id": "acorn", "n": 5}, {"id": "herb", "n": 3}, {"id": "return_bell", "n": 1}],
 		"eq": {"weapon": "wood_sword", "helm": null, "armor": "hemp_cloth", "shield": null, "boots": "straw_shoes", "acc": null},
-		"map": "buyeo", "x": 0, "y": 0, "dir": 0, "visited": ["buyeo"]}
+		"map": "buyeo", "x": 0, "y": 0, "dir": 0, "visited": ["buyeo"], "dead": false}
 
 func exp_need(lv: int) -> int:
 	return int(floor(30.0 * pow(lv, 1.8)))
@@ -175,7 +181,7 @@ func _clear(n: Node) -> void:
 
 func _build_world() -> void:
 	_clear(ground_layer); _clear(flat_layer); _clear(ents)
-	chunk_nodes.clear(); anim_objs.clear(); torches.clear(); water_tiles.clear(); floats.clear(); parts.clear()
+	chunk_nodes.clear(); anim_objs.clear(); torches.clear(); water_tiles.clear(); floats.clear(); parts.clear(); drops.clear(); respawns.clear()
 	var od: Dictionary = G.OBJ_DEF
 	for o in map.objs:
 		var kind: String = o[0]; var ox: int = o[1]; var oy: int = o[2]; var ow: int = o[3]
@@ -245,7 +251,8 @@ func _spawn_mon(sp: Dictionary) -> void:
 			var def: Dictionary = G.MONSTERS[sp.mon]
 			var node := make_actor(def.name if def.get("boss", false) else "", Color("#ff8a6a")); ents.add_child(node)
 			mons.append({"id": sp.mon, "def": def, "x": x, "y": y, "fx": float(x), "fy": float(y), "t": 1.0,
-				"dir": randi() % 4, "next": now + randf() * 2000, "home": Vector2i(x, y), "node": node, "frames": mon_frames(def.sprite)})
+				"dir": randi() % 4, "next": now + randf() * 2000, "home": Vector2i(x, y), "node": node, "frames": mon_frames(def.sprite),
+				"hp": int(def.hp), "sp": sp, "aggro": false, "atk_t": 0.0, "flash": -9999.0, "hpshow": -9999.0, "dying": -1.0})
 			return
 
 # ───────── 바닥 조각 (화면 근처만 불러옴) ─────────
@@ -279,7 +286,7 @@ func blocked(x: int, y: int, self_e) -> bool:
 	for n in npcs:
 		if n.x == x and n.y == y: return true
 	for m in mons:
-		if m != self_e and m.x == x and m.y == y: return true
+		if m != self_e and m.dying < 0 and m.x == x and m.y == y: return true
 	return false
 
 func is_exit(x: int, y: int) -> Array:
@@ -312,6 +319,7 @@ func try_step(d: int) -> void:
 	pe.fx = float(pl.x); pe.fy = float(pl.y); pl.x = nx; pl.y = ny; pe.t = 0.0
 
 func arrive() -> void:
+	pick_up()
 	var ex := is_exit(pl.x, pl.y)
 	if ex.size() > 0:
 		fade_to(func(): enter_map(ex[2], int(ex[3]), int(ex[4]), int(ex[5])))
@@ -331,20 +339,258 @@ func fade_to(cb: Callable) -> void:
 
 func do_action() -> void:
 	if now < act_cd: return
-	act_cd = now + 380
 	var f: Vector2i = Vector2i(pl.x, pl.y) + DIRS[pl.dir]
 	for n in npcs:
-		if n.x == f.x and n.y == f.y: talk(n); return
+		if n.x == f.x and n.y == f.y: act_cd = now + 380; talk(n); return
+	if pl.dead:
+		act_cd = now + 1500
+		ui.log_msg("혼령은 싸울 수 없어요. 부여성 서쪽 성황당 무녀를 찾아가세요.", Color("#aab4ff")); return
+	var target = _mon_at(f)
+	if target == null:
+		# 바로 옆에 있는 몬스터 쪽으로 돌아서 때림 (터치 조작 편하게)
+		for d in 4:
+			var m = _mon_at(Vector2i(pl.x, pl.y) + DIRS[d])
+			if m != null: pl.dir = d; target = m; break
+	act_cd = now + attack_ms()
 	pe.swing = now
+	if target != null: player_attack(target)
+	elif _drop_at(pl.x, pl.y): pick_up()
+
+func _mon_at(p: Vector2i):
 	for m in mons:
-		if m.x == f.x and m.y == f.y:
-			add_float(m.x, m.y, "Lv%d %s" % [m.def.lv, m.def.name], Color.WHITE)
-			if not combat_notice:
-				ui.log_msg("전투는 다음 빌드에서 열려요. 지금은 둘러보기만!", Color("#aaaaaa")); combat_notice = true
+		if m.dying < 0 and m.x == p.x and m.y == p.y: return m
+	return null
+
+# ───────── 전투 ─────────
+func attack_ms() -> float:
+	return max(330.0, 520.0 - float(pl.dex) * 4.0)   # 민첩이 높을수록 빨리 휘두름
+
+func atk_range() -> Vector2i:
+	var w: Dictionary = G.ITEMS.get(str(pl.eq.weapon), {})
+	var a: Array = w.get("atk", [1, 2])
+	var bonus: int = int(pl.str / 2) + int(pl.lv / 3)
+	return Vector2i(int(a[0]) + bonus, int(a[1]) + bonus)
+
+func def_total() -> int:
+	var d: int = int(pl.con / 3)
+	for k in pl.eq.values():
+		if k != null and G.ITEMS.has(k): d += int(G.ITEMS[k].get("def", 0))
+	return d
+
+func player_attack(m: Dictionary) -> void:
+	var lvdiff: int = int(m.def.lv) - int(pl.lv)
+	var hit: float = clamp(0.92 - lvdiff * 0.03 + pl.dex * 0.004, 0.55, 0.98)
+	m.aggro = true; m.hpshow = now
+	if m.atk_t < now + 500: m.atk_t = now + 500
+	if randf() > hit:
+		add_float_px(_actor_px(m) + Vector2(0, -50), "빗나감", Color("#cccccc"), 15); return
+	var r := atk_range()
+	var dmg: int = r.x + randi() % (r.y - r.x + 1)
+	var crit: bool = randf() < 0.05 + pl.dex * 0.002
+	if crit: dmg = int(dmg * 1.6)
+	m.hp -= dmg; m.flash = now
+	add_float_px(_actor_px(m) + Vector2(0, -50), str(dmg), Color("#ffd23f") if crit else Color.WHITE, 22 if crit else 18)
+	if m.hp <= 0: kill_mon(m)
+
+func kill_mon(m: Dictionary) -> void:
+	m.dying = now; m.aggro = false
+	ui.log_msg("%s을(를) 쓰러뜨렸습니다. 경험치 +%d" % [m.def.name, int(m.def.exp)], Color("#ffe08a"))
+	gain_exp(int(m.def.exp))
+	# 전리품: 엽전 + 물건
+	var lv: int = int(m.def.lv)
+	if randf() < 0.75: drops.append({"x": m.x, "y": m.y, "id": "money", "n": lv * (2 + randi() % 4) + randi() % 3})
+	for d in m.def.drops:
+		if randf() < (0.6 if not m.def.get("boss", false) else 1.0):
+			var spot := Vector2i(m.x, m.y)
+			if _drop_at(spot.x, spot.y): spot = _free_drop_spot(spot)
+			drops.append({"x": spot.x, "y": spot.y, "id": d, "n": 1})
+	respawns.append({"t": now + (60000.0 if m.def.get("boss", false) else 12000.0 + randf() * 10000.0), "sp": m.sp})
+
+func _free_drop_spot(c: Vector2i) -> Vector2i:
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1)]:
+		var p: Vector2i = c + d
+		if not solid(p.x, p.y) and not _drop_at(p.x, p.y): return p
+	return c
+
+func _drop_at(x: int, y: int) -> bool:
+	for d in drops:
+		if d.x == x and d.y == y: return true
+	return false
+
+func pick_up() -> void:
+	if pl.dead: return
+	for i in range(drops.size() - 1, -1, -1):
+		var d: Dictionary = drops[i]
+		if d.x != pl.x or d.y != pl.y: continue
+		if d.id == "money":
+			pl.money += int(d.n); ui.log_msg("엽전 %d전을 주웠습니다." % int(d.n), Color("#ffd166"))
+			add_float_px(_player_px() + Vector2(0, -60), "+%d전" % int(d.n), Color("#ffd166"), 15)
+		elif add_item(d.id, int(d.n)):
+			ui.log_msg("%s을(를) 주웠습니다." % G.ITEMS[d.id].name, Color("#c8f0a0"))
+		else:
+			ui.log_msg("가방이 가득 찼어요.", Color("#ff9a7a")); continue
+		drops.remove_at(i)
+
+func gain_exp(n: int) -> void:
+	pl.exp += n
+	while pl.exp >= exp_need(pl.lv):
+		pl.exp -= exp_need(pl.lv); pl.lv += 1
+		pl.str += 1; pl.dex += 1; pl.int += 1; pl.con += 1
+		pl.maxHp += 12 + int(pl.con / 2); pl.maxMp += 5 + int(pl.int / 3)
+		pl.hp = pl.maxHp; pl.mp = pl.maxMp
+		lvl_fx = now
+		ui.banner("레벨 %d!" % pl.lv)
+		ui.log_msg("레벨이 올랐습니다! (Lv %d) 체력·마력이 가득 찼어요." % pl.lv, Color("#ffe066"))
+		if pl.lv == 5 and pl.job == "peasant":
+			ui.log_msg("이제 동쪽 국내 성읍 수련처에서 직업을 고를 수 있어요.", Color("#9fe0ff"))
+		save_game()
+
+func mon_attack(m: Dictionary) -> void:
+	if randf() < 0.12 - pl.dex * 0.002:
+		add_float_px(_player_px() + Vector2(0, -56), "피함", Color("#aaddff"), 15); return
+	var a: Array = m.def.atk
+	var dmg: int = maxi(1, int(a[0]) + randi() % (int(a[1]) - int(a[0]) + 1) - def_total())
+	pl.hp = maxi(0, int(pl.hp) - dmg); hurt_t = now
+	add_float_px(_player_px() + Vector2(0, -56), str(dmg), Color("#ff5a4a"), 18)
+	if pl.hp <= 0: player_die(m)
+
+func player_die(m: Dictionary) -> void:
+	pl.dead = true; pl.hp = 0
+	for o in mons: o.aggro = false
+	var lost: int = int(pl.exp * 0.1)
+	pl.exp -= lost
+	ui.banner("혼령이 되었습니다")
+	ui.log_msg("%s에게 쓰러졌습니다. 경험치 %d을 잃었어요." % [m.def.name, lost], Color("#ff8a7a"))
+	ui.log_msg("혼령으로 부여성 서쪽 성황당 무녀를 찾아가면 되살아납니다.", Color("#aab4ff"))
+	save_game()
+
+func revive() -> void:
+	pl.dead = false; pl.hp = pl.maxHp; pl.mp = pl.maxMp; lvl_fx = now
+	ui.banner("다시 몸을 얻었습니다")
+	ui.log_msg("무녀의 기도로 되살아났습니다.", Color("#c8f0a0"))
+	save_game()
+
+func _actor_px(e: Dictionary) -> Vector2:
+	return Vector2(lerp(e.fx, float(e.x), e.t) * T + T / 2.0, lerp(e.fy, float(e.y), e.t) * T + T)
+
+func _player_px() -> Vector2:
+	return Vector2(lerp(pe.fx, float(pl.x), pe.t) * T + T / 2.0, lerp(pe.fy, float(pl.y), pe.t) * T + T)
+
+# ───────── 가방·장비 ─────────
+func is_stack(id: String) -> bool:
+	return ["use", "etc"].has(str(G.ITEMS[id].type))
+
+func add_item(id: String, n := 1) -> bool:
+	if is_stack(id):
+		for s in pl.inv:
+			if s.id == id: s.n += n; return true
+		if pl.inv.size() >= 24: return false
+		pl.inv.append({"id": id, "n": n}); return true
+	for i in n:
+		if pl.inv.size() >= 24: return false
+		pl.inv.append({"id": id, "n": 1})
+	return true
+
+func item_count(id: String) -> int:
+	var c := 0
+	for s in pl.inv: if s.id == id: c += int(s.n)
+	return c
+
+func remove_at(idx: int, n := 1) -> void:
+	var s: Dictionary = pl.inv[idx]
+	s.n -= n
+	if s.n <= 0: pl.inv.remove_at(idx)
+
+func use_item(idx: int) -> bool:
+	if idx < 0 or idx >= pl.inv.size(): return false
+	var id: String = pl.inv[idx].id; var it: Dictionary = G.ITEMS[id]
+	if it.type != "use": return false
+	if pl.dead: ui.log_msg("혼령은 물건을 쓸 수 없어요.", Color("#aab4ff")); return false
+	if id == "return_bell":
+		remove_at(idx); ui.close_panels(); ui.log_msg("귀환 방울이 울립니다…", Color("#ffd166"))
+		var st: Dictionary = maps.buyeo.start
+		fade_to(func(): enter_map("buyeo", int(st.x), int(st.y), int(st.dir)))
+		return true
+	if it.has("heal"):
+		if pl.hp >= pl.maxHp: ui.log_msg("체력이 이미 가득해요.", Color("#aaaaaa")); return false
+		pl.hp = mini(pl.maxHp, int(pl.hp) + int(it.heal))
+		add_float_px(_player_px() + Vector2(0, -56), "+%d" % int(it.heal), Color("#7dff8a"), 16)
+	if it.has("mana"):
+		pl.mp = mini(pl.maxMp, int(pl.mp) + int(it.mana))
+		add_float_px(_player_px() + Vector2(0, -40), "+%d" % int(it.mana), Color("#7ab8ff"), 16)
+	remove_at(idx)
+	ui.log_msg("%s을(를) 먹었습니다." % it.name, Color("#c8f0a0"))
+	return true
+
+func quick_heal() -> void:
+	if now < pot_cd: return
+	pot_cd = now + 500
+	for id in ["herb", "acorn", "ginseng"]:
+		for i in pl.inv.size():
+			if pl.inv[i].id == id: use_item(i); ui.pot_btn.queue_redraw(); return
+	ui.log_msg("먹을 약초가 없어요. 주막에서 사 두세요.", Color("#ff9a7a"))
+
+func heal_count() -> int:
+	return item_count("herb") + item_count("acorn") + item_count("ginseng")
+
+func equip(idx: int) -> void:
+	var id: String = pl.inv[idx].id; var it: Dictionary = G.ITEMS[id]
+	var slot: String = it.type
+	if not pl.eq.has(slot): return
+	if int(it.get("lv", 0)) > int(pl.lv): ui.log_msg("%d레벨부터 쓸 수 있어요." % int(it.lv), Color("#ff9a7a")); return
+	pl.inv.remove_at(idx)
+	var old = pl.eq[slot]
+	pl.eq[slot] = id
+	if old != null: pl.inv.append({"id": old, "n": 1})
+	ui.log_msg("%s을(를) 갖췄습니다." % it.name, Color("#c8f0a0"))
+
+func unequip(slot: String) -> void:
+	var k = pl.eq.get(slot)
+	if k == null: return
+	if pl.inv.size() >= 24: ui.log_msg("가방이 가득 찼어요.", Color("#ff9a7a")); return
+	pl.eq[slot] = null; pl.inv.append({"id": k, "n": 1})
+	ui.log_msg("%s을(를) 벗었습니다." % G.ITEMS[k].name, Color("#cccccc"))
+
+func buy(id: String) -> void:
+	var it: Dictionary = G.ITEMS[id]; var price: int = int(it.price)
+	if pl.money < price: ui.log_msg("엽전이 모자라요.", Color("#ff9a7a")); return
+	if not add_item(id, 1): ui.log_msg("가방이 가득 찼어요.", Color("#ff9a7a")); return
+	pl.money -= price
+	ui.log_msg("%s을(를) %d전에 샀습니다." % [it.name, price], Color("#ffd166"))
+
+func sell_price(id: String) -> int:
+	var it: Dictionary = G.ITEMS[id]
+	return int(it.get("sell", int(it.get("price", 0)) / 3))
+
+func sell(idx: int, all := false) -> void:
+	var s: Dictionary = pl.inv[idx]; var it: Dictionary = G.ITEMS[s.id]
+	var n: int = int(s.n) if all else 1
+	var gain: int = sell_price(s.id) * n
+	remove_at(idx, n); pl.money += gain
+	ui.log_msg("%s %d개를 %d전에 팔았습니다." % [it.name, n, gain], Color("#ffd166"))
+
+func drop_item(idx: int) -> void:
+	var s: Dictionary = pl.inv[idx]
+	drops.append({"x": pl.x, "y": pl.y, "id": s.id, "n": int(s.n)})
+	ui.log_msg("%s을(를) 내려놓았습니다." % G.ITEMS[s.id].name, Color("#cccccc"))
+	pl.inv.remove_at(idx)
 
 func talk(n: Dictionary) -> void:
 	n.dir = [3, 2, 1, 0][pl.dir]; n.talking = now + 8000
+	if n.id == "shrine" and pl.dead: revive()
 	ui.open_dialog(n)
+
+func add_float_px(p: Vector2, s: String, c: Color, size := 16) -> void:
+	var l := Label.new(); l.text = s; l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", c); l.add_theme_color_override("font_outline_color", Color.BLACK); l.add_theme_constant_override("outline_size", 5)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.size = Vector2(200, 30); l.position = p - Vector2(100, 15); l.z_index = 30
+	l.scale = Vector2(.6, .6); l.pivot_offset = Vector2(100, 15)
+	add_child(l)
+	var tw := create_tween(); tw.set_parallel(true)
+	tw.tween_property(l, "scale", Vector2.ONE, .12)
+	tw.tween_property(l, "position:y", l.position.y - 34, .9).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_property(l, "modulate:a", 0.0, .35).set_delay(.6)
+	tw.chain().tween_callback(l.queue_free)
 
 func add_float(x: int, y: int, s: String, c: Color) -> void:
 	var l := Label.new(); l.text = s; l.add_theme_font_size_override("font_size", 14)
@@ -365,6 +611,9 @@ func _process(delta: float) -> void:
 			if pe.t >= 1.0: arrive()
 		if pe.t >= 1.0 and input_dir >= 0 and not fading and not ui.panel_open(): try_step(input_dir)
 		if input_act and not ui.panel_open(): do_action()
+		_update_regen(dt)
+		for i in range(respawns.size() - 1, -1, -1):
+			if now >= respawns[i].t: _spawn_mon(respawns[i].sp); respawns.remove_at(i)
 		var target := Vector2(lerp(pe.fx, float(pl.x), pe.t) * T + T / 2.0, lerp(pe.fy, float(pl.y), pe.t) * T + T / 2.0)
 		cam.position = _clamp_cam(cam.position.lerp(target, min(1.0, dt / 90.0)))
 		ui.update_hud()
@@ -376,6 +625,17 @@ func _process(delta: float) -> void:
 	_update_chunks()
 	_sync_nodes()
 	ground_fx.queue_redraw(); fx.queue_redraw()
+
+func _update_regen(dt: float) -> void:
+	regen_t += dt
+	if regen_t < 2000: return
+	regen_t = 0
+	if pl.dead: return
+	var fighting := false
+	for m in mons: if m.aggro: fighting = true
+	var k: float = 0.5 if fighting else 1.0
+	pl.hp = mini(pl.maxHp, int(pl.hp) + maxi(1, int(pl.maxHp * 0.03 * k)))
+	pl.mp = mini(pl.maxMp, int(pl.mp) + maxi(1, int(pl.maxMp * 0.04 * k)))
 
 func _clamp_cam(c: Vector2) -> Vector2:
 	var half := view_size() / 2
@@ -391,12 +651,23 @@ func _sync_nodes() -> void:
 		var fr: int = [1, 0, 2, 0][int(now / (step_ms() * 0.62)) % 4] if walking else 0
 		player_node.position = Vector2(lerp(pe.fx, float(pl.x), pe.t) * T, lerp(pe.fy, float(pl.y), pe.t) * T + T - 0.5)
 		set_actor_frame(player_node, char_frames(player_key())[pl.dir][fr])
+		var pm := Color(1, 1, 1, 1)
+		if pl.dead: pm = Color(.75, .85, 1.3, .5 + sin(now / 300.0) * .08)
+		elif now - hurt_t < 160: pm = Color(1.6, .55, .55, 1)
+		player_node.modulate = pm
 	for n in npcs:
 		var px: float = lerp(n.fx, float(n.x), n.t) * T; var py: float = lerp(n.fy, float(n.y), n.t) * T
 		n.node.position = Vector2(px, py + T - 1)
 		var fr: int = [1, 0, 2, 0][int(now / 140) % 4] if n.t < 1.0 else 0
 		set_actor_frame(n.node, n.frames[n.dir][fr])
-	for m in mons:
+	for i in range(mons.size() - 1, -1, -1):
+		var m: Dictionary = mons[i]
+		if m.dying >= 0:
+			var k: float = (now - m.dying) / 450.0
+			if k >= 1.0: m.node.queue_free(); mons.remove_at(i); continue
+			m.node.modulate = Color(1.5, 1.5, 1.5, 1.0 - k)
+			continue
+		m.node.modulate = Color(1.7, .6, .6, 1) if now - m.flash < 140 else Color.WHITE
 		var px: float = lerp(m.fx, float(m.x), m.t) * T; var py: float = lerp(m.fy, float(m.y), m.t) * T
 		m.node.position = Vector2(px, py + T - 1)
 		var row: Array = m.frames[m.dir]
@@ -412,7 +683,31 @@ func _sync_nodes() -> void:
 
 func _update_mons(dt: float) -> void:
 	for m in mons:
-		if m.t < 1.0: m.t = min(1.0, m.t + dt / 320.0); continue
+		if m.dying >= 0: continue
+		if m.t < 1.0: m.t = min(1.0, m.t + dt / (270.0 if m.aggro else 340.0)); continue
+		var dx: int = int(pl.x) - int(m.x); var dy: int = int(pl.y) - int(m.y)
+		var dist: int = absi(dx) + absi(dy)
+		if state == "play" and not pl.dead and m.def.aggressive and not m.aggro and dist <= 4: m.aggro = true; m.atk_t = now + 600
+		if m.aggro:
+			if state != "play" or pl.dead or dist > 12 or absi(m.x - m.home.x) + absi(m.y - m.home.y) > 16:
+				m.aggro = false; continue
+			if dist == 1:
+				m.dir = 0 if dy > 0 else (3 if dy < 0 else (2 if dx > 0 else 1))
+				if now >= m.atk_t: m.atk_t = now + 1300.0 - float(m.def.lv) * 15.0; mon_attack(m)
+				continue
+			if now < m.next: continue
+			m.next = now + 120
+			# 플레이어 쪽으로 한 칸 (막히면 다른 축)
+			var opts := []
+			if absi(dx) >= absi(dy): opts = [Vector2i(signi(dx), 0), Vector2i(0, signi(dy))]
+			else: opts = [Vector2i(0, signi(dy)), Vector2i(signi(dx), 0)]
+			for o in opts:
+				if o == Vector2i.ZERO: continue
+				var nx: int = m.x + o.x; var ny: int = m.y + o.y
+				if not blocked(nx, ny, m) and is_exit(nx, ny).size() == 0:
+					m.dir = 0 if o.y > 0 else (3 if o.y < 0 else (2 if o.x > 0 else 1))
+					m.fx = float(m.x); m.fy = float(m.y); m.x = nx; m.y = ny; m.t = 0.0; break
+			continue
 		if now < m.next: continue
 		m.next = now + 700 + randf() * 1800
 		if randf() < .35: continue
@@ -472,6 +767,17 @@ func _draw_ground_fx() -> void:
 		if t2 < .5:
 			var a: float = sin(t2 * PI * 2) * .8
 			ground_fx.draw_rect(Rect2(w.x * T + (ph % 30) + 8 + t2 * 10, w.y * T + ((ph * 7) % 32) + 8, 6, 2), Color(1, 1, 1, .55 * a))
+	# 바닥에 떨어진 엽전·물건
+	for d in drops:
+		var c := Vector2(d.x * T + T / 2.0, d.y * T + T / 2.0 + 6)
+		if d.id == "money":
+			for k in 3:
+				var o := Vector2([-5, 4, -1][k], [2, 1, -3][k])
+				ground_fx.draw_circle(c + o, 6, Color("#6a4a10")); ground_fx.draw_circle(c + o, 5, Color("#f0c040")); ground_fx.draw_rect(Rect2(c + o - Vector2(1.5, 1.5), Vector2(3, 3)), Color("#6a4a10"))
+		else:
+			ground_fx.draw_circle(c + Vector2(0, 3), 11, Color(0, 0, 0, .25))
+			ground_fx.draw_circle(c, 10, Color("#4a2e14")); ground_fx.draw_circle(c, 9, Color("#b07a3e")); ground_fx.draw_circle(c + Vector2(-3, -3), 3, Color("#d9a865"))
+			ground_fx.draw_rect(Rect2(c + Vector2(-4, -12), Vector2(8, 4)), Color("#4a2e14"))
 	# 출구 빛
 	var pt := tex("res://img/tile/portal_%d.png" % (int(now / 150) % 4))
 	for e in map.exits:
@@ -496,6 +802,20 @@ func _draw_fx() -> void:
 	for p in parts:
 		var w := 6.0 if sin(now / 200.0 + p.ph) > 0 else 3.0
 		fx.draw_rect(Rect2(round(p.x), round(p.y), w, 3), p.c)
+	# 몬스터 체력 띠 (맞은 뒤 4초)
+	for m in mons:
+		if m.dying >= 0 or now - m.hpshow > 4000: continue
+		var p := _actor_px(m) + Vector2(-20, -m.node.get_node("S").texture.get_size().y * ART_K - 6)
+		fx.draw_rect(Rect2(p, Vector2(40, 5)), Color(0, 0, 0, .8))
+		fx.draw_rect(Rect2(p + Vector2(1, 1), Vector2(38.0 * max(0, m.hp) / float(m.def.hp), 3)), Color("#e8402a"))
+	# 레벨업·부활 빛기둥
+	var lk: float = (now - lvl_fx) / 1200.0
+	if state == "play" and lk >= 0 and lk < 1:
+		var c := _player_px()
+		for i in 5:
+			var rr := 14.0 + i * 7 + lk * 30
+			fx.draw_arc(c + Vector2(0, -24 - lk * 50), rr, 0, TAU, 32, Color(1, .9, .4, (1 - lk) * (.5 - i * .08)), 3)
+		fx.draw_rect(Rect2(c + Vector2(-14, -120), Vector2(28, 120)), Color(1, .95, .6, (1 - lk) * .25))
 	# 칼 휘두르기
 	var sw: float = (now - pe.swing) / 200.0
 	if state == "play" and sw >= 0 and sw < 1:
@@ -597,4 +917,20 @@ func _shots() -> void:
 	ui.close_panels()
 	input_dir = 2; await get_tree().create_timer(1.0).timeout; input_dir = -1
 	await _snap(dir, "14_walk")
+	# 전투 확인: 솔숲에서 몬스터 하나를 바로 오른쪽에 세우고 때림
+	enter_map("solsup", 48, 52, 2, true)
+	var m: Dictionary = mons[0]
+	for o in mons:
+		if o.id == "squirrel": m = o
+	m.x = 49; m.y = 52; m.fx = 49.0; m.fy = 52.0; m.t = 1.0; m.next = now + 99999
+	drops.append({"x": 48, "y": 53, "id": "money", "n": 12}); drops.append({"x": 47, "y": 52, "id": "acorn", "n": 1})
+	for k in 4:
+		act_cd = 0; do_action(); await get_tree().create_timer(0.22).timeout
+	m.atk_t = 0; await get_tree().create_timer(0.3).timeout
+	await _snap(dir, "15_fight")
+	gain_exp(exp_need(pl.lv)); await _snap(dir, "16_levelup")
+	ui.open_bag(1); await _snap(dir, "17_bag")
+	ui.open_shop("tavern", "buy"); await _snap(dir, "18_shop")
+	ui.close_panels()
+	player_die(m); await _snap(dir, "19_ghost")
 	get_tree().quit()
