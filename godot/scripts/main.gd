@@ -110,14 +110,21 @@ func char_frames(key: String) -> Array:
 	tex_cache[ck] = out
 	return out
 
+var MON_ART: Dictionary = {}
 func mon_frames(key: String) -> Array:
+	if MON_ART.is_empty(): MON_ART = JSON.parse_string(FileAccess.get_file_as_string("res://data/mon_art.json"))
 	var ck := "mon:" + key
 	if tex_cache.has(ck): return tex_cache[ck]
 	var t := tex("res://img/mon/%s.png" % key)
 	var out := []
-	var fw := t.get_width() / 4.0   # 아래·왼·오른·위 4칸
-	for f in 4:
-		var a := AtlasTexture.new(); a.atlas = t; a.region = Rect2(f * fw, 0, fw, t.get_height()); out.append(a)
+	# 4줄(아래·왼·오른·위) × 걷기 n칸 (n 은 data/mon_art.json)
+	var nf: int = int(MON_ART.get(key, 1))
+	var fw := t.get_width() / float(nf); var fh := t.get_height() / 4.0
+	for d in 4:
+		var row := []
+		for f in nf:
+			var a := AtlasTexture.new(); a.atlas = t; a.region = Rect2(f * fw, d * fh, fw, fh); row.append(a)
+		out.append(row)
 	tex_cache[ck] = out
 	return out
 
@@ -392,9 +399,14 @@ func _sync_nodes() -> void:
 	for m in mons:
 		var px: float = lerp(m.fx, float(m.x), m.t) * T; var py: float = lerp(m.fy, float(m.y), m.t) * T
 		m.node.position = Vector2(px, py + T - 1)
-		# 그림은 방향마다 한 장 → 걸을 때 깡충깡충 흔들어 걷는 느낌
-		var bob: float = abs(sin(m.t * PI * 2.0)) * 3.0 if m.t < 1.0 else 0.0
-		set_actor_frame(m.node, m.frames[m.dir], false, bob)
+		var row: Array = m.frames[m.dir]
+		if row.size() == 1:
+			# 그림이 방향마다 한 장 → 걸을 때 깡충깡충 흔들어 걷는 느낌
+			var bob: float = abs(sin(m.t * PI * 2.0)) * 3.0 if m.t < 1.0 else 0.0
+			set_actor_frame(m.node, row[0], false, bob)
+		else:
+			var fr: int = [1, 0, 2, 0][int(now / 120) % 4] if m.t < 1.0 else 0
+			set_actor_frame(m.node, row[fr])
 	for a in anim_objs:
 		a[0].texture = a[1][int(now / 200) % a[1].size()]
 

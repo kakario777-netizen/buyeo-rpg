@@ -137,23 +137,79 @@ def char_sheet(frames, old_path, out_path):
             sheet[d * FH:(d + 1) * FH, f * FW:(f + 1) * FW] = cell
     Image.fromarray(sheet, 'RGBA').save(out_path)
 
-def mon_sheet(views, old_path, out_path):
-    """views = [아래, 왼, 오른, 위] → 한 줄 4칸 (2배 해상도), 크기는 예전 옆모습과 면적이 같게"""
-    old = np.asarray(Image.open(old_path).convert('RGBA'))
-    of = old[:, :old.shape[1] // 2]
-    oarea = (of[..., 3] >= 128).sum()
+def save_mon(rows, out_path, name, meta):
+    """rows[d][f] (같은 크기 칸들) → 4줄 × f칸 묶음"""
+    ch, cw = rows[0][0].shape[:2]; nf = len(rows[0])
+    sheet = np.zeros((ch * 4, cw * nf, 4), np.uint8)
+    for d in range(4):
+        for f in range(nf): sheet[d * ch:(d + 1) * ch, f * cw:(f + 1) * cw] = rows[d][f]
+    Image.fromarray(sheet, 'RGBA').save(out_path)
+    meta[name] = nf
+
+def old_area(name):
+    old = np.asarray(Image.open(os.path.join(REF, 'old', 'mon', name + '.png')).convert('RGBA'))
+    return (old[:, :old.shape[1] // 2, 3] >= 128).sum()
+
+def mon_sheet(views, name, meta):
+    """views = [아래, 왼, 오른, 위] 한 장씩 → 크기는 예전 옆모습과 면적이 같게 (2배 해상도)"""
     nr = views[2]; narea = (nr[..., 3] >= 128).sum()
-    s = (oarea * K * K / narea) ** .5
+    s = (old_area(name) * K * K / narea) ** .5
     rs = []
     for v in views:
         b = opaque_bbox(v); rs.append(resize(v[b[1]:b[3], b[0]:b[2]], s))
     cw = max(r.shape[1] for r in rs) + 8; ch = max(r.shape[0] for r in rs) + 12
-    sheet = np.zeros((ch, cw * 4, 4), np.uint8)
-    for i, r in enumerate(rs):
+    rows = []
+    for r in rs:
         cell = shadow(cw, ch, cw / 2, ch - 7, r.shape[1] * .42, 4.5)
         paste(cell, r, cw / 2 - r.shape[1] / 2, ch - 6 - r.shape[0])
-        sheet[:, i * cw:(i + 1) * cw] = cell
-    Image.fromarray(sheet, 'RGBA').save(out_path)
+        rows.append([cell])
+    save_mon(rows, os.path.join(OUT, 'mon', name + '.png'), name, meta)
+
+def recolor(a, mode):
+    import colorsys
+    b = a.copy(); m = b[..., 3] > 0
+    px = b[m][:, :3].astype(float) / 255
+    out = []
+    for r, g, bb in px:
+        h, l, sat = colorsys.rgb_to_hls(r, g, bb)
+        if mode == 'grey': sat *= .1; h = .6; l = min(.95, l * 1.45 + .1)
+        elif mode == 'green': h = (h + .33) % 1; sat = min(1, sat * .9)
+        out.append(colorsys.hls_to_rgb(h, l, sat))
+    b[m, :3] = (np.array(out) * 255 + .5).astype(np.uint8)
+    return b
+
+# LPC 동물: 3칸 × 4줄 (줄 순서 위·오른·아래·왼) → 우리 순서 아래·왼·오른·위
+LPC = {   # 이름: (파일, 칸 너비, 칸 높이, 색 바꿈)
+    'fox': ('fox', 48, 64, None), 'rabbit': ('rabbit', 48, 64, None), 'rat': ('rat', 32, 32, None),
+    'snake': ('king_cobra', 64, 64, 'green'), 'deer': ('deer', 32, 32, None),
+    'dog': ('wolf', 64, 85, None), 'wolf': ('wolf', 64, 85, 'grey'),
+}
+def lpc_sheet(name, meta):
+    f, fw, fh, rc = LPC[name]
+    a = np.asarray(Image.open(os.path.join(REF, 'lpc', f + '.png')).convert('RGBA')).copy()
+    a[..., 3] = np.where(a[..., 3] >= 128, 255, 0)
+    if rc: a = recolor(a, rc)
+    src_row = {0: 2, 1: 3, 2: 1, 3: 0}            # 아래←S(2), 왼←W(3), 오른←E(1), 위←N(0)
+    fr = [[a[src_row[d] * fh:(src_row[d] + 1) * fh, i * fw:(i + 1) * fw] for i in range(3)] for d in range(4)]
+    side = fr[2][0]; area = (side[..., 3] > 0).sum()
+    n = max(1, round((old_area(name) * K * K / area) ** .5))   # 정수배로 키워 도트 그대로
+    fr = [[np.repeat(np.repeat(c, n, 0), n, 1) for c in row] for row in fr]
+    # 모든 칸 공통 여백 잘라내기
+    al = np.zeros(fr[0][0].shape[:2], bool)
+    for row in fr:
+        for c in row: al |= c[..., 3] > 0
+    ys, xs = np.nonzero(al); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    cw, ch = x1 - x0 + 8, y1 - y0 + 10
+    rows = []
+    for row in fr:
+        bot = max(np.nonzero(c[..., 3].any(1))[0].max() for c in row) - y0
+        cells = []
+        for c in row:
+            cell = shadow(cw, ch, cw / 2, 5 + bot - 1, (x1 - x0) * .3, 4)
+            paste(cell, c[y0:y1, x0:x1], 4, 5)
+            cells.append(cell)
+        rows.append(cells)
+    save_mon(rows, os.path.join(OUT, 'mon', name + '.png'), name, meta)
 
 def flip(a): return a[:, ::-1].copy()
 
@@ -171,7 +227,7 @@ ANIMALS = {'animals': ([(100, 290), (400, 570)], [
     [('rabbit', 'lr'), ('rat', 'rr'), ('snake', 'lr'), ('squirrel', 'lr'), ('wolf', 'lr')]])}
 
 def build():
-    done = []
+    done = []; meta = {}
     for f, (groups, people) in LAYOUT.items():
         a = load_cut(os.path.join(REF, 'user', f + '.png'))
         for g, plist in zip(groups, people):
@@ -194,8 +250,12 @@ def build():
                 elif sides == 'rl': left, right = s2, s1
                 elif sides == 'rr': right = s1; left = flip(s1)
                 else: left = s1; right = flip(s1)
-                mon_sheet([fr, left, right, bk], os.path.join(REF, 'old', 'mon', name + '.png'), os.path.join(OUT, 'mon', name + '.png'))
+                if name in LPC: continue          # 4방향 걷기가 있는 LPC 그림을 씀
+                mon_sheet([fr, left, right, bk], name, meta)
                 done.append(name)
+    for name in LPC:
+        lpc_sheet(name, meta); done.append(name)
+    json.dump(meta, open(os.path.join(ROOT, 'godot', 'data', 'mon_art.json'), 'w'), indent=1)
     print(len(done), 'sheets')
 
 if __name__ == '__main__':

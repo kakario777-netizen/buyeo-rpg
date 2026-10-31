@@ -400,6 +400,7 @@ func open_settings() -> void:
 		else: confirm_btn.set_meta("armed", true); confirm_btn.text = "정말 지울까요? 다시 누르면 지워져요")
 	b.add_child(confirm_btn)
 	b.add_child(hint("부여전기 — 고도(Godot) 엔진 빌드\n바람의나라 시스템 구조를 고구려·부여 고대풍으로 새로 만드는 중"))
+	b.add_child(hint("동물 그림 일부 (OpenGameArt, CC BY 3.0 / CC BY-SA 3.0 / CC0)\n여우: patvanmackelberg, bleutailfly · 늑대·들개: Stephen Challener(Redshrike), William.Thompsonj\n토끼: Stephen Challener(Redshrike) · 들쥐: Tuomo Untinen(Reemax) · 독사: Jordan Irwin(AntumDeluge)\n사슴: Calciumtrice · 정리: Jordan Irwin(AntumDeluge) — 부여전기에서 크기·색 가공"))
 
 # ───────── HUD / 기록 / 효과 ─────────
 func _comma(n: int) -> String:
