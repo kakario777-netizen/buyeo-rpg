@@ -174,8 +174,13 @@ func _draw_skill(c: Control) -> void:
 	if i >= game.pl.skills.size(): return
 	var k: String = game.pl.skills[i]; var sk: Dictionary = game.G.SKILLS[k]
 	var col := Color(game.G.JOBS[game.pl.job].get("color", "#666666"))
-	_draw_round(c, col, sk.short)
 	var r := c.size.x / 2
+	var spath := "res://img/skill/%s.png" % k
+	if ResourceLoader.exists(spath):
+		_draw_round(c, col, "")
+		c.draw_texture_rect(load(spath), Rect2(Vector2(6, 6), c.size - Vector2(12, 12)), false)
+	else:
+		_draw_round(c, col, sk.short)
 	var cd: float = game.skill_ready(k)
 	if cd > 0: c.draw_arc(Vector2(r, r), (r - 4) / 2, -PI / 2, -PI / 2 + TAU * cd, 32, Color(0, 0, 0, .6), r - 4)
 	if int(game.pl.mp) < int(sk.mp): c.draw_circle(Vector2(r, r), r - 3, Color(0, 0, .2, .45))
@@ -289,6 +294,20 @@ func item_info(it: Dictionary) -> String:
 	if it.has("mana"): return "마력 +%d" % it.mana
 	return it.get("desc", "")
 
+var _icon_cache: Dictionary = {}
+func item_tex(id: String) -> Texture2D:
+	# 물건 그림 (godot/img/item/<id>.png) — 없으면 null 이고 이름 글자로 보여 줌
+	if not _icon_cache.has(id):
+		var path := "res://img/item/%s.png" % id
+		_icon_cache[id] = load(path) if ResourceLoader.exists(path) else null
+	return _icon_cache[id]
+
+func icon_rect(id: String, sz := 34) -> Control:
+	var t := TextureRect.new(); t.custom_minimum_size = Vector2(sz, sz)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.texture = item_tex(id); t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	return t
+
 func _row(parts: Array) -> HBoxContainer:
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10)
 	for p in parts: h.add_child(p)
@@ -311,7 +330,7 @@ func open_shop(id: String, mode: String) -> void:
 			var pr := lbl("%d 전" % int(it.price), 14, GOLD); pr.custom_minimum_size = Vector2(80, 0)
 			var bt := btn("사기", func(): game.buy(k); open_shop(id, "buy"), "green")
 			bt.disabled = game.pl.money < int(it.price)
-			b.add_child(_row([nm, info, pr, bt]))
+			b.add_child(_row([icon_rect(k), nm, info, pr, bt]))
 	else:
 		var any := false
 		for i in game.pl.inv.size():
@@ -321,7 +340,7 @@ func open_shop(id: String, mode: String) -> void:
 			any = true
 			var nm := lbl("%s  ×%d" % [it.name, s.n], 15); nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var pr := lbl("개당 %d 전" % price, 14, GOLD); pr.custom_minimum_size = Vector2(110, 0)
-			var row := _row([nm, pr, btn("1개 팔기", func(): game.sell(i); open_shop(id, "sell"))])
+			var row := _row([icon_rect(s.id), nm, pr, btn("1개 팔기", func(): game.sell(i); open_shop(id, "sell"))])
 			if int(s.n) > 1: row.add_child(btn("모두", func(): game.sell(i, true); open_shop(id, "sell")))
 			b.add_child(row)
 		if not any: b.add_child(hint("팔 물건이 없어요."))
@@ -330,12 +349,22 @@ func open_bag(sel := -1) -> void:
 	var b := open_panel("가방")
 	var grid := GridContainer.new(); grid.columns = 8; grid.add_theme_constant_override("h_separation", 6); grid.add_theme_constant_override("v_separation", 6); b.add_child(grid)
 	for i in 24:
-		var slot := Button.new(); slot.custom_minimum_size = Vector2(72, 60)
+		var slot := Button.new(); slot.custom_minimum_size = Vector2(72, 72)
 		var st := sb(Color("#4a3418") if i == sel else Color("#2e2216"), GOLD if i == sel else Color("#5a4426"), 2 if i == sel else 1, 6, 4); st.shadow_size = 0
 		slot.add_theme_stylebox_override("normal", st); slot.add_theme_stylebox_override("hover", st); slot.add_theme_stylebox_override("pressed", st); slot.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 		if i < game.pl.inv.size():
 			var s: Dictionary = game.pl.inv[i]; var it: Dictionary = game.G.ITEMS[s.id]
-			slot.text = it.name + ("\n×%d" % s.n if int(s.n) > 1 else ""); slot.add_theme_font_size_override("font_size", 12)
+			var tex := item_tex(s.id)
+			if tex != null:
+				var ic := icon_rect(s.id, 60); ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				ic.set_anchors_preset(Control.PRESET_FULL_RECT); ic.offset_left = 6; ic.offset_top = 4; ic.offset_right = -6; ic.offset_bottom = -6
+				slot.add_child(ic)
+				if int(s.n) > 1:
+					var cn := lbl("×%d" % s.n, 12); cn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					cn.add_theme_color_override("font_outline_color", Color.BLACK); cn.add_theme_constant_override("outline_size", 4)
+					cn.position = Vector2(40, 50); slot.add_child(cn)
+			else:
+				slot.text = it.name + ("\n×%d" % s.n if int(s.n) > 1 else ""); slot.add_theme_font_size_override("font_size", 12)
 			slot.pressed.connect(func(): open_bag(i))
 		else: slot.modulate.a = .45
 		grid.add_child(slot)
@@ -366,7 +395,7 @@ func open_storage() -> void:
 			var it: Dictionary = game.G.ITEMS[arr[i].id]
 			var nm := lbl(it.name + ("  ×%d" % arr[i].n if int(arr[i].n) > 1 else ""), 14); nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var bt := btn("맡기기 ▶" if side == "bag" else "◀ 찾기", (func(): game.store_put(i); open_storage()) if side == "bag" else (func(): game.store_take(i); open_storage()))
-			v.add_child(_row([nm, bt]))
+			v.add_child(_row([icon_rect(arr[i].id, 28), nm, bt]))
 
 const EQ_SLOTS := [["helm", "머리"], ["weapon", "무기"], ["armor", "몸"], ["shield", "방패"], ["boots", "발"], ["acc", "장신구"]]
 func open_equip() -> void:
@@ -381,7 +410,7 @@ func open_equip() -> void:
 		var key = game.pl.eq.get(s[0])
 		if key != null:
 			var it: Dictionary = game.G.ITEMS[key]
-			v.add_child(lbl(it.name, 15)); v.add_child(lbl(item_info(it), 12, DIM))
+			v.add_child(_row([icon_rect(key, 40), lbl(it.name, 15)])); v.add_child(lbl(item_info(it), 12, DIM))
 			var slot: String = s[0]
 			v.add_child(btn("벗기", func(): game.unequip(slot); open_equip()))
 		else: v.add_child(lbl("비어 있음", 14, DIM))
