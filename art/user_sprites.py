@@ -157,12 +157,23 @@ def mon_sheet(views, name, meta):
     rs = []
     for v in views:
         b = opaque_bbox(v); rs.append(resize(v[b[1]:b[3], b[0]:b[2]], s))
-    cw = max(r.shape[1] for r in rs) + 8; ch = max(r.shape[0] for r in rs) + 12
+    # 한 장짜리 그림으로 걷기 3장 만들기: [기본, 위로 늘어남(떠오름), 눌림(착지)]
+    #   (가로 배율, 세로 배율, 떠오르는 높이px) — 다람쥐는 깡충깡충, 큰 짐승은 묵직하게 들썩
+    HOP = {'squirrel': [(1, 1, 0), (.93, 1.08, 10), (1.07, .9, 0)]}
+    steps = HOP.get(name, [(1, 1, 0), (.98, 1.03, 3), (1.03, .96, 0)])
+    cw = max(r.shape[1] for r in rs) + 14; ch = max(r.shape[0] for r in rs) + 26
     rows = []
     for r in rs:
-        cell = shadow(cw, ch, cw / 2, ch - 7, r.shape[1] * .42, 4.5)
-        paste(cell, r, cw / 2 - r.shape[1] / 2, ch - 6 - r.shape[0])
-        rows.append([cell])
+        cells = []
+        for sx, sy, up in steps:
+            im = Image.fromarray(r, 'RGBA')
+            im = im.resize((max(1, round(im.width * sx)), max(1, round(im.height * sy))), Image.NEAREST)
+            rr = np.asarray(im)
+            k = 1 - up / 40          # 떠오르면 그림자가 작아짐
+            cell = shadow(cw, ch, cw / 2, ch - 7, r.shape[1] * .42 * k, 4.5 * k)
+            paste(cell, rr, cw / 2 - rr.shape[1] / 2, ch - 6 - rr.shape[0] - up)
+            cells.append(cell)
+        rows.append(cells)
     save_mon(rows, os.path.join(OUT, 'mon', name + '.png'), name, meta)
 
 def recolor(a, mode):
