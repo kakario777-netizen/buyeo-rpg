@@ -252,6 +252,13 @@ func open_dialog(n: Dictionary) -> void:
 	var fk: float = fr.region.size.x / 48.0
 	face.atlas = fr.atlas; face.region = Rect2(fr.region.position + Vector2(6, 2) * fk, Vector2(36, 36) * fk)
 	dlg_face.texture = face
+	# 초상 그림이 있으면 (godot/img/portrait/<npc>.png) 그걸로, 크게
+	var pkey: String = {"m_warrior": "warrior", "m_rogue": "rogue", "m_mage": "mage", "m_priest": "priest", "gate2": "gate", "g_jumo": "jumo", "r_jumo": "jumo"}.get(n.id, n.id)
+	var ppath := "res://img/portrait/%s.png" % pkey
+	if ResourceLoader.exists(ppath):
+		dlg_face.texture = load(ppath); dlg_face.custom_minimum_size = Vector2(120, 120)
+	else:
+		dlg_face.custom_minimum_size = Vector2(72, 72)
 	if n.id == "chief":
 		var qs: String = game.quest_state()
 		var q: Dictionary = game.cur_quest()
