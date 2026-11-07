@@ -494,6 +494,8 @@ func open_world() -> void:
 	var pos := func(k): return Vector2(16 + W[k].gx * 86, 26 + W[k].gy * 74)
 	gmap.draw.connect(func():
 		gmap.draw_style_box(sb(Color("#26301c"), GOLD2, 1, 8, 0), Rect2(Vector2.ZERO, gmap.custom_minimum_size))
+		if ResourceLoader.exists("res://img/ui/worldmap.png"):
+			gmap.draw_texture_rect(load("res://img/ui/worldmap.png"), Rect2(Vector2(2, 2), gmap.custom_minimum_size - Vector2(4, 4)), false, Color(1, 1, 1, .55))
 		for l in game.G.WORLD_LINKS:
 			var col := Color("#555555") if W[l[1]].get("locked", false) else Color("#c9a44a")
 			gmap.draw_line(pos.call(l[0]) + Vector2(36, 16), pos.call(l[1]) + Vector2(36, 16), col, 3))
@@ -585,6 +587,10 @@ func fade(on: bool) -> void:
 # ───────── 타이틀 / 캐릭터 만들기 ─────────
 func _build_title() -> void:
 	title_layer = Control.new(); title_layer.set_anchors_preset(Control.PRESET_FULL_RECT); root.add_child(title_layer)
+	if ResourceLoader.exists("res://img/ui/title.png"):   # 타이틀 큰 그림 (있으면)
+		var art := TextureRect.new(); art.set_anchors_preset(Control.PRESET_FULL_RECT); art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		art.texture = load("res://img/ui/title.png"); art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR; title_layer.add_child(art)
 	var shade := TextureRect.new(); shade.set_anchors_preset(Control.PRESET_FULL_RECT); shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var gr := Gradient.new(); gr.set_color(0, Color(.05, .04, .02, .55)); gr.set_color(1, Color(.05, .04, .02, .85)); gr.add_point(.4, Color(.05, .04, .02, .15))
 	var gt := GradientTexture2D.new(); gt.gradient = gr; gt.fill_from = Vector2(0, 0); gt.fill_to = Vector2(0, 1); shade.texture = gt; shade.stretch_mode = TextureRect.STRETCH_SCALE

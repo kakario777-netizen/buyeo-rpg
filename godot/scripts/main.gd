@@ -77,6 +77,12 @@ func _ready() -> void:
 func _load_json(p: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string(p))
 
+func obj_tex(dir: String, name: String) -> Array:
+	# 새 그림(2배 해상도, img/<dir>2/)이 있으면 그걸 반으로 줄여 쓰고, 없으면 예전 그림
+	var hi := tex("res://img/%s2/%s.png" % [dir, name])
+	if hi != null: return [hi, 0.5]
+	return [tex("res://img/%s/%s.png" % [dir, name]), 1.0]
+
 func tex(path: String) -> Texture2D:
 	if not tex_cache.has(path):
 		tex_cache[path] = load(path) if ResourceLoader.exists(path) else null
@@ -190,27 +196,31 @@ func _build_world() -> void:
 		var kind: String = o[0]; var ox: int = o[1]; var oy: int = o[2]; var ow: int = o[3]
 		var d: Dictionary = od.get(kind, {})
 		var frames := []
+		var k := 1.0
 		if kind == "waterfall": frames = [tex("res://img/obj/waterfall_0.png"), tex("res://img/obj/waterfall_1.png")]
-		else: frames = [tex("res://img/obj/%s.png" % kind)]
+		else:
+			var ot: Array = obj_tex("obj", kind); frames = [ot[0]]; k = ot[1]
 		var t: Texture2D = frames[0]
 		if t == null: continue
-		var dx := (ox + ow / 2.0) * T - t.get_width() / 2.0
-		var dy := (oy + 1) * T - t.get_height()
-		var s := Sprite2D.new(); s.centered = false; s.texture = t
+		var tw: float = t.get_width() * k; var th: float = t.get_height() * k
+		var dx := (ox + ow / 2.0) * T - tw / 2.0
+		var dy := (oy + 1) * T - th
+		var s := Sprite2D.new(); s.centered = false; s.texture = t; s.scale = Vector2(k, k)
 		if d.get("flat", 0):
 			s.position = Vector2(dx, dy); flat_layer.add_child(s)
 		else:
 			var sy := oy * T + T - 1 + float(d.get("dy", 0))
-			s.position = Vector2(dx, sy); s.offset = Vector2(0, dy - sy); ents.add_child(s)
+			s.position = Vector2(dx, sy); s.offset = Vector2(0, dy - sy) / k; ents.add_child(s)
 		if frames.size() > 1: anim_objs.append([s, frames])
 		if kind == "torch": torches.append(Vector2i(ox, oy))
 	for b in map.blds:
-		var t := tex("res://img/bld/%s.png" % b[0])
+		var bt: Array = obj_tex("bld", b[0])
+		var t: Texture2D = bt[0]; var bk: float = bt[1]
 		if t == null: continue
 		var by: int = b[2] + b[4]
-		var s := Sprite2D.new(); s.centered = false; s.texture = t
+		var s := Sprite2D.new(); s.centered = false; s.texture = t; s.scale = Vector2(bk, bk)
 		var sy := by * T - 1.0
-		s.position = Vector2(b[1] * T, sy); s.offset = Vector2(0, by * T - t.get_height() - sy)
+		s.position = Vector2(b[1] * T, sy); s.offset = Vector2(0, by * T - t.get_height() * bk - sy) / bk
 		ents.add_child(s)
 		if b[5] != "":
 			var l := Label.new(); l.text = b[5]
@@ -218,7 +228,7 @@ func _build_world() -> void:
 			l.add_theme_color_override("font_color", Color("#ffd166"))
 			l.add_theme_color_override("font_outline_color", Color(0, 0, 0, .9)); l.add_theme_constant_override("outline_size", 4)
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.size = Vector2(200, 20)
-			l.position = Vector2(b[3] * T / 2.0 - 100, s.offset.y + 14)
+			l.position = Vector2(b[3] * T / 2.0 - 100, s.offset.y * bk + 14) / bk; l.scale = Vector2(1, 1) / bk
 			s.add_child(l)
 	for y in map.h:
 		var row: String = map.g[y]
