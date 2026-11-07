@@ -61,6 +61,7 @@ func _ready() -> void:
 	G = _load_json("res://data/game.json")
 	for id in ["buyeo", "solsup", "namfield", "westhill", "eastroad", "gungnae"]:
 		maps[id] = _load_json("res://data/map_%s.json" % id)
+	_make_interiors()
 	ground_layer = Node2D.new(); ground_layer.z_index = -20; add_child(ground_layer)
 	ground_fx = Node2D.new(); ground_fx.z_index = -15; ground_fx.draw.connect(_draw_ground_fx); add_child(ground_fx)
 	flat_layer = Node2D.new(); flat_layer.z_index = -10; add_child(flat_layer)
@@ -251,11 +252,11 @@ func _build_world() -> void:
 	for sp in map.spawns:
 		for i in int(sp.n): _spawn_mon(sp)
 	# 플레이어
-	player_node = make_actor(pl.name, Color.WHITE); ents.add_child(player_node)
+	player_node = make_actor("", Color.WHITE); ents.add_child(player_node)
 	player_node.visible = state == "play"
 	# 구름
 	clouds.clear()
-	for i in 4:
+	for i in (0 if map.get("interior", false) else 4):
 		clouds.append({"x": randf() * map.w * T, "y": randf() * map.h * T, "rx": 150 + randf() * 150, "ry": 78 + randf() * 60, "v": 12 + randf() * 12, "k": i % 3 + 1})
 	_update_chunks(true)
 
@@ -274,6 +275,11 @@ func _spawn_mon(sp: Dictionary) -> void:
 
 # ───────── 바닥 조각 (화면 근처만 불러옴) ─────────
 func _update_chunks(force := false) -> void:
+	if map.get("interior", false):
+		if not chunk_nodes.has(Vector2i(-9, -9)):
+			var fl := Node2D.new(); fl.draw.connect(_draw_interior_cb); ground_layer.add_child(fl)
+			chunk_nodes[Vector2i(-9, -9)] = fl
+		return
 	var vs := view_size()
 	var tl := cam.position - vs / 2 - Vector2(T, T) * 2
 	var br := cam.position + vs / 2 + Vector2(T, T) * 2
@@ -291,6 +297,79 @@ func _update_chunks(force := false) -> void:
 				s.texture = load(p); ground_layer.add_child(s); chunk_nodes[k] = s
 	for k in chunk_nodes.keys():
 		if not want.has(k): chunk_nodes[k].queue_free(); chunk_nodes.erase(k)
+
+# ───────── 건물 안 ─────────
+# 가게·길드 주인이 앞에 서 있는 건물은 가운데 아래 칸을 문으로 열고, 안에 작은 방을 만들어 주인을 들여보냄
+const OWNERS := ["m_warrior", "m_mage", "m_rogue", "m_priest", "shrine", "smith", "jumo", "storage", "tailor", "g_jumo", "r_jumo"]
+const IN_W := 11
+const IN_H := 9
+
+func _bld_for(m: Dictionary, n: Array) -> Array:
+	var best := []
+	for b in m.blds:
+		var bx: int = int(b[1]); var by: int = int(b[2]); var bw: int = int(b[3]); var bh: int = int(b[4])
+		if bx - 1 <= int(n[1]) and int(n[1]) <= bx + bw and by <= int(n[2]) and int(n[2]) <= by + bh + 2: best = b
+	return best
+
+func _make_interiors() -> void:
+	for mid in maps.keys().duplicate():
+		var m: Dictionary = maps[mid]
+		var keep := []
+		for n in m.npcs:
+			var b := _bld_for(m, n)
+			if not OWNERS.has(String(n[0])) or b.is_empty():
+				keep.append(n); continue
+			var dx: int = int(b[1]) + int(b[3]) / 2; var dy: int = int(b[2]) + int(b[4]) - 1
+			var iid := "in_%s_%d_%d" % [mid, dx, dy]
+			if maps.has(iid):
+				keep.append(n); continue
+			var row: String = m.solid[dy]; m.solid[dy] = row.substr(0, dx) + "0" + row.substr(dx + 1)
+			m.exits.append([dx, dy, iid, IN_W / 2, IN_H - 2, 3])
+			var g := []; var so := []; var sh := []
+			for y in IN_H:
+				g.append(".".repeat(IN_W)); sh.append("0".repeat(IN_W))
+				if y < 2: so.append("1".repeat(IN_W))
+				elif y == IN_H - 1: so.append("1".repeat(IN_W / 2) + "0" + "1".repeat(IN_W / 2))
+				else: so.append("1" + "0".repeat(IN_W - 2) + "1")
+			var nm: String = String(b[5]) if String(b[5]) != "" else "%s의 집" % G.NPCS[n[0]].name
+			maps[iid] = {"id": iid, "name": nm, "w": IN_W, "h": IN_H, "fx": "none", "g": g, "solid": so, "shade": sh,
+				"objs": [["jars", 1, 2, 1], ["jars", IN_W - 2, 2, 1]], "blds": [], "npcs": [[n[0], IN_W / 2, 3, 0]],
+				"exits": [[IN_W / 2, IN_H - 1, mid, dx, dy + 1, 0]], "locks": [], "bdir": {}, "zones": [], "spawns": [],
+				"start": null, "interior": true}
+		m.npcs = keep
+
+func _draw_interior_cb() -> void:
+	var n = chunk_nodes.get(Vector2i(-9, -9))
+	if n != null and is_instance_valid(n) and map.get("interior", false): _draw_interior(n)
+
+func _draw_interior(n: Node2D) -> void:
+	var W: float = map.w * T; var H: float = map.h * T
+	n.draw_rect(Rect2(-3000, -3000, W + 6000, H + 6000), Color("#0b0806"))
+	# 마루
+	n.draw_rect(Rect2(T, 2 * T, W - 2 * T, H - 3 * T), Color("#a5713e"))
+	for y in range(int(2 * T), int(H - T), 12):
+		n.draw_line(Vector2(T, y), Vector2(W - T, y), Color(0, 0, 0, .14), 1)
+		var off: int = (y / 12) % 3 * 40
+		for x in range(int(T) + off, int(W - T), 120): n.draw_line(Vector2(x, y), Vector2(x, y + 12), Color(0, 0, 0, .12), 1)
+	# 뒷벽(창호지 벽 + 기둥 + 들보)
+	n.draw_rect(Rect2(T, 0, W - 2 * T, 2 * T), Color("#e6d7b5"))
+	n.draw_rect(Rect2(T, 2 * T - 14, W - 2 * T, 14), Color("#6e4a2c"))
+	n.draw_rect(Rect2(T, 0, W - 2 * T, 10), Color("#4e321d"))
+	for i in 4:
+		var px: float = T + (W - 2 * T) * i / 3.0 - (8 if i == 3 else 0)
+		n.draw_rect(Rect2(px, 0, 8, 2 * T), Color("#5a3a22"))
+	for i in 2:
+		var wx: float = T + (W - 2 * T) * (i * 2 + 1) / 6.0 + 4
+		n.draw_rect(Rect2(wx, 22, 70, 46), Color("#f4ead2")); 
+		for k in 5: n.draw_line(Vector2(wx + k * 14 + 7, 22), Vector2(wx + k * 14 + 7, 68), Color("#7a5634"), 2)
+		for k in 3: n.draw_line(Vector2(wx, 22 + k * 15 + 8), Vector2(wx + 70, 22 + k * 15 + 8), Color("#7a5634"), 2)
+	# 옆벽·앞벽
+	n.draw_rect(Rect2(0, 0, T, H), Color("#4e321d")); n.draw_rect(Rect2(W - T, 0, T, H), Color("#4e321d"))
+	n.draw_rect(Rect2(0, H - T, W, T), Color("#4e321d"))
+	# 문(바깥 빛이 들어옴)
+	var dxp: float = (IN_W / 2) * T
+	n.draw_rect(Rect2(dxp, H - T, T, T), Color("#d9c48e"))
+	n.draw_rect(Rect2(dxp - 4, H - T, 4, T), Color("#2a1a10")); n.draw_rect(Rect2(dxp + T, H - T, 4, T), Color("#2a1a10"))
 
 # ───────── 칸 판정 ─────────
 func solid(x: int, y: int) -> bool:
@@ -405,8 +484,8 @@ func def_total() -> int:
 func player_attack(m: Dictionary) -> void:
 	var lvdiff: int = int(m.def.lv) - int(pl.lv)
 	var hit: float = clamp(0.92 - lvdiff * 0.03 + pl.dex * 0.004, 0.55, 0.98)
+	if not m.aggro: m.atk_t = now + 450   # 처음 맞을 때만 잠깐 멈칫, 그 뒤엔 바로 반격
 	m.aggro = true; m.hpshow = now
-	if m.atk_t < now + 500: m.atk_t = now + 500
 	if randf() > hit:
 		add_float_px(_actor_px(m) + Vector2(0, -50), "빗나감", Color("#cccccc"), 15); return
 	var r := atk_range()
@@ -1219,6 +1298,11 @@ func _shots() -> void:
 	for s in [["03_start", "buyeo", 63, 76], ["04_palace", "buyeo", 63, 46], ["05_tavern", "buyeo", 36, 96], ["06_north_gate", "buyeo", 63, 17], ["07_gungnae", "gungnae", 30, 22], ["08_solsup", "solsup", 48, 52], ["09_westhill", "westhill", 16, 90], ["10_eastroad", "eastroad", 123, 23]]:
 		enter_map(s[1], s[2], s[3], 0, true)
 		await _snap(dir, s[0])
+	for k in maps.keys():
+		if String(k).begins_with("in_buyeo"):
+			var ex: Array = maps[k].exits[0]
+			enter_map("buyeo", int(ex[3]), int(ex[4]) + 1, 3, true); await _snap(dir, "10b_door_" + String(k))
+			enter_map(k, 5, 7, 3, true); await _snap(dir, "10c_in_" + String(k)); break
 	enter_map("buyeo", 63, 46, 0, true)
 	for n in npcs:
 		if n.id == "chief": talk(n)

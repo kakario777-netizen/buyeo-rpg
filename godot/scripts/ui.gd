@@ -836,7 +836,7 @@ func _fill_settings(b: VBoxContainer) -> void:
 # ───────── 미니맵 (오른쪽 위) ─────────
 var mini_ctrl: Control; var mini_tex: Texture2D; var mini_for := ""; var mini_t := 0.0
 func _draw_mini() -> void:
-	if game.map.is_empty(): return
+	if game.map.is_empty() or game.map.get("interior", false): return
 	if mini_for != game.map.id: mini_tex = _minimap(false); mini_for = game.map.id
 	var sz := mini_ctrl.size
 	mini_ctrl.draw_style_box(sb(Color(0, 0, 0, .55), GOLD2, 2, 6, 0), Rect2(Vector2.ZERO, sz))
