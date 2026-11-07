@@ -422,11 +422,11 @@ func kill_mon(m: Dictionary) -> void:
 	ui.log_msg("%s을(를) 쓰러뜨렸습니다. 경험치 +%d" % [m.def.name, int(m.def.exp)], Color("#ffe08a"))
 	gain_exp(int(m.def.exp))
 	quest_on_kill(m.id)
-	# 전리품: 엽전 + 물건
+	# 전리품: 바람의나라처럼 짐승마다 고유 물건 (엽전은 일부 큰 짐승만)
 	var lv: int = int(m.def.lv)
-	if randf() < 0.75: drops.append({"x": m.x, "y": m.y, "id": "money", "n": lv * (2 + randi() % 4) + randi() % 3})
+	if m.def.get("money", false): drops.append({"x": m.x, "y": m.y, "id": "money", "n": lv * (8 + randi() % 8)})
 	for d in m.def.drops:
-		if randf() < (0.6 if not m.def.get("boss", false) else 1.0):
+		if randf() < (0.8 if not m.def.get("boss", false) else 1.0):
 			var spot := Vector2i(m.x, m.y)
 			if _drop_at(spot.x, spot.y): spot = _free_drop_spot(spot)
 			drops.append({"x": spot.x, "y": spot.y, "id": d, "n": 1})
@@ -476,6 +476,7 @@ func gain_exp(n: int) -> void:
 func mon_attack(m: Dictionary) -> void:
 	if randf() < 0.12 - pl.dex * 0.002:
 		add_float_px(_player_px() + Vector2(0, -56), "피함", Color("#aaddff"), 15); return
+	m.atk_anim = now
 	var a: Array = m.def.atk
 	var dmg: int = maxi(1, int(a[0]) + randi() % (int(a[1]) - int(a[0]) + 1) - def_total())
 	pl.hp = maxi(0, int(pl.hp) - dmg); hurt_t = now
@@ -899,6 +900,13 @@ func _sync_nodes() -> void:
 		var px: float = lerp(m.fx, float(m.x), m.t) * T; var py: float = lerp(m.fy, float(m.y), m.t) * T
 		m.node.position = Vector2(px, py + T - 1)
 		var row: Array = m.frames[m.dir]
+		var at: float = now - float(m.get("atk_anim", -99999.0))
+		if at < 260.0 and row.size() > 1:
+			# 공격: 걷기 한 칸으로 앞으로 덥석 달려드는 모션
+			var lunge: float = sin(at / 260.0 * PI) * 10.0
+			m.node.position += Vector2(DIRS[m.dir]) * lunge
+			set_actor_frame(m.node, row[2])
+			continue
 		if row.size() == 1:
 			# 그림이 방향마다 한 장 → 걸을 때 깡충깡충 흔들어 걷는 느낌
 			var bob: float = abs(sin(m.t * PI * 2.0)) * 3.0 if m.t < 1.0 else 0.0
