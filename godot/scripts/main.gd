@@ -295,11 +295,16 @@ func solid(x: int, y: int) -> bool:
 
 func blocked(x: int, y: int, self_e) -> bool:
 	if solid(x, y): return true
-	if state == "play" and int(pl.x) == x and int(pl.y) == y and not (self_e is String and self_e == "pl"): return true
+	var is_pl: bool = self_e is String and self_e == "pl"
+	if state == "play" and not is_pl and not pl.dead:
+		if int(pl.x) == x and int(pl.y) == y: return true
+		if pe.t < 1.0 and roundi(pe.fx) == x and roundi(pe.fy) == y: return true   # 걸어 나가는 중인 칸
 	for n in npcs:
 		if n.x == x and n.y == y: return true
 	for m in mons:
-		if m != self_e and m.dying < 0 and m.x == x and m.y == y: return true
+		if m == self_e or m.dying >= 0: continue
+		if m.x == x and m.y == y: return true
+		if m.t < 1.0 and roundi(m.fx) == x and roundi(m.fy) == y: return true
 	return false
 
 func is_exit(x: int, y: int) -> Array:
@@ -328,7 +333,9 @@ func try_step(d: int) -> void:
 		if l[0] == nx and l[1] == ny:
 			if now - lock_msg_t > 1500: ui.log_msg(l[2], Color("#aaaaaa")); lock_msg_t = now
 			return
-	if blocked(nx, ny, "pl"): return
+	if pl.dead:
+		if solid(nx, ny): return
+	elif blocked(nx, ny, "pl"): return
 	pe.fx = float(pl.x); pe.fy = float(pl.y); pl.x = nx; pl.y = ny; pe.t = 0.0
 
 func arrive() -> void:
@@ -721,13 +728,30 @@ func use_item(idx: int) -> bool:
 	ui.log_msg("%s을(를) 먹었습니다." % it.name, Color("#c8f0a0"))
 	return true
 
-func quick_heal() -> void:
+func quick_id(kind: String) -> String:
+	# 단축칸에 놓은 물약 (안 정했으면 가진 것 중 첫 번째)
+	var q: Dictionary = pl.get("quick", {})
+	if q.get(kind, "") != "": return q[kind]
+	var cands := ["herb", "acorn", "ginseng"] if kind == "hp" else ["makgeolli", "rice_cake"]
+	for id in cands:
+		if item_count(id) > 0: return id
+	return cands[0]
+
+func set_quick(kind: String, id: String) -> void:
+	if not pl.has("quick"): pl.quick = {}
+	pl.quick[kind] = id
+	ui.log_msg("%s을(를) %s 단축칸에 놓았어요." % [G.ITEMS[id].name, "체력" if kind == "hp" else "마력"], Color("#c8f0a0"))
+
+func quick_use(kind: String) -> void:
 	if now < pot_cd: return
 	pot_cd = now + 500
-	for id in ["herb", "acorn", "ginseng"]:
-		for i in pl.inv.size():
-			if pl.inv[i].id == id: use_item(i); ui.pot_btn.queue_redraw(); return
-	ui.log_msg("먹을 약초가 없어요. 주막에서 사 두세요.", Color("#ff9a7a"))
+	var id := quick_id(kind)
+	for i in pl.inv.size():
+		if pl.inv[i].id == id: use_item(i); ui.hud_key = ""; return
+	ui.log_msg("%s이(가) 없어요. 주막에서 사 두세요." % G.ITEMS[id].name, Color("#ff9a7a"))
+
+func quick_heal() -> void:
+	quick_use("hp")
 
 func heal_count() -> int:
 	return item_count("herb") + item_count("acorn") + item_count("ginseng")
@@ -802,6 +826,7 @@ func add_float(x: int, y: int, s: String, c: Color) -> void:
 
 # ───────── 매 프레임 ─────────
 func _process(delta: float) -> void:
+	if ui.menu_is_open(): return   # 전체 메뉴를 보는 동안 게임 멈춤
 	var dt: float = min(50.0, delta * 1000.0); now += dt
 	if map.is_empty(): return
 	if state == "play":
@@ -851,9 +876,9 @@ func _sync_nodes() -> void:
 		player_node.position = Vector2(lerp(pe.fx, float(pl.x), pe.t) * T, lerp(pe.fy, float(pl.y), pe.t) * T + T - 0.5)
 		set_actor_frame(player_node, char_frames(player_key())[pl.dir][fr])
 		var pm := Color(1, 1, 1, 1)
-		if pl.dead: pm = Color(.75, .85, 1.3, .5 + sin(now / 300.0) * .08)
-		elif now - hurt_t < 160: pm = Color(1.6, .55, .55, 1)
+		if now - hurt_t < 160: pm = Color(1.6, .55, .55, 1)
 		player_node.modulate = pm
+		player_node.get_node("S").visible = not pl.dead
 	for n in npcs:
 		var px: float = lerp(n.fx, float(n.x), n.t) * T; var py: float = lerp(n.fy, float(n.y), n.t) * T
 		n.node.position = Vector2(px, py + T - 1)
@@ -1015,6 +1040,23 @@ func _draw_fx() -> void:
 			var rr := 14.0 + i * 7 + lk * 30
 			fx.draw_arc(c + Vector2(0, -24 - lk * 50), rr, 0, TAU, 32, Color(1, .9, .4, (1 - lk) * (.5 - i * .08)), 3)
 		fx.draw_rect(Rect2(c + Vector2(-14, -120), Vector2(28, 120)), Color(1, .95, .6, (1 - lk) * .25))
+	# 혼령: 동글동글 귀여운 유령
+	if state == "play" and pl.dead:
+		var c := _player_px() + Vector2(0, -34 + sin(now / 260.0) * 4)
+		var wc := Color(.97, .98, 1, .9)
+		fx.draw_circle(c + Vector2(0, 40 - sin(now / 260.0) * 4), 12, Color(0, 0, 0, .18))   # 바닥 그림자
+		fx.draw_circle(c, 17, wc)
+		fx.draw_rect(Rect2(c + Vector2(-17, 0), Vector2(34, 16)), wc)
+		for i in 3:   # 물결치는 아랫단
+			var bx := -11.3 + i * 11.3
+			fx.draw_circle(c + Vector2(bx, 16 + sin(now / 150.0 + i * 2) * 1.5), 5.7, wc)
+		var side := -1.0 if pl.dir == 1 else (1.0 if pl.dir == 2 else 0.0)
+		if pl.dir != 3:
+			fx.draw_circle(c + Vector2(-6 + side * 4, -2), 3.2, Color("#2a2a3a")); fx.draw_circle(c + Vector2(6 + side * 4, -2), 3.2, Color("#2a2a3a"))
+			fx.draw_circle(c + Vector2(-5 + side * 4, -3), 1.1, Color.WHITE); fx.draw_circle(c + Vector2(7 + side * 4, -3), 1.1, Color.WHITE)
+			fx.draw_circle(c + Vector2(-11 + side * 4, 5), 3, Color(1, .6, .7, .7)); fx.draw_circle(c + Vector2(11 + side * 4, 5), 3, Color(1, .6, .7, .7))
+			fx.draw_arc(c + Vector2(side * 4, 3), 2.5, 0.3, PI - 0.3, 8, Color("#2a2a3a"), 1.5)
+		fx.draw_circle(c + Vector2(-19, 6 + sin(now / 200.0) * 2), 4, wc); fx.draw_circle(c + Vector2(19, 6 - sin(now / 200.0) * 2), 4, wc)   # 팔
 	# 촌장 머리 위 표시 (! 받을 의뢰, ? 보고할 의뢰)
 	var qs := quest_state() if state == "play" else "none"
 	if qs == "offer" or qs == "ready":
@@ -1088,6 +1130,29 @@ func load_save() -> Variant:
 	if d is Dictionary and d.has("name"): return d
 	return null
 
+const SLOTS := 3
+func slot_path(i: int) -> String: return "user://slot%d.json" % i
+
+func slot_info(i: int) -> Variant:
+	if not FileAccess.file_exists(slot_path(i)): return null
+	var d = JSON.parse_string(FileAccess.get_file_as_string(slot_path(i)))
+	return d if d is Dictionary and d.has("name") else null
+
+func save_slot(i: int) -> void:
+	if state != "play": return
+	var d: Dictionary = pl.duplicate(true); d["saved_at"] = Time.get_datetime_string_from_system(false, true)
+	var f := FileAccess.open(slot_path(i), FileAccess.WRITE)
+	if f: f.store_string(JSON.stringify(d)); ui.log_msg("%d번 칸에 저장했어요." % i, Color("#99ff99"))
+
+func load_slot(i: int) -> void:
+	var d = slot_info(i)
+	if d == null: return
+	pl = new_player(); pl.merge(d, true)
+	ui.close_panels(); ui.close_menu()
+	start_game(false)
+	ui.hud_key = ""; ui.refresh_skill_btns()
+	ui.log_msg("%d번 칸을 불러왔어요." % i, Color("#99ff99"))
+
 func reset_save() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 	get_tree().reload_current_scene()
@@ -1112,7 +1177,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if e.keycode == KEY_SPACE or e.keycode == KEY_Z: input_act = e.pressed
 	if e.pressed and not e.echo and e.keycode == KEY_SHIFT: toggle_run()
 	if e.pressed and e.keycode == KEY_ESCAPE: ui.close_panels()
-	if e.pressed and e.keycode == KEY_I: ui.open_bag()
+	if e.pressed and e.keycode == KEY_I: ui.open_menu("gear")
+	if e.pressed and e.keycode == KEY_C: ui.open_menu("stat")
 	if e.pressed and e.keycode == KEY_M: ui.open_world()
 
 # ───────── 자동 화면 찍기 (확인용: BUYEO_SHOT=폴더 로 실행) ─────────
@@ -1174,7 +1240,8 @@ func _shots() -> void:
 	use_skill(0); await get_tree().create_timer(0.08).timeout
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(dir + "/21_skill.png")
-	ui.open_skills(); await _snap(dir, "22_skills")
+	ui.open_menu("stat"); await _snap(dir, "22_skills")
+	ui.open_menu("set"); await _snap(dir, "25_settings")
 	pl.qi = 0; quest_accept(); for k in 5: quest_on_kill("rabbit")
 	enter_map("buyeo", 63, 46, 3, true); ui.close_panels()
 	for n in npcs:
