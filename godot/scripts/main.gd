@@ -306,7 +306,7 @@ func blocked(x: int, y: int, self_e) -> bool:
 	for n in npcs:
 		if n.x == x and n.y == y: return true
 	for m in mons:
-		if m == self_e or m.dying >= 0: continue
+		if m.dying >= 0 or (self_e is Dictionary and m == self_e): continue   # (문자열 "pl"과 몬스터를 == 비교하면 오류로 판정이 통째로 무시됐음)
 		if m.x == x and m.y == y: return true
 		if m.t < 1.0 and roundi(m.fx) == x and roundi(m.fy) == y: return true
 	return false
@@ -921,12 +921,6 @@ func _sync_nodes() -> void:
 func _update_mons(dt: float) -> void:
 	for m in mons:
 		if m.dying >= 0: continue
-		# 혹시라도 플레이어와 같은 칸이면 옆 빈칸으로 비켜남
-		if m.t >= 1.0 and not pl.dead and m.x == int(pl.x) and m.y == int(pl.y):
-			for d in DIRS:
-				if not blocked(m.x + d.x, m.y + d.y, m):
-					m.fx = float(m.x); m.fy = float(m.y); m.x += d.x; m.y += d.y; m.t = 0.0; break
-			continue
 		if m.t < 1.0: m.t = min(1.0, m.t + dt / (270.0 if m.aggro else 340.0)); continue
 		var dx: int = int(pl.x) - int(m.x); var dy: int = int(pl.y) - int(m.y)
 		var dist: int = absi(dx) + absi(dy)
