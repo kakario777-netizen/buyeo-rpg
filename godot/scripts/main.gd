@@ -256,7 +256,7 @@ func _build_world() -> void:
 	# 구름
 	clouds.clear()
 	for i in 4:
-		clouds.append({"x": randf() * map.w * T, "y": randf() * map.h * T, "rx": 150 + randf() * 150, "ry": 78 + randf() * 60, "v": 12 + randf() * 12})
+		clouds.append({"x": randf() * map.w * T, "y": randf() * map.h * T, "rx": 150 + randf() * 150, "ry": 78 + randf() * 60, "v": 12 + randf() * 12, "k": i % 3 + 1})
 	_update_chunks(true)
 
 func _spawn_mon(sp: Dictionary) -> void:
@@ -1024,8 +1024,13 @@ func _draw_fx() -> void:
 			fx.draw_circle(c, rr * k, Color(1, .75, .35, .06))
 	# 구름 그림자
 	for c in clouds:
-		_ellipse(Vector2(c.x, c.y), c.rx, c.ry, Color(.04, .08, .12, .10))
-		_ellipse(Vector2(c.x + c.rx * .55, c.y - c.ry * .3), c.rx * .6, c.ry * .7, Color(.04, .08, .12, .10))
+		var ct := tex("res://img/fx/cloud%d.png" % int(c.get("k", 1)))
+		if ct == null:
+			_ellipse(Vector2(c.x, c.y), c.rx, c.ry, Color(.04, .08, .12, .10)); continue
+		var cw: float = c.rx * 2.6; var csz := Vector2(cw, cw * ct.get_height() / ct.get_width())
+		# 땅에 지는 구름 그림자 + 하늘의 반투명 구름
+		fx.draw_texture_rect(ct, Rect2(Vector2(c.x, c.y) - csz / 2, csz), false, Color(0, .02, .06, .14))
+		fx.draw_texture_rect(ct, Rect2(Vector2(c.x - 140, c.y - 260) - csz / 2, csz), false, Color(1, 1, 1, .38))
 	# 낙엽·꽃잎
 	for p in parts:
 		var w := 6.0 if sin(now / 200.0 + p.ph) > 0 else 3.0
