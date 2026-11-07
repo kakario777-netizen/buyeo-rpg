@@ -300,7 +300,7 @@ func solid(x: int, y: int) -> bool:
 func blocked(x: int, y: int, self_e) -> bool:
 	if solid(x, y): return true
 	var is_pl: bool = self_e is String and self_e == "pl"
-	if state == "play" and not is_pl and not pl.dead:
+	if not is_pl and not pl.dead:   # 대화·상점 중에도 플레이어 칸은 막힘
 		if int(pl.x) == x and int(pl.y) == y: return true
 		if pe.t < 1.0 and roundi(pe.fx) == x and roundi(pe.fy) == y: return true   # 걸어 나가는 중인 칸
 	for n in npcs:
@@ -921,6 +921,12 @@ func _sync_nodes() -> void:
 func _update_mons(dt: float) -> void:
 	for m in mons:
 		if m.dying >= 0: continue
+		# 혹시라도 플레이어와 같은 칸이면 옆 빈칸으로 비켜남
+		if m.t >= 1.0 and not pl.dead and m.x == int(pl.x) and m.y == int(pl.y):
+			for d in DIRS:
+				if not blocked(m.x + d.x, m.y + d.y, m):
+					m.fx = float(m.x); m.fy = float(m.y); m.x += d.x; m.y += d.y; m.t = 0.0; break
+			continue
 		if m.t < 1.0: m.t = min(1.0, m.t + dt / (270.0 if m.aggro else 340.0)); continue
 		var dx: int = int(pl.x) - int(m.x); var dy: int = int(pl.y) - int(m.y)
 		var dist: int = absi(dx) + absi(dy)
