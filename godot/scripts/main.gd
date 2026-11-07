@@ -161,7 +161,7 @@ func make_actor(name_text: String, name_col: Color) -> Node2D:
 		n.add_child(l)
 	return n
 
-const MON_SIZE := {"squirrel": .75, "rabbit": .82, "rat": .82, "snake": .9}   # 작은 짐승은 한 칸 안에 들어가게
+const MON_SIZE := {"rat": .8}   # 새 동물 그림은 크기가 이미 맞춰져 있음
 const ART_K := 0.5   # 캐릭터·동물 그림은 2배 해상도 → 반으로 줄여 그림
 
 func set_actor_frame(n: Node2D, t: Texture2D, flip := false, bob := 0.0) -> void:
@@ -904,7 +904,8 @@ func _sync_nodes() -> void:
 			var bob: float = abs(sin(m.t * PI * 2.0)) * 3.0 if m.t < 1.0 else 0.0
 			set_actor_frame(m.node, row[0], false, bob)
 		else:
-			var fr: int = [1, 0, 2, 0][int(now / 120) % 4] if m.t < 1.0 else 0
+			var cyc: Array = [1, 2, 3, 2] if row.size() >= 4 else [1, 0, 2, 0]
+			var fr: int = cyc[int(now / 120) % 4] if m.t < 1.0 else 0
 			set_actor_frame(m.node, row[fr])
 	for a in anim_objs:
 		a[0].texture = a[1][int(now / 200) % a[1].size()]
