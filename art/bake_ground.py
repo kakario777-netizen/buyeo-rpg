@@ -52,6 +52,19 @@ def tile(name):
     if name not in TILES: TILES[name] = load_arr(f'{ROOT}/img/tile/{name}.png')
     return TILES[name]
 
+def grass_small(name, k=.68, dark=.8):
+    # 풀숲은 나무보다 확실히 작고 살짝 어둡게 (칸 아래 가운데 기준)
+    key = name + '_s'
+    if key not in TILES:
+        a = tile(name); h, w = a.shape[:2]
+        im = Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA')
+        nw, nh = int(w * k), int(h * k)
+        im = im.resize((nw, nh), Image.NEAREST)
+        out = Image.new('RGBA', (w, h)); out.paste(im, ((w - nw) // 2, h - nh - 2))
+        b = np.asarray(out).astype(np.float32) / 255; b[..., :3] *= dark
+        TILES[key] = b
+    return TILES[key]
+
 # ───────── 세계 좌표 잡음 (조각이 달라도 이어짐) ─────────
 def _hash(ix, iy, seed):
     h = (ix.astype(np.int64) * 374761393 + iy.astype(np.int64) * 668265263 + seed * 2147483647) & 0xFFFFFFFF
@@ -104,7 +117,7 @@ def sprite_tile(mp, x, y):
         vert = bool(bd) if bd is not None else (rv > rh or (rv == rh and (mp.is_c(',', x, y - 1) or mp.is_c(',', x, y + 1))))
         return tile('bridge_v' if vert else 'bridge_h')
     if c == '*': return tile(f'flower_{v % 3}')
-    if c == 'g': return tile(f'tallgrass_{v % 2}')
+    if c == 'g': return grass_small(f'tallgrass_{v % 2}')
     if c == 'o': return tile(f'rock_{v % 2}')
     if c == 'F': return tile('fence')
     if c == 'C': return tile('cave')
@@ -192,10 +205,6 @@ def bake_chunk(mp, cx, cy):
             if sp is not None:
                 cell = img[j * T:(j + 1) * T, i * T:(i + 1) * T]
                 over(cell, sp, sp[..., 3])
-            if y > 0 and mp.shade[y - 1][x] == '1' and mp.shade[y][x] != '1':
-                cell = img[j * T:j * T + 20, i * T:(i + 1) * T]
-                a = (.32 * (1 - (np.arange(20) + .5) / 20))[:, None] * np.ones((1, T))
-                over(cell, np.zeros(cell.shape, np.float32), a.astype(np.float32))
     img[..., 3] = 1
     return Image.fromarray((np.clip(img, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').convert('RGB')
 

@@ -93,9 +93,9 @@ func btn(text: String, cb: Callable, kind := "wood", size := 15) -> Button:
 
 func _bar(parent: Control, col: Color) -> Array:
 	var bg := Panel.new(); var s := StyleBoxFlat.new(); s.bg_color = Color("#120c08"); s.border_color = Color.BLACK; s.set_border_width_all(1); s.set_corner_radius_all(3)
-	bg.add_theme_stylebox_override("panel", s); bg.custom_minimum_size = Vector2(0, 18); parent.add_child(bg)
-	var f := ColorRect.new(); f.color = col; f.position = Vector2(1, 1); f.size = Vector2(10, 16); bg.add_child(f)
-	var l := lbl("", 12); l.position = Vector2(6, -1); bg.add_child(l)
+	bg.add_theme_stylebox_override("panel", s); bg.custom_minimum_size = Vector2(0, 20); parent.add_child(bg)
+	var f := ColorRect.new(); f.color = col; f.position = Vector2(1, 1); f.size = Vector2(10, 18); bg.add_child(f)
+	var l := lbl("", 14); l.position = Vector2(6, -2); bg.add_child(l)
 	l.add_theme_color_override("font_outline_color", Color.BLACK); l.add_theme_constant_override("outline_size", 3)
 	return [bg, f, l]
 
@@ -104,7 +104,7 @@ func _build_play_ui() -> void:
 	play_ui = Control.new(); play_ui.set_anchors_preset(Control.PRESET_FULL_RECT); play_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(play_ui)
 	play_ui.visible = false
 	# 체력창
-	var h := framed(Vector2(290, 0)); h.position = Vector2(10, 8); h.scale = Vector2(.75, .75); h.mouse_filter = Control.MOUSE_FILTER_IGNORE; play_ui.add_child(h)
+	var h := framed(Vector2(240, 0)); h.position = Vector2(8, 6); h.scale = Vector2(.9, .9); h.mouse_filter = Control.MOUSE_FILTER_IGNORE; play_ui.add_child(h)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 4); h.add_child(v)
 	var top := HBoxContainer.new(); v.add_child(top)
 	name_lbl = lbl("", 18, Color("#f8ecd0"), serif); top.add_child(name_lbl)
@@ -115,22 +115,22 @@ func _build_play_ui() -> void:
 	lv_lbl = lbl("", 16, GOLD, serif); top.add_child(lv_lbl)
 	var hb := _bar(v, Color("#c0352a")); hp_fill = hb[1]; hp_lbl = hb[2]
 	var mb := _bar(v, Color("#2a56c0")); mp_fill = mb[1]; mp_lbl = mb[2]
-	money_lbl = lbl("", 13, GOLD); v.add_child(money_lbl)
-	quest_lbl = lbl("", 14, Color("#9fe0ff")); quest_lbl.position = Vector2(14, 104); quest_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	money_lbl = lbl("", 15, GOLD); v.add_child(money_lbl)
+	quest_lbl = lbl("", 14, Color("#9fe0ff")); quest_lbl.visible = false; quest_lbl.position = Vector2(14, 104); quest_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	quest_lbl.add_theme_color_override("font_outline_color", Color.BLACK); quest_lbl.add_theme_constant_override("outline_size", 4); play_ui.add_child(quest_lbl)
 	# 지역 이름
 	var zp := PanelContainer.new(); var zs := sb(Color("#2a1e12"), GOLD2, 1, 3, 6); zs.content_margin_left = 14; zs.content_margin_right = 14
-	zp.add_theme_stylebox_override("panel", zs); zp.set_anchors_preset(Control.PRESET_TOP_RIGHT); zp.position = Vector2(-12, 10); zp.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	zp.add_theme_stylebox_override("panel", zs); zp.set_anchors_preset(Control.PRESET_TOP_RIGHT); zp.position = Vector2(-142, 10); zp.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	zone_lbl = lbl("", 15, Color("#f8ecd0"), serif); zp.add_child(zone_lbl); play_ui.add_child(zp)
 	# 메뉴 6개
 	more_btn = btn("◀ 더보기", _toggle_more, "red", 14); more_btn.custom_minimum_size = Vector2(92, 42)
-	more_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT); more_btn.position = Vector2(-104, 52); play_ui.add_child(more_btn)
+	more_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT); more_btn.position = Vector2(-104, 138); play_ui.add_child(more_btn)
 	more_box = HBoxContainer.new(); more_box.add_theme_constant_override("separation", 6); more_box.visible = false
-	more_box.set_anchors_preset(Control.PRESET_TOP_RIGHT); more_box.position = Vector2(-110, 52); more_box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	more_box.set_anchors_preset(Control.PRESET_TOP_RIGHT); more_box.position = Vector2(-110, 138); more_box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	for it in [["능력·기술", func(): open_menu("stat")], ["장비·가방", func(): open_menu("gear")], ["지도", func(): more_box.visible = false; more_btn.text = "◀ 더보기"; open_world()], ["설정", func(): open_menu("set")]]:
 		var b := btn(it[0], it[1], "wood", 14); b.custom_minimum_size = Vector2(0, 42); more_box.add_child(b)
 	play_ui.add_child(more_box)
-	mini_ctrl = Control.new(); mini_ctrl.set_anchors_preset(Control.PRESET_TOP_RIGHT); mini_ctrl.position = Vector2(-162, 100); mini_ctrl.size = Vector2(150, 150)
+	mini_ctrl = Control.new(); mini_ctrl.set_anchors_preset(Control.PRESET_TOP_RIGHT); mini_ctrl.position = Vector2(-132, 8); mini_ctrl.size = Vector2(124, 124)
 	mini_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE; mini_ctrl.draw.connect(_draw_mini); play_ui.add_child(mini_ctrl)
 	# 방향키
 	pad = Control.new(); pad.custom_minimum_size = Vector2(170, 170); pad.size = Vector2(170, 170)
@@ -258,7 +258,7 @@ func open_panel(title: String) -> VBoxContainer:
 	dlg.visible = false
 	panel_title.text = title
 	for c in panel_body.get_children(): c.queue_free()
-	panel.visible = true; panel.size = Vector2.ZERO; _center(panel)
+	panel.visible = true; panel.size = Vector2.ZERO; _center(panel); _pass_all.call_deferred(panel_body)
 	return panel_body
 
 func hint(text: String) -> Label:
@@ -666,6 +666,16 @@ func open_menu(tab := "", sel := -1) -> void:
 		"stat": _fill_stats(_menu_col("능력치", 1.0)); _fill_skills(_menu_col("기술", 1.1))
 		"gear": _fill_equip(_menu_col("장비", 1.0)); _fill_bag(_menu_col("가방", 1.15), sel)
 		"set": _fill_settings(_menu_col("", 1.0))
+	_pass_all.call_deferred(menu_cols)
+
+# 스크롤 안의 칸·글자가 터치를 붙잡지 않게 → 어디를 잡고 끌어도 스크롤
+func _pass_all(n: Node) -> void:
+	for c in n.get_children():
+		if c is ScrollContainer:
+			c.scroll_deadzone = 6
+		elif c is Control and not (c is BaseButton) and c.mouse_filter == Control.MOUSE_FILTER_STOP:
+			c.mouse_filter = Control.MOUSE_FILTER_PASS
+		_pass_all(c)
 
 # 예전 이름으로 부르는 곳들
 func open_bag(sel := -1) -> void: open_menu("gear", sel)
@@ -830,10 +840,14 @@ func _draw_mini() -> void:
 	if mini_for != game.map.id: mini_tex = _minimap(false); mini_for = game.map.id
 	var sz := mini_ctrl.size
 	mini_ctrl.draw_style_box(sb(Color(0, 0, 0, .55), GOLD2, 2, 6, 0), Rect2(Vector2.ZERO, sz))
-	var k: float = min((sz.x - 8) / game.map.w, (sz.y - 8) / game.map.h)
-	var o := (sz - Vector2(game.map.w, game.map.h) * k) / 2
-	mini_ctrl.draw_texture_rect(mini_tex, Rect2(o, Vector2(game.map.w, game.map.h) * k), false, Color(1, 1, 1, .9))
-	var pp: Vector2 = o + (Vector2(game.pl.x, game.pl.y) + Vector2(.5, .5)) * k
+	# 지도의 1/4 넓이(가로·세로 절반)만 플레이어 중심으로 잘라서 보여줌
+	var vw: float = max(game.map.w / 2.0, 24.0); var vh: float = max(game.map.h / 2.0, 24.0)
+	vw = min(vw, game.map.w); vh = min(vh, game.map.h)
+	var cx: float = clamp(game.pl.x + .5 - vw / 2, 0, game.map.w - vw); var cy: float = clamp(game.pl.y + .5 - vh / 2, 0, game.map.h - vh)
+	var k: float = min((sz.x - 8) / vw, (sz.y - 8) / vh)
+	var o := (sz - Vector2(vw, vh) * k) / 2
+	mini_ctrl.draw_texture_rect_region(mini_tex, Rect2(o, Vector2(vw, vh) * k), Rect2(cx, cy, vw, vh), Color(1, 1, 1, .9))
+	var pp: Vector2 = o + (Vector2(game.pl.x, game.pl.y) + Vector2(.5, .5) - Vector2(cx, cy)) * k
 	mini_ctrl.draw_circle(pp, 4.5, Color.BLACK); mini_ctrl.draw_circle(pp, 3.2, Color("#ff3b3b") if int(game.now / 400) % 2 == 0 else Color("#ffd166"))
 
 # ───────── 더보기 (오른쪽 위 → 왼쪽으로 펼침) ─────────

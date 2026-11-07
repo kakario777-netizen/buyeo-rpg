@@ -161,12 +161,14 @@ func make_actor(name_text: String, name_col: Color) -> Node2D:
 		n.add_child(l)
 	return n
 
+const MON_SIZE := {"squirrel": .75, "rabbit": .82, "rat": .82, "snake": .9}   # 작은 짐승은 한 칸 안에 들어가게
 const ART_K := 0.5   # 캐릭터·동물 그림은 2배 해상도 → 반으로 줄여 그림
 
 func set_actor_frame(n: Node2D, t: Texture2D, flip := false, bob := 0.0) -> void:
 	var s: Sprite2D = n.get_node("S")
-	s.texture = t; s.flip_h = flip; s.scale = Vector2(ART_K, ART_K)
-	var sz := t.get_size() * ART_K
+	var k: float = n.get_meta("k", ART_K)
+	s.texture = t; s.flip_h = flip; s.scale = Vector2(k, k)
+	var sz := t.get_size() * k
 	s.position = Vector2(T / 2.0 - sz.x / 2.0, 1 - sz.y - bob)   # 원점이 칸 아래 끝(-1)
 	if n.has_node("L"): (n.get_node("L") as Label).position = Vector2(-80, 1 - sz.y - 18)
 
@@ -200,6 +202,7 @@ func _build_world() -> void:
 		if kind == "waterfall": frames = [tex("res://img/obj/waterfall_0.png"), tex("res://img/obj/waterfall_1.png")]
 		else:
 			var ot: Array = obj_tex("obj", kind); frames = [ot[0]]; k = ot[1]
+		k *= float(d.get("scale", 1.0))
 		var t: Texture2D = frames[0]
 		if t == null: continue
 		var tw: float = t.get_width() * k; var th: float = t.get_height() * k
@@ -263,6 +266,7 @@ func _spawn_mon(sp: Dictionary) -> void:
 		if not blocked(x, y, null):
 			var def: Dictionary = G.MONSTERS[sp.mon]
 			var node := make_actor(def.name if def.get("boss", false) else "", Color("#ff8a6a")); ents.add_child(node)
+			node.set_meta("k", ART_K * float(MON_SIZE.get(String(def.sprite), 1.0)))
 			mons.append({"id": sp.mon, "def": def, "x": x, "y": y, "fx": float(x), "fy": float(y), "t": 1.0,
 				"dir": randi() % 4, "next": now + randf() * 2000, "home": Vector2i(x, y), "node": node, "frames": mon_frames(def.sprite),
 				"hp": int(def.hp), "sp": sp, "aggro": false, "atk_t": 0.0, "flash": -9999.0, "hpshow": -9999.0, "dying": -1.0})
