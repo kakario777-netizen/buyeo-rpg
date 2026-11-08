@@ -65,12 +65,20 @@ func sb(bg: Color, border := GOLD2, bw := 2, radius := 6, pad_px := 10) -> Style
 	s.shadow_color = Color(0, 0, 0, .5); s.shadow_size = 6
 	return s
 
+# 새 UI 재료(늘려도 모서리 장식은 그대로인 9칸 나눔 그림)
+func tbox(path: String, m: Vector4, pad: Vector4, mod := Color.WHITE) -> StyleBox:
+	var t: Texture2D = load(path) if ResourceLoader.exists(path) else null
+	if t == null: return sb(LAC2)
+	var s := StyleBoxTexture.new(); s.texture = t
+	s.texture_margin_left = m.x; s.texture_margin_top = m.y; s.texture_margin_right = m.z; s.texture_margin_bottom = m.w
+	s.content_margin_left = pad.x; s.content_margin_top = pad.y; s.content_margin_right = pad.z; s.content_margin_bottom = pad.w
+	s.modulate_color = mod
+	return s
+
 func framed(size_px := Vector2.ZERO) -> PanelContainer:
 	var p := PanelContainer.new()
-	var s := sb(LAC2.lerp(LAC, .5)); s.content_margin_top = 14
-	p.add_theme_stylebox_override("panel", s)
+	p.add_theme_stylebox_override("panel", tbox("res://img/ui/f_panel.png", Vector4(34, 34, 34, 34), Vector4(18, 16, 18, 16)))
 	if size_px != Vector2.ZERO: p.custom_minimum_size = size_px
-	p.draw.connect(func(): p.draw_texture_rect(band_tex, Rect2(2, 2, p.size.x - 4, 6), true))
 	return p
 
 func lbl(text: String, size := 16, col := INK, font: Font = null) -> Label:
@@ -81,12 +89,15 @@ func lbl(text: String, size := 16, col := INK, font: Font = null) -> Label:
 
 func btn(text: String, cb: Callable, kind := "wood", size := 15) -> Button:
 	var b := Button.new(); b.text = text; b.add_theme_font_size_override("font_size", size)
-	var base := Color("#4a3420") if kind == "wood" else (Color("#b8452f") if kind == "red" else Color("#3f8a5e"))
-	var s := sb(base, GOLD2, 1, 5, 8); s.shadow_size = 2
-	var h := sb(base.lightened(.15), GOLD, 1, 5, 8); h.shadow_size = 2
-	var p := sb(base.darkened(.2), GOLD, 1, 5, 8); p.shadow_size = 0
+	var path := "res://img/ui/f_btn.png"
+	var mg := Vector4(22, 14, 22, 14)
+	var pad := Vector4(14, 6, 14, 6)
+	var tint := Color.WHITE if kind == "red" else (Color(.55, 1.2, .6) if kind == "green" else Color(.62, .5, .42))
+	var s := tbox(path, mg, pad, tint)
+	var h := tbox(path, mg, pad, tint.lightened(.15))
+	var p := tbox(path, mg, pad, tint.darkened(.25))
 	b.add_theme_stylebox_override("normal", s); b.add_theme_stylebox_override("hover", h); b.add_theme_stylebox_override("pressed", p); b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	var d := sb(base.darkened(.4), Color("#555"), 1, 5, 8); b.add_theme_stylebox_override("disabled", d)
+	var d := tbox(path, mg, pad, Color(.4, .4, .4)); b.add_theme_stylebox_override("disabled", d)
 	b.add_theme_color_override("font_color", Color("#fff6e0")); b.add_theme_color_override("font_disabled_color", Color("#888"))
 	b.pressed.connect(cb); b.mouse_filter = Control.MOUSE_FILTER_PASS   # 창 안에서 끌어 스크롤되게
 	return b
@@ -195,14 +206,23 @@ func _draw_skill(c: Control) -> void:
 	if int(game.pl.mp) < int(sk.mp): c.draw_circle(Vector2(r, r), r - 3, Color(0, 0, .2, .45))
 	c.draw_string(root.get_theme_default_font(), Vector2(0, c.size.y - 6), "%d" % int(sk.mp), HORIZONTAL_ALIGNMENT_CENTER, c.size.x, 11, Color("#9fd0ff"))
 
+var _uit := {}
+func _uitex(n: String) -> Texture2D:
+	if not _uit.has(n):
+		var p := "res://img/ui/%s.png" % n
+		_uit[n] = load(p) if ResourceLoader.exists(p) else null
+	return _uit[n]
+
 func _draw_round(c: Control, col: Color, text: String) -> void:
 	var r := c.size.x / 2
 	var pressed: bool = touches.values().has("act") if c == act_btn else (c == run_btn and game.pl.get("run", false))
 	c.draw_circle(Vector2(r, r + 3), r, Color(0, 0, 0, .45))
 	c.draw_circle(Vector2(r, r), r, Color.BLACK)
-	c.draw_circle(Vector2(r, r), r - 2, GOLD2)
 	c.draw_circle(Vector2(r, r), r - 4, col.darkened(.35) if not pressed else col)
 	c.draw_circle(Vector2(r, r - r * .12), r * .7, col if not pressed else col.lightened(.2))
+	var rt := _uitex("f_round")
+	if rt != null: c.draw_texture_rect(rt, Rect2(Vector2(-r * .12, -r * .12), c.size * 1.12), false)
+	else: c.draw_arc(Vector2(r, r), r - 2, 0, TAU, 48, GOLD2, 3)
 	var fs := int(r * .42) if text.length() <= 2 else int(r * .36)
 	c.draw_string(serif, Vector2(0, r + fs * .35), text, HORIZONTAL_ALIGNMENT_CENTER, c.size.x, fs, Color("#fff6e0"))
 	if c == run_btn and pressed: c.draw_arc(Vector2(r, r), r + 3, 0, TAU, 40, Color("#ffe9a0"), 3)
@@ -516,7 +536,7 @@ func _build_title() -> void:
 	var seal := PanelContainer.new(); var ss := StyleBoxFlat.new(); ss.bg_color = Color("#b0281e"); ss.set_corner_radius_all(4); ss.border_color = Color("#f8e8d0"); ss.set_border_width_all(2); ss.content_margin_left = 6; ss.content_margin_right = 6; ss.content_margin_top = 2; ss.content_margin_bottom = 2
 	seal.add_theme_stylebox_override("panel", ss); var sl := lbl("扶餘\n傳記", 16, Color("#f8e8d0"), serif); sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; seal.add_child(sl)
 	seal.rotation_degrees = -6; seal.size_flags_vertical = Control.SIZE_SHRINK_CENTER; logo_row.add_child(seal)
-	var band := TextureRect.new(); band.texture = band_tex; band.stretch_mode = TextureRect.STRETCH_TILE; band.custom_minimum_size = Vector2(380, 6); band.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; col.add_child(band)
+	var band := TextureRect.new(); band.texture = band_tex; band.stretch_mode = TextureRect.STRETCH_TILE; band.custom_minimum_size = Vector2(380, 6); band.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; band.visible = false; col.add_child(band)
 	var sub := lbl("바람 따라 걷는 옛 나라", 15, Color("#d8c8a0")); sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; col.add_child(sub)
 	title_menu = VBoxContainer.new(); title_menu.add_theme_constant_override("separation", 10); title_menu.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; col.add_child(title_menu)
 	var gap := Control.new(); gap.custom_minimum_size = Vector2(0, 14); title_menu.add_child(gap)
@@ -634,7 +654,7 @@ func _build_menu() -> void:
 	menu_tabs = HBoxContainer.new(); menu_tabs.add_theme_constant_override("separation", 4); top.add_child(menu_tabs)
 	var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(sp)
 	var cb := btn("닫기 ✕", close_menu, "wood", 16); cb.custom_minimum_size = Vector2(96, 44); top.add_child(cb)
-	var line := TextureRect.new(); line.texture = band_tex; line.stretch_mode = TextureRect.STRETCH_TILE; line.set_anchors_preset(Control.PRESET_TOP_WIDE); line.offset_top = 56; line.offset_bottom = 62; menu_layer.add_child(line)
+	var line := TextureRect.new(); line.texture = band_tex; line.stretch_mode = TextureRect.STRETCH_TILE; line.set_anchors_preset(Control.PRESET_TOP_WIDE); line.offset_top = 56; line.offset_bottom = 62; line.visible = false; menu_layer.add_child(line)
 	menu_cols = HBoxContainer.new(); menu_cols.set_anchors_preset(Control.PRESET_FULL_RECT); menu_cols.offset_left = 12; menu_cols.offset_right = -12; menu_cols.offset_top = 70; menu_cols.offset_bottom = -10
 	menu_cols.add_theme_constant_override("separation", 12); menu_layer.add_child(menu_cols)
 
@@ -660,7 +680,11 @@ func open_menu(tab := "", sel := -1) -> void:
 	for c in menu_tabs.get_children(): c.queue_free()
 	for t in MENU_TABS:
 		var on: bool = t[0] == menu_tab
-		var b := btn(t[1], func(): open_menu(t[0]), "red" if on else "wood", 16); b.custom_minimum_size = Vector2(150, 44); menu_tabs.add_child(b)
+		var b := btn(t[1], func(): open_menu(t[0]), "wood", 16); b.custom_minimum_size = Vector2(160, 46); menu_tabs.add_child(b)
+		# 탭: 같은 그림, 고른 탭은 밝게·나머지는 어둡게
+		var ts := tbox("res://img/ui/f_tab.png", Vector4(30, 18, 30, 10), Vector4(16, 8, 16, 6), Color.WHITE if on else Color(.5, .45, .42))
+		for st in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(st, ts)
+		b.add_theme_color_override("font_color", Color("#ffe9a0") if on else Color("#b8a888"))
 	for c in menu_cols.get_children(): c.queue_free()
 	match menu_tab:
 		"stat": _fill_stats(_menu_col("능력치", 1.0)); _fill_skills(_menu_col("기술", 1.1))
@@ -839,7 +863,7 @@ func _draw_mini() -> void:
 	if game.map.is_empty() or game.map.get("interior", false): return
 	if mini_for != game.map.id: mini_tex = _minimap(false); mini_for = game.map.id
 	var sz := mini_ctrl.size
-	mini_ctrl.draw_style_box(sb(Color(0, 0, 0, .55), GOLD2, 2, 6, 0), Rect2(Vector2.ZERO, sz))
+	mini_ctrl.draw_rect(Rect2(Vector2(6, 6), sz - Vector2(12, 12)), Color(0, 0, 0, .55))
 	# 지도의 1/4 넓이(가로·세로 절반)만 플레이어 중심으로 잘라서 보여줌
 	var vw: float = max(game.map.w / 2.0, 24.0); var vh: float = max(game.map.h / 2.0, 24.0)
 	vw = min(vw, game.map.w); vh = min(vh, game.map.h)
@@ -849,6 +873,8 @@ func _draw_mini() -> void:
 	mini_ctrl.draw_texture_rect_region(mini_tex, Rect2(o, Vector2(vw, vh) * k), Rect2(cx, cy, vw, vh), Color(1, 1, 1, .9))
 	var pp: Vector2 = o + (Vector2(game.pl.x, game.pl.y) + Vector2(.5, .5) - Vector2(cx, cy)) * k
 	mini_ctrl.draw_circle(pp, 4.5, Color.BLACK); mini_ctrl.draw_circle(pp, 3.2, Color("#ff3b3b") if int(game.now / 400) % 2 == 0 else Color("#ffd166"))
+	var ft := _uitex("f_mini")
+	if ft != null: mini_ctrl.draw_texture_rect(ft, Rect2(Vector2(-6, -6), sz + Vector2(12, 12)), false)
 
 # ───────── 더보기 (오른쪽 위 → 왼쪽으로 펼침) ─────────
 var more_btn: Button; var more_box: HBoxContainer
