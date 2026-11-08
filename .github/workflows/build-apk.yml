@@ -43,10 +43,14 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
+          echo "${{ github.run_number }}" > version.txt
           sed -i "s/^version\/code=.*/version\/code=${{ github.run_number }}/; s/^version\/name=.*/version\/name=\"2.${{ github.run_number }}\"/" export_presets.cfg
           $HOME/godot --headless --import --path . > ../godot_build.log 2>&1 || true
           $HOME/godot --headless --path . --verbose --export-debug "Android" ../buyeo.apk >> ../godot_build.log 2>&1 || true
           ls -la ../buyeo.apk
+          # 게임 안 자동 업데이트용 내용물(pck)
+          $HOME/godot --headless --path . --export-pack "Android" ../buyeo.pck >> ../godot_build.log 2>&1 || true
+          ls -la ../buyeo.pck
       - name: 실패하면 기록 남기기
         if: failure()
         env:
@@ -60,4 +64,4 @@ jobs:
         run: |
           TAG="build-${{ github.run_number }}"
           MSG=$(git log -1 --pretty=%s)
-          gh release create "$TAG" buyeo.apk --title "부여전기 빌드 ${{ github.run_number }}" --notes "$MSG" --latest
+          gh release create "$TAG" buyeo.apk buyeo.pck --title "부여전기 빌드 ${{ github.run_number }}" --notes "$MSG" --latest
