@@ -7,7 +7,8 @@ const WALK_MS := 250.0   # 걷기: 한 칸에 0.25초 (바람의나라보다 살
 const RUN_MS := 160.0    # 달리기
 const DIRS := [Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1)] # 아래 왼 오른 위
 const CLOTH_COLORS := ["#4a7ab0", "#b5523b", "#3f8a5a", "#8a5aa8"]
-const SAVE_PATH := "user://save.json"
+const SAVE_PATH := "user://sabi_save.json"   # 사비의 바다: 예전(부여전기) 저장은 쓰지 않음
+const HOME := "sabi"
 
 var G: Dictionary = {}          # game.json (ITEMS, NPCS, MONSTERS ...)
 var maps: Dictionary = {}       # id → 맵 데이터
@@ -59,7 +60,7 @@ var atk_buff := 0.0; var atk_buff_until := -1.0
 func _ready() -> void:
 	randomize()
 	G = _load_json("res://data/game.json")
-	for id in ["buyeo", "solsup", "namfield", "westhill", "eastroad", "gungnae"]:
+	for id in ["sabi", "baekma"]:
 		maps[id] = _load_json("res://data/map_%s.json" % id)
 	_make_interiors()
 	ground_layer = Node2D.new(); ground_layer.z_index = -20; add_child(ground_layer)
@@ -72,7 +73,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_update_zoom)
 	_update_zoom()
 	pl = new_player()
-	enter_map("buyeo", int(maps.buyeo.start.x), int(maps.buyeo.start.y), 0, true)
+	enter_map(HOME, int(maps[HOME].start.x), int(maps[HOME].start.y), 0, true)
 	ui.show_title(load_save() != null)
 
 func _load_json(p: String) -> Variant:
@@ -94,7 +95,7 @@ func new_player() -> Dictionary:
 		"hp": 50, "maxHp": 50, "mp": 20, "maxMp": 20, "str": 5, "dex": 5, "int": 5, "con": 5, "money": 100,
 		"inv": [{"id": "acorn", "n": 5}, {"id": "herb", "n": 3}, {"id": "return_bell", "n": 1}],
 		"eq": {"weapon": "wood_sword", "helm": null, "armor": "hemp_cloth", "shield": null, "boots": "straw_shoes", "acc": null},
-		"map": "buyeo", "x": 0, "y": 0, "dir": 0, "visited": ["buyeo"], "dead": false, "skills": [], "qi": 0, "qon": false, "qcnt": 0, "store": []}
+		"map": HOME, "x": 0, "y": 0, "dir": 0, "visited": [HOME], "dead": false, "skills": [], "qi": 0, "qon": false, "qcnt": 0, "store": []}
 
 func exp_need(lv: int) -> int:
 	return int(floor(30.0 * pow(lv, 1.8)))
@@ -111,6 +112,19 @@ func view_size() -> Vector2:
 	return get_viewport_rect().size / cam.zoom.x
 
 # ───────── 캐릭터 그림 ─────────
+func fight_frames() -> Array:
+	if tex_cache.has("fight"): return tex_cache["fight"]
+	var t := tex("res://img/chr/player_fight.png")
+	var out := []
+	if t != null:
+		for d in 4:
+			var row := []
+			for f in 8:
+				var a := AtlasTexture.new(); a.atlas = t; a.region = Rect2(f * 144, d * 144, 144, 144); row.append(a)
+			out.append(row)
+	tex_cache["fight"] = out
+	return out
+
 func char_frames(key: String) -> Array:
 	var ck := "frames:" + key
 	if tex_cache.has(ck): return tex_cache[ck]
@@ -347,6 +361,20 @@ func _draw_interior(n: Node2D) -> void:
 	n.draw_rect(Rect2(-3000, -3000, W + 6000, H + 6000), Color("#0b0806"))
 	# 마루
 	n.draw_rect(Rect2(T, 2 * T, W - 2 * T, H - 3 * T), Color("#a5713e"))
+	var ft := tex("res://img/ui/tx_floor.png"); var wt := tex("res://img/ui/tx_inwall.png")
+	if ft != null and wt != null:
+		for yy in range(2, int(map.h) - 1, 2):
+			for xx in range(1, int(map.w) - 1, 2):
+				n.draw_texture_rect(ft, Rect2(xx * T, yy * T, 2 * T, 2 * T), false)
+		var ww: float = 2 * T * wt.get_width() / wt.get_height()
+		var x := T
+		while x < W - T:
+			n.draw_texture_rect_region(wt, Rect2(x, 0, min(ww, W - T - x), 2 * T), Rect2(0, 0, wt.get_width() * min(1.0, (W - T - x) / ww), wt.get_height()))
+			x += ww
+		n.draw_rect(Rect2(0, 0, T, H), Color("#4e321d")); n.draw_rect(Rect2(W - T, 0, T, H), Color("#4e321d")); n.draw_rect(Rect2(0, H - T, W, T), Color("#4e321d"))
+		var dxp2: float = (IN_W / 2) * T
+		n.draw_rect(Rect2(dxp2, H - T, T, T), Color("#d9c48e"))
+		return
 	for y in range(int(2 * T), int(H - T), 12):
 		n.draw_line(Vector2(T, y), Vector2(W - T, y), Color(0, 0, 0, .14), 1)
 		var off: int = (y / 12) % 3 * 40
@@ -447,7 +475,7 @@ func do_action() -> void:
 		if n.x == f.x and n.y == f.y: act_cd = now + 380; talk(n); return
 	if pl.dead:
 		act_cd = now + 1500
-		ui.log_msg("혼령은 싸울 수 없어요. 부여성 서쪽 성황당 무녀를 찾아가세요.", Color("#aab4ff")); return
+		ui.log_msg("혼령은 싸울 수 없어요. 사비성 바닷가 수성당 무녀를 찾아가세요.", Color("#aab4ff")); return
 	var target = _mon_at(f)
 	if target == null:
 		# 바로 옆에 있는 몬스터 쪽으로 돌아서 때림 (터치 조작 편하게)
@@ -548,7 +576,7 @@ func gain_exp(n: int) -> void:
 		ui.banner("레벨 %d!" % pl.lv)
 		ui.log_msg("레벨이 올랐습니다! (Lv %d) 체력·마력이 가득 찼어요." % pl.lv, Color("#ffe066"))
 		if pl.lv == 5 and pl.job == "peasant":
-			ui.log_msg("이제 동쪽 국내 성읍 수련처에서 직업을 고를 수 있어요.", Color("#9fe0ff"))
+			ui.log_msg("이제 사비성 수련처에서 직업을 고를 수 있어요.", Color("#9fe0ff"))
 		if pl.job != "peasant": _learn_skills()
 		save_game()
 
@@ -569,7 +597,7 @@ func player_die(m: Dictionary) -> void:
 	pl.exp -= lost
 	ui.banner("혼령이 되었습니다")
 	ui.log_msg("%s에게 쓰러졌습니다. 경험치 %d을 잃었어요." % [m.def.name, lost], Color("#ff8a7a"))
-	ui.log_msg("혼령으로 부여성 서쪽 성황당 무녀를 찾아가면 되살아납니다.", Color("#aab4ff"))
+	ui.log_msg("혼령으로 사비성 바닷가 수성당 무녀를 찾아가면 되살아납니다.", Color("#aab4ff"))
 	save_game()
 
 func revive() -> void:
@@ -742,8 +770,8 @@ func quest_on_kill(mid: String) -> void:
 func quest_hint() -> String:
 	var q := cur_quest()
 	match quest_state():
-		"offer": return "할 일 · 부여성 왕궁의 촌장에게 말 걸기"
-		"locked": return "할 일 · 5레벨에 국내 성읍 수련처에서 직업 고르기" if int(pl.lv) >= 5 else "할 일 · 5레벨까지 사냥하기 (지금 %d레벨)" % int(pl.lv)
+		"offer": return "할 일 · 사비궁 앞 좌평에게 말 걸기"
+		"locked": return "할 일 · 5레벨에 사비성 수련처에서 직업 고르기" if int(pl.lv) >= 5 else "할 일 · 5레벨까지 사냥하기 (지금 %d레벨)" % int(pl.lv)
 		"active": return "할 일 · %s %d/%d" % [q.title, quest_progress(), int(q.n)]
 		"ready": return "할 일 · 촌장에게 돌아가 보고하기"
 	return ""
@@ -798,8 +826,8 @@ func use_item(idx: int) -> bool:
 	if pl.dead: ui.log_msg("혼령은 물건을 쓸 수 없어요.", Color("#aab4ff")); return false
 	if id == "return_bell":
 		remove_at(idx); ui.close_panels(); ui.log_msg("귀환 방울이 울립니다…", Color("#ffd166"))
-		var st: Dictionary = maps.buyeo.start
-		fade_to(func(): enter_map("buyeo", int(st.x), int(st.y), int(st.dir)))
+		var st: Dictionary = maps[HOME].start
+		fade_to(func(): enter_map(HOME, int(st.x), int(st.y), int(st.dir)))
 		return true
 	if it.has("heal"):
 		if pl.hp >= pl.maxHp: ui.log_msg("체력이 이미 가득해요.", Color("#aaaaaa")); return false
@@ -958,7 +986,14 @@ func _sync_nodes() -> void:
 		var walking: bool = pe.t < 1.0 or input_dir >= 0
 		var fr: int = [1, 0, 2, 0][int(now / (step_ms() * 0.62)) % 4] if walking else 0
 		player_node.position = Vector2(lerp(pe.fx, float(pl.x), pe.t) * T, lerp(pe.fy, float(pl.y), pe.t) * T + T - 0.5)
-		set_actor_frame(player_node, char_frames(player_key())[pl.dir][fr])
+		var sw_t: float = now - pe.swing
+		var ft: Array = fight_frames()
+		if not ft.is_empty() and sw_t >= 0 and sw_t < 300:
+			var armed: bool = pl.eq.get("weapon") != null
+			var seq: Array = [0, 1, 2] if armed else [3, 4, 4]
+			set_actor_frame(player_node, ft[pl.dir][seq[mini(2, int(sw_t / 100))]])
+		else:
+			set_actor_frame(player_node, char_frames(player_key())[pl.dir][fr])
 		var pm := Color(1, 1, 1, 1)
 		if now - hurt_t < 160: pm = Color(1.6, .55, .55, 1)
 		player_node.modulate = pm
@@ -1138,7 +1173,12 @@ func _draw_fx() -> void:
 			fx.draw_arc(c + Vector2(0, -24 - lk * 50), rr, 0, TAU, 32, Color(1, .9, .4, (1 - lk) * (.5 - i * .08)), 3)
 		fx.draw_rect(Rect2(c + Vector2(-14, -120), Vector2(28, 120)), Color(1, .95, .6, (1 - lk) * .25))
 	# 혼령: 동글동글 귀여운 유령
-	if state == "play" and pl.dead:
+	var gt := tex("res://img/chr/ghost.png")
+	if state == "play" and pl.dead and gt != null:
+		var gp := _player_px() + Vector2(-24, -72 + sin(now / 260.0) * 4)
+		var gf: int = int(now / 400) % 2
+		fx.draw_texture_rect_region(gt, Rect2(gp, Vector2(48, 72)), Rect2(gf * 96, pl.dir * 144, 96, 144), Color(1, 1, 1, .85))
+	elif state == "play" and pl.dead:
 		var c := _player_px() + Vector2(0, -34 + sin(now / 260.0) * 4)
 		var wc := Color(.97, .98, 1, .9)
 		fx.draw_circle(c + Vector2(0, 40 - sin(now / 260.0) * 4), 12, Color(0, 0, 0, .18))   # 바닥 그림자
@@ -1182,7 +1222,7 @@ func _draw_fx() -> void:
 				fx.draw_circle(c + Vector2(cos(a) * 20, -20 - k * 40 + sin(a) * 6), 3, Color(col, 1 - k))
 	# 칼 휘두르기
 	var sw: float = (now - pe.swing) / 200.0
-	if state == "play" and sw >= 0 and sw < 1:
+	if state == "play" and sw >= 0 and sw < 1 and pl.eq.get("weapon") != null:
 		var d: Vector2i = DIRS[pl.dir]
 		var base := Vector2(lerp(pe.fx, float(pl.x), pe.t) * T, lerp(pe.fy, float(pl.y), pe.t) * T)
 		var a0 := atan2(d.y, d.x)
@@ -1199,18 +1239,18 @@ func _ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
 func start_game(is_new: bool) -> void:
 	state = "play"
 	if is_new:
-		var s: Dictionary = maps.buyeo.start
-		enter_map("buyeo", int(s.x), int(s.y), int(s.dir), true)
-		ui.log_msg("%s님, 부여성에 오신 걸 환영합니다." % pl.name, Color("#ffd166"))
+		var s: Dictionary = maps[HOME].start
+		enter_map(HOME, int(s.x), int(s.y), int(s.dir), true)
+		ui.log_msg("%s님, 사비성에 오신 걸 환영합니다." % pl.name, Color("#ffd166"))
 		ui.log_msg("북쪽 왕궁 안 촌장(머리 위 ! 표시)에게 말을 걸어 보세요.", Color("#cccccc"))
 		ui.log_msg("방향키로 걷고, 사람 앞에서 행동 버튼을 누르면 말을 겁니다.", Color("#cccccc"))
 		ui.banner(map.name)
 	else:
-		var m: String = pl.map if maps.has(pl.map) else "buyeo"
+		var m: String = pl.map if maps.has(pl.map) else HOME
 		map = maps[m]
 		if solid(int(pl.x), int(pl.y)):
-			var s: Dictionary = maps.buyeo.start
-			enter_map("buyeo", int(s.x), int(s.y), int(s.dir))
+			var s: Dictionary = maps[HOME].start
+			enter_map(HOME, int(s.x), int(s.y), int(s.dir))
 		else: enter_map(m, int(pl.x), int(pl.y), int(pl.dir))
 	player_node.visible = true
 	ui.refresh_skill_btns()
@@ -1228,7 +1268,7 @@ func load_save() -> Variant:
 	return null
 
 const SLOTS := 3
-func slot_path(i: int) -> String: return "user://slot%d.json" % i
+func slot_path(i: int) -> String: return "user://sabi_slot%d.json" % i
 
 func slot_info(i: int) -> Variant:
 	if not FileAccess.file_exists(slot_path(i)): return null
@@ -1295,15 +1335,15 @@ func _shots() -> void:
 	ui.name_edit.text = "주몽"
 	await _snap(dir, "02_create")
 	ui._on_start()
-	for s in [["03_start", "buyeo", 63, 76], ["04_palace", "buyeo", 63, 46], ["05_tavern", "buyeo", 36, 96], ["06_north_gate", "buyeo", 63, 17], ["07_gungnae", "gungnae", 30, 22], ["08_solsup", "solsup", 48, 52], ["09_westhill", "westhill", 16, 90], ["10_eastroad", "eastroad", 123, 23]]:
+	for s in [["03_start", "sabi", 43, 24], ["04_palace", "sabi", 42, 17], ["05_market", "sabi", 24, 29], ["06_pond", "sabi", 31, 42], ["07_temple", "sabi", 62, 45], ["08_bridge", "sabi", 44, 50], ["09_beach", "sabi", 16, 36], ["10_field", "baekma", 36, 10]]:
 		enter_map(s[1], s[2], s[3], 0, true)
 		await _snap(dir, s[0])
 	for k in maps.keys():
-		if String(k).begins_with("in_buyeo"):
+		if String(k).begins_with("in_sabi"):
 			var ex: Array = maps[k].exits[0]
-			enter_map("buyeo", int(ex[3]), int(ex[4]) + 1, 3, true); await _snap(dir, "10b_door_" + String(k))
+			enter_map("sabi", int(ex[3]), int(ex[4]) + 1, 3, true); await _snap(dir, "10b_door_" + String(k))
 			enter_map(k, 5, 7, 3, true); await _snap(dir, "10c_in_" + String(k)); break
-	enter_map("buyeo", 63, 46, 0, true)
+	enter_map("sabi", 42, 18, 0, true)
 	for n in npcs:
 		if n.id == "chief": talk(n)
 	await _snap(dir, "11_dialog")
@@ -1313,7 +1353,7 @@ func _shots() -> void:
 	input_dir = 2; await get_tree().create_timer(1.0).timeout; input_dir = -1
 	await _snap(dir, "14_walk")
 	# 전투 확인: 솔숲에서 몬스터 하나를 바로 오른쪽에 세우고 때림
-	enter_map("solsup", 48, 52, 2, true)
+	enter_map("baekma", 36, 10, 2, true)
 	var m: Dictionary = mons[0]
 	for o in mons:
 		if o.id == "squirrel": m = o
@@ -1331,12 +1371,12 @@ func _shots() -> void:
 	revive()
 	# 직업·기술 확인: 5레벨로 올려 술사 입문 → 불씨
 	while int(pl.lv) < 5: gain_exp(exp_need(pl.lv))
-	enter_map("gungnae", 27, 68, 3, true)
+	enter_map("sabi", 72, 25, 3, true)
 	for n in npcs:
 		if n.id == "m_mage": talk(n)
 	ui.open_job("mage"); await _snap(dir, "20_job")
 	join_job("mage"); ui.close_panels()
-	enter_map("solsup", 48, 52, 2, true)
+	enter_map("baekma", 36, 10, 2, true)
 	var t: Dictionary = mons[0]
 	t.x = 52; t.y = 52; t.fx = 52.0; t.fy = 52.0; t.t = 1.0; t.next = now + 99999
 	use_skill(0); await get_tree().create_timer(0.08).timeout
@@ -1345,7 +1385,7 @@ func _shots() -> void:
 	ui.open_menu("stat"); await _snap(dir, "22_skills")
 	ui.open_menu("set"); await _snap(dir, "25_settings")
 	pl.qi = 0; quest_accept(); for k in 5: quest_on_kill("rabbit")
-	enter_map("buyeo", 63, 46, 3, true); ui.close_panels()
+	enter_map("sabi", 42, 18, 3, true); ui.close_panels()
 	for n in npcs:
 		if n.id == "chief": talk(n)
 	await _snap(dir, "23_quest_ready")

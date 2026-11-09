@@ -3,8 +3,8 @@ config_version=5
 
 [application]
 
-config/name="부여전기"
-config/description="바람의나라 시스템을 고구려·부여 고대풍으로 옮긴 혼자 하는 RPG"
+config/name="사비의 바다"
+config/description="바람의나라 시스템을 백제 바다 왕국풍으로 옮긴 혼자 하는 RPG"
 run/main_scene="res://boot.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 boot_splash/bg_color=Color(0.07, 0.05, 0.03, 1)

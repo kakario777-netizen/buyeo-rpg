@@ -220,5 +220,5 @@ def bake(mid):
     print(mid, cnt, 'chunks')
 
 if __name__ == '__main__':
-    ids = sys.argv[1:] or ['buyeo', 'solsup', 'namfield', 'westhill', 'eastroad', 'gungnae']
+    ids = sys.argv[1:] or ['sabi', 'baekma']
     for mid in ids: bake(mid)

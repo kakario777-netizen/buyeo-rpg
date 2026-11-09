@@ -149,7 +149,7 @@ func _build_play_ui() -> void:
 	pad.draw.connect(_draw_pad); play_ui.add_child(pad)
 	# 행동·물약 버튼
 	act_btn = Control.new(); act_btn.size = Vector2(110, 110); act_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); act_btn.position = Vector2(-136, -136)
-	act_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE; act_btn.draw.connect(_draw_round.bind(act_btn, Color("#b8452f"), "행동")); play_ui.add_child(act_btn)
+	act_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE; act_btn.draw.connect(_draw_round.bind(act_btn, Color("#b8452f"), "공격")); play_ui.add_child(act_btn)
 	pot_btn = Control.new(); pot_btn.size = Vector2(58, 58); pot_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); pot_btn.position = Vector2(-212, -70)
 	pot_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE; pot_btn.draw.connect(_draw_quick.bind(pot_btn, "hp")); play_ui.add_child(pot_btn)
 	mp_btn = Control.new(); mp_btn.size = Vector2(58, 58); mp_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); mp_btn.position = Vector2(-278, -70)
@@ -220,7 +220,7 @@ func _draw_round(c: Control, col: Color, text: String) -> void:
 	c.draw_circle(Vector2(r, r), r, Color.BLACK)
 	c.draw_circle(Vector2(r, r), r - 4, col.darkened(.35) if not pressed else col)
 	c.draw_circle(Vector2(r, r - r * .12), r * .7, col if not pressed else col.lightened(.2))
-	var rt := _uitex("f_round")
+	var rt := _uitex("f_attack" if c == act_btn else "f_round")
 	if rt != null: c.draw_texture_rect(rt, Rect2(Vector2(-r * .12, -r * .12), c.size * 1.12), false)
 	else: c.draw_arc(Vector2(r, r), r - 2, 0, TAU, 48, GOLD2, 3)
 	var fs := int(r * .42) if text.length() <= 2 else int(r * .36)
@@ -252,6 +252,7 @@ func _build_panels() -> void:
 	panel_body = VBoxContainer.new(); panel_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL; panel_body.add_theme_constant_override("separation", 6); sc.add_child(panel_body)
 	# 대화창
 	dlg = framed(Vector2(700, 0)); dlg.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); dlg.visible = false; root.add_child(dlg)
+	dlg.add_theme_stylebox_override("panel", tbox("res://img/ui/f_chat.png", Vector4(70, 40, 90, 40), Vector4(26, 18, 34, 18)))
 	var dv := VBoxContainer.new(); dlg.add_child(dv)
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 12); dv.add_child(row)
 	var fp := PanelContainer.new(); fp.add_theme_stylebox_override("panel", sb(Color("#3a2c1a"), GOLD2, 1, 6, 2)); row.add_child(fp)
@@ -498,7 +499,7 @@ func update_hud() -> void:
 	hp_fill.size.x = bw * float(pl.hp) / pl.maxHp; hp_lbl.text = "체력 %d/%d" % [pl.hp, pl.maxHp]
 	mp_fill.size.x = bw * float(pl.mp) / pl.maxMp; mp_lbl.text = "마력 %d/%d" % [pl.mp, pl.maxMp]
 	money_lbl.text = "엽전 %s 전" % _comma(pl.money)
-	quest_lbl.text = game.quest_hint() if not pl.dead else "할 일 · 혼령이 되었어요 — 부여성 서쪽 성황당 무녀에게"
+	quest_lbl.text = game.quest_hint() if not pl.dead else "할 일 · 혼령이 되었어요 — 사비성 바닷가 수성당 무녀에게"
 	exp_fill.size.x = exp_fill.get_parent().size.x * float(pl.exp) / game.exp_need(pl.lv)
 
 func set_zone(s: String) -> void:
@@ -526,18 +527,18 @@ func _build_title() -> void:
 		art.texture = load("res://img/ui/title.png"); art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR; title_layer.add_child(art)
 	var shade := TextureRect.new(); shade.set_anchors_preset(Control.PRESET_FULL_RECT); shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var gr := Gradient.new(); gr.set_color(0, Color(.05, .04, .02, .55)); gr.set_color(1, Color(.05, .04, .02, .85)); gr.add_point(.4, Color(.05, .04, .02, .15))
+	var gr := Gradient.new(); gr.set_color(0, Color(.05, .04, .02, .0)); gr.set_color(1, Color(.05, .04, .02, .7)); gr.add_point(.45, Color(.05, .04, .02, .05))
 	var gt := GradientTexture2D.new(); gt.gradient = gr; gt.fill_from = Vector2(0, 0); gt.fill_to = Vector2(0, 1); shade.texture = gt; shade.stretch_mode = TextureRect.STRETCH_SCALE
 	title_layer.add_child(shade)
 	var col := VBoxContainer.new(); col.set_anchors_preset(Control.PRESET_FULL_RECT); col.alignment = BoxContainer.ALIGNMENT_CENTER; col.add_theme_constant_override("separation", 6); title_layer.add_child(col)
 	var logo_row := HBoxContainer.new(); logo_row.alignment = BoxContainer.ALIGNMENT_CENTER; logo_row.add_theme_constant_override("separation", 14); col.add_child(logo_row)
-	var logo := lbl("부여전기", 76, Color("#f8e8c0"), serif); logo.add_theme_color_override("font_shadow_color", Color("#5a3a1a")); logo.add_theme_constant_override("shadow_offset_y", 4)
-	logo.add_theme_color_override("font_outline_color", Color(0, 0, 0, .8)); logo.add_theme_constant_override("outline_size", 8); logo_row.add_child(logo)
+	var logo := TextureRect.new(); logo.texture = load("res://img/ui/logo.png"); logo.custom_minimum_size = Vector2(420, 140)
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR; logo_row.add_child(logo)
 	var seal := PanelContainer.new(); var ss := StyleBoxFlat.new(); ss.bg_color = Color("#b0281e"); ss.set_corner_radius_all(4); ss.border_color = Color("#f8e8d0"); ss.set_border_width_all(2); ss.content_margin_left = 6; ss.content_margin_right = 6; ss.content_margin_top = 2; ss.content_margin_bottom = 2
 	seal.add_theme_stylebox_override("panel", ss); var sl := lbl("扶餘\n傳記", 16, Color("#f8e8d0"), serif); sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; seal.add_child(sl)
-	seal.rotation_degrees = -6; seal.size_flags_vertical = Control.SIZE_SHRINK_CENTER; logo_row.add_child(seal)
+	seal.rotation_degrees = -6; seal.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var band := TextureRect.new(); band.texture = band_tex; band.stretch_mode = TextureRect.STRETCH_TILE; band.custom_minimum_size = Vector2(380, 6); band.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; band.visible = false; col.add_child(band)
-	var sub := lbl("바람 따라 걷는 옛 나라", 15, Color("#d8c8a0")); sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; col.add_child(sub)
+	var sub := lbl("백제의 바다, 사비에서 시작하는 이야기", 15, Color("#fff2d8")); sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; col.add_child(sub)
 	title_menu = VBoxContainer.new(); title_menu.add_theme_constant_override("separation", 10); title_menu.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; col.add_child(title_menu)
 	var gap := Control.new(); gap.custom_minimum_size = Vector2(0, 14); title_menu.add_child(gap)
 	# 캐릭터 만들기
@@ -558,7 +559,7 @@ func _build_title() -> void:
 	for i in 4:
 		var b := Button.new(); b.custom_minimum_size = Vector2(40, 40); b.set_meta("i", i)
 		b.pressed.connect(func(): game.pl.color = i; _refresh_create()); cr.add_child(b); color_btns.append(b)
-	cv.add_child(btn("부여성으로", _on_start, "red", 18))
+	cv.add_child(btn("사비성으로", _on_start, "red", 18))
 	var ver := lbl("고도 엔진 빌드 · 사냥과 성장", 12, Color("#998877")); ver.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); ver.position = Vector2(-160, -26); ver.size = Vector2(320, 20); ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; title_layer.add_child(ver)
 
 func show_title(has_save: bool) -> void:
@@ -684,7 +685,8 @@ func open_menu(tab := "", sel := -1) -> void:
 		# 탭: 같은 그림, 고른 탭은 밝게·나머지는 어둡게
 		var ts := tbox("res://img/ui/f_tab.png", Vector4(30, 18, 30, 10), Vector4(16, 8, 16, 6), Color.WHITE if on else Color(.5, .45, .42))
 		for st in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(st, ts)
-		b.add_theme_color_override("font_color", Color("#ffe9a0") if on else Color("#b8a888"))
+		b.add_theme_color_override("font_color", Color("#2a1a10") if on else Color("#4a3a2a"))
+		b.add_theme_color_override("font_hover_color", Color("#2a1a10")); b.add_theme_color_override("font_pressed_color", Color("#2a1a10"))
 	for c in menu_cols.get_children(): c.queue_free()
 	match menu_tab:
 		"stat": _fill_stats(_menu_col("능력치", 1.0)); _fill_skills(_menu_col("기술", 1.1))
@@ -753,7 +755,7 @@ func _fill_stats(b: VBoxContainer) -> void:
 func _fill_skills(b: VBoxContainer) -> void:
 	var pj: String = game.pl.job
 	if pj == "peasant":
-		b.add_child(hint("아직 직업이 없어요. 5레벨이 되면 동쪽 국내 성읍 수련처에서 길을 고를 수 있어요."))
+		b.add_child(hint("아직 직업이 없어요. 5레벨이 되면 사비성의 네 수련처(무사청·일관대·은신처·정림사)에서 길을 고를 수 있어요."))
 		for k in ["warrior", "rogue", "mage", "priest"]: b.add_child(_job_card(k))
 		return
 	for k in game.G.SKILLS:
@@ -844,7 +846,7 @@ func _fill_settings(b: VBoxContainer) -> void:
 		var r := HBoxContainer.new(); r.add_theme_constant_override("separation", 10); p.add_child(r)
 		r.add_child(lbl("%d번" % i, 18, GOLD, serif))
 		var info := "비어 있음"
-		if d != null: info = "%s · %s Lv %d · %s\n%s" % [d.name, game.G.JOBS.get(d.get("job", "peasant"), {}).get("name", ""), int(d.get("lv", 1)), game.G.WORLD.get(d.get("map", "buyeo"), {}).get("name", ""), str(d.get("saved_at", ""))]
+		if d != null: info = "%s · %s Lv %d · %s\n%s" % [d.name, game.G.JOBS.get(d.get("job", "peasant"), {}).get("name", ""), int(d.get("lv", 1)), game.G.WORLD.get(d.get("map", "sabi"), {}).get("name", ""), str(d.get("saved_at", ""))]
 		var il := lbl(info, 13, INK if d != null else DIM); il.size_flags_horizontal = Control.SIZE_EXPAND_FILL; r.add_child(il)
 		var sv := btn("저장", func(): game.save_slot(i); open_menu("set"), "green"); sv.custom_minimum_size = Vector2(80, 40); r.add_child(sv)
 		var ld := btn("불러오기", func(): game.load_slot(i)); ld.custom_minimum_size = Vector2(100, 40); ld.disabled = d == null; r.add_child(ld)
@@ -854,8 +856,8 @@ func _fill_settings(b: VBoxContainer) -> void:
 		if confirm_btn.get_meta("armed", false): game.reset_save()
 		else: confirm_btn.set_meta("armed", true); confirm_btn.text = "정말 지울까요? 다시 누르면 지워져요")
 	b.add_child(confirm_btn)
-	b.add_child(hint("부여전기 — 고도(Godot) 엔진 빌드 · 바람의나라 시스템 구조를 고구려·부여 고대풍으로 새로 만드는 중"))
-	b.add_child(hint("동물 그림 일부 (OpenGameArt, CC BY 3.0 / CC BY-SA 3.0 / CC0)\n여우: patvanmackelberg, bleutailfly · 늑대·들개: Stephen Challener(Redshrike), William.Thompsonj\n토끼: Stephen Challener(Redshrike) · 들쥐: Tuomo Untinen(Reemax) · 독사: Jordan Irwin(AntumDeluge)\n사슴: Calciumtrice · 정리: Jordan Irwin(AntumDeluge) — 부여전기에서 크기·색 가공"))
+	b.add_child(hint("사비의 바다 — 고도(Godot) 엔진 빌드 · 바람의나라 시스템 구조를 백제·수묵풍으로 새로 만드는 중"))
+	b.add_child(hint("동물 그림 일부 (OpenGameArt, CC BY 3.0 / CC BY-SA 3.0 / CC0)\n여우: patvanmackelberg, bleutailfly · 늑대·들개: Stephen Challener(Redshrike), William.Thompsonj\n토끼: Stephen Challener(Redshrike) · 들쥐: Tuomo Untinen(Reemax) · 독사: Jordan Irwin(AntumDeluge)\n사슴: Calciumtrice · 정리: Jordan Irwin(AntumDeluge) — 사비의 바다에서 크기·색 가공"))
 
 # ───────── 미니맵 (오른쪽 위) ─────────
 var mini_ctrl: Control; var mini_tex: Texture2D; var mini_for := ""; var mini_t := 0.0
