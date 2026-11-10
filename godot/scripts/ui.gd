@@ -102,7 +102,7 @@ func btn(text: String, cb: Callable, kind := "wood", size := 15) -> Button:
 	b.add_theme_color_override("font_hover_color", Color("#ffffff")); b.add_theme_color_override("font_focus_color", Color("#ffffff"))
 	b.add_theme_color_override("font_outline_color", Color(0, 0, 0, .55)); b.add_theme_constant_override("outline_size", 3)
 	var fo := tbox(path, mg, pad, Color(1.25, 1.15, .9)); b.add_theme_stylebox_override("focus", fo)   # 컨트롤러로 고른 버튼은 밝게
-	b.pressed.connect(cb); b.mouse_filter = Control.MOUSE_FILTER_PASS   # 창 안에서 끌어 스크롤되게
+	b.pressed.connect(func(): game.sfx("click", 0.0)); b.pressed.connect(cb); b.mouse_filter = Control.MOUSE_FILTER_PASS   # 창 안에서 끌어 스크롤되게
 	return b
 
 func _bar(parent: Control, col: Color) -> Array:
@@ -182,7 +182,7 @@ func _build_play_ui() -> void:
 		var sbt := Control.new(); sbt.size = Vector2(68, 68); sbt.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 		sbt.position = [Vector2(-220, -204), Vector2(-292, -150)][i]; sbt.mouse_filter = Control.MOUSE_FILTER_IGNORE; sbt.visible = false
 		sbt.set_meta("i", i); sbt.draw.connect(_draw_skill.bind(sbt)); play_ui.add_child(sbt); sk_btns.append(sbt)
-	for c in [pad, act_btn, run_btn, pot_btn, mp_btn] + sk_btns: c.modulate.a = .8
+	for c in [pad, act_btn, run_btn, pot_btn, mp_btn] + sk_btns: c.modulate.a = float(game.cfg.get("pad", .8))
 	# 대화 기록
 	log_box = VBoxContainer.new(); log_box.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); log_box.position = Vector2(220, -150); log_box.size = Vector2(520, 130)
 	log_box.alignment = BoxContainer.ALIGNMENT_END; log_box.mouse_filter = Control.MOUSE_FILTER_IGNORE; log_box.add_theme_constant_override("separation", 2); play_ui.add_child(log_box)
@@ -326,6 +326,10 @@ func _first_btn(n: Node) -> Control:
 		var r := _first_btn(c)
 		if r != null: return r
 	return null
+
+func set_touch_alpha(a: float) -> void:
+	if pad == null: return
+	for c in [pad, act_btn, run_btn, pot_btn, mp_btn] + sk_btns: c.modulate.a = a
 
 func set_touch_visible(v: bool) -> void:
 	for c in [pad, act_btn, run_btn, pot_btn, mp_btn] + sk_btns: c.self_modulate.a = 1.0 if v else 0.0
@@ -759,6 +763,23 @@ func open_menu(tab := "", sel := -1) -> void:
 	_pass_all.call_deferred(menu_cols)
 	focus_first.call_deferred(menu_cols)
 
+# 설정 막대 (0~100%) — 터치로 끌거나 컨트롤러 좌우로 조절
+func _cfg_slider(b: VBoxContainer, name: String, key: String, mn := 0.0) -> void:
+	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 10); b.add_child(row)
+	var n := lbl(name, 15, INK); n.custom_minimum_size = Vector2(150, 0); row.add_child(n)
+	var sl := HSlider.new(); sl.min_value = mn; sl.max_value = 1.0; sl.step = .05; sl.value = float(game.cfg.get(key, .8))
+	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL; sl.custom_minimum_size = Vector2(0, 36); sl.mouse_filter = Control.MOUSE_FILTER_STOP
+	var gr := StyleBoxFlat.new(); gr.bg_color = Color("#120c08"); gr.border_color = GOLD2; gr.set_border_width_all(1); gr.set_corner_radius_all(4); gr.content_margin_top = 5; gr.content_margin_bottom = 5
+	var fl := StyleBoxFlat.new(); fl.bg_color = Color("#b8452f"); fl.set_corner_radius_all(4); fl.content_margin_top = 5; fl.content_margin_bottom = 5
+	sl.add_theme_stylebox_override("slider", gr); sl.add_theme_stylebox_override("grabber_area", fl); sl.add_theme_stylebox_override("grabber_area_highlight", fl)
+	row.add_child(sl)
+	var pv := lbl("%d%%" % int(round(sl.value * 100)), 14, GOLD); pv.custom_minimum_size = Vector2(52, 0); row.add_child(pv)
+	sl.value_changed.connect(func(v):
+		game.cfg[key] = v; pv.text = "%d%%" % int(round(v * 100)); game.apply_cfg()
+		if key == "sfx": game.sfx("click", 0.0))
+	sl.drag_ended.connect(func(_c): game.save_cfg())
+	sl.focus_exited.connect(func(): game.save_cfg())
+
 # 의뢰 화면: 마친 것 · 진행 중 · 앞으로
 func _fill_quests(v: VBoxContainer) -> void:
 	var qi: int = int(game.pl.get("qi", 0))
@@ -978,6 +999,15 @@ func show_item_pop(idx: int, eslot := "") -> void:
 		focus_first(acts)).call_deferred()
 
 func _fill_settings(b: VBoxContainer) -> void:
+	b.add_child(lbl("소리", 18, GOLD, serif))
+	_cfg_slider(b, "배경 음악", "bgm"); _cfg_slider(b, "효과음", "sfx")
+	b.add_child(lbl("화면", 18, GOLD, serif))
+	_cfg_slider(b, "조작 버튼 진하기", "pad", .2)
+	var gf := HFlowContainer.new(); gf.add_theme_constant_override("h_separation", 8); gf.add_theme_constant_override("v_separation", 6); b.add_child(gf)
+	gf.add_child(btn("움직임 부드럽게 · %s" % ("60프레임" if int(game.cfg.fps) >= 60 else "30프레임(배터리 절약)"), func():
+		game.cfg.fps = 30 if int(game.cfg.fps) >= 60 else 60; game.apply_cfg(); game.save_cfg(); open_menu("set")))
+	gf.add_child(btn("꽃잎·구름·물결 효과 · %s" % ("켬" if game.cfg.fx else "끔"), func():
+		game.cfg.fx = not game.cfg.fx; game.parts.clear(); game.apply_cfg(); game.save_cfg(); open_menu("set")))
 	b.add_child(lbl("저장", 18, GOLD, serif))
 	b.add_child(hint("게임은 10초마다 자동 저장돼요(이어하기). 아래 칸에 따로 저장해 두고 언제든 불러올 수 있어요."))
 	for i in range(1, game.SLOTS + 1):

@@ -76,11 +76,97 @@ func _ready() -> void:
 	fx = Node2D.new(); fx.z_index = 20; fx.draw.connect(_draw_fx); add_child(fx)
 	cam = Camera2D.new(); add_child(cam); cam.make_current()
 	ui = preload("res://scripts/ui.gd").new(); ui.game = self; add_child(ui)
+	_audio_init()
 	get_viewport().size_changed.connect(_update_zoom)
 	_update_zoom()
 	pl = new_player()
 	enter_map(HOME, int(maps[HOME].start.x), int(maps[HOME].start.y), 0, true)
 	ui.show_title(load_save() != null)
+	play_bgm("bgm_title")
+
+# ───────── 소리 · 설정 ─────────
+var _was_in := false
+var cfg := {"bgm": 0.6, "sfx": 0.8, "fx": true, "fps": 60, "pad": 0.8, "shake": true}
+var bgm_p: AudioStreamPlayer; var amb_p: AudioStreamPlayer; var sfx_ps: Array = []; var cur_bgm := ""; var cur_amb := ""
+var _snd := {}; var _snd_t := {}
+const CFG_PATH := "user://settings.json"
+
+func _audio_init() -> void:
+	if FileAccess.file_exists(CFG_PATH):
+		var j = JSON.parse_string(FileAccess.get_file_as_string(CFG_PATH))
+		if typeof(j) == TYPE_DICTIONARY:
+			for k in j: cfg[k] = j[k]
+	bgm_p = AudioStreamPlayer.new(); add_child(bgm_p)
+	amb_p = AudioStreamPlayer.new(); add_child(amb_p)
+	for i in 8:
+		var a := AudioStreamPlayer.new(); add_child(a); sfx_ps.append(a)
+	apply_cfg()
+
+func save_cfg() -> void:
+	var f := FileAccess.open(CFG_PATH, FileAccess.WRITE)
+	if f: f.store_string(JSON.stringify(cfg)); f.close()
+
+func apply_cfg() -> void:
+	bgm_p.volume_db = linear_to_db(maxf(.0001, float(cfg.bgm))) - 4.0
+	amb_p.volume_db = linear_to_db(maxf(.0001, float(cfg.bgm))) - 10.0
+	for a in sfx_ps: a.volume_db = linear_to_db(maxf(.0001, float(cfg.sfx)))
+	Engine.max_fps = int(cfg.fps)
+	if ui != null: ui.set_touch_alpha(float(cfg.pad))
+
+func _stream(n: String) -> AudioStream:
+	if not _snd.has(n):
+		var p := "res://snd/%s.ogg" % n
+		_snd[n] = load(p) if ResourceLoader.exists(p) else null
+	return _snd[n]
+
+func sfx(n: String, pitch_var := 0.06) -> void:
+	if sfx_ps.is_empty() or float(cfg.sfx) <= 0.001: return
+	var st := _stream(n)
+	if st == null: return
+	var t := Time.get_ticks_msec()
+	if t - int(_snd_t.get(n, -999)) < 45: return   # 같은 소리 겹침 방지
+	_snd_t[n] = t
+	for a in sfx_ps:
+		if not a.playing:
+			a.stream = st; a.pitch_scale = 1.0 + randf_range(-pitch_var, pitch_var); a.play(); return
+
+func play_bgm(n: String) -> void:
+	if n == cur_bgm or bgm_p == null: return
+	cur_bgm = n
+	var st := _stream(n)
+	if st == null: bgm_p.stop(); return
+	if st is AudioStreamOggVorbis: st.loop = true
+	var tw := create_tween()
+	if bgm_p.playing: tw.tween_property(bgm_p, "volume_db", -40.0, .6)
+	tw.tween_callback(func():
+		bgm_p.stream = st; bgm_p.play(); bgm_p.volume_db = -40.0)
+	tw.tween_property(bgm_p, "volume_db", linear_to_db(maxf(.0001, float(cfg.bgm))) - 4.0, 1.0)
+
+func play_amb(n: String) -> void:
+	if n == cur_amb or amb_p == null: return
+	cur_amb = n
+	if n == "": amb_p.stop(); return
+	var st := _stream(n)
+	if st == null: return
+	if st is AudioStreamOggVorbis: st.loop = true
+	amb_p.stream = st; amb_p.play()
+
+func _map_music() -> void:
+	if state != "play": return
+	var id: String = String(map.get("id", ""))
+	if map.get("fx", "") == "dark": play_bgm("bgm_cave")
+	elif map.get("interior", false) or id == "sabi": play_bgm("bgm_town")
+	else: play_bgm("bgm_field")
+	play_amb("amb_sea" if id in ["sabi", "getbeol", "baekma"] and not map.get("interior", false) else "")
+
+func _fx_snd(e: Dictionary) -> void:
+	match String(e.kind):
+		"slash": sfx("swing")
+		"punch": sfx("punch")
+		"arrow": sfx("arrow")
+		"hit": sfx("hurt")
+		"heal": sfx("heal")
+		"bolt": sfx("water" if Color(e.get("col", Color.RED)).b > Color(e.get("col", Color.RED)).r else "fire")
 
 func _load_json(p: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string(p))
@@ -197,11 +283,14 @@ func set_actor_frame(n: Node2D, t: Texture2D, flip := false, bob := 0.0) -> void
 
 # ───────── 맵 진입 ─────────
 func enter_map(id: String, x: int, y: int, dir: int, quiet := false) -> void:
+	_was_in = not map.is_empty() and (map.get("interior", false) or map.get("fx", "") == "dark")
 	map = maps[id]
 	pl.map = id; pl.x = x; pl.y = y; pl.dir = dir
 	pe.fx = float(x); pe.fy = float(y); pe.t = 1.0
 	_build_world()
 	if not pl.visited.has(id): pl.visited.append(id)
+	if state == "play" and not quiet and (map.get("interior", false) or map.get("fx", "") == "dark" or _was_in): sfx("door", 0.0)
+	_map_music()
 	last_zone = zone_name()
 	ui.set_zone(last_zone)
 	var c := Vector2(x * T + T / 2.0, y * T + T / 2.0)
@@ -545,12 +634,12 @@ func player_attack(m: Dictionary) -> void:
 	var dmg: int = r.x + randi() % (r.y - r.x + 1)
 	var crit: bool = randf() < 0.05 + pl.dex * 0.002
 	if crit: dmg = int(dmg * 1.6)
-	m.hp -= dmg; m.flash = now
+	m.hp -= dmg; m.flash = now; sfx("hit")
 	add_float_px(_actor_px(m) + Vector2(0, -50), str(dmg), Color("#ffd23f") if crit else Color.WHITE, 22 if crit else 18)
 	if m.hp <= 0: kill_mon(m)
 
 func kill_mon(m: Dictionary) -> void:
-	m.dying = now; m.aggro = false
+	m.dying = now; m.aggro = false; sfx("mon_die")
 	ui.log_msg("%s을(를) 쓰러뜨렸습니다. 경험치 +%d" % [m.def.name, int(m.def.exp)], Color("#ffe08a"))
 	gain_exp(int(m.def.exp))
 	quest_on_kill(m.id)
@@ -583,10 +672,10 @@ func pick_up() -> void:
 		var d: Dictionary = drops[i]
 		if d.x != pl.x or d.y != pl.y: continue
 		if d.id == "money":
-			pl.money += int(d.n); ui.log_msg("엽전 %d전을 주웠습니다." % int(d.n), Color("#ffd166"))
+			pl.money += int(d.n); sfx("coin"); ui.log_msg("엽전 %d전을 주웠습니다." % int(d.n), Color("#ffd166"))
 			add_float_px(_player_px() + Vector2(0, -60), "+%d전" % int(d.n), Color("#ffd166"), 15)
 		elif add_item(d.id, int(d.n)):
-			ui.log_msg("%s을(를) 주웠습니다." % G.ITEMS[d.id].name, Color("#c8f0a0"))
+			sfx("pickup"); ui.log_msg("%s을(를) 주웠습니다." % G.ITEMS[d.id].name, Color("#c8f0a0"))
 		else:
 			ui.log_msg("가방이 가득 찼어요.", Color("#ff9a7a")); continue
 		drops.remove_at(i)
@@ -600,7 +689,7 @@ func gain_exp(n: int) -> void:
 		for st in gr.stat: pl[st] = int(pl[st]) + int(gr.stat[st])
 		pl.maxHp += int(gr.hp) + int(pl.con / 3); pl.maxMp += int(gr.mp) + int(pl.int / 3)
 		pl.hp = pl.maxHp; pl.mp = pl.maxMp
-		lvl_fx = now
+		lvl_fx = now; sfx("levelup", 0.0)
 		ui.banner("레벨 %d!" % pl.lv)
 		ui.log_msg("레벨이 올랐습니다! (Lv %d) 체력·마력이 가득 찼어요." % pl.lv, Color("#ffe066"))
 		if pl.lv == 5 and pl.job == "peasant":
@@ -623,7 +712,7 @@ func mon_attack(m: Dictionary) -> void:
 	if pl.hp <= 0: player_die(m)
 
 func player_die(m: Dictionary) -> void:
-	pl.dead = true; pl.hp = 0
+	pl.dead = true; pl.hp = 0; sfx("death", 0.0)
 	for o in mons: o.aggro = false
 	var lost: int = int(pl.exp * 0.1)
 	pl.exp -= lost
@@ -633,7 +722,7 @@ func player_die(m: Dictionary) -> void:
 	save_game()
 
 func revive() -> void:
-	pl.dead = false; pl.hp = pl.maxHp; pl.mp = pl.maxMp; lvl_fx = now; poison_until = -1.0
+	pl.dead = false; pl.hp = pl.maxHp; pl.mp = pl.maxMp; lvl_fx = now; poison_until = -1.0; sfx("heal", 0.0)
 	ui.banner("다시 몸을 얻었습니다")
 	ui.log_msg("무녀의 기도로 되살아났습니다.", Color("#c8f0a0"))
 	save_game()
@@ -775,7 +864,7 @@ func quest_state() -> String:
 	return "ready" if quest_progress() >= int(q.n) else "active"
 
 func quest_accept() -> void:
-	pl.qon = true; pl.qcnt = 0
+	pl.qon = true; pl.qcnt = 0; sfx("quest", 0.0)
 	ui.log_msg("의뢰를 맡았습니다: %s" % cur_quest().title, Color("#9fe0ff"))
 	ui.hud_key = ""
 
@@ -788,6 +877,7 @@ func quest_complete() -> void:
 			if pl.inv[i].id == q.target:
 				var take: int = mini(need, int(pl.inv[i].n)); need -= take; remove_at(i, take)
 	var r: Dictionary = q.reward
+	sfx("quest", 0.0)
 	pl.money += int(r.get("money", 0))
 	for it in r.get("items", []): add_item(it[0], int(it[1]))
 	ui.log_msg("의뢰 완료: %s — 엽전 %d전, 경험치 %d" % [q.title, int(r.get("money", 0)), int(r.get("exp", 0))], Color("#ffe066"))
@@ -966,7 +1056,7 @@ func equip(idx: int) -> void:
 	var old = pl.eq[slot]
 	pl.eq[slot] = id
 	if old != null: pl.inv.append({"id": old, "n": 1})
-	ui.log_msg("%s을(를) 갖췄습니다." % it.name, Color("#c8f0a0"))
+	sfx("equip"); ui.log_msg("%s을(를) 갖췄습니다." % it.name, Color("#c8f0a0"))
 
 func unequip(slot: String) -> void:
 	var k = pl.eq.get(slot)
@@ -979,7 +1069,7 @@ func buy(id: String) -> void:
 	var it: Dictionary = G.ITEMS[id]; var price: int = int(it.price)
 	if pl.money < price: ui.log_msg("엽전이 모자라요.", Color("#ff9a7a")); return
 	if not add_item(id, 1): ui.log_msg("가방이 가득 찼어요.", Color("#ff9a7a")); return
-	pl.money -= price
+	pl.money -= price; sfx("buy")
 	ui.log_msg("%s을(를) %d전에 샀습니다." % [it.name, price], Color("#ffd166"))
 
 func sell_price(id: String) -> int:
@@ -1195,11 +1285,11 @@ func _update_npcs(dt: float) -> void:
 
 # ───────── 분위기 ─────────
 func _update_atmos(dt: float) -> void:
-	for c in clouds:
+	for c in (clouds if cfg.fx else []):
 		c.x += c.v * dt / 1000.0; c.y += c.v * .3 * dt / 1000.0
 		if c.x - c.rx > map.w * T: c.x = -c.rx; c.y = randf() * map.h * T
 	var vs := view_size(); var tl := cam.position - vs / 2
-	if map.fx != "none" and parts.size() < 26 and randf() < dt / 160.0:
+	if map.fx != "none" and map.fx != "dark" and cfg.fx and parts.size() < 26 and randf() < dt / 160.0:
 		var leaf: bool = map.fx == "leaves"
 		var cols := ["#d98b2b", "#c0582a", "#8fbf4a", "#e0b040"] if leaf else ["#f8c8d8", "#ffffff", "#f4a0c0"]
 		parts.append({"x": tl.x + randf() * vs.x, "y": tl.y - 18, "vy": 24 + randf() * 30, "ph": randf() * 6, "c": Color(cols[randi() % cols.size()]), "life": 0.0})
@@ -1216,7 +1306,7 @@ func _draw_ground_fx() -> void:
 	if map.is_empty(): return
 	var r := _view_rect_tiles()
 	# 물 반짝임
-	for w in water_tiles:
+	for w in (water_tiles if cfg.fx else []):
 		if not r.has_point(w): continue
 		var ph: int = (w.x * 37 + w.y * 91) % 100
 		var t2: float = fmod(now / 1600.0 + ph / 100.0, 1.0)
@@ -1253,7 +1343,7 @@ func _draw_fx() -> void:
 			var k := 1.0 - i / 6.0
 			fx.draw_circle(c, rr * k, Color(1, .75, .35, .06))
 	# 구름 그림자
-	for c in clouds:
+	for c in (clouds if cfg.fx else []):
 		var ct := tex("res://img/fx/cloud%d.png" % int(c.get("k", 1)))
 		if ct == null:
 			_ellipse(Vector2(c.x, c.y), c.rx, c.ry, Color(.04, .08, .12, .10)); continue
@@ -1312,6 +1402,7 @@ func _draw_fx() -> void:
 	# 기술·공격 효과 (그림 띠 4칸)
 	for i in range(skill_fx.size() - 1, -1, -1):
 		var e: Dictionary = skill_fx[i]
+		if not e.has("snd"): e.snd = 1; _fx_snd(e)
 		var dur: float = {"bolt": 260.0, "arrow": 220.0, "slash": 260.0, "punch": 220.0, "hit": 260.0}.get(e.kind, 450.0)
 		var k: float = (now - e.t0) / dur
 		if k >= 1.0: skill_fx.remove_at(i); continue
@@ -1393,7 +1484,7 @@ func _ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
 
 # ───────── 게임 시작 / 저장 ─────────
 func start_game(is_new: bool) -> void:
-	state = "play"
+	state = "play"; _map_music()
 	if is_new:
 		var s: Dictionary = maps[HOME].start
 		enter_map(HOME, int(s.x), int(s.y), int(s.dir), true)
