@@ -95,7 +95,7 @@ for g in ['m', 'f']:
 fc = cells(L('commoner_fight'), 8, 4); fb = [[body(c) for c in row] for row in fc]
 H1 = np.median([b.height for row in fb for b in row if b]); k1 = 132 / H1
 fs = Image.new('RGBA', (8 * 144, 4 * 144))
-for r, src in enumerate([0, 1, 3, 2]):           # 시트: 남·서·북·동 → 게임: 아래·왼·오른·위
+for r, src in enumerate([0, 1, 2, 3]):           # 전투 시트는 남·서·동·북 순서로 그려져 있음 → 게임: 아래·왼·오른·위
     for c in range(8):
         if fb[src][c]: put(fs, fb[src][c], c * 144 + 72, r * 144 + 142, k1)
 save(fs, f'{G}/chr/player_fight.png')
