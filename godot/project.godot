@@ -21,7 +21,7 @@ window/handheld/orientation=4
 
 [gui]
 
-theme/custom_font="res://fonts/NotoSansKR-Medium.otf"
+theme/custom_font="res://fonts/GowunBatang-Bold.ttf"
 theme/default_font_antialiasing=1
 
 [input_devices]
