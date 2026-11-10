@@ -11,7 +11,7 @@ const INK := Color("#f2e8d2")
 const DIM := Color("#a99b80")
 const RED := Color("#a3352a")
 
-var serif: Font = preload("res://fonts/NotoSerifKR-Bold.otf")
+var serif: Font = preload("res://fonts/SongMyung-Regular.ttf")
 var band_tex: Texture2D
 
 var root: Control
@@ -77,7 +77,7 @@ func tbox(path: String, m: Vector4, pad: Vector4, mod := Color.WHITE) -> StyleBo
 
 func framed(size_px := Vector2.ZERO) -> PanelContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", tbox("res://img/ui/f_panel.png", Vector4(34, 34, 34, 34), Vector4(18, 16, 18, 16)))
+	p.add_theme_stylebox_override("panel", tbox("res://img/ui/f_panel.png", Vector4(30, 30, 30, 30), Vector4(20, 18, 20, 18)))
 	if size_px != Vector2.ZERO: p.custom_minimum_size = size_px
 	return p
 
@@ -89,16 +89,19 @@ func lbl(text: String, size := 16, col := INK, font: Font = null) -> Label:
 
 func btn(text: String, cb: Callable, kind := "wood", size := 15) -> Button:
 	var b := Button.new(); b.text = text; b.add_theme_font_size_override("font_size", size)
-	var path := "res://img/ui/f_btn.png"
-	var mg := Vector4(22, 14, 22, 14)
-	var pad := Vector4(14, 6, 14, 6)
-	var tint := Color.WHITE if kind == "red" else (Color(.55, 1.2, .6) if kind == "green" else Color(.62, .5, .42))
+	var path := "res://img/ui/f_btn_red.png" if kind == "red" or kind == "green" else "res://img/ui/f_btn.png"
+	var mg := Vector4(20, 18, 20, 18)
+	var pad := Vector4(16, 8, 16, 9)
+	var tint := Color.WHITE
 	var s := tbox(path, mg, pad, tint)
 	var h := tbox(path, mg, pad, tint.lightened(.15))
 	var p := tbox(path, mg, pad, tint.darkened(.25))
-	b.add_theme_stylebox_override("normal", s); b.add_theme_stylebox_override("hover", h); b.add_theme_stylebox_override("pressed", p); b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.add_theme_stylebox_override("normal", s); b.add_theme_stylebox_override("hover", h); b.add_theme_stylebox_override("pressed", p)
 	var d := tbox(path, mg, pad, Color(.4, .4, .4)); b.add_theme_stylebox_override("disabled", d)
-	b.add_theme_color_override("font_color", Color("#fff6e0")); b.add_theme_color_override("font_disabled_color", Color("#888"))
+	b.add_theme_color_override("font_color", Color("#fbeccb")); b.add_theme_color_override("font_disabled_color", Color("#888"))
+	b.add_theme_color_override("font_hover_color", Color("#ffffff")); b.add_theme_color_override("font_focus_color", Color("#ffffff"))
+	b.add_theme_color_override("font_outline_color", Color(0, 0, 0, .55)); b.add_theme_constant_override("outline_size", 3)
+	var fo := tbox(path, mg, pad, Color(1.25, 1.15, .9)); b.add_theme_stylebox_override("focus", fo)   # 컨트롤러로 고른 버튼은 밝게
 	b.pressed.connect(cb); b.mouse_filter = Control.MOUSE_FILTER_PASS   # 창 안에서 끌어 스크롤되게
 	return b
 
@@ -106,6 +109,9 @@ func _bar(parent: Control, col: Color) -> Array:
 	var bg := Panel.new(); var s := StyleBoxFlat.new(); s.bg_color = Color("#120c08"); s.border_color = Color.BLACK; s.set_border_width_all(1); s.set_corner_radius_all(3)
 	bg.add_theme_stylebox_override("panel", s); bg.custom_minimum_size = Vector2(0, 20); parent.add_child(bg)
 	var f := ColorRect.new(); f.color = col; f.position = Vector2(1, 1); f.size = Vector2(10, 18); bg.add_child(f)
+	var fr := NinePatchRect.new(); fr.texture = _uitex("f_bar"); fr.patch_margin_left = 22; fr.patch_margin_right = 22; fr.patch_margin_top = 12; fr.patch_margin_bottom = 12
+	fr.set_anchors_preset(Control.PRESET_FULL_RECT); fr.offset_left = -4; fr.offset_right = 4; fr.offset_top = -3; fr.offset_bottom = 3; fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if fr.texture != null: bg.add_child(fr)
 	var l := lbl("", 14); l.position = Vector2(6, -2); bg.add_child(l)
 	l.add_theme_color_override("font_outline_color", Color.BLACK); l.add_theme_constant_override("outline_size", 3)
 	return [bg, f, l]
@@ -175,16 +181,19 @@ func _build_play_ui() -> void:
 	banner_lbl.modulate.a = 0; banner_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(banner_lbl)
 
 func _draw_pad() -> void:
-	var k := 56.0
-	var rects := {3: Rect2(k, 0, k, k), 0: Rect2(k, 2 * k, k, k), 1: Rect2(0, k, k, k), 2: Rect2(2 * k, k, k, k)}
-	var arrows := {3: "▲", 0: "▼", 1: "◀", 2: "▶"}
-	for d in rects:
-		var r: Rect2 = rects[d]
-		var c := Color("#4a3a28") if pad_dir != d else Color("#7a5e3e")
-		pad.draw_style_box(sb(c, GOLD2, 2, 6, 0), r.grow(-2))
-		pad.draw_string(ThemeDB.fallback_font if root.theme == null else root.get_theme_default_font(), r.position + Vector2(0, r.size.y / 2 + 8), arrows[d], HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 22, GOLD)
-	pad.draw_circle(Vector2(k * 1.5, k * 1.5), 22, Color("#4a120c"))
-	pad.draw_circle(Vector2(k * 1.5, k * 1.5), 18, RED)
+	var base := _uitex("dpad_base"); var arr := _uitex("dpad_arrow")
+	var sz := pad.size; var c := sz / 2
+	if base == null or arr == null:
+		for d in 4: pad.draw_circle(c + Vector2(game.DIRS[d]) * 56, 26, Color("#4a3a28") if pad_dir != d else Color("#7a5e3e"))
+		return
+	pad.draw_texture_rect(base, Rect2(Vector2.ZERO, sz), false)
+	var aw := sz.x * .3
+	for d in 4:
+		var ang: float = [PI, -PI / 2, PI / 2, 0.0][d]
+		var on: bool = pad_dir == d
+		pad.draw_set_transform(c + Vector2(game.DIRS[d]) * sz.x * .3, ang, Vector2.ONE * (.92 if on else 1.0))
+		pad.draw_texture_rect(arr, Rect2(-aw / 2, -aw / 2, aw, aw), false, Color(1.3, 1.2, .9) if on else Color.WHITE)
+	pad.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 
 func refresh_skill_btns() -> void:
 	for b in sk_btns: b.visible = b.get_meta("i") < game.pl.get("skills", []).size()
@@ -198,7 +207,7 @@ func _draw_skill(c: Control) -> void:
 	var spath := "res://img/skill/%s.png" % k
 	if ResourceLoader.exists(spath):
 		_draw_round(c, col, "")
-		c.draw_texture_rect(load(spath), Rect2(Vector2(6, 6), c.size - Vector2(12, 12)), false)
+		c.draw_texture_rect(load(spath), Rect2(Vector2(10, 10), c.size - Vector2(20, 20)), false)
 	else:
 		_draw_round(c, col, sk.short)
 	var cd: float = game.skill_ready(k)
@@ -216,16 +225,21 @@ func _uitex(n: String) -> Texture2D:
 func _draw_round(c: Control, col: Color, text: String) -> void:
 	var r := c.size.x / 2
 	var pressed: bool = touches.values().has("act") if c == act_btn else (c == run_btn and game.pl.get("run", false))
-	c.draw_circle(Vector2(r, r + 3), r, Color(0, 0, 0, .45))
-	c.draw_circle(Vector2(r, r), r, Color.BLACK)
-	c.draw_circle(Vector2(r, r), r - 4, col.darkened(.35) if not pressed else col)
-	c.draw_circle(Vector2(r, r - r * .12), r * .7, col if not pressed else col.lightened(.2))
-	var rt := _uitex("f_attack" if c == act_btn else "f_round")
-	if rt != null: c.draw_texture_rect(rt, Rect2(Vector2(-r * .12, -r * .12), c.size * 1.12), false)
+	var full := _uitex("f_attack") if c == act_btn else (_uitex("f_run") if c == run_btn else null)
+	if full != null:
+		# 완성 그림 버튼(공격·달리기): 누르면 살짝 작고 밝게
+		var k: float = .94 if pressed and c == act_btn else 1.0
+		var m := Color(1.15, 1.1, 1.0) if pressed else (Color(.8, .8, .8) if c == run_btn else Color.WHITE)
+		c.draw_texture_rect(full, Rect2(c.size * (1 - k) / 2, c.size * k), false, m)
+		if c == run_btn and pressed: c.draw_arc(Vector2(r, r), r + 2, 0, TAU, 40, Color("#ffe9a0"), 3)
+		return
+	c.draw_circle(Vector2(r, r), r * .86, col.darkened(.55))
+	var rt := _uitex("f_round")
+	if rt != null: c.draw_texture_rect(rt, Rect2(Vector2.ZERO, c.size), false)
 	else: c.draw_arc(Vector2(r, r), r - 2, 0, TAU, 48, GOLD2, 3)
-	var fs := int(r * .42) if text.length() <= 2 else int(r * .36)
-	c.draw_string(serif, Vector2(0, r + fs * .35), text, HORIZONTAL_ALIGNMENT_CENTER, c.size.x, fs, Color("#fff6e0"))
-	if c == run_btn and pressed: c.draw_arc(Vector2(r, r), r + 3, 0, TAU, 40, Color("#ffe9a0"), 3)
+	if text != "":
+		var fs := int(r * .42) if text.length() <= 2 else int(r * .36)
+		c.draw_string(serif, Vector2(0, r + fs * .35), text, HORIZONTAL_ALIGNMENT_CENTER, c.size.x, fs, Color("#fff6e0"))
 
 
 func _draw_quick(c: Control, kind: String) -> void:
@@ -234,7 +248,7 @@ func _draw_quick(c: Control, kind: String) -> void:
 	if game.state != "play": return
 	var id: String = game.quick_id(kind)
 	var t := item_tex(id)
-	if t != null: c.draw_texture_rect(t, Rect2(Vector2(8, 6), c.size - Vector2(16, 16)), false)
+	if t != null: c.draw_texture_rect(t, Rect2(Vector2(11, 11), c.size - Vector2(22, 22)), false)
 	else: c.draw_string(serif, Vector2(0, c.size.y / 2 + 6), game.G.ITEMS[id].name, HORIZONTAL_ALIGNMENT_CENTER, c.size.x, 14, Color("#fff6e0"))
 	var n: int = game.item_count(id)
 	c.draw_circle(Vector2(c.size.x - 7, 9), 12, Color.BLACK); c.draw_circle(Vector2(c.size.x - 7, 9), 10, Color("#7a1e14") if n == 0 else Color("#2c5a2a"))
@@ -280,7 +294,25 @@ func open_panel(title: String) -> VBoxContainer:
 	panel_title.text = title
 	for c in panel_body.get_children(): c.queue_free()
 	panel.visible = true; panel.size = Vector2.ZERO; _center(panel); _pass_all.call_deferred(panel_body)
+	focus_first.call_deferred(panel)
 	return panel_body
+
+# ───────── 컨트롤러: 창이 뜨면 첫 버튼에 초점 (십자키로 옮기고 A로 누름) ─────────
+func focus_first(n: Node) -> void:
+	if not game.pad_used or n == null or not n.is_visible_in_tree(): return
+	var b := _first_btn(n)
+	if b != null: b.grab_focus()
+
+func _first_btn(n: Node) -> Control:
+	for c in n.get_children():
+		if c is BaseButton and c.is_visible_in_tree() and not c.disabled and c.text != "✕": return c
+		var r := _first_btn(c)
+		if r != null: return r
+	return null
+
+func set_touch_visible(v: bool) -> void:
+	for c in [pad, act_btn, run_btn, pot_btn, mp_btn] + sk_btns: c.self_modulate.a = 1.0 if v else 0.0
+	for c in [pad, act_btn, run_btn]: c.visible = v
 
 func hint(text: String) -> Label:
 	var l := lbl(text, 13, DIM); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; return l
@@ -294,12 +326,7 @@ func open_dialog(n: Dictionary) -> void:
 	face.atlas = fr.atlas; face.region = Rect2(fr.region.position + Vector2(6, 2) * fk, Vector2(36, 36) * fk)
 	dlg_face.texture = face
 	# 초상 그림이 있으면 (godot/img/portrait/<npc>.png) 그걸로, 크게
-	var pkey: String = {"m_warrior": "warrior", "m_rogue": "rogue", "m_mage": "mage", "m_priest": "priest", "gate2": "gate", "g_jumo": "jumo", "r_jumo": "jumo"}.get(n.id, n.id)
-	var ppath := "res://img/portrait/%s.png" % pkey
-	if ResourceLoader.exists(ppath):
-		dlg_face.texture = load(ppath); dlg_face.custom_minimum_size = Vector2(120, 120)
-	else:
-		dlg_face.custom_minimum_size = Vector2(72, 72)
+	dlg_face.texture = n.frames[0][0]; dlg_face.custom_minimum_size = Vector2(110, 120)
 	if n.id == "chief":
 		var qs: String = game.quest_state()
 		var q: Dictionary = game.cur_quest()
@@ -318,6 +345,7 @@ func open_dialog(n: Dictionary) -> void:
 				dlg_btns.add_child(btn("보고하기", func(): game.quest_complete(); close_panels(), "green"))
 			for c in dlg_btns.get_children(): if c is Button: c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			dlg.visible = true; dlg.size = Vector2.ZERO; _center(dlg)
+			focus_first.call_deferred(dlg)
 			return
 	var i := [0]
 	var show := func(): pass
@@ -334,6 +362,7 @@ func open_dialog(n: Dictionary) -> void:
 		for c in dlg_btns.get_children(): if c is Button: c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	show.call()
 	dlg.visible = true; dlg.size = Vector2.ZERO; _center(dlg)
+	focus_first.call_deferred(dlg)
 
 func item_info(it: Dictionary) -> String:
 	if it.has("atk"): return "공격 %d~%d" % [it.atk[0], it.atk[1]]
@@ -610,6 +639,7 @@ func _hit(c: Control, p: Vector2, grow := 20.0) -> bool:
 	return c.visible and c.get_global_rect().grow(grow).has_point(p)
 
 func _press(id: int, p: Vector2) -> bool:
+	if game.pad_used: game.pad_used = false; set_touch_visible(true)
 	if not play_ui.visible or menu_is_open() or panel.visible: return false
 	if _hit(pad, p, 30): touches[id] = "pad"; _set_pad(_pad_dir_at(p)); return true
 	if _hit(act_btn, p, 10): touches[id] = "act"; game.input_act = true; act_btn.queue_redraw(); return true
@@ -683,16 +713,16 @@ func open_menu(tab := "", sel := -1) -> void:
 		var on: bool = t[0] == menu_tab
 		var b := btn(t[1], func(): open_menu(t[0]), "wood", 16); b.custom_minimum_size = Vector2(160, 46); menu_tabs.add_child(b)
 		# 탭: 같은 그림, 고른 탭은 밝게·나머지는 어둡게
-		var ts := tbox("res://img/ui/f_tab.png", Vector4(30, 18, 30, 10), Vector4(16, 8, 16, 6), Color.WHITE if on else Color(.5, .45, .42))
+		var ts := tbox("res://img/ui/f_tab.png", Vector4(24, 20, 24, 6), Vector4(16, 10, 16, 6), Color(1.15, 1.1, 1.0) if on else Color(.55, .5, .47))
 		for st in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(st, ts)
-		b.add_theme_color_override("font_color", Color("#2a1a10") if on else Color("#4a3a2a"))
-		b.add_theme_color_override("font_hover_color", Color("#2a1a10")); b.add_theme_color_override("font_pressed_color", Color("#2a1a10"))
+		b.add_theme_color_override("font_color", Color("#ffe9b0") if on else Color("#b8a080"))
 	for c in menu_cols.get_children(): c.queue_free()
 	match menu_tab:
 		"stat": _fill_stats(_menu_col("능력치", 1.0)); _fill_skills(_menu_col("기술", 1.1))
 		"gear": _fill_equip(_menu_col("장비", 1.0)); _fill_bag(_menu_col("가방", 1.15), sel)
 		"set": _fill_settings(_menu_col("", 1.0))
 	_pass_all.call_deferred(menu_cols)
+	focus_first.call_deferred(menu_cols)
 
 # 스크롤 안의 칸·글자가 터치를 붙잡지 않게 → 어디를 잡고 끌어도 스크롤
 func _pass_all(n: Node) -> void:

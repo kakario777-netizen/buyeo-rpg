@@ -193,6 +193,11 @@ def bake_chunk(mp, cx, cy):
                 if sel.any():
                     a = np.zeros(sel.shape, np.float32); a[sel] = c[3]
                     over(img, np.broadcast_to(np.array(c[:3], np.float32) / 255, img.shape[:2] + (3,)), a)
+    # 굴 바깥(빈 곳)은 어둡게
+    vm = np.isin(chars, ['v'])
+    if vm.any():
+        Gv = ndimage.gaussian_filter(up(vm).astype(np.float32), 9, mode='nearest')
+        over(img, np.broadcast_to(np.array([12, 9, 7], np.float32) / 255, img.shape[:2] + (3,)), np.clip((Gv - .25) * 2.2, 0, 1).astype(np.float32))
     # 칸 그림 얹기 + 그늘 (조각 안쪽만)
     o = PADT * T
     img = img[o:o + CHUNK * T, o:o + CHUNK * T].copy()
@@ -220,5 +225,5 @@ def bake(mid):
     print(mid, cnt, 'chunks')
 
 if __name__ == '__main__':
-    ids = sys.argv[1:] or ['sabi', 'baekma']
+    ids = sys.argv[1:] or [f[4:-5] for f in sorted(os.listdir(f'{ROOT}/data')) if f.startswith('map_')]
     for mid in ids: bake(mid)
