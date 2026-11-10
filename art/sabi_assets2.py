@@ -126,7 +126,15 @@ def ui(src, w, name, thr=160):
     save(fit(body(L(src), thr, 0.01), w, 4000), f'{G}/ui/{name}.png')
 ui('ui_btn', 300, 'f_btn'); ui('ui_btn_red', 300, 'f_btn_red'); ui('ui_tab2', 300, 'f_tab'); ui('ui_panel', 240, 'f_panel')
 ui('ui_slot2', 160, 'f_slot'); ui('ui_bar2', 480, 'f_bar'); ui('btn_attack', 240, 'f_attack'); ui('btn_run', 160, 'f_run')
-_im = L('btn_run_slot'); save(fit(body(_im.crop((_im.width // 2, 0, _im.width, _im.height)), 160, 0.5), 160, 4000), f'{G}/ui/f_round.png'); ui('dpad_base', 300, 'dpad_base'); ui('dpad_arrow', 110, 'dpad_arrow')
+_im = L('btn_run_slot'); save(fit(body(_im.crop((_im.width // 2, 0, _im.width, _im.height)), 160, 0.5), 160, 4000), f'{G}/ui/f_round.png'); ui('dpad_base', 300, 'dpad_base')
+# 방향키 화살표: 네모 그림을 둥글게 잘라 금테 → 받침 구멍(원)에 꼭 맞게
+from PIL import ImageDraw
+_a = fit(body(L('dpad_arrow'), 160, 0.01), 240, 240); _c = Image.new('RGBA', (240, 240)); _c.alpha_composite(_a, ((240 - _a.width) // 2, (240 - _a.height) // 2))
+_m = Image.new('L', (960, 960)); ImageDraw.Draw(_m).ellipse((40, 40, 920, 920), fill=255); _m = _m.resize((240, 240), Image.LANCZOS)
+_o = Image.new('RGBA', (240, 240)); _o.paste(_c, (0, 0), _m)
+_r = Image.new('RGBA', (960, 960)); _d = ImageDraw.Draw(_r)
+_d.ellipse((40, 40, 920, 920), outline=(60, 36, 10, 255), width=44); _d.ellipse((52, 52, 908, 908), outline=(214, 172, 84, 255), width=24); _d.ellipse((58, 58, 902, 902), outline=(250, 224, 150, 255), width=6)
+_o.alpha_composite(_r.resize((240, 240), Image.LANCZOS)); save(_o, f'{G}/ui/dpad_arrow.png')
 
 # ── 효과: 가로 4칸 → 칸마다 192px 띠 ──
 for k in ['fx_slash', 'fx_hit', 'fx_punch', 'fx_arrow', 'fx_fire', 'fx_water', 'fx_heal', 'fx_level']:

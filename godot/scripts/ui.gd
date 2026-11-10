@@ -19,7 +19,7 @@ var hud: Control
 var hp_fill: ColorRect; var mp_fill: ColorRect; var exp_fill: ColorRect
 var hp_lbl: Label; var mp_lbl: Label; var name_lbl: Label; var job_lbl: Label; var lv_lbl: Label; var money_lbl: Label
 var zone_lbl: Label
-var quest_lbl: Label
+var quest_lbl: Label; var quest_box: PanelContainer; var quest_head: Button; var quest_open := true
 var log_box: VBoxContainer
 var banner_lbl: Label
 var fade_rect: ColorRect
@@ -107,12 +107,18 @@ func btn(text: String, cb: Callable, kind := "wood", size := 15) -> Button:
 
 func _bar(parent: Control, col: Color) -> Array:
 	var bg := Panel.new(); var s := StyleBoxFlat.new(); s.bg_color = Color("#120c08"); s.border_color = Color.BLACK; s.set_border_width_all(1); s.set_corner_radius_all(3)
-	bg.add_theme_stylebox_override("panel", s); bg.custom_minimum_size = Vector2(0, 20); parent.add_child(bg)
-	var f := ColorRect.new(); f.color = col; f.position = Vector2(1, 1); f.size = Vector2(10, 18); bg.add_child(f)
-	var fr := NinePatchRect.new(); fr.texture = _uitex("f_bar"); fr.patch_margin_left = 22; fr.patch_margin_right = 22; fr.patch_margin_top = 12; fr.patch_margin_bottom = 12
-	fr.set_anchors_preset(Control.PRESET_FULL_RECT); fr.offset_left = -4; fr.offset_right = 4; fr.offset_top = -3; fr.offset_bottom = 3; fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bg.custom_minimum_size = Vector2(0, 24); parent.add_child(bg)
+	var fr := NinePatchRect.new(); fr.texture = _uitex("f_bar"); fr.patch_margin_left = 22; fr.patch_margin_right = 22; fr.patch_margin_top = 10; fr.patch_margin_bottom = 10
+	s.bg_color = Color("#120c08"); s.set_border_width_all(0); s.content_margin_left = 0
+	if fr.texture != null:
+		# 틀 안쪽에만 채움 (틀 밖으로 안 튀어나오게)
+		var e := StyleBoxFlat.new(); e.bg_color = Color("#120c08"); e.set_corner_radius_all(2); e.expand_margin_left = -9; e.expand_margin_right = -9; e.expand_margin_top = -5; e.expand_margin_bottom = -5
+		bg.add_theme_stylebox_override("panel", e)
+	else: bg.add_theme_stylebox_override("panel", s)
+	var f := ColorRect.new(); f.color = col; f.position = Vector2(9, 5); f.size = Vector2(10, 14); bg.add_child(f)
+	fr.set_anchors_preset(Control.PRESET_FULL_RECT); fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if fr.texture != null: bg.add_child(fr)
-	var l := lbl("", 14); l.position = Vector2(6, -2); bg.add_child(l)
+	var l := lbl("", 13); l.position = Vector2(14, 1); bg.add_child(l)
 	l.add_theme_color_override("font_outline_color", Color.BLACK); l.add_theme_constant_override("outline_size", 3)
 	return [bg, f, l]
 
@@ -133,8 +139,17 @@ func _build_play_ui() -> void:
 	var hb := _bar(v, Color("#c0352a")); hp_fill = hb[1]; hp_lbl = hb[2]
 	var mb := _bar(v, Color("#2a56c0")); mp_fill = mb[1]; mp_lbl = mb[2]
 	money_lbl = lbl("", 15, GOLD); v.add_child(money_lbl)
-	quest_lbl = lbl("", 14, Color("#9fe0ff")); quest_lbl.visible = false; quest_lbl.position = Vector2(14, 104); quest_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	quest_lbl.add_theme_color_override("font_outline_color", Color.BLACK); quest_lbl.add_theme_constant_override("outline_size", 4); play_ui.add_child(quest_lbl)
+	# 의뢰 알림 (왼쪽 상시 · 머리를 누르면 접기/펴기)
+	quest_box = PanelContainer.new(); var qsb := sb(Color(.07, .05, .03, .62), Color(.79, .62, .3, .55), 1, 6, 6); qsb.content_margin_left = 10; qsb.content_margin_right = 10
+	quest_box.add_theme_stylebox_override("panel", qsb); quest_box.position = Vector2(8, 136); quest_box.custom_minimum_size = Vector2(216, 0); play_ui.add_child(quest_box)
+	var qv := VBoxContainer.new(); qv.add_theme_constant_override("separation", 2); quest_box.add_child(qv)
+	quest_head = Button.new(); quest_head.flat = true; quest_head.alignment = HORIZONTAL_ALIGNMENT_LEFT; quest_head.add_theme_font_size_override("font_size", 14)
+	quest_head.add_theme_font_override("font", serif); quest_head.add_theme_color_override("font_color", GOLD); quest_head.add_theme_color_override("font_hover_color", GOLD)
+	quest_head.add_theme_color_override("font_pressed_color", GOLD); quest_head.add_theme_color_override("font_focus_color", GOLD)
+	for st in ["normal", "hover", "pressed", "focus"]: quest_head.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	quest_head.focus_mode = Control.FOCUS_NONE; quest_head.pressed.connect(func(): quest_open = not quest_open; hud_key = ""; update_hud()); qv.add_child(quest_head)
+	quest_lbl = lbl("", 13, Color("#f2e6c8")); quest_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; quest_lbl.custom_minimum_size = Vector2(196, 0); quest_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	quest_lbl.add_theme_color_override("font_outline_color", Color.BLACK); quest_lbl.add_theme_constant_override("outline_size", 3); qv.add_child(quest_lbl)
 	# 지역 이름
 	var zp := PanelContainer.new(); var zs := sb(Color("#2a1e12"), GOLD2, 1, 3, 6); zs.content_margin_left = 14; zs.content_margin_right = 14
 	zp.add_theme_stylebox_override("panel", zs); zp.set_anchors_preset(Control.PRESET_TOP_RIGHT); zp.position = Vector2(-142, 10); zp.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -150,8 +165,8 @@ func _build_play_ui() -> void:
 	mini_ctrl = Control.new(); mini_ctrl.set_anchors_preset(Control.PRESET_TOP_RIGHT); mini_ctrl.position = Vector2(-132, 8); mini_ctrl.size = Vector2(124, 124)
 	mini_ctrl.mouse_filter = Control.MOUSE_FILTER_IGNORE; mini_ctrl.draw.connect(_draw_mini); play_ui.add_child(mini_ctrl)
 	# 방향키
-	pad = Control.new(); pad.custom_minimum_size = Vector2(170, 170); pad.size = Vector2(170, 170)
-	pad.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); pad.position = Vector2(24, -194); pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pad = Control.new(); pad.custom_minimum_size = Vector2(190, 190); pad.size = Vector2(190, 190)
+	pad.set_anchors_preset(Control.PRESET_BOTTOM_LEFT); pad.position = Vector2(20, -214); pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pad.draw.connect(_draw_pad); play_ui.add_child(pad)
 	# 행동·물약 버튼
 	act_btn = Control.new(); act_btn.size = Vector2(110, 110); act_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); act_btn.position = Vector2(-136, -136)
@@ -191,7 +206,7 @@ func _draw_pad() -> void:
 	for d in 4:
 		var ang: float = [PI, -PI / 2, PI / 2, 0.0][d]
 		var on: bool = pad_dir == d
-		pad.draw_set_transform(c + Vector2(game.DIRS[d]) * sz.x * .3, ang, Vector2.ONE * (.92 if on else 1.0))
+		pad.draw_set_transform(c + Vector2(game.DIRS[d]) * sz.x * .29, ang, Vector2.ONE * (.92 if on else 1.0))
 		pad.draw_texture_rect(arr, Rect2(-aw / 2, -aw / 2, aw, aw), false, Color(1.3, 1.2, .9) if on else Color.WHITE)
 	pad.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 
@@ -286,6 +301,8 @@ func panel_open() -> bool:
 	return panel.visible or dlg.visible
 
 func close_panels() -> void:
+	if item_pop != null and is_instance_valid(item_pop):
+		item_pop.queue_free(); item_pop = null; focus_first.call_deferred(menu_cols); return   # 물건 창이 떠 있으면 그것만 닫음
 	panel.visible = false; dlg.visible = false
 	if menu_layer: menu_layer.visible = false
 
@@ -524,12 +541,29 @@ func update_hud() -> void:
 	name_lbl.text = pl.name; job_lbl.text = game.G.JOBS[pl.job].name; lv_lbl.text = "Lv %d" % pl.lv
 	var js := StyleBoxFlat.new(); js.bg_color = Color(game.G.JOBS[pl.job].get("color", "#a3352a")); js.set_corner_radius_all(3); js.content_margin_left = 5; js.content_margin_right = 5
 	job_lbl.get_parent().add_theme_stylebox_override("panel", js)
-	var bw: float = hp_fill.get_parent().size.x - 2
+	var bw: float = hp_fill.get_parent().size.x - 18
 	hp_fill.size.x = bw * float(pl.hp) / pl.maxHp; hp_lbl.text = "체력 %d/%d" % [pl.hp, pl.maxHp]
 	mp_fill.size.x = bw * float(pl.mp) / pl.maxMp; mp_lbl.text = "마력 %d/%d" % [pl.mp, pl.maxMp]
 	money_lbl.text = "엽전 %s 전" % _comma(pl.money)
-	quest_lbl.text = game.quest_hint() if not pl.dead else "할 일 · 혼령이 되었어요 — 사비성 바닷가 수성당 무녀에게"
+	var qt := _quest_track()
+	quest_box.visible = qt[0] != ""
+	quest_head.text = ("▾ " if quest_open else "▸ ") + String(qt[0])
+	quest_lbl.text = qt[1]; quest_lbl.visible = quest_open and qt[1] != ""
+	quest_box.reset_size()
 	exp_fill.size.x = exp_fill.get_parent().size.x * float(pl.exp) / game.exp_need(pl.lv)
+
+# 왼쪽 의뢰 알림: [제목, 내용]
+func _quest_track() -> Array:
+	var pl: Dictionary = game.pl
+	if pl.dead: return ["혼령", "사비성 바닷가 수성당 무녀에게 가세요"]
+	var q: Dictionary = game.cur_quest()
+	var st: String = game.quest_state()
+	match st:
+		"offer": return ["새 의뢰", "사비궁 앞 좌평에게 말 걸기"]
+		"locked": return ["수련", "사비성 수련처에서 직업 고르기" if int(pl.lv) >= 5 else "5레벨까지 사냥하기 (지금 %d레벨)" % int(pl.lv)]
+		"active": return [q.title, "%s  %d / %d\n%s" % [game.G.MONSTERS[q.target].name if q.kind == "kill" else game.G.ITEMS[q.target].name, game.quest_progress(), int(q.n), q.get("wait", "")]]
+		"ready": return [q.title + " ✓", "좌평에게 돌아가 보고하기"]
+	return ["", ""]
 
 func set_zone(s: String) -> void:
 	zone_lbl.text = s
@@ -675,7 +709,7 @@ func _input(ev: InputEvent) -> void:
 
 # ───────── 전체 화면 메뉴 (게임 멈춤 · 위쪽 탭) ─────────
 var menu_layer: Control; var menu_tabs: HBoxContainer; var menu_cols: HBoxContainer; var menu_tab := "stat"
-const MENU_TABS := [["stat", "능력 · 기술"], ["gear", "장비 · 가방"], ["set", "설정"]]
+const MENU_TABS := [["stat", "능력 · 기술"], ["gear", "장비 · 가방"], ["quest", "의뢰"], ["set", "설정"]]
 
 func _build_menu() -> void:
 	menu_layer = Control.new(); menu_layer.set_anchors_preset(Control.PRESET_FULL_RECT); menu_layer.visible = false; root.add_child(menu_layer)
@@ -720,9 +754,34 @@ func open_menu(tab := "", sel := -1) -> void:
 	match menu_tab:
 		"stat": _fill_stats(_menu_col("능력치", 1.0)); _fill_skills(_menu_col("기술", 1.1))
 		"gear": _fill_equip(_menu_col("장비", 1.0)); _fill_bag(_menu_col("가방", 1.15), sel)
+		"quest": _fill_quests(_menu_col("의뢰", 1.0))
 		"set": _fill_settings(_menu_col("", 1.0))
 	_pass_all.call_deferred(menu_cols)
 	focus_first.call_deferred(menu_cols)
+
+# 의뢰 화면: 마친 것 · 진행 중 · 앞으로
+func _fill_quests(v: VBoxContainer) -> void:
+	var qi: int = int(game.pl.get("qi", 0))
+	var Q: Array = game.G.QUESTS
+	for i in Q.size():
+		var q: Dictionary = Q[i]
+		var c := _card(Color("#2a2014") if i == qi else Color("#1c150d"), GOLD2 if i == qi else Color("#4a3a26")); v.add_child(c)
+		var cv := VBoxContainer.new(); cv.add_theme_constant_override("separation", 4); c.add_child(cv)
+		var head := HBoxContainer.new(); cv.add_child(head)
+		var tag := "완료" if i < qi else ("진행 중" if i == qi and game.pl.get("qon", false) else ("받을 수 있음" if i == qi else "잠김"))
+		head.add_child(lbl(q.title if i <= qi else "???", 17, GOLD if i == qi else (Color("#a0b890") if i < qi else Color("#7a6a50")), serif))
+		var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; head.add_child(sp)
+		head.add_child(lbl(tag, 13, Color("#e8d8b0") if i == qi else Color("#8a7a60")))
+		if i > qi: continue
+		var body := lbl(String(q.start), 13, Color("#d8c8a8") if i == qi else Color("#8a7a60")); body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; cv.add_child(body)
+		if i == qi:
+			var tgt: String = game.G.MONSTERS[q.target].name if q.kind == "kill" else game.G.ITEMS[q.target].name
+			if game.pl.get("qon", false): cv.add_child(lbl("%s %s  %d / %d" % [tgt, "잡기" if q.kind == "kill" else "모으기", game.quest_progress(), int(q.n)], 15, Color("#9fe0ff")))
+			var r: Dictionary = q.reward
+			var rw := "보상 · 엽전 %d전 · 경험치 %d" % [int(r.get("money", 0)), int(r.get("exp", 0))]
+			for it in r.get("items", []): rw += " · %s ×%d" % [game.G.ITEMS[it[0]].name, int(it[1])]
+			cv.add_child(lbl(rw, 13, GOLD))
+	if qi >= Q.size(): v.add_child(lbl("좌평의 의뢰를 모두 마쳤어요.", 15, Color("#c8f0a0")))
 
 # 스크롤 안의 칸·글자가 터치를 붙잡지 않게 → 어디를 잡고 끌어도 스크롤
 func _pass_all(n: Node) -> void:
@@ -815,6 +874,12 @@ func _fill_equip(b: VBoxContainer) -> void:
 		var p := _card(); p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var r := HBoxContainer.new(); r.add_theme_constant_override("separation", 6); p.add_child(r)
 		var key = game.pl.eq.get(s[0])
+		if key != null:
+			var eslot: String = s[0]
+			var hit := Button.new(); hit.flat = true; hit.set_anchors_preset(Control.PRESET_FULL_RECT); hit.mouse_filter = Control.MOUSE_FILTER_PASS
+			for st in ["normal", "hover", "pressed"]: hit.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+			var fo := sb(Color(1, 1, 1, .06), GOLD, 2, 6, 0); hit.add_theme_stylebox_override("focus", fo)
+			hit.pressed.connect(func(): show_item_pop(-1, eslot)); p.add_child(hit)
 		var ic := icon_rect(key if key != null else "", 40); r.add_child(ic)
 		var v := VBoxContainer.new(); v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 0); r.add_child(v)
 		v.add_child(lbl(s[1], 11, DIM))
@@ -822,10 +887,9 @@ func _fill_equip(b: VBoxContainer) -> void:
 			var it: Dictionary = game.G.ITEMS[key]
 			v.add_child(lbl(it.name, 14)); v.add_child(lbl(item_info(it), 11, DIM))
 			var slot: String = s[0]
-			var ub := btn("벗기", func(): game.unequip(slot); open_menu("gear"), "wood", 12); ub.size_flags_vertical = Control.SIZE_SHRINK_CENTER; r.add_child(ub)
 		else: v.add_child(lbl("비어 있음", 13, DIM))
 		g.add_child(p)
-	b.add_child(hint("가방에서 장비를 누르고 '갖추기'를 누르면 입어요."))
+	b.add_child(hint("장비를 누르면 설명과 벗기가 떠요. 가방의 장비는 빠르게 두 번 누르면 바로 갖춰요."))
 
 func _fill_bag(b: VBoxContainer, sel: int) -> void:
 	var grid := GridContainer.new(); grid.columns = 6; grid.add_theme_constant_override("h_separation", 6); grid.add_theme_constant_override("v_separation", 6); b.add_child(grid)
@@ -845,27 +909,73 @@ func _fill_bag(b: VBoxContainer, sel: int) -> void:
 				var cn := lbl("×%d" % s.n, 12); cn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				cn.add_theme_color_override("font_outline_color", Color.BLACK); cn.add_theme_constant_override("outline_size", 4)
 				cn.position = Vector2(34, 44); slot.add_child(cn)
-			slot.pressed.connect(func(): open_menu("gear", i))
+			slot.pressed.connect(func(): _bag_tap(i))
 		else: slot.modulate.a = .45
 		grid.add_child(slot)
 	b.add_child(lbl("소지금 %s 전   ·   %d / 24칸" % [_comma(game.pl.money), game.pl.inv.size()], 14, GOLD))
-	if sel >= 0 and sel < game.pl.inv.size():
-		var s: Dictionary = game.pl.inv[sel]; var it: Dictionary = game.G.ITEMS[s.id]
-		var p := _card(Color("#2a2014"), GOLD2); b.add_child(p)
-		var v := VBoxContainer.new(); p.add_child(v)
-		var info := item_info(it)
-		var t := "%s%s" % [it.name, ("  ×%d" % s.n) if int(s.n) > 1 else ""]
-		v.add_child(_row([icon_rect(s.id, 40), lbl(t, 16)]))
-		var d := lbl((info if info != "" else "잡동사니 — 상인에게 팔 수 있어요") + ("   · %d레벨부터" % int(it.lv) if it.has("lv") else ""), 13, DIM); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; v.add_child(d)
-		var acts := HFlowContainer.new(); acts.add_theme_constant_override("h_separation", 6); acts.add_theme_constant_override("v_separation", 6); v.add_child(acts)
-		if it.type == "use":
-			acts.add_child(btn("쓰기", func(): game.use_item(sel); open_menu("gear", mini(sel, game.pl.inv.size() - 1)), "green"))
-			if it.has("heal"): acts.add_child(btn("체력 단축칸에", func(): game.set_quick("hp", s.id); open_menu("gear", sel)))
-			if it.has("mana"): acts.add_child(btn("마력 단축칸에", func(): game.set_quick("mp", s.id); open_menu("gear", sel)))
-		elif game.pl.eq.has(it.type): acts.add_child(btn("갖추기", func(): game.equip(sel); open_menu("gear"), "green"))
-		acts.add_child(btn("내려놓기", func(): game.drop_item(sel); open_menu("gear")))
-	else:
-		b.add_child(hint("물건을 누르면 쓰거나 갖출 수 있어요. 약은 체력·마력 단축칸에 놓을 수 있어요."))
+	b.add_child(hint("물건을 누르면 설명과 쓰기·갖추기가 떠요. 장비는 빠르게 두 번 누르면 바로 갖춰요."))
+
+var item_pop: Control = null
+var _tap_i := -1; var _tap_t := 0.0
+# 가방 칸 누름: 장비를 빠르게 두 번 → 바로 갖추기, 아니면 설명 창
+func _bag_tap(i: int) -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	var it: Dictionary = game.G.ITEMS[game.pl.inv[i].id]
+	if _tap_i == i and t - _tap_t < .4 and game.pl.eq.has(it.type):
+		_tap_i = -1
+		if item_pop != null and is_instance_valid(item_pop): item_pop.queue_free(); item_pop = null
+		game.equip(i); open_menu("gear"); return
+	_tap_i = i; _tap_t = t
+	show_item_pop(i)
+
+# 물건 설명 창 (가방 칸 idx 또는 갖춘 장비 eslot)
+func show_item_pop(idx: int, eslot := "") -> void:
+	if item_pop != null and is_instance_valid(item_pop): item_pop.queue_free()
+	var id: String = String(game.pl.eq.get(eslot)) if eslot != "" else String(game.pl.inv[idx].id)
+	var n: int = 1 if eslot != "" else int(game.pl.inv[idx].n)
+	var it: Dictionary = game.G.ITEMS[id]
+	item_pop = Control.new(); item_pop.set_anchors_preset(Control.PRESET_FULL_RECT); menu_layer.add_child(item_pop)
+	var dim := ColorRect.new(); dim.color = Color(0, 0, 0, .55); dim.set_anchors_preset(Control.PRESET_FULL_RECT); item_pop.add_child(dim)
+	dim.gui_input.connect(func(e):
+		if (e is InputEventMouseButton or e is InputEventScreenTouch) and e.pressed: close_panels())
+	var box := framed(Vector2(420, 0)); item_pop.add_child(box)
+	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8); box.add_child(v)
+	var head := HBoxContainer.new(); head.add_theme_constant_override("separation", 12); v.add_child(head)
+	var icp := _card(Color("#1c140c"), GOLD2); head.add_child(icp)
+	icp.add_child(icon_rect(id, 72))
+	var hv := VBoxContainer.new(); hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; hv.alignment = BoxContainer.ALIGNMENT_CENTER; head.add_child(hv)
+	hv.add_child(lbl(it.name + ("  ×%d" % n if n > 1 else ""), 22, GOLD, serif))
+	var kind: String = {"weapon": "무기", "armor": "옷", "helm": "머리", "shield": "방패", "boots": "신발", "acc": "장신구", "use": "쓰는 물건"}.get(it.type, "전리품")
+	hv.add_child(lbl(kind + ("  ·  갖춤" if eslot != "" else "") + ("  ·  %d레벨부터" % int(it.lv) if it.has("lv") else ""), 13, Color("#c9b88a")))
+	var line := ColorRect.new(); line.color = Color(.79, .62, .3, .4); line.custom_minimum_size = Vector2(0, 1); v.add_child(line)
+	var stat := item_info(it)
+	if stat != "" and stat != it.get("desc", "") and not (it.type == "use" and it.has("desc")): v.add_child(lbl(stat, 16, Color("#9fe0ff")))
+	var desc: String = it.get("desc", "잡동사니 — 상인에게 팔 수 있어요." if it.type == "loot" or not game.pl.eq.has(it.type) and it.type != "use" else "")
+	if desc != "":
+		var d := lbl(desc, 14, Color("#e8dcc0")); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.custom_minimum_size = Vector2(380, 0); v.add_child(d)
+	var sell: int = int(it.get("sell", int(it.get("price", 0)) / 2))
+	if sell > 0: v.add_child(lbl("팔면 %d전" % sell, 13, GOLD))
+	var acts := HFlowContainer.new(); acts.add_theme_constant_override("h_separation", 6); acts.add_theme_constant_override("v_separation", 6); v.add_child(acts)
+	var shut := func():
+		if item_pop != null and is_instance_valid(item_pop): item_pop.queue_free()
+		item_pop = null
+	if eslot != "":
+		acts.add_child(btn("벗기", func(): shut.call(); game.unequip(eslot); open_menu("gear"), "green"))
+	elif it.type == "use":
+		acts.add_child(btn("쓰기", func(): shut.call(); game.use_item(idx); open_menu("gear"), "green"))
+		if it.has("heal"): acts.add_child(btn("체력 단축칸에", func(): shut.call(); game.set_quick("hp", id); open_menu("gear")))
+		if it.has("mana"): acts.add_child(btn("마력 단축칸에", func(): shut.call(); game.set_quick("mp", id); open_menu("gear")))
+	elif game.pl.eq.has(it.type):
+		acts.add_child(btn("갖추기", func(): shut.call(); game.equip(idx); open_menu("gear"), "green"))
+	if eslot == "": acts.add_child(btn("내려놓기", func(): shut.call(); game.drop_item(idx); open_menu("gear")))
+	acts.add_child(btn("닫기", func(): close_panels()))
+	# 가운데에 놓기
+	box.reset_size()
+	(func():
+		box.reset_size(); box.position = (item_pop.size - box.size) / 2
+		box.pivot_offset = box.size / 2; box.scale = Vector2(.9, .9); box.modulate.a = 0
+		var tw := box.create_tween().set_parallel(); tw.tween_property(box, "scale", Vector2.ONE, .12); tw.tween_property(box, "modulate:a", 1.0, .12)
+		focus_first(acts)).call_deferred()
 
 func _fill_settings(b: VBoxContainer) -> void:
 	b.add_child(lbl("저장", 18, GOLD, serif))

@@ -7,7 +7,7 @@ var dl: HTTPRequest
 
 func _ready() -> void:
 	var bg := ColorRect.new(); bg.color = Color(0.07, 0.05, 0.03); bg.set_anchors_preset(Control.PRESET_FULL_RECT); add_child(bg)
-	msg = Label.new(); msg.text = "업데이트 확인 중…"; msg.set_anchors_preset(Control.PRESET_CENTER)
+	msg = Label.new(); msg.text = ""; msg.set_anchors_preset(Control.PRESET_CENTER)
 	msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; msg.position = Vector2(-200, -30); msg.size = Vector2(400, 30)
 	msg.add_theme_color_override("font_color", Color("#f0e0b0")); msg.add_theme_font_size_override("font_size", 20); add_child(msg)
 	bar = ProgressBar.new(); bar.set_anchors_preset(Control.PRESET_CENTER); bar.position = Vector2(-160, 12); bar.size = Vector2(320, 14)
@@ -18,15 +18,12 @@ func _ready() -> void:
 		have = 0; DirAccess.remove_absolute("user://patch.pck")
 	var latest := await _latest()
 	if not latest.is_empty() and int(latest.n) > maxi(base, have):
-		msg.text = "새 버전(%d) 받는 중…" % int(latest.n); bar.visible = true
+		msg.text = "불러오는 중…"; bar.visible = true
 		if await _download(latest.url):
 			DirAccess.remove_absolute("user://patch.pck")
 			DirAccess.rename_absolute("user://patch_dl.pck", "user://patch.pck")
 			var f := FileAccess.open("user://patch_ver.txt", FileAccess.WRITE); f.store_string(str(latest.n)); f.close()
 			have = int(latest.n)
-		else:
-			msg.text = "업데이트를 못 받았어요. 그대로 시작합니다."
-			await get_tree().create_timer(1.0).timeout
 	if have > base: ProjectSettings.load_resource_pack("user://patch.pck")
 	get_tree().change_scene_to_file.call_deferred("res://main.tscn")
 

@@ -80,108 +80,233 @@ class M:
              'shade': ['0' * s.w for _ in range(s.h)], 'bdir': s.bdir, 'zones': s.zones, 'spawns': s.spawns, 'start': start}
         json.dump(d, open(f'godot/data/map_{s.id}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 
-# ═════════ 사비성 ═════════
-W, H = 84, 66
+# ═════════ 사비성 (110×84) ═════════
+# 큰 짜임: 북쪽 부소산 숲 · 성벽 두른 사비궁 · 궁 앞 큰길(남북) · 동서 큰길 두 줄 · 서쪽 장터와 갯마을 · 동쪽 대감댁·정림사·궁남지 · 남쪽 초가 마을 · 백마강 다리
+W, H = 110, 84; SH = H
 m = M('sabi', '사비성', W, H, 7)
 cn = noise(W, H, 6, 11); rv = noise(W, H, 5, 12)
-def coast(y): return 8 + 3 * math.sin(y / 7.0) + (cn[y][0] - .5) * 4
-def river(x): return 55 + 3 * math.sin(x / 9.0) + (rv[0][x] - .5) * 2
-# 바다·모래
+def coast(y): return 9 + 2.5 * math.sin(y / 8.0) + (cn[y][0] - .5) * 3
+def river(x): return 71 + 1.6 * math.sin(x / 11.0) + (rv[0][x] - .5) * 1.5
 for y in range(H):
     c = coast(y)
     for x in range(W):
         if x < c: m.set(x, y, '~')
         elif x < c + 3 + cn[y][x] * 2: m.set(x, y, 's')
-# 백마강 (동→서, 바다로)
 for x in range(W):
     r = river(x)
     for y in range(H):
-        if abs(y - r) < 2.3: m.set(x, y, '~')
-        elif abs(y - r) < 3.3 + rv[y][x] and m.g[y][x] == '.': m.set(x, y, 's')
-# 궁남지
-m.blob(31, 47, 4.5, 2.6, '~', seed=3)
-# 길: 남북 큰길(궁 → 다리), 동서 길, 장터 길, 바닷가 길
-BX = 44
-m.road([(42, 17), (43, 24), (41, 31), (43, 38), (42, 45), (BX, 51)], 2)
-m.road([(13, 34), (22, 33), (32, 35), (42, 34), (55, 32), (68, 34), (W - 1, 33)], 2)
-m.road([(22, 33), (21, 27), (24, 22)], 2)
-m.road([(13, 34), (14, 42), (16, 47)], 2)
-m.road([(55, 32), (60, 38), (61, 42)], 2)
-m.road([(62, 24), (64, 16), (63, 8), (64, 0)], 2)
-m.road([(68, 34), (72, 28)], 2)
-m.road([(BX, 59), (BX, H - 1)], 2)
-# 다리
-r0 = int(river(BX) - 2.5); r1 = int(river(BX) + 2.5)
-for y in range(r0 - 1, r1 + 2):
-    for x in (BX, BX + 1):
+        if abs(y - r) < 2.4: m.set(x, y, '~')
+        elif abs(y - r) < 3.2 + rv[y][x] * .8 and m.g[y][x] == '.': m.set(x, y, 's')
+
+def rect(x0, y0, x1, y1, c, keep='~='):
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if m.ok(x, y) and m.g[y][x] not in keep: m.g[y][x] = c
+def busy(x0, y0, x1, y1):
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if m.ok(x, y): m.busy[y][x] = 1
+def piece(kind, x, y):
+    m.objs.append([kind, x, y, 1]); m.sol[y][x] = 1; m.busy[y][x] = 1
+def walls(x0, y0, x1, y1, kind, gate=None, top=True):
+    """담 두르기: 가로는 _h, 세로는 _v 조각. gate=(x, 너비) 아래쪽 문"""
+    h = 'fence' if kind == 'fence' else 'swall'
+    for x in range(x0, x1 + 1):
+        if top: piece((h + '_h2') if h == 'fence' and x % 2 else h + '_h', x, y0)
+        if gate and gate[0] <= x < gate[0] + gate[1]: continue
+        piece((h + '_h2') if h == 'fence' and x % 2 else h + '_h', x, y1)
+    for y in range(y0 + 1, y1):
+        piece(h + '_v', x0, y); piece(h + '_v', x1, y)
+
+def home(x, y, noble, face='s'):
+    """담 두른 집 한 채. 초가=나무 울타리(9×8), 기와=돌담(13×10). 문은 아래쪽 가운데, 문에서 집 문까지 흙길"""
+    w, hh = (13, 10) if noble else (9, 8)
+    rect(x + 1, y + 1, x + w - 2, y + hh - 2, '.', '~')
+    bx = x + (w - 5) // 2; by = y + 2
+    m.bld('house2' if noble else m.rng.choice(['house', 'house', 'fisher']) if x < 24 else ('house2' if noble else 'house'), bx, by, 5, 3)
+    door = bx + 2
+    rect(bx - 1, by + 3, bx + 5, by + 3, 'y', '~')                 # 집 앞 마당 한 줄
+    gx = door
+    for yy in range(by + 3, y + hh): m.set(gx, yy, 'p' if noble else 'y')
+    walls(x, y, x + w - 1, y + hh - 1, 'swall' if noble else 'fence', (gx, 1))
+    busy(x, y, x + w - 1, y + hh - 1)
+    # 마당 꾸미기: 구석 나무, 장독, 꽃
+    in_l, in_r, in_b = x + 1, x + w - 2, y + hh - 2
+    m.objs.append(['ytree_c' if noble else 'ytree_o', in_l, in_b, 1]); m.sol[in_b][in_l] = 1
+    m.objs.append(['jars', in_r, by + 3 if noble else in_b, 1]); m.sol[by + 3 if noble else in_b][in_r] = 1
+    if noble:
+        m.objs.append(['ytree_c', in_r, in_b, 1]); m.sol[in_b][in_r] = 1
+        for fx_ in (in_l + 1, in_r - 1): m.set(fx_, in_b, '*')
+        m.objs.append(['well', in_l, by + 3, 1]); m.sol[by + 3][in_l] = 1
+    else:
+        m.objs.append(['firewood', in_r, y + 2, 1]); m.sol[y + 2][in_r] = 1
+        m.set(in_l + 1, in_b, '*')
+    return gx, y + hh       # 대문 밖 칸
+
+def lane(pts, c=','): m.road(pts, 1, c)
+
+# ── 큰길 ──
+AX = 55                    # 궁 앞 큰길 (55~57)
+rect(48, 25, 64, 29, 'p')                          # 궁문 앞 박석 마당
+m.road([(AX + 1, 25), (AX + 1, 66)], 3)
+r0 = int(min(river(x) for x in range(AX, AX + 3)) - 3); r1 = int(max(river(x) for x in range(AX, AX + 3)) + 3)
+for y in range(r0, r1 + 1):
+    for x in range(AX, AX + 3):
         if m.g[y][x] in '~s': m.set(x, y, '='); m.bdir[f'{x},{y}'] = 1
-m.road([(BX, 50), (BX, r0)], 2); m.road([(BX, r1 + 1), (BX, 60)], 2)
-# 궁 앞 박석 마당
-for y in range(15, 21):
-    for x in range(34, 51): m.set(x, y, 'p')
-# ── 건물 ──
-m.yard(37, 12, 11, 3, 0); d = m.bld('palace', 37, 12, 11, 3, '사비궁')
-m.yard(53, 20, 9, 3); dh = m.bld('hall', 53, 20, 9, 3, '관아 무사청')
-m.yard(70, 21, 5, 3); do_ = m.bld('observatory', 70, 21, 5, 3, '일관대')
-m.yard(58, 39, 9, 3); dt = m.bld('temple', 58, 39, 9, 3, '정림사')
-m.yard(17, 22, 15, 14, 1)   # 장터 마당
-dv = m.bld('tavern', 17, 22, 7, 3, '나루 주막')
-dsh = m.bld('shop', 26, 22, 5, 3, '고운이네 저잣가게')
-dsm = m.bld('smith', 17, 30, 5, 3, '쇠돌네 대장간')
-dst = m.bld('storage', 26, 30, 5, 3, '나루 창고')
-m.yard(12, 40, 5, 3); dhd = m.bld('hideout', 12, 40, 5, 3, '')
-m.yard(13, 10, 5, 3); dsr = m.bld('shrine', 13, 10, 5, 3, '수성당')
-m.yard(14, 49, 5, 3); m.bld('fisher', 14, 49, 5, 3)
-m.yard(19, 17, 5, 2); m.bld('fisher', 19, 15, 5, 3)
-m.bld('beacon', 72, 4, 3, 2)
-for (hx, hy, k) in [(49, 25, 'house2'), (63, 26, 'house'), (49, 40, 'house'), (67, 45, 'house2'), (74, 39, 'house'), (52, 46, 'house2'), (75, 11, 'house'), (60, 9, 'house2')]:
-    m.yard(hx, hy, 5, 3, 0); m.bld(k, hx, hy, 5, 3)
-# ── 나무·풀 ──
-# 부소산 숲 (북쪽)
-for y in range(0, 9):
-    for x in range(10, W):
-        if m.g[y][x] == '.' and not m.busy[y][x] and m.rng.random() < (.55 if y < 5 else .25) and (x + y) % 2 == 0:
-            m.obj(m.rng.choice(['pine', 'pine', 'pine2', 'oak']), x, y)
-m.scatter(['cherry'], 10, (30, 20, 70, 50), gap=4)
-m.scatter(['oak', 'pine2'], 8, (12, 10, 80, 50), gap=5)
-m.scatter(['pine'], 8, (8, 0, 20, 60), gap=3)          # 바닷가 해송
-for x in range(10, W, 3):   # 강가 버드나무
-    y = int(river(x) - 4.5)
-    if m.rng.random() < .55: m.obj('willow', x, y)
-for a in range(0, 360, 50):  # 궁남지 둘레
-    x = int(31 + 6.5 * math.cos(math.radians(a))); y = int(47 + 4 * math.sin(math.radians(a)))
-    m.obj('willow' if a % 100 else 'cherry', x, y)
-for (x, y) in [(29, 47), (32, 46), (33, 48)]: m.obj('lily', x, y, solid=False, force=True)
-m.obj('bigtree', 47, 29, 2)
-m.obj('pagoda', 62, 44)
-for (x, y) in [(20, 27), (24, 27), (28, 27)]: m.obj(m.rng.choice(['stall_r', 'stall_b', 'stall_g']), x, y, 2)
-m.obj('well', 32, 31); m.obj('jars', 22, 35); m.obj('well', 56, 35)
-m.yard(34, 25, 5, 3, 0); dyb = m.bld('shop', 34, 25, 5, 3, '약방')
-for o, x, y, w in [('banner', 16, 21, 1), ('banner', 30, 21, 1), ('lantern', 36, 20, 1), ('lantern', 48, 20, 1), ('torch', 52, 24, 1), ('torch', 62, 24, 1),
-                   ('fishrack', 13, 46, 2), ('net', 19, 52, 2), ('boat', 9, 40, 2), ('sailboat', 3, 30, 2), ('sailboat', 2, 50, 2), ('dock', 9, 44, 2),
-                   ('jars', 20, 47, 1), ('cart', 37, 31, 2), ('firewood', 22, 31, 1), ('pagoda2', 64, 37, 1), ('sotdae', 70, 31, 1), ('sign', 46, 49, 1),
-                   ('jangseung', 41, 51, 1), ('rock', 8, 33, 1), ('searock', 4, 20, 1), ('searock', 5, 38, 1), ('stall', 30, 28, 2)]:
-    m.obj(o, x, y, w, force=o in ('boat', 'sailboat', 'dock', 'searock'), solid=o not in ('boat', 'sailboat', 'dock'))
-m.scatter(['bush'], 18, (10, 8, 82, 62), gap=3)
-# 강 남쪽
-for y in range(59, H):
-    for x in range(10, W):
-        if m.g[y][x] == '.' and not m.busy[y][x] and m.rng.random() < .12 and abs(x - BX) > 3: m.obj(m.rng.choice(['pine2', 'oak', 'bush']), x, y)
-m.sprinkle('g', .5, 21, .62); m.sprinkle('*', .35, 22, .7)
+m.road([(AX + 1, r1 + 1), (AX + 1, H - 1)], 3)
+m.road([(13, 39), (40, 39), (70, 39), (W - 1, 39)], 2)        # 동서 윗길
+m.road([(16, 55), (50, 55), (80, 55), (100, 55)], 2)          # 동서 아랫길
+m.road([(13, 39), (14, 48), (16, 55)], 2)                    # 바닷가 길
+m.road([(88, 39), (88, 30), (86, 16), (86, 0)], 2)           # 부소산 가는 길
+m.road([(17, 66), (AX, 66)], 1); m.road([(AX + 3, 66), (98, 66)], 1)   # 강가 골목
+
+# ── 사비궁 (성벽 · 궁문) ──
+PX0, PY0, PX1, PY1 = 41, 8, 72, 24
+rect(PX0 + 1, PY0 + 1, PX1 - 1, PY1 - 1, '.')
+rect(50, 15, 62, 23, 'p'); rect(AX, 16, AX + 2, 23, 'p')
+for x in range(PX0, PX1 + 1): piece('swall_h', x, PY0)
+for y in range(PY0 + 1, PY1): piece('swall_v', PX0, y); piece('swall_v', PX1, y)
+for x in (PX0, PX0 + 4, PX0 + 8, 61, 65, 69):          # 앞 성벽: 4칸 조각
+    if x + 3 <= PX1: m.objs.append(['castle4', x, PY1, 4])
+for x in range(PX0, PX1 + 1):
+    if not (53 <= x <= 59): m.sol[PY1][x] = 1
+piece('swall_v', PX1, PY1 - 1) if False else None
+m.bld('gate', 53, PY1 - 2, 7, 3)
+for y in range(PY1 - 2, PY1 + 1):
+    for x in range(AX, AX + 3): m.sol[y][x] = 0
+busy(PX0, PY0, PX1, PY1)
+dp = m.bld('palace', 51, 11, 11, 3, '사비궁')
+dh = m.bld('hall', 42, 16, 9, 3, '관아 무사청')
+for (x, y) in [(43, 10), (69, 10), (43, 22), (69, 22), (64, 11), (48, 11)]: m.objs.append(['pine', x, y, 1]); m.sol[y][x] = 1
+for (x, y) in [(50, 15), (62, 15)]: m.objs.append(['lantern', x, y, 1]); m.sol[y][x] = 1
+for (x, y) in [(64, 17), (67, 17), (70, 17)]: m.objs.append(['banner', x, y, 1]); m.sol[y][x] = 1
+m.set(46, 19, 'y'); m.road([(46, 19), (46, 21), (AX, 21)], 1, 'p')
+m.objs.append(['pagoda', 66, 20, 1]); m.sol[20][66] = 1
+
+# ── 북서: 바닷가 바위곶 수성당 ──
+rect(13, 9, 19, 14, 'y'); dsr = m.bld('shrine', 13, 9, 5, 3, '수성당')
+for (x, y) in [(12, 12), (19, 10), (11, 15), (20, 14)]:
+    if m.ok(x, y): m.objs.append(['rock', x, y, 1]); m.sol[y][x] = 1
+m.objs.append(['sotdae', 19, 12, 1]); m.sol[12][19] = 1
+busy(11, 6, 21, 15); m.road([(15, 12), (16, 20), (14, 30), (13, 39)], 1)
+
+# ── 북서 들: 밭 · 허수아비 · 도둑 은신처(솔숲 속) ──
+rect(22, 27, 34, 34, 'h'); rect(24, 18, 33, 23, 'h')
+for y in (29, 32): 
+    for x in range(23, 34, 2): m.set(x, y, 'y')
+m.objs.append(['scarecrow', 28, 30, 1]); m.sol[30][28] = 1
+busy(22, 18, 34, 34)
+rect(29, 11, 35, 15, 'y'); dhd = m.bld('hideout', 30, 11, 5, 3, '')
+busy(28, 9, 37, 16); m.road([(32, 14), (36, 20), (38, 30), (38, 39)], 1)
+
+# ── 대감댁 (돌담 기와집): 궁 동쪽 · 윗길 북쪽 ──
+nob = []
+for (x, y) in [(74, 10), (74, 26), (92, 26), (40, 27)]:
+    gx, gy = home(x, y, True); nob.append((gx, gy))
+lane([(80, 36), (80, 39)], 'p'); lane([(98, 36), (98, 39)], 'p'); lane([(46, 37), (46, 39)], 'p'); lane([(80, 20), (80, 25), (88, 25)], 'p')
+
+# ── 일관대 · 봉수대 (북동 언덕) ──
+rect(94, 12, 101, 18, 'y'); do_ = m.bld('observatory', 95, 13, 5, 3, '일관대')
+busy(93, 11, 103, 19); m.road([(97, 16), (97, 22), (88, 22)], 1)
+m.bld('beacon', 100, 3, 3, 2)
+
+# ── 장터 (큰길 서쪽, 두 길 사이) ──
+rect(24, 41, 52, 53, 'y'); rect(30, 45, 47, 50, 'p')
+dv = m.bld('tavern', 24, 42, 7, 3, '나루 주막')
+dsh = m.bld('shop', 33, 42, 5, 3, '고운이네 저잣가게')
+dyb = m.bld('shop', 40, 42, 5, 3, '약방')
+dsm = m.bld('smith', 47, 42, 5, 3, '쇠돌네 대장간')
+dst = m.bld('storage', 24, 49, 5, 3, '나루 창고')
+for (o, x, y) in [('stall_r', 31, 47), ('stall_b', 35, 47), ('stall_g', 39, 47), ('stall', 43, 47), ('stall_r', 33, 50), ('stall_b', 41, 50)]:
+    m.objs.append([o, x, y, 2]); m.sol[y][x] = m.sol[y][x + 1] = 1
+m.objs.append(['well', 37, 51, 1]); m.sol[51][37] = 1
+for (o, x, y) in [('banner', 23, 41), ('banner', 52, 41), ('cart', 48, 51), ('jars', 30, 51), ('firewood', 52, 45), ('lantern', 31, 44), ('lantern', 46, 44), ('sign', 53, 40)]:
+    m.objs.append([o, x, y, 2 if o == 'cart' else 1]); m.sol[y][x] = 1
+    if o == 'cart': m.sol[y][x + 1] = 1
+busy(23, 40, 53, 53)
+
+# ── 갯마을 (서쪽 바닷가): 어부 초가 · 나루 · 배 ──
+for (x, y) in [(14, 24), (15, 43)]:
+    if x + 8 < 24: home(x, y, False)
+lane([(18, 32), (16, 36), (14, 39)]); lane([(19, 51), (17, 54)])
+# 나루: 모래톱에서 바다 쪽으로 뻗은 나무 다리, 그 옆 물 위에 배
+DY = 58
+cx0 = int(coast(DY))
+for x in range(cx0 - 4, cx0 + 4): m.set(x, DY, '=' if x < cx0 + 1 else 's'); m.bdir[f'{x},{DY}'] = 0
+for x in range(cx0 - 4, cx0 + 1):
+    m.sol[DY][x] = 0
+m.objs.append(['boat', cx0 - 3, DY + 1, 2]); m.objs.append(['boat', cx0 - 2, DY - 1, 2])
+m.objs.append(['sailboat', 2, 46, 2]); m.objs.append(['sailboat', 3, 70, 2]); m.objs.append(['wreck', 1, 30, 3])
+for (o, x, y, w) in [('fishrack', cx0 + 4, DY - 3, 2), ('net', cx0 + 4, DY + 2, 2), ('saltpile', cx0 + 7, DY + 3, 1), ('jars', cx0 + 7, DY - 2, 1)]:
+    m.obj(o, x, y, w, force=True)
+for (x, y) in [(4, 20), (5, 38), (3, 58), (6, 64)]: m.objs.append(['searock', x, y, 1]); m.sol[y][x] = 1
+busy(cx0 - 5, DY - 4, cx0 + 9, DY + 4)
+m.road([(cx0 + 3, DY), (16, 55)], 1)
+
+# ── 정림사 (돌담 안 절 · 오층석탑) ──
+TX0, TY0, TX1, TY1 = 64, 42, 86, 53
+rect(TX0 + 1, TY0 + 1, TX1 - 1, TY1 - 1, '.'); rect(TX0 + 2, 46, TX1 - 2, 50, 'y')
+walls(TX0, TY0, TX1, TY1, 'swall', (75, 1))
+dt = m.bld('temple', 71, 43, 9, 3, '정림사')
+for y in range(46, TY1 + 1): m.set(75, y, 'p')
+m.objs.append(['pagoda', 75, 49, 1]); m.sol[49][75] = 1
+m.set(74, 49, 'p'); m.set(76, 49, 'p')
+for (o, x, y) in [('lantern', 73, 47), ('lantern', 77, 47), ('pine', 66, 44), ('pine', 84, 44), ('ytree_c', 66, 51), ('ytree_c', 84, 51), ('jars', 82, 47)]:
+    m.objs.append([o, x, y, 1]); m.sol[y][x] = 1
+for (x, y) in [(68, 50), (69, 51), (81, 51), (82, 50)]: m.set(x, y, '*')
+busy(TX0, TY0, TX1, TY1)
+
+# ── 궁남지 (연못 · 버드나무 · 연꽃) ──
+m.blob(97, 47, 6, 3.6, '~', seed=3)
+for a in range(0, 360, 40):
+    x = int(97 + 8.5 * math.cos(math.radians(a))); y = int(47 + 5.4 * math.sin(math.radians(a)))
+    m.obj('willow' if a % 80 else 'cherry', x, y)
+for (x, y) in [(95, 46), (99, 48), (97, 45)]: m.obj('lily', x, y, solid=False, force=True)
+for (x, y) in [(93, 49), (101, 46)]: m.obj('lotus', x, y, solid=False, force=True)
+
+# ── 초가 마을 (아랫길 남쪽 · 강가 골목으로 대문) ──
+for x in [17, 27, 37, 46, 60, 70, 80, 90]:
+    if x + 8 < W - 2: home(x, 57, False)
+for x in [17, 27, 37, 46, 60, 70, 80, 90]:
+    lane([(x + 4, 65), (x + 4, 66)])
+
+# ── 큰 느티나무 (마을 당산나무) · 장승 · 솟대 ──
+m.obj('bigtree', 58, 31, 2, force=True); m.sol[31][59] = 1
+m.obj('jangseung', 53, r1 + 2, force=True); m.obj('jangseung', 59, r1 + 2, force=True)
+m.obj('sign', 54, 36, force=True)
+for (x, y) in [(52, 31), (61, 33), (62, 37)]: m.obj('bush', x, y)
+
 # ── 사람 ──
-m.npc('chief', 42, 18, 0)
+m.npc('chief', 53, 26, 0)
 for (dx, dy), k in [(dh, 'm_warrior'), (do_, 'm_mage'), (dt, 'm_priest'), (dhd, 'm_rogue'), (dsr, 'shrine'), (dv, 'jumo'), (dsm, 'smith'), (dsh, 'tailor'), (dst, 'storage'), (dyb, 'herbalist')]:
     m.npc(k, dx + 1, dy, 0)
-for k, x, y in [('v_guard', 38, 19), ('v_guard', 47, 19), ('gate', BX - 1, r0 - 2), ('v_merchant', 25, 28), ('v_merchant', 30, 34), ('v_child', 46, 36),
-                ('v_child', 58, 30), ('v_elder', 36, 47), ('v_woman', 22, 53), ('ferry', 17, 44), ('diver', 15, 30), ('v_farmer', 66, 37), ('v_elder', 51, 31), ('v_woman', 60, 50)]:
-    if m.g[y][x] in '~': continue
+for k, x, y in [('v_guard', 54, 25), ('v_guard', 58, 25), ('gate', AX + 3, r0 - 2), ('v_merchant', 34, 46), ('v_merchant', 44, 49), ('v_child', 50, 37),
+                ('v_child', 68, 56), ('v_elder', 92, 52), ('v_woman', 30, 56), ('ferry', cx0 + 2, DY + 1), ('diver', 13, 50), ('v_farmer', 27, 26), ('v_elder', 60, 36), ('v_woman', 84, 56)]:
+    if m.g[y][x] in '~' or m.sol[y][x]: print('npc skip', k, x, y); continue
     m.npc(k, x, y, 0)
+# ── 숲 · 나무 ──
+for y in range(0, 8):
+    for x in range(10, W):
+        if m.g[y][x] == '.' and not m.busy[y][x] and m.rng.random() < (.5 if y < 4 else .25) and (x + y) % 2 == 0:
+            m.obj(m.rng.choice(['pine', 'pine', 'pine2', 'oak']), x, y)
+m.scatter(['pine'], 8, (10, 14, 22, 70), gap=3)                     # 해송
+m.scatter(['oak', 'pine2', 'cherry'], 16, (20, 9, 108, 66), gap=4)
+for x in range(12, W, 3):                                          # 강가 버드나무
+    y = int(river(x) - 4.6)
+    if m.rng.random() < .5: m.obj('willow', x, y)
+for y in range(r1 + 2, H):                                          # 강 남쪽 숲
+    for x in range(10, W):
+        if m.g[y][x] == '.' and not m.busy[y][x] and m.rng.random() < .1 and abs(x - AX - 1) > 3: m.obj(m.rng.choice(['pine2', 'oak', 'bush']), x, y)
+m.scatter(['bush'], 24, (10, 8, 108, 66), gap=3)
+m.scatter(['rock'], 6, (10, 8, 108, 80), gap=4)
+m.sprinkle('g', .35, 21, .66); m.sprinkle('*', .3, 22, .7)
+
 # ── 출구 ──
-for x in range(BX - 1, BX + 3): m.exits.append([x, H - 1, 'baekma', 34 + (x - BX), 1, 0])
-for x in range(63, 66): m.exits.append([x, 0, 'busosan', 40 + (x - 64), 62, 3])
-for y in range(31, 36): m.locks.append([W - 1, y, '웅진 가는 길 — 아직 갈 수 없어요 (다음 빌드)'])
-m.zones = [{'y0': 0, 'y1': 8, 'name': '부소산 기슭'}, {'y0': 9, 'y1': 52, 'name': '사비성'}, {'y0': 53, 'y1': 99, 'name': '백마강 나루터'}]
-m.dump({'x': 43, 'y': 24, 'dir': 0})
+for x in range(AX, AX + 3): m.exits.append([x, H - 1, 'baekma', 34 + (x - AX), 1, 0])
+for x in range(85, 88): m.exits.append([x, 0, 'busosan', 40 + (x - 86), 62, 3])
+for y in range(37, 42): m.locks.append([W - 1, y, '웅진 가는 길 — 아직 갈 수 없어요 (다음 빌드)'])
+m.zones = [{'y0': 0, 'y1': 7, 'name': '부소산 기슭'}, {'y0': 8, 'y1': 24, 'name': '사비궁'}, {'y0': 25, 'y1': 66, 'name': '사비성'}, {'y0': 67, 'y1': 99, 'name': '백마강 나루터'}]
+m.dump({'x': AX + 1, 'y': 27, 'dir': 0})
 
 # ═════════ 백마강 나루 (첫 사냥터) ═════════
 W, H = 72, 64
@@ -212,7 +337,8 @@ f.spawns = [{'mon': 'rabbit', 'n': 12, 'x': 10, 'y': 3, 'w': 58, 'h': 18}, {'mon
 def cave_door(mm, x, y, target, tx, ty):
     for xx in range(x - 1, x + 2):
         for yy in range(y - 3, y + 1):
-            if mm.ok(xx, yy): mm.busy[yy][xx] = 1; mm.sol[yy][xx] = 1 if not (xx == x and yy == y) else 0
+            # 굴 그림이 실제로 덮는 아래 두 줄만 막음 (입구 칸은 열림)
+            if mm.ok(xx, yy): mm.busy[yy][xx] = 1; mm.sol[yy][xx] = 1 if (yy >= y - 1 and not (xx == x and yy == y)) else 0
             if mm.ok(xx, yy) and mm.g[yy][xx] in '~gs*': mm.g[yy][xx] = '.'
     mm.objs.append(['cave', x - 1, y, 3]); mm.exits.append([x, y, target, tx, ty, 0])
     for yy in range(y + 1, y + 3):
@@ -220,7 +346,7 @@ def cave_door(mm, x, y, target, tx, ty):
 cave_door(f, 60, 9, 'jat_1', 0, 0); cave_door(f, 21, 35, 'snake_1', 0, 0)
 f.obj('sign', 37, 4); f.obj('sign', 57, 11)
 for x in range(35, 40): f.exits.append([x, H - 1, 'getbeol', 40 + (x - 37), 1, 0])
-for x in range(33, 37): f.exits.append([x, 0, 'sabi', 43 + (x - 34), 64, 3])
+for x in range(33, 37): f.exits.append([x, 0, 'sabi', 56 + (x - 34), SH - 2, 3])
 for y in range(23, 28): f.locks.append([W - 1, y, '금강 상류 — 아직 갈 수 없어요 (다음 빌드)'])
 f.zones = [{'y0': 0, 'y1': 19, 'name': '나루 들판'}, {'y0': 20, 'y1': 39, 'name': '갈대 늪'}, {'y0': 40, 'y1': 99, 'name': '솔밭 언덕'}]
 f.dump(None, fx='leaves')
@@ -244,7 +370,7 @@ b.sprinkle('g', .55, 51, .55); b.sprinkle('*', .25, 52, .7)
 b.spawns = [{'mon': 'gorani', 'n': 8, 'x': 6, 'y': 40, 'w': 68, 'h': 20}, {'mon': 'ojeori', 'n': 7, 'x': 6, 'y': 40, 'w': 68, 'h': 20},
             {'mon': 'salkwaengi', 'n': 7, 'x': 6, 'y': 20, 'w': 68, 'h': 20}, {'mon': 'wolf', 'n': 6, 'x': 6, 'y': 6, 'w': 68, 'h': 16},
             {'mon': 'fox', 'n': 5, 'x': 6, 'y': 20, 'w': 30, 'h': 20}, {'mon': 'boar', 'n': 1, 'x': 60, 'y': 30, 'w': 12, 'h': 10}]
-for x in range(39, 42): b.exits.append([x, H - 1, 'sabi', 64 + (x - 40), 1, 0])
+for x in range(39, 42): b.exits.append([x, H - 1, 'sabi', 86 + (x - 40), 1, 0])
 b.zones = [{'y0': 0, 'y1': 19, 'name': '왕릉 골짜기 어귀'}, {'y0': 20, 'y1': 39, 'name': '삵 바위 고개'}, {'y0': 40, 'y1': 99, 'name': '고라니 숲'}]
 b.dump(None, fx='leaves')
 

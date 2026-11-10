@@ -509,7 +509,7 @@ func do_action() -> void:
 	pe.swing = now
 	if target != null:
 		player_attack(target)
-		skill_fx.append({"kind": "punch" if pl.eq.get("weapon") == null else "slash", "t0": now, "p": _actor_px(target) + Vector2(0, -28), "d": pl.dir})
+		skill_fx.append({"kind": "punch" if pl.eq.get("weapon") == null else "slash", "t0": now, "p": _player_px() + Vector2(DIRS[pl.dir]) * 34 + Vector2(0, -30), "d": pl.dir})
 	elif _drop_at(pl.x, pl.y): pick_up()
 
 func _mon_at(p: Vector2i):
@@ -688,7 +688,7 @@ func use_skill(i: int) -> void:
 					var m = _mon_at(Vector2i(pl.x, pl.y) + DIRS[d])
 					if m != null: pl.dir = d; tgt = m; break
 			if tgt == null: ui.log_msg("앞에 적이 없어요.", Color("#aaaaaa")); return
-			pe.swing = now; skill_fx.append({"kind": "slash", "t0": now, "p": _actor_px(tgt) + Vector2(0, -28), "d": pl.dir})
+			pe.swing = now; skill_fx.append({"kind": "slash", "t0": now, "p": _player_px() + Vector2(DIRS[pl.dir]) * 34 + Vector2(0, -30), "d": pl.dir})
 			var r := atk_range()
 			var dmg: int = int((r.x + randi() % (r.y - r.x + 1)) * float(sk.mul))
 			_skill_hit(tgt, dmg, randf() < 0.05 + float(sk.get("crit", 0.0)))
@@ -803,7 +803,7 @@ func quest_on_kill(mid: String) -> void:
 	pl.qcnt = int(pl.get("qcnt", 0)) + 1
 	if int(pl.qcnt) <= int(q.n):
 		ui.log_msg("%s %d/%d" % [q.title, int(pl.qcnt), int(q.n)], Color("#9fe0ff"))
-		if int(pl.qcnt) == int(q.n): ui.log_msg("다 잡았습니다! 촌장에게 돌아가 보고하세요.", Color("#ffe066"))
+		if int(pl.qcnt) == int(q.n): ui.log_msg("다 잡았습니다! 좌평에게 돌아가 보고하세요.", Color("#ffe066"))
 	ui.hud_key = ""
 
 func quest_hint() -> String:
@@ -812,7 +812,7 @@ func quest_hint() -> String:
 		"offer": return "할 일 · 사비궁 앞 좌평에게 말 걸기"
 		"locked": return "할 일 · 5레벨에 사비성 수련처에서 직업 고르기" if int(pl.lv) >= 5 else "할 일 · 5레벨까지 사냥하기 (지금 %d레벨)" % int(pl.lv)
 		"active": return "할 일 · %s %d/%d" % [q.title, quest_progress(), int(q.n)]
-		"ready": return "할 일 · 촌장에게 돌아가 보고하기"
+		"ready": return "할 일 · 좌평에게 돌아가 보고하기"
 	return ""
 
 # ───────── 창고 ─────────
@@ -1097,7 +1097,8 @@ func _sync_nodes() -> void:
 		var px: float = lerp(n.fx, float(n.x), n.t) * T; var py: float = lerp(n.fy, float(n.y), n.t) * T
 		n.node.position = Vector2(px, py + T - 1)
 		var fr: int = [1, 0, 2, 0][int(now / 140) % 4] if n.t < 1.0 else 0
-		set_actor_frame(n.node, n.frames[n.dir][fr])
+		var nb: float = abs(sin(n.t * PI * 2.0)) * 3.0 if n.t < 1.0 else 0.0   # 걸을 때 통통
+		set_actor_frame(n.node, n.frames[n.dir][fr], false, nb)
 	for i in range(mons.size() - 1, -1, -1):
 		var m: Dictionary = mons[i]
 		if m.dying >= 0:
@@ -1150,7 +1151,7 @@ func _update_mons(dt: float) -> void:
 					mon_attack(m)
 				continue
 			if now < m.next: continue
-			m.next = now + 120
+			m.next = now + 260
 			# 플레이어 쪽으로 한 칸 (막히면 다른 축)
 			var opts := []
 			if absi(dx) >= absi(dy): opts = [Vector2i(signi(dx), 0), Vector2i(0, signi(dy))]
@@ -1160,7 +1161,8 @@ func _update_mons(dt: float) -> void:
 				var nx: int = m.x + o.x; var ny: int = m.y + o.y
 				if not blocked(nx, ny, m) and is_exit(nx, ny).size() == 0:
 					m.dir = 0 if o.y > 0 else (3 if o.y < 0 else (2 if o.x > 0 else 1))
-					m.fx = float(m.x); m.fy = float(m.y); m.x = nx; m.y = ny; m.t = 0.0; break
+					m.fx = float(m.x); m.fy = float(m.y); m.x = nx; m.y = ny; m.t = 0.0
+					m.atk_t = max(m.atk_t, now + 650.0); break
 			continue
 		if now < m.next: continue
 		m.next = now + 700 + randf() * 1800
@@ -1229,9 +1231,11 @@ func _draw_ground_fx() -> void:
 				var o := Vector2([-5, 4, -1][k], [2, 1, -3][k])
 				ground_fx.draw_circle(c + o, 6, Color("#6a4a10")); ground_fx.draw_circle(c + o, 5, Color("#f0c040")); ground_fx.draw_rect(Rect2(c + o - Vector2(1.5, 1.5), Vector2(3, 3)), Color("#6a4a10"))
 		else:
-			ground_fx.draw_circle(c + Vector2(0, 3), 11, Color(0, 0, 0, .25))
-			ground_fx.draw_circle(c, 10, Color("#4a2e14")); ground_fx.draw_circle(c, 9, Color("#b07a3e")); ground_fx.draw_circle(c + Vector2(-3, -3), 3, Color("#d9a865"))
-			ground_fx.draw_rect(Rect2(c + Vector2(-4, -12), Vector2(8, 4)), Color("#4a2e14"))
+			_ellipse_on(ground_fx, c + Vector2(0, 8), 13, 5, Color(0, 0, 0, .3))
+			var it := tex("res://img/item/%s.png" % d.id)
+			if it != null: ground_fx.draw_texture_rect(it, Rect2(c + Vector2(-17, -22 + sin(now / 400.0 + d.x) * 1.5), Vector2(34, 34)), false)
+			else:
+				ground_fx.draw_circle(c, 10, Color("#4a2e14")); ground_fx.draw_circle(c, 9, Color("#b07a3e"))
 	# 출구 빛
 	var pt := tex("res://img/tile/portal_%d.png" % (int(now / 150) % 4))
 	for e in map.exits:
@@ -1271,7 +1275,7 @@ func _draw_fx() -> void:
 	var lk: float = (now - lvl_fx) / 1200.0
 	if state == "play" and lk >= 0 and lk < 1:
 		var c := _player_px()
-		if not _fx_frame("fx_level", c + Vector2(0, -36), lk, 1.0):
+		if not _fx_frame("fx_level", c + Vector2(0, -36), lk, 1.0, 0.0, Color(1, 1, 1, .45)):
 			for i in 5:
 				var rr := 14.0 + i * 7 + lk * 30
 				fx.draw_arc(c + Vector2(0, -24 - lk * 50), rr, 0, TAU, 32, Color(1, .9, .4, (1 - lk) * (.5 - i * .08)), 3)
@@ -1332,14 +1336,18 @@ func _draw_fx() -> void:
 		if wt != null:
 			var f: int = mini(2, int(sw * 3))
 			var base := _player_px()
-			# 아래·왼·오른·위 방향별 [손 위치, 칼 각도] (휘두르기1 → 2 → 3)
-			var HAND := [[Vector2(14, -58), Vector2(10, -30), Vector2(-8, -22)], [Vector2(6, -60), Vector2(-14, -34), Vector2(-12, -22)],
-				[Vector2(-6, -60), Vector2(14, -34), Vector2(12, -22)], [Vector2(-14, -58), Vector2(-10, -40), Vector2(8, -36)]]
-			var ANG := [[-2.6, 0.3, 1.2], [-1.2, -2.0, -2.6], [1.2, 2.0, 2.6], [-0.4, -0.2, 0.6]]
+			var musa: bool = player_key() == "musa"
+			# 아래·왼·오른·위 방향별 주먹 위치(발 기준)와 칼 각도(0=위, 시계방향) — 휘두르기 1→2→3
+			var HAND: Array = [[Vector2(-14, -48), Vector2(8, -9), Vector2(5, -8)], [Vector2(8, -47), Vector2(-14, -12), Vector2(-11, -7)],
+				[Vector2(-8, -47), Vector2(14, -11), Vector2(11, -7)], [Vector2(16, -47), Vector2(12, -17), Vector2(12, -10)]]
+			if not musa:
+				HAND = [[Vector2(-16, -37), Vector2(-8, -7), Vector2(-18, -7)], [Vector2(14, -36), Vector2(-16, -10), Vector2(-15, -8)],
+					[Vector2(-14, -38), Vector2(17, -10), Vector2(16, -8)], [Vector2(14, -40), Vector2(15, -20), Vector2(13, -23)]]
+			var ANG := [[-0.5, 2.3, 2.9], [0.6, -1.5, -2.1], [-0.6, 1.5, 2.1], [1.0, 0.3, -0.2]]
 			var hp: Vector2 = base + HAND[pl.dir][f]
 			var sz := wt.get_size() * 0.5
-			fx.draw_set_transform(hp, float(ANG[pl.dir][f]) + PI, Vector2.ONE)
-			fx.draw_texture_rect(wt, Rect2(Vector2(-sz.x / 2, -6), sz), false)
+			fx.draw_set_transform(hp, float(ANG[pl.dir][f]), Vector2.ONE)
+			fx.draw_texture_rect(wt, Rect2(Vector2(-sz.x / 2, -sz.y + 8), sz), false)
 			fx.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	# 굴 안: 둘레가 어둡고 주인공 둘레만 밝음 (횃불을 들면 넓게)
 	if map.get("fx", "") == "dark":
@@ -1363,11 +1371,18 @@ func _fx_frame(name: String, p: Vector2, k: float, scl: float, ang := 0.0, col :
 	var t := tex("res://img/fx/%s.png" % name)
 	if t == null: return false
 	var f: int = clampi(int(k * 4), 0, 3)
-	var a: float = 1.0 if k < .75 else (1.0 - k) * 4
+	var a: float = (1.0 if k < .75 else (1.0 - k) * 4) * col.a
 	fx.draw_set_transform(p, ang, Vector2(scl, scl))
 	fx.draw_texture_rect_region(t, Rect2(-96, -96, 192, 192), Rect2(f * 192, 0, 192, 192), Color(col, a))
 	fx.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	return true
+
+func _ellipse_on(ci: CanvasItem, c: Vector2, rx: float, ry: float, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 20:
+		var a := i / 20.0 * TAU
+		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
+	ci.draw_colored_polygon(pts, col)
 
 func _ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
 	var pts := PackedVector2Array()
@@ -1527,7 +1542,7 @@ func _shots() -> void:
 	ui.name_edit.text = "주몽"
 	await _snap(dir, "02_create")
 	ui._on_start()
-	for s in [["03_start", "sabi", 43, 24], ["05_market", "sabi", 24, 29], ["09_beach", "sabi", 16, 40], ["10_field", "baekma", 58, 12], ["06_buso", "busosan", 40, 10], ["07_getbeol", "getbeol", 30, 20], ["08_jat", "jat_1", 19, 27], ["04_tomb", "tomb_2", 24, 24]]:
+	for s in [["03_start", "sabi", 56, 30], ["05_market", "sabi", 37, 46], ["09_beach", "sabi", 15, 58], ["11_homes", "sabi", 52, 62], ["12_temple", "sabi", 75, 54], ["13_palace", "sabi", 56, 19], ["14_noble", "sabi", 80, 37], ["10_field", "baekma", 58, 12], ["06_buso", "busosan", 40, 10], ["07_getbeol", "getbeol", 30, 20], ["08_jat", "jat_1", 19, 27], ["04_tomb", "tomb_2", 24, 24]]:
 		enter_map(s[1], s[2], s[3], 0, true)
 		await _snap(dir, s[0])
 	for k in maps.keys():
@@ -1535,7 +1550,7 @@ func _shots() -> void:
 			var ex: Array = maps[k].exits[0]
 			enter_map("sabi", int(ex[3]), int(ex[4]) + 1, 3, true); await _snap(dir, "10b_door_" + String(k))
 			enter_map(k, 5, 7, 3, true); await _snap(dir, "10c_in_" + String(k)); break
-	enter_map("sabi", 42, 18, 0, true)
+	enter_map("sabi", 56, 27, 0, true)
 	for n in npcs:
 		if n.id == "chief": talk(n)
 	await _snap(dir, "11_dialog")
@@ -1545,25 +1560,32 @@ func _shots() -> void:
 	input_dir = 2; await get_tree().create_timer(1.0).timeout; input_dir = -1
 	await _snap(dir, "14_walk")
 	# 전투 확인: 솔숲에서 몬스터 하나를 바로 오른쪽에 세우고 때림
-	enter_map("baekma", 36, 10, 2, true)
+	enter_map("baekma", 48, 52, 2, true); pl.eq.weapon = "wood_sword"
 	var m: Dictionary = mons[0]
 	for o in mons:
 		if o.id == "squirrel": m = o
 	m.x = 49; m.y = 52; m.fx = 49.0; m.fy = 52.0; m.t = 1.0; m.next = now + 99999
 	drops.append({"x": 48, "y": 53, "id": "money", "n": 12}); drops.append({"x": 47, "y": 52, "id": "pine_nut", "n": 1})
-	for k in 4:
-		act_cd = 0; do_action(); await get_tree().create_timer(0.22).timeout
+	for k in 3:
+		act_cd = 0; do_action(); await get_tree().create_timer(0.3).timeout
+	act_cd = 0; do_action(); await get_tree().create_timer(0.12).timeout
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(dir + "/15a_swing.png")
 	m.atk_t = 0; await get_tree().create_timer(0.3).timeout
 	await _snap(dir, "15_fight")
-	gain_exp(exp_need(pl.lv)); await _snap(dir, "16_levelup")
+	gain_exp(exp_need(pl.lv)); await get_tree().create_timer(0.3).timeout
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(dir + "/16_levelup.png")
 	ui.open_bag(1); await _snap(dir, "17_bag")
+	ui.show_item_pop(0); await _snap(dir, "17b_pop")
+	ui.close_panels(); ui.open_menu("quest"); await _snap(dir, "17c_quest")
 	ui.open_shop("tavern", "buy"); await _snap(dir, "18_shop")
 	ui.close_panels()
 	player_die(m); await _snap(dir, "19_ghost")
 	revive()
 	# 직업·기술 확인: 5레벨로 올려 술사 입문 → 불씨
 	while int(pl.lv) < 5: gain_exp(exp_need(pl.lv))
-	enter_map("sabi", 72, 25, 3, true)
+	enter_map("sabi", 56, 30, 3, true)
 	for n in npcs:
 		if n.id == "m_mage": talk(n)
 	ui.open_job("mage"); await _snap(dir, "20_job")
@@ -1577,7 +1599,7 @@ func _shots() -> void:
 	ui.open_menu("stat"); await _snap(dir, "22_skills")
 	ui.open_menu("set"); await _snap(dir, "25_settings")
 	pl.qi = 0; quest_accept(); for k in 5: quest_on_kill("rabbit")
-	enter_map("sabi", 42, 18, 3, true); ui.close_panels()
+	enter_map("sabi", 56, 27, 3, true); ui.close_panels()
 	for n in npcs:
 		if n.id == "chief": talk(n)
 	await _snap(dir, "23_quest_ready")
