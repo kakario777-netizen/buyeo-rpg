@@ -26,13 +26,13 @@ GRASSY = set('.*g')            # 길 모서리가 살짝 번져 들어가도 되
 #   join: 같은 덩어리로 보는 칸 / own: 실제로 칠하는 칸 / bleed: 풀밭으로 번짐 허용
 #   margin: 곧은 가장자리에서 칸 안쪽으로 물러나는 px / sigma: 둥근 정도 / wob: 울퉁불퉁한 정도(px)
 LAYERS = [
-    dict(kind='yard', join='yD', own='y', bleed=False, margin=4, sigma=5, wob=1.0),
-    dict(kind='yard', join='Y', own='Y', bleed=True, margin=6, sigma=14, wob=3.0),   # 넓은 흙마당(장터·궁 앞): 둥글게
+    dict(kind='yard', join='yD,', own='y', bleed=False, margin=4, sigma=5, wob=1.0),
     dict(kind='field', join='h', own='h', bleed=False, margin=5, sigma=6, wob=1.5),
     dict(kind='paddy', join='r', own='r', bleed=False, margin=5, sigma=6, wob=1.0),
     dict(kind='sand', join='s~=', own='s', bleed=True, margin=9, sigma=20, wob=3.0, also='~='),
     dict(kind='water', join='~=', own='~=', bleed=True, margin=6, sigma=18, wob=2.5, full='=', also='s'),
-    dict(kind='road', join=',=p', own=',p', bleed=True, margin=7, sigma=18, wob=3.0),
+    dict(kind='road', join=',=pY', own=',p', bleed=True, margin=7, sigma=18, wob=3.0),
+    dict(kind='yard', join='Y', own='Y', bleed=True, margin=6, sigma=14, wob=3.0),   # 넓은 흙마당(장터·궁 앞): 길 끝을 덮으며 둥글게
     dict(kind='pave', join='p,', own='p', bleed=False, margin=3, sigma=4, wob=0.6),
 ]
 RIM = {

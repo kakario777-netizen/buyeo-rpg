@@ -42,7 +42,14 @@ fv.alpha_composite(band, (2, _y0))
 fv.alpha_composite(post, (20 - post.width // 2, 96)); save(fv, f'{G}/obj2/fence_v.png')
 sw = fit(body(L('stonewall'), 160, 0.01), 4000, 84)    # 기와 얹은 돌담
 save(seg(sw), f'{G}/obj2/swall_h.png')
-cap = seg(sw).crop((0, 0, 96, 30)); save(vert(cap, 84 - 30 + 10, (40, 34, 30, 255)), f'{G}/obj2/swall_v.png')
+cap = seg(sw).crop((0, 0, 96, 30)); save(vert(cap, 84 - 30, (40, 34, 30, 255)), f'{G}/obj2/swall_v.png')
+# 흙담: 기와 얹은 돌담의 몸통(돌)을 황토빛 흙으로 — 돌은 드문드문 남김
+e = np.array(seg(sw)).astype(float); body_ = np.zeros(e.shape[:2], bool); body_[30:] = True
+lum = e[..., :3].mean(axis=2, keepdims=True)
+clay = np.array([178, 138, 92]) * (0.55 + 0.6 * (lum / 255))
+mix_ = np.where((lum > 70) & body_[..., None], clay * .85 + e[..., :3] * .15, e[..., :3] * np.where(body_[..., None], .8, 1))
+e[..., :3] = np.clip(mix_, 0, 255); save(Image.fromarray(e.astype(np.uint8)), f'{G}/obj2/ewall_h.png')
+save(vert(cap, 84 - 30, (60, 44, 30, 255)), f'{G}/obj2/ewall_v.png')
 cw = body(L('castlewall'), 160, 0.01); cw = cw.resize((384, round(cw.height * 384 / cw.width)), Image.LANCZOS)
 save(hard(cw), f'{G}/obj2/castle4.png')
 print('fix3 ok')
