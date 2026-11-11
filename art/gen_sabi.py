@@ -170,34 +170,73 @@ def free(x0, y0, x1, y1):
 
 HOMES = []
 def home(x, y, noble=False, kind=None, size=None):
-    """담 두른 집. 크기·담(싸리 울타리/흙담/돌담)·마당 꾸밈이 집마다 다름. 마당은 다진 흙, 대문은 아래"""
+    """(x,y)=집 왼쪽 위. 네모 담 대신: 집 앞 둥근 흙마당 + 짧은 울타리/흙담 몇 토막(집마다 모양 다름), 텃꽃·장독·닭 등 한 덩어리"""
     r = m.rng
-    w, hh = size or ((12, 9) if noble else (r.choice([7, 8, 9, 10]), r.choice([6, 7, 7, 8])))
-    if not (free(x - 1, y - 1, x + w, y + hh + 1) if noble else free(x, y, x + w - 1, y + hh)): return False
-    rect(x, y, x + w - 1, y + hh - 1, 'y', '~')                      # 담 밑까지 흙마당
-    off = 1 if w <= 8 else r.randint(1, w - 6)                        # 집 자리를 좌우로 조금씩
-    bx = x + off; by = y + (2 if noble else 1)
-    m.bld(kind or ('house2' if noble else 'house'), bx, by, 5, 3)
-    gx = bx + 2
-    for yy in range(by + 3, y + hh + 1): m.set(gx, yy, ',')            # 집 문 → 대문 → 길
-    wk = 'stone' if noble else r.choice(['fence', 'fence', 'earth'])
-    walls(x, y, x + w - 1, y + hh - 1, wk, (gx, 1))
-    busy(x, y, x + w - 1, y + hh - 1)
-    # 마당 꾸미기 (집 옆 빈칸·앞마당)
-    spots = [(xx, yy) for yy in range(y + 1, y + hh - 1) for xx in range(x + 1, x + w - 1)
-             if not (bx <= xx < bx + 5 and by <= yy < by + 3) and xx != gx and m.g[yy][xx] == 'y' and not any(o[1] == xx and o[2] == yy for o in m.objs[-60:])]
+    if noble:
+        w, hh = 12, 9
+        if not free(x - 1, y - 1, x + w, y + hh + 1): return False
+        rect(x, y, x + w - 1, y + hh - 1, 'y', '~'); bx = x + 3; by = y + 2
+        m.bld('house2', bx, by, 5, 3); gx = bx + 2
+        for yy in range(by + 3, y + hh + 1): m.set(gx, yy, 'p')
+        walls(x, y, x + w - 1, y + hh - 1, 'stone', (gx, 1)); busy(x, y, x + w - 1, y + hh - 1)
+        put('ytree_c', x + 1, y + hh - 2); put('ytree_c', x + w - 2, y + hh - 2); put('well', x + 1, by + 3); put('jars', x + w - 2, by + 3)
+        path_to_road(gx, y + hh, 18, (x, y, x + w - 1, y + hh)); return True
+    bx, by = x + 2, y + 1                       # 집 자리
+    ry = r.choice([2, 3, 3])                    # 앞마당 깊이
+    if not free(bx - 2, by - 1, bx + 6, by + 3 + ry + 1): return False
+    m.bld(kind or 'house', bx, by, 5, 3)
+    gx = bx + 2; fy = by + 3 + ry               # 대문 줄
+    # 마당: 집 앞을 둥글게, 좌우 폭·깊이 제각각 (집 밑에서부터)
+    cx_, cy_ = bx + 2 + r.uniform(-.8, .8), by + 2.6 + ry / 2
+    rx_, ry_ = r.uniform(3.2, 4.6), ry / 2 + r.uniform(.7, 1.3)
+    for yy in range(by + 2, fy + 1):
+        for xx in range(bx - 3, bx + 8):
+            if m.ok(xx, yy) and not m.sol[yy][xx] and ((xx - cx_) / rx_) ** 2 + ((yy - cy_) / ry_) ** 2 <= 1 and m.g[yy][xx] in '.g*': m.set(xx, yy, 'y')
+    for yy in range(by + 3, fy + 1): m.set(gx, yy, ',')
+    for yy in range(by - 1, fy + 1):
+        for xx in range(bx - 2, bx + 7):
+            if m.ok(xx, yy) and m.g[yy][xx] in 'y.g*': m.busy[yy][xx] = 1
+    busy(bx, by + 3, bx + 4, fy)
+    # 울타리 모양: 앞 양쪽 토막 / ㄱ자 / 흙담 ㄷ자 / 없음(대신 덤불)
+    style = r.choice(['front', 'front', 'L', 'U_earth', 'none'])
+    fk = 'ewall' if style == 'U_earth' else 'fence'
+    def hp(xx): return (fk + '_h2') if fk == 'fence' and xx % 2 else fk + '_h'
+    if style in ('front', 'L', 'U_earth'):
+        lx0, lx1 = bx - (2 if style != 'front' else r.randint(1, 2)), bx + 6 - (0 if style != 'front' else r.randint(0, 1))
+        for xx in range(lx0, lx1 + 1):
+            if xx in (gx,) or not m.ok(xx, fy) or m.g[fy][xx] not in 'y.g*' or m.sol[fy][xx]: continue
+            if style == 'front' and abs(xx - gx) > 3 and r.random() < .5: continue   # 끝이 들쭉날쭉
+            piece(hp(xx), xx, fy)
+        sides = {'L': [r.choice([lx0, lx1])], 'U_earth': [lx0, lx1]}.get(style, [])
+        for sx in sides:
+            for yy in range(by + 1, fy + 1):
+                if m.ok(sx, yy) and m.g[yy][sx] in 'y.g*' and not m.sol[yy][sx]: piece(fk + '_v', sx, yy)
+            for xx in [i for i in range(lx0, lx1 + 1) if i != gx]:
+                pass
+        # 세로 조각이 앞 담과 겹치면 가로를 위에 다시 덮어 모서리 이음
+        for sx in sides:
+            if m.ok(sx, fy) and m.g[fy][sx] in 'y.g*': m.objs.append([hp(sx), sx, fy, 1])
+    else:
+        for (dx, o) in [(-2, 'bush'), (6, 'bush')]:
+            if m.ok(bx + dx, fy) and not m.sol[fy][bx + dx]: put(o, bx + dx, fy)
+    # 마당 살림: 집 양옆과 앞마당 구석
+    spots = [(xx, yy) for yy in range(by + 1, fy) for xx in range(bx - 2, bx + 7)
+             if m.g[yy][xx] in 'y.g*' and not m.sol[yy][xx] and not (bx <= xx < bx + 5 and by <= yy < by + 3) and xx != gx]
     r.shuffle(spots)
-    deco = ['jars', 'firewood', 'ytree_c', 'ytree_o', 'chicken', 'chicken', 'laundry', 'log', 'flower', 'flower', 'flower']
-    n = 2 + (w * hh) // 22
-    for (xx, yy) in spots[:n]:
-        o = r.choice(deco)
-        if o == 'flower':                                                 # 꽃밭 (두세 칸)
+    for (xx, yy) in spots[:r.randint(2, 4)]:
+        o = r.choice(['jars', 'firewood', 'ytree_c', 'ytree_o', 'chicken', 'laundry', 'flower', 'flower', 'cart'])
+        if o == 'flower':
             for dx in range(r.randint(1, 3)):
-                if m.g[yy][xx + dx] == 'y' and not m.sol[yy][xx + dx] and xx + dx != gx and xx + dx < x + w - 1: m.set(xx + dx, yy, '*')
+                if m.ok(xx + dx, yy) and not m.sol[yy][xx + dx] and xx + dx != gx: m.set(xx + dx, yy, '*')
         elif o == 'chicken': m.objs.append(['chicken', xx, yy, 1])
+        elif o == 'cart':
+            if m.ok(xx + 1, yy) and not m.sol[yy][xx + 1] and xx + 1 != gx: put('cart', xx, yy, 2)
         else: put(o, xx, yy)
-    path_to_road(gx, y + hh, 18, (x, y, x + w - 1, y + hh))
-    HOMES.append((x, y, w, hh)); return True
+    # 집 뒤·옆에 나무 한두 그루 (마을이 숲에 안긴 느낌)
+    for (tx, ty) in [(bx - 2, by), (bx + 6, by - 1)]:
+        if r.random() < .5 and m.ok(tx, ty) and m.g[ty][tx] in '.g*' and not m.sol[ty][tx]: put(r.choice(['oak', 'cherry', 'pine2']), tx, ty)
+    path_to_road(gx, fy + 1, 18, (bx - 3, by - 1, bx + 7, fy))
+    HOMES.append((bx, by)); return True
 
 # ── 사비궁 (성벽 · 궁문) ──
 AX = 55
@@ -319,8 +358,8 @@ roadset = {(x, y) for y in range(H) for x in range(W) if m.g[y][x] == ','}
 pos = [(x, y) for y in range(9, H - 16) for x in range(13, W - 10)]
 placed = 0   # 위에서부터 차곡차곡
 for (hx, hy) in pos:
-    if placed >= 40: break
-    gx, gy = hx + 4, hy + 7
+    if placed >= 32: break
+    gx, gy = hx + 4, hy + 6
     near = any((gx + i, gy + j) in roadset for i in range(-8, 9) for j in range(-6, 9))
     if near and home(hx, hy, False, 'fisher' if hx < 26 else None): placed += 1
 print('집', placed)
