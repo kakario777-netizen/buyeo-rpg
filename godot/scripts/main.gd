@@ -598,7 +598,7 @@ func do_action() -> void:
 	pe.swing = now
 	if target != null:
 		player_attack(target)
-		skill_fx.append({"kind": "punch" if pl.eq.get("weapon") == null else "slash", "t0": now, "p": _player_px() + Vector2(DIRS[pl.dir]) * 34 + Vector2(0, -30), "d": pl.dir})
+		skill_fx.append({"kind": "punch" if pl.eq.get("weapon") == null else "slash", "t0": now, "p": _player_px() + Vector2(DIRS[pl.dir]) * 30 + Vector2(0, -24), "d": pl.dir})
 	elif _drop_at(pl.x, pl.y): pick_up()
 
 func _mon_at(p: Vector2i):
@@ -778,7 +778,7 @@ func use_skill(i: int) -> void:
 					var m = _mon_at(Vector2i(pl.x, pl.y) + DIRS[d])
 					if m != null: pl.dir = d; tgt = m; break
 			if tgt == null: ui.log_msg("앞에 적이 없어요.", Color("#aaaaaa")); return
-			pe.swing = now; skill_fx.append({"kind": "slash", "t0": now, "p": _player_px() + Vector2(DIRS[pl.dir]) * 34 + Vector2(0, -30), "d": pl.dir})
+			pe.swing = now; skill_fx.append({"kind": "slash", "t0": now, "p": _player_px() + Vector2(DIRS[pl.dir]) * 30 + Vector2(0, -24), "d": pl.dir})
 			var r := atk_range()
 			var dmg: int = int((r.x + randi() % (r.y - r.x + 1)) * float(sk.mul))
 			_skill_hit(tgt, dmg, randf() < 0.05 + float(sk.get("crit", 0.0)))
@@ -1417,7 +1417,7 @@ func _draw_fx() -> void:
 				var nm: String = "fx_arrow" if e.kind == "arrow" else ("fx_water" if Color(e.col).b > Color(e.col).r else "fx_fire")
 				if not _fx_frame(nm, p, min(k, .74), .55, ang):
 					fx.draw_circle(p, 6, e.get("col", Color.WHITE))
-			"slash": _fx_frame("fx_slash", e.p, k, .55, [PI / 2, PI, 0.0, -PI / 2][int(e.get("d", 0))] + PI / 4)
+			"slash": _fx_frame("fx_slash", e.p, k, .46, [PI / 2, PI, 0.0, -PI / 2][int(e.get("d", 0))] + PI * .75)
 			"spark":   # 맞은 자리 반짝임
 				var sc: float = sin(k * PI); var sp: Vector2 = e.p
 				for ri in 8:
