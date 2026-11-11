@@ -101,10 +101,16 @@ save('bgm_cave', melody_track(60, 12, MINOR, 196, [(None, 3), (2, 1), (1, 3), (N
                               [(0, 0), (2.5, 1)], [(0, 'deong'), (2.75, 'gi')], flute=True, dark=True))
 save('bgm_title', melody_track(66, 8, PENTA, 220, [(4, 3), (5, 1), (7, 4), (5, 2), (4, 2), (2, 4), (4, 2), (2, 1), (1, 1), (0, 8)],
                                [(0, 0), (2, 2)], [], flute=True))
-# ── 파도 (바닷가 분위기) ──
-d = 16; tt = t(d); w = lp(noise(d), .08) * (.55 + .45 * np.sin(2 * np.pi * tt / 8) ** 2) + lp(noise(d), .5) * .15 * (np.sin(2 * np.pi * tt / 8 + 1) ** 8)
-w[:SR] *= np.linspace(0, 1, SR); w[-SR:] *= np.linspace(1, 0, SR); w = w + np.roll(w, SR // 2) * 0  # 부드럽게
-save('amb_sea', w, 2)
+# ── 파도 (바닷가 분위기): 몇 초에 한 번 밀려와 부서지고 쓸려 나감, 사이엔 잔잔 ──
+d = 30; out = lp(noise(d), .04) * .05
+for st, amp in [(1.0, 1.0), (10.5, .75), (19.0, .9), (25.5, .55)]:
+    ln = 4.5; tt = t(ln); n = len(tt)
+    swell = np.clip(tt / 1.6, 0, 1) ** 2 * np.exp(-np.clip(tt - 1.6, 0, None) * 1.1)       # 밀려와 부서짐
+    wash = np.exp(-((tt - 2.6) / 1.0) ** 2) * .45                                               # 쓸려 나가는 소리
+    s_ = lp(noise(ln), .09) * swell + lp(noise(ln), .45) * wash * .6
+    i = int(st * SR); e = min(len(out), i + n); out[i:e] += s_[:e - i] * amp
+out[:SR // 2] *= np.linspace(0, 1, SR // 2); out[-SR // 2:] *= np.linspace(1, 0, SR // 2)
+save('amb_sea', out, 2)
 
 # ── 효과음 ──
 def sweep(f0, f1, d, wav='sin'):

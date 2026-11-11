@@ -108,7 +108,7 @@ func save_cfg() -> void:
 
 func apply_cfg() -> void:
 	bgm_p.volume_db = linear_to_db(maxf(.0001, float(cfg.bgm))) - 4.0
-	amb_p.volume_db = linear_to_db(maxf(.0001, float(cfg.bgm))) - 10.0
+	amb_p.volume_db = linear_to_db(maxf(.0001, float(cfg.bgm))) - 13.0
 	for a in sfx_ps: a.volume_db = linear_to_db(maxf(.0001, float(cfg.sfx)))
 	Engine.max_fps = int(cfg.fps)
 	if ui != null: ui.set_touch_alpha(float(cfg.pad))
@@ -635,6 +635,7 @@ func player_attack(m: Dictionary) -> void:
 	var crit: bool = randf() < 0.05 + pl.dex * 0.002
 	if crit: dmg = int(dmg * 1.6)
 	m.hp -= dmg; m.flash = now; sfx("hit")
+	skill_fx.append({"kind": "spark", "t0": now + 90.0, "p": _actor_px(m) + Vector2(randf_range(-8, 8), -30 + randf_range(-8, 8)), "rot": randf() * PI})
 	add_float_px(_actor_px(m) + Vector2(0, -50), str(dmg), Color("#ffd23f") if crit else Color.WHITE, 22 if crit else 18)
 	if m.hp <= 0: kill_mon(m)
 
@@ -1199,6 +1200,9 @@ func _sync_nodes() -> void:
 		m.node.modulate = Color(1.7, .6, .6, 1) if now - m.flash < 140 else Color(m.def.get("tint", "#ffffff"))
 		var px: float = lerp(m.fx, float(m.x), m.t) * T; var py: float = lerp(m.fy, float(m.y), m.t) * T
 		m.node.position = Vector2(px, py + T - 1)
+		if map.get("fx", "") == "dark":   # 굴: 불빛 밖 몬스터는 안 보임
+			var lr: float = (230.0 if buff("light") > 0 else 150.0) * .85
+			m.node.modulate.a = clampf((lr - m.node.position.distance_to(_player_px())) / 50.0 + 1.0, 0.0, 1.0)
 		var row: Array = m.frames[m.dir]
 		var at: float = now - float(m.get("atk_anim", -99999.0))
 		if at < 320.0 and row.size() >= 6:
@@ -1357,7 +1361,7 @@ func _draw_fx() -> void:
 		fx.draw_rect(Rect2(round(p.x), round(p.y), w, 3), p.c)
 	# 몬스터 체력 띠 (맞은 뒤 4초)
 	for m in mons:
-		if m.dying >= 0 or now - m.hpshow > 4000: continue
+		if m.dying >= 0 or now - m.hpshow > 4000 or m.node.modulate.a < .5: continue
 		var p := _actor_px(m) + Vector2(-20, -m.node.get_node("S").texture.get_size().y * ART_K - 6)
 		fx.draw_rect(Rect2(p, Vector2(40, 5)), Color(0, 0, 0, .8))
 		fx.draw_rect(Rect2(p + Vector2(1, 1), Vector2(38.0 * max(0, m.hp) / float(m.def.hp), 3)), Color("#e8402a"))
@@ -1403,16 +1407,24 @@ func _draw_fx() -> void:
 	for i in range(skill_fx.size() - 1, -1, -1):
 		var e: Dictionary = skill_fx[i]
 		if not e.has("snd"): e.snd = 1; _fx_snd(e)
-		var dur: float = {"bolt": 260.0, "arrow": 220.0, "slash": 260.0, "punch": 220.0, "hit": 260.0}.get(e.kind, 450.0)
+		var dur: float = {"bolt": 260.0, "arrow": 220.0, "slash": 260.0, "punch": 220.0, "hit": 260.0, "spark": 200.0}.get(e.kind, 450.0)
 		var k: float = (now - e.t0) / dur
 		if k >= 1.0: skill_fx.remove_at(i); continue
+		if k < 0.0: continue
 		match String(e.kind):
 			"bolt", "arrow":
 				var p: Vector2 = e.a.lerp(e.b, k); var ang: float = (e.b - e.a).angle()
 				var nm: String = "fx_arrow" if e.kind == "arrow" else ("fx_water" if Color(e.col).b > Color(e.col).r else "fx_fire")
 				if not _fx_frame(nm, p, min(k, .74), .55, ang):
 					fx.draw_circle(p, 6, e.get("col", Color.WHITE))
-			"slash": _fx_frame("fx_slash", e.p, k, .6, [PI / 2, PI, 0.0, -PI / 2][int(e.get("d", 0))] - PI / 4)
+			"slash": _fx_frame("fx_slash", e.p, k, .55, [PI / 2, PI, 0.0, -PI / 2][int(e.get("d", 0))] + PI / 4)
+			"spark":   # 맞은 자리 반짝임
+				var sc: float = sin(k * PI); var sp: Vector2 = e.p
+				for ri in 8:
+					var a: float = ri * PI / 4 + float(e.get("rot", 0.0))
+					var ln: float = (18.0 if ri % 2 == 0 else 10.0) * sc
+					fx.draw_line(sp + Vector2.from_angle(a) * 3, sp + Vector2.from_angle(a) * (3 + ln), Color(1, .97, .8, 1 - k), 2.5 if ri % 2 == 0 else 1.5)
+				fx.draw_circle(sp, 6 * sc, Color(1, 1, .9, (1 - k) * .9))
 			"punch": _fx_frame("fx_punch", e.p, k, .38)
 			"hit": _fx_frame("fx_hit", e.p, k, .42)
 			"heal":
@@ -1445,12 +1457,12 @@ func _draw_fx() -> void:
 		var rad: float = (230.0 if buff("light") > 0 else 150.0) + sin(now / 300.0) * 4
 		var c := _player_px() + Vector2(0, -24)
 		if _dark_tex == null:
-			var gr := Gradient.new(); gr.set_color(0, Color(0, 0, 0, 0)); gr.set_color(1, Color(0.02, 0.015, 0.01, .96)); gr.add_point(.55, Color(0, 0, 0, .25))
+			var gr := Gradient.new(); gr.set_color(0, Color(0, 0, 0, 0)); gr.set_color(1, Color(0.02, 0.015, 0.01, .5)); gr.add_point(.55, Color(0, 0, 0, .12))
 			_dark_tex = GradientTexture2D.new(); _dark_tex.gradient = gr; _dark_tex.fill = GradientTexture2D.FILL_RADIAL
 			_dark_tex.fill_from = Vector2(.5, .5); _dark_tex.fill_to = Vector2(1, .5); _dark_tex.width = 256; _dark_tex.height = 256
 		var R2 := Rect2(c - Vector2(rad, rad), Vector2(rad, rad) * 2)
 		fx.draw_texture_rect(_dark_tex, R2, false)
-		var big := 4000.0; var dc := Color(0.02, 0.015, 0.01, .96)
+		var big := 4000.0; var dc := Color(0.02, 0.015, 0.01, .5)
 		fx.draw_rect(Rect2(R2.position.x - big, R2.position.y - big, big * 2 + R2.size.x, big), dc)
 		fx.draw_rect(Rect2(R2.position.x - big, R2.end.y, big * 2 + R2.size.x, big), dc)
 		fx.draw_rect(Rect2(R2.position.x - big, R2.position.y, big, R2.size.y), dc)
@@ -1689,6 +1701,7 @@ func _shots() -> void:
 	get_viewport().get_texture().get_image().save_png(dir + "/21_skill.png")
 	ui.open_menu("stat"); await _snap(dir, "22_skills")
 	ui.open_menu("set"); await _snap(dir, "25_settings")
+	ui.open_menu("av"); await _snap(dir, "25b_av")
 	pl.qi = 0; quest_accept(); for k in 5: quest_on_kill("rabbit")
 	enter_map("sabi", 56, 27, 3, true); ui.close_panels()
 	for n in npcs:

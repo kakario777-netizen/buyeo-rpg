@@ -63,6 +63,7 @@ json.dump(art, open('godot/data/mon_art.json', 'w'), indent=1)
 for f in os.listdir(S):
     if not f.startswith('npc_'): continue
     b = body(L(f[:-4])); b = fit(b, 92, 136)
+    if f.startswith('npc_child'): b = scale(b, .75)   # 아이는 어른의 3/4 키
     sh = Image.new('RGBA', (288, 576))
     for r in range(4):
         for c in range(3): put(sh, b if r != 2 else ImageOps.mirror(b), c * 96 + 48, r * 144 + 142)

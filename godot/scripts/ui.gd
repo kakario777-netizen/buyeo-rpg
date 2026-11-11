@@ -713,7 +713,7 @@ func _input(ev: InputEvent) -> void:
 
 # ───────── 전체 화면 메뉴 (게임 멈춤 · 위쪽 탭) ─────────
 var menu_layer: Control; var menu_tabs: HBoxContainer; var menu_cols: HBoxContainer; var menu_tab := "stat"
-const MENU_TABS := [["stat", "능력 · 기술"], ["gear", "장비 · 가방"], ["quest", "의뢰"], ["set", "설정"]]
+const MENU_TABS := [["stat", "능력 · 기술"], ["gear", "장비 · 가방"], ["quest", "의뢰"], ["av", "소리 · 화면"], ["set", "저장 · 설정"]]
 
 func _build_menu() -> void:
 	menu_layer = Control.new(); menu_layer.set_anchors_preset(Control.PRESET_FULL_RECT); menu_layer.visible = false; root.add_child(menu_layer)
@@ -759,9 +759,21 @@ func open_menu(tab := "", sel := -1) -> void:
 		"stat": _fill_stats(_menu_col("능력치", 1.0)); _fill_skills(_menu_col("기술", 1.1))
 		"gear": _fill_equip(_menu_col("장비", 1.0)); _fill_bag(_menu_col("가방", 1.15), sel)
 		"quest": _fill_quests(_menu_col("의뢰", 1.0))
+		"av": _fill_av(_menu_col("", 1.0))
 		"set": _fill_settings(_menu_col("", 1.0))
 	_pass_all.call_deferred(menu_cols)
 	focus_first.call_deferred(menu_cols)
+
+func _fill_av(b: VBoxContainer) -> void:
+	b.add_child(lbl("소리", 18, GOLD, serif))
+	_cfg_slider(b, "배경 음악", "bgm"); _cfg_slider(b, "효과음", "sfx")
+	b.add_child(lbl("화면", 18, GOLD, serif))
+	_cfg_slider(b, "조작 버튼 진하기", "pad", .2)
+	var gf := HFlowContainer.new(); gf.add_theme_constant_override("h_separation", 8); gf.add_theme_constant_override("v_separation", 6); b.add_child(gf)
+	gf.add_child(btn("움직임 부드럽게 · %s" % ("60프레임" if int(game.cfg.fps) >= 60 else "30프레임(배터리 절약)"), func():
+		game.cfg.fps = 30 if int(game.cfg.fps) >= 60 else 60; game.apply_cfg(); game.save_cfg(); open_menu("av")))
+	gf.add_child(btn("꽃잎·구름·물결 효과 · %s" % ("켬" if game.cfg.fx else "끔"), func():
+		game.cfg.fx = not game.cfg.fx; game.parts.clear(); game.apply_cfg(); game.save_cfg(); open_menu("av")))
 
 # 설정 막대 (0~100%) — 터치로 끌거나 컨트롤러 좌우로 조절
 func _cfg_slider(b: VBoxContainer, name: String, key: String, mn := 0.0) -> void:
@@ -999,15 +1011,6 @@ func show_item_pop(idx: int, eslot := "") -> void:
 		focus_first(acts)).call_deferred()
 
 func _fill_settings(b: VBoxContainer) -> void:
-	b.add_child(lbl("소리", 18, GOLD, serif))
-	_cfg_slider(b, "배경 음악", "bgm"); _cfg_slider(b, "효과음", "sfx")
-	b.add_child(lbl("화면", 18, GOLD, serif))
-	_cfg_slider(b, "조작 버튼 진하기", "pad", .2)
-	var gf := HFlowContainer.new(); gf.add_theme_constant_override("h_separation", 8); gf.add_theme_constant_override("v_separation", 6); b.add_child(gf)
-	gf.add_child(btn("움직임 부드럽게 · %s" % ("60프레임" if int(game.cfg.fps) >= 60 else "30프레임(배터리 절약)"), func():
-		game.cfg.fps = 30 if int(game.cfg.fps) >= 60 else 60; game.apply_cfg(); game.save_cfg(); open_menu("set")))
-	gf.add_child(btn("꽃잎·구름·물결 효과 · %s" % ("켬" if game.cfg.fx else "끔"), func():
-		game.cfg.fx = not game.cfg.fx; game.parts.clear(); game.apply_cfg(); game.save_cfg(); open_menu("set")))
 	b.add_child(lbl("저장", 18, GOLD, serif))
 	b.add_child(hint("게임은 10초마다 자동 저장돼요(이어하기). 아래 칸에 따로 저장해 두고 언제든 불러올 수 있어요."))
 	for i in range(1, game.SLOTS + 1):
