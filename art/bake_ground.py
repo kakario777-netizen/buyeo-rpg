@@ -20,13 +20,14 @@ PADT = 2                       # 조각 둘레로 더 계산하는 칸 수 (번�
 R = (CHUNK + PADT * 2) * T
 
 # 칸 글자 → 바닥 종류
-KIND = {'y': 'yard', ',': 'road', '=': 'bridge', '~': 'water', 'p': 'pave', 'h': 'field', 'r': 'paddy', 's': 'sand'}
+KIND = {'y': 'yard', 'Y': 'yard', ',': 'road', '=': 'bridge', '~': 'water', 'p': 'pave', 'h': 'field', 'r': 'paddy', 's': 'sand'}
 GRASSY = set('.*g')            # 길 모서리가 살짝 번져 들어가도 되는 풀밭 칸
 # 그리는 순서와 종류별 설정
 #   join: 같은 덩어리로 보는 칸 / own: 실제로 칠하는 칸 / bleed: 풀밭으로 번짐 허용
 #   margin: 곧은 가장자리에서 칸 안쪽으로 물러나는 px / sigma: 둥근 정도 / wob: 울퉁불퉁한 정도(px)
 LAYERS = [
     dict(kind='yard', join='yD', own='y', bleed=False, margin=4, sigma=5, wob=1.0),
+    dict(kind='yard', join='Y', own='Y', bleed=True, margin=6, sigma=14, wob=3.0),   # 넓은 흙마당(장터·궁 앞): 둥글게
     dict(kind='field', join='h', own='h', bleed=False, margin=5, sigma=6, wob=1.5),
     dict(kind='paddy', join='r', own='r', bleed=False, margin=5, sigma=6, wob=1.0),
     dict(kind='sand', join='s~=', own='s', bleed=True, margin=9, sigma=20, wob=3.0, also='~='),
@@ -46,7 +47,7 @@ RIM = {
 
 def load_arr(p): return np.asarray(Image.open(p).convert('RGBA')).astype(np.float32) / 255
 
-GROUND = {n: load_arr(f'{ROOT}/img/ground/{n}.png') for n in ['grass', 'road', 'pave', 'yard', 'sand', 'field', 'paddy', 'water']}
+GROUND = {n: load_arr(f'{ROOT}/img/ground/{n}.png') for n in ['grass', 'road', 'pave', 'yard', 'sand', 'field', 'paddy', 'water', 'cavefloor', 'cavewall']}
 TILES = {}
 def tile(name):
     if name not in TILES: TILES[name] = load_arr(f'{ROOT}/img/tile/{name}.png')
@@ -83,7 +84,7 @@ def value_noise(wx, wy, cell, seed):
 class Map:
     def __init__(self, d):
         self.id = d['id']; self.w = d['w']; self.h = d['h']; self.g = d['g']
-        self.shade = d['shade']; self.bdir = d.get('bdir', {})
+        self.shade = d['shade']; self.bdir = d.get('bdir', {}); self.dark = d.get('fx') == 'dark'
     def inside(self, x, y): return 0 <= x < self.w and 0 <= y < self.h
     def ch(self, x, y):   # 맵 밖은 가장 가까운 가장자리 칸을 이어 씀 (출구 길이 끊기지 않게)
         return self.g[min(max(y, 0), self.h - 1)][min(max(x, 0), self.w - 1)]
@@ -156,7 +157,7 @@ def bake_chunk(mp, cx, cy):
     inmap = np.array([[mp.inside(tx0 + i, ty0 + j) for i in range(n)] for j in range(n)])
     wy, wx = np.mgrid[wy0:wy0 + R, wx0:wx0 + R].astype(np.float64)
     # 바탕: 풀. 돌담 칸은 마당 쪽 절반만 마당 (담 바깥은 풀)
-    img = tex_region('grass', wx0, wy0, R).copy()
+    img = tex_region('cavefloor' if mp.dark else 'grass', wx0, wy0, R).copy()
     ym = np.zeros((R, R), np.float32); h = T // 2
     for j in range(n):
         for i in range(n):
@@ -167,7 +168,7 @@ def bake_chunk(mp, cx, cy):
             if mp.ch(x - 1, y) == 'y': c[:, :h] = 1
             if mp.ch(x + 1, y) == 'y': c[:, h:] = 1
     over(img, tex_region('yard', wx0, wy0, R), ym)
-    grassy = up(np.isin(chars, list(GRASSY)))
+    grassy = up(np.isin(chars, list(GRASSY))) & (not mp.dark)
     for L in LAYERS:
         k = L['kind']
         joint = np.isin(chars, list(L['join']))
@@ -193,11 +194,47 @@ def bake_chunk(mp, cx, cy):
                 if sel.any():
                     a = np.zeros(sel.shape, np.float32); a[sel] = c[3]
                     over(img, np.broadcast_to(np.array(c[:3], np.float32) / 255, img.shape[:2] + (3,)), a)
-    # 굴 바깥(빈 곳)은 어둡게
+    # 굴 벽: 위는 어두운 바위, 바닥과 맞닿은 아래쪽 칸은 바위 벽면(위 테두리 밝게, 발치 그늘)
     vm = np.isin(chars, ['v'])
     if vm.any():
-        Gv = ndimage.gaussian_filter(up(vm).astype(np.float32), 9, mode='nearest')
-        over(img, np.broadcast_to(np.array([12, 9, 7], np.float32) / 255, img.shape[:2] + (3,)), np.clip((Gv - .25) * 2.2, 0, 1).astype(np.float32))
+        wn = value_noise(wx, wy, 19, 77) * .10 + value_noise(wx, wy, 6, 78) * .04
+        Vs = ndimage.gaussian_filter(up(vm).astype(np.float32), 12, mode='nearest') + wn
+        wall = Vs > .5
+        # 아래쪽 바닥까지 거리 → 벽면(FH px)
+        FH = 58
+        dist = np.full((R, R), 999, np.int32); run = np.full(R, 999, np.int32)
+        for y in range(R - 1, -1, -1):
+            run = np.where(wall[y], np.minimum(run + 1, 999), 0); dist[y] = run
+        F = wall & (dist <= FH)
+        wt = GROUND['cavewall']; th, tw = wt.shape[:2]
+        ry = np.clip(((FH - dist) * (th - 1) / FH).astype(int), 0, th - 1)
+        rx = (wx.astype(int)) % tw
+        facetex = wt[ry, rx][..., :3]
+        top = tex_region('cavewall', wx0 + 50, wy0 + 30, R)[..., :3] * .22
+        over(img, top, wall.astype(np.float32))
+        k = np.clip(1 - dist / FH, 0, 1)[..., None]          # 아래로 갈수록 밝게, 맨 아래는 살짝 어둡게
+        shade = .45 + .5 * k - .25 * (dist < 5)[..., None]
+        over(img, facetex * shade, F.astype(np.float32))
+        lipm = wall & (dist > FH) & (dist <= FH + 3)
+        over(img, np.broadcast_to(np.array([120, 116, 108], np.float32) / 255, img.shape[:2] + (3,)), (lipm * .6).astype(np.float32))
+        ao = ndimage.gaussian_filter(wall.astype(np.float32), 9) * (~wall)
+        over(img, np.zeros(img.shape[:2] + (3,), np.float32), np.clip(ao * 1.6, 0, .75).astype(np.float32))
+    # 아래층 구멍 (O): 둥근 구덩이 + 사다리
+    om = np.argwhere(chars == 'O')
+    for (j, i) in om:
+        cy_, cx_ = j * T + T * .55, i * T + T * .5
+        yy, xx = np.mgrid[0:R, 0:R]
+        d = ((xx - cx_) / 34) ** 2 + ((yy - cy_) / 21) ** 2
+        rim = (d < 1.35) & (d >= 1.0); pit = d < 1.0
+        over(img, np.broadcast_to(np.array([70, 64, 56], np.float32) / 255, img.shape[:2] + (3,)), rim.astype(np.float32) * .9)
+        dep = np.clip(1 - d, 0, 1)
+        over(img, np.broadcast_to(np.array([6, 5, 4], np.float32) / 255, img.shape[:2] + (3,)), (pit * (.75 + .25 * dep)).astype(np.float32))
+        for rx in (cx_ - 7, cx_ + 7):    # 사다리 기둥
+            m_ = (np.abs(xx - rx) < 1.6) & (yy > cy_ - 20) & (yy < cy_ + 8)
+            over(img, np.broadcast_to(np.array([120, 84, 46], np.float32) / 255, img.shape[:2] + (3,)), m_.astype(np.float32))
+        for ry in range(int(cy_ - 16), int(cy_ + 8), 6):
+            m_ = (np.abs(yy - ry) < 1.2) & (xx > cx_ - 7) & (xx < cx_ + 7)
+            over(img, np.broadcast_to(np.array([140, 100, 58], np.float32) / 255, img.shape[:2] + (3,)), (m_ * (1 - (ry - cy_ + 16) / 30)).astype(np.float32))
     # 칸 그림 얹기 + 그늘 (조각 안쪽만)
     o = PADT * T
     img = img[o:o + CHUNK * T, o:o + CHUNK * T].copy()

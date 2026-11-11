@@ -1295,7 +1295,7 @@ func _update_mons(dt: float) -> void:
 					mon_attack(m)
 				continue
 			if now < m.next: continue
-			m.next = now + 260
+			m.next = now + 560 + randf() * 260   # 쫓을 때도 한 칸씩 틱으로
 			# 플레이어 쪽으로 한 칸 (막히면 다른 축)
 			var opts := []
 			if absi(dx) >= absi(dy): opts = [Vector2i(signi(dx), 0), Vector2i(0, signi(dy))]
@@ -1339,7 +1339,7 @@ func _update_npcs(dt: float) -> void:
 
 # ───────── 분위기 ─────────
 func _update_atmos(dt: float) -> void:
-	for c in (clouds if cfg.fx else []):
+	for c in (clouds if cfg.fx and map.get("fx", "") != "dark" else []):
 		c.x += c.v * dt / 1000.0; c.y += c.v * .3 * dt / 1000.0
 		if c.x - c.rx > map.w * T: c.x = -c.rx; c.y = randf() * map.h * T
 	var vs := view_size(); var tl := cam.position - vs / 2
@@ -1397,7 +1397,7 @@ func _draw_fx() -> void:
 			var k := 1.0 - i / 6.0
 			fx.draw_circle(c, rr * k, Color(1, .75, .35, .06))
 	# 구름 그림자
-	for c in (clouds if cfg.fx else []):
+	for c in (clouds if cfg.fx and map.get("fx", "") != "dark" else []):
 		var ct := tex("res://img/fx/cloud%d.png" % int(c.get("k", 1)))
 		if ct == null:
 			_ellipse(Vector2(c.x, c.y), c.rx, c.ry, Color(.04, .08, .12, .10)); continue
