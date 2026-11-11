@@ -83,6 +83,53 @@ func _ready() -> void:
 	enter_map(HOME, int(maps[HOME].start.x), int(maps[HOME].start.y), 0, true)
 	ui.show_title(load_save() != null)
 	play_bgm("bgm_title")
+	if not OS.has_environment("BUYEO_SHOT"): check_update()
+
+# ───────── 업데이트 확인 (처음 화면에서만, 게임 중엔 안 함) ─────────
+const REPO := "kakario777-netizen/buyeo-rpg"
+var _upd_dl: HTTPRequest = null
+
+func _vnum(p: String) -> int:
+	if not FileAccess.file_exists(p): return 0
+	var t := FileAccess.get_file_as_string(p).strip_edges()
+	return int(t) if t.is_valid_int() else 0
+
+func check_update() -> void:
+	ui.set_update_state("업데이트 확인 중…", -1.0, true)
+	var cur := maxi(_vnum("res://version.txt"), _vnum("user://patch_ver.txt") if FileAccess.file_exists("user://patch.pck") else 0)
+	var h := HTTPRequest.new(); h.timeout = 6; add_child(h)
+	var latest := {}
+	if h.request("https://api.github.com/repos/%s/releases/latest" % REPO, ["User-Agent: buyeo-rpg", "Accept: application/vnd.github+json"]) == OK:
+		var r: Array = await h.request_completed
+		if r[0] == HTTPRequest.RESULT_SUCCESS and r[1] == 200:
+			var j = JSON.parse_string((r[3] as PackedByteArray).get_string_from_utf8())
+			if typeof(j) == TYPE_DICTIONARY:
+				var n_s := String(j.get("tag_name", "")).get_slice("-", 1)
+				for a in j.get("assets", []):
+					if String(a.get("name", "")) == "buyeo.pck": latest = {"n": int(n_s) if n_s.is_valid_int() else 0, "url": a.browser_download_url}
+	h.queue_free()
+	if latest.is_empty() or int(latest.n) <= cur or state != "title":
+		ui.set_update_state("최신 버전이에요" if not latest.is_empty() else "", -1.0, false); return
+	ui.set_update_state("새 버전 받는 중…", 0.0, true)
+	_upd_dl = HTTPRequest.new(); _upd_dl.timeout = 300; _upd_dl.download_file = "user://patch_dl.pck"; _upd_dl.max_redirects = 10; add_child(_upd_dl)
+	var ok := false
+	if _upd_dl.request(latest.url, ["User-Agent: buyeo-rpg"]) == OK:
+		var r2: Array = await _upd_dl.request_completed
+		ok = r2[0] == HTTPRequest.RESULT_SUCCESS and r2[1] == 200
+	_upd_dl.queue_free(); _upd_dl = null
+	if not ok:
+		ui.set_update_state("업데이트를 못 받았어요 — 그대로 할 수 있어요", -1.0, false); return
+	DirAccess.remove_absolute("user://patch.pck")
+	DirAccess.rename_absolute("user://patch_dl.pck", "user://patch.pck")
+	var f := FileAccess.open("user://patch_ver.txt", FileAccess.WRITE); f.store_string(str(latest.n)); f.close()
+	ui.set_update_state("새 버전 적용 중…", 1.0, true)
+	await get_tree().create_timer(0.3).timeout
+	get_tree().change_scene_to_file("res://boot.tscn")   # 새 내용으로 다시 불러옴
+
+# 저장하고 처음 화면으로 (다시 업데이트 확인)
+func save_and_title() -> void:
+	if state == "play" and not pl.dead: save_game()
+	get_tree().change_scene_to_file("res://boot.tscn")
 
 # ───────── 소리 · 설정 ─────────
 var _was_in := false
@@ -1118,6 +1165,9 @@ func add_float(x: int, y: int, s: String, c: Color) -> void:
 
 # ───────── 매 프레임 ─────────
 func _process(delta: float) -> void:
+	if _upd_dl != null and _upd_dl.get_body_size() > 0:
+		var pr := float(_upd_dl.get_downloaded_bytes()) / _upd_dl.get_body_size()
+		ui.set_update_state("새 버전 받는 중… %d%%" % int(pr * 100), pr, true)
 	if ui.menu_is_open(): return   # 전체 메뉴를 보는 동안 게임 멈춤
 	var dt: float = min(50.0, delta * 1000.0); now += dt
 	if map.is_empty(): return

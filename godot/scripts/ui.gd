@@ -608,6 +608,9 @@ func _build_title() -> void:
 	var sub := lbl("백제의 바다, 사비에서 시작하는 이야기", 15, Color("#fff2d8")); sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; col.add_child(sub)
 	title_menu = VBoxContainer.new(); title_menu.add_theme_constant_override("separation", 10); title_menu.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; col.add_child(title_menu)
 	var gap := Control.new(); gap.custom_minimum_size = Vector2(0, 14); title_menu.add_child(gap)
+	upd_lbl = lbl("", 14, Color("#fff2d8")); upd_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	upd_lbl.add_theme_color_override("font_outline_color", Color.BLACK); upd_lbl.add_theme_constant_override("outline_size", 4); col.add_child(upd_lbl)
+	upd_bar = ProgressBar.new(); upd_bar.show_percentage = false; upd_bar.custom_minimum_size = Vector2(300, 10); upd_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; upd_bar.visible = false; upd_bar.max_value = 1.0; col.add_child(upd_bar)
 	# 캐릭터 만들기
 	create_box = framed(Vector2(500, 0)); create_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; create_box.visible = false; col.add_child(create_box)
 	var cv := VBoxContainer.new(); cv.add_theme_constant_override("separation", 8); create_box.add_child(cv)
@@ -628,6 +631,18 @@ func _build_title() -> void:
 		b.pressed.connect(func(): game.pl.color = i; _refresh_create()); cr.add_child(b); color_btns.append(b)
 	cv.add_child(btn("사비성으로", _on_start, "red", 18))
 	var ver := lbl("고도 엔진 빌드 · 사냥과 성장", 12, Color("#998877")); ver.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); ver.position = Vector2(-160, -26); ver.size = Vector2(320, 20); ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; title_layer.add_child(ver)
+
+var upd_lbl: Label; var upd_bar: ProgressBar
+# 처음 화면 업데이트 표시 (busy면 시작 버튼 잠금)
+func set_update_state(t: String, prog: float, busy: bool) -> void:
+	if upd_lbl == null: return
+	upd_lbl.text = t; upd_bar.visible = prog >= 0.0; upd_bar.value = maxf(prog, 0.0)
+	for c in title_menu.get_children():
+		if c is Button: c.disabled = busy
+	if not busy: focus_first(title_menu)
+	if t == "최신 버전이에요":
+		get_tree().create_timer(2.0).timeout.connect(func():
+			if is_instance_valid(upd_lbl) and upd_lbl.text == "최신 버전이에요": upd_lbl.text = "")
 
 func show_title(has_save: bool) -> void:
 	if has_save:
@@ -1024,6 +1039,7 @@ func _fill_settings(b: VBoxContainer) -> void:
 		var sv := btn("저장", func(): game.save_slot(i); open_menu("set"), "green"); sv.custom_minimum_size = Vector2(80, 40); r.add_child(sv)
 		var ld := btn("불러오기", func(): game.load_slot(i)); ld.custom_minimum_size = Vector2(100, 40); ld.disabled = d == null; r.add_child(ld)
 	b.add_child(lbl("기타", 18, GOLD, serif))
+	b.add_child(btn("저장하고 처음 화면으로", func(): game.save_and_title(), "green"))
 	var confirm_btn: Button
 	confirm_btn = btn("처음부터 다시 (한 번 더 누르면 자동 저장이 지워져요)", func():
 		if confirm_btn.get_meta("armed", false): game.reset_save()
