@@ -162,7 +162,7 @@ for k, v in {'rock': {'solid': 1}, 'searock': {'solid': 1}, 'boat': {'w': 2}, 's
              'stall': {'w': 2, 'solid': 1}, 'cart': {'w': 2, 'solid': 1}, 'lantern': {'solid': 1}, 'sotdae': {'solid': 1}, 'sign': {'solid': 1},
              'fence': {'w': 2, 'solid': 1}, 'stonewall': {'w': 2, 'solid': 1}, 'castlewall': {'w': 3, 'solid': 1}, 'cave': {'w': 3},
              'lotus': {'flat': 1}, 'pagoda2': {'solid': 1}, 'banner': {'solid': 1}, 'torch': {'solid': 1},
-             'fence_h': {'solid': 1}, 'fence_h2': {'solid': 1}, 'fence_v': {'solid': 1}, 'swall_h': {'solid': 1}, 'swall_v': {'solid': 1}, 'ewall_h': {'solid': 1}, 'ewall_v': {'solid': 1}, 'chicken': {'solid': 0}, 'laundry': {'solid': 1}, 'log': {'solid': 1}, 'stump': {'solid': 1}, 'mushroom': {'solid': 0}, 'grass': {'solid': 0},
+             'fence_h': {'solid': 1}, 'fence_h2': {'solid': 1}, 'fence_v': {'solid': 1}, 'swall_h': {'solid': 1}, 'swall_v': {'solid': 1}, 'ewall_h': {'solid': 1}, 'ewall_v': {'solid': 1}, 'chicken': {'solid': 0}, 'pyeongsang': {'w': 2, 'solid': 1}, 'haystack': {'solid': 1}, 'garden': {'w': 3, 'solid': 0}, 'barn': {'w': 3, 'solid': 1}, 'coop': {'solid': 1}, 'mill': {'w': 2, 'solid': 1}, 'laundry': {'solid': 1}, 'log': {'solid': 1}, 'stump': {'solid': 1}, 'mushroom': {'solid': 0}, 'grass': {'solid': 0},
              'castle4': {'w': 4, 'solid': 1}, 'ytree_c': {'solid': 1}, 'ytree_o': {'solid': 1}, 'pagoda': {'solid': 1},
              'in_counter': {'w': 3, 'solid': 1}, 'in_shelf': {'w': 2, 'solid': 1}, 'in_altar': {'w': 2, 'solid': 1}, 'in_forge': {'w': 2, 'solid': 1}, 'in_mat': {'w': 2}}.items():
     OD[k] = v

@@ -162,10 +162,10 @@ def path_to_road(sx, sy, maxlen=18, ex=None):
                 prev[(nx, ny)] = (x, y); q.append((nx, ny))
     return False
 
-def free(x0, y0, x1, y1):
+def free(x0, y0, x1, y1, ok_c='.g*'):
     for y in range(y0, y1 + 1):
         for x in range(x0, x1 + 1):
-            if not m.ok(x, y) or m.busy[y][x] or m.g[y][x] not in '.g*': return False
+            if not m.ok(x, y) or m.busy[y][x] or m.g[y][x] not in ok_c: return False
     return True
 
 HOMES = []
@@ -183,7 +183,7 @@ def home(x, y, noble=False, kind=None, size=None):
         path_to_road(gx, y + hh, 18, (x, y, x + w - 1, y + hh)); return True
     bx, by = x + 2, y + 1                       # 집 자리
     ry = r.choice([2, 3, 3])                    # 앞마당 깊이
-    if not free(bx - 2, by - 1, bx + 6, by + 3 + ry + 1): return False
+    if not free(bx - 2, by - 1, bx + 6, by + 3 + ry, '.g*y'): return False
     m.bld(kind or 'house', bx, by, 5, 3)
     gx = bx + 2; fy = by + 3 + ry               # 대문 줄
     # 마당: 집 앞을 둥글게, 좌우 폭·깊이 제각각 (집 밑에서부터)
@@ -263,20 +263,14 @@ put('pagoda', 66, 20)
 # ── 궁문 앞 마당 · 장터 (넓은 흙마당, 반듯하지 않게) ──
 m.blob(56, 28, 8, 3.2, 'Y', seed=5)
 m.blob(52, 42, 12, 6.5, 'Y', seed=6)                     # 장터 마당
-# ── 길: 마당과 장터에서 거미줄처럼 ──
-way([(56, 25), (55, 31), (53, 36)], 3, 1)                                   # 궁문 → 장터
-way([(53, 47), (55, 54), (57, 60), (56, 66)], 3, 2)                         # 장터 → 강 (다리)
-way([(49, 28), (41, 31), (33, 34), (25, 41), (19, 50), (15, 56)], 2, 3)    # 서쪽 바닷가로
-way([(63, 28), (71, 31), (80, 34), (90, 37), (100, 38), (109, 39)], 2, 4)  # 동쪽 웅진 길
-way([(80, 34), (85, 26), (87, 16), (86, 6), (86, 0)], 2, 5)                 # 부소산 가는 길
-way([(42, 45), (35, 52), (27, 58), (20, 63)], 2, 6)                         # 장터 남서
-way([(63, 44), (70, 50), (79, 57), (91, 61), (99, 58)], 2, 7)              # 장터 남동
-way([(33, 34), (30, 26), (26, 18), (22, 13)], 1, 8)                         # 수성당 오솔길
-way([(41, 31), (40, 38)], 1, 9); way([(71, 31), (70, 38), (64, 41)], 1, 10)  # 장터로 이어지는 골목
-way([(90, 37), (95, 46)], 1, 11)                                            # 궁남지
-way([(25, 41), (33, 46), (40, 44)], 1, 12)                                  # 서쪽 고리
-way([(79, 57), (82, 65), (80, 69)], 1, 13); way([(35, 52), (38, 62), (44, 66)], 1, 14)
-way([(57, 60), (66, 63), (74, 64)], 1, 15); way([(55, 54), (47, 58), (40, 62)], 1, 16)
+# ── 큰길은 다섯 갈래만, 완만하게 굽게 (사람이 실제로 다니는 길) ──
+way([(56, 25), (55, 31), (53, 36)], 3, 1)                                          # 궁문 → 장터
+way([(53, 47), (55, 54), (57, 60), (56, 66)], 3, 2)                                # 장터 → 백마강 다리
+way([(42, 41), (33, 38), (24, 42), (18, 50), (16, 56)], 2, 3)                      # 장터 → 서쪽 갯마을·나루
+way([(64, 40), (75, 36), (88, 37), (100, 38), (109, 39)], 2, 4)                    # 장터 → 동쪽 웅진 길
+way([(75, 36), (82, 27), (86, 15), (86, 0)], 2, 5)                                 # 부소산 가는 길
+way([(57, 60), (68, 58), (78, 55), (83, 53)], 2, 6)                                # 정림사 가는 길
+way([(33, 38), (29, 28), (24, 18), (21, 14)], 1, 7)                                # 수성당 오솔길
 # 다리
 r0 = int(min(river(x) for x in range(AX, AX + 3)) - 3); r1 = int(max(river(x) for x in range(AX, AX + 3)) + 3)
 m.road([(AX + 1, 64), (AX + 1, r0)], 3)
@@ -298,11 +292,9 @@ for (o, x, y) in [('stall_r', 46, 40), ('stall_b', 51, 39), ('stall_g', 56, 41),
 for (o, x, y) in [('banner', 44, 38), ('banner', 62, 42), ('cart', 61, 47), ('sign', 52, 37)]: put(o, x, y, 2 if o == 'cart' else 1)
 
 # ── 우물: 갈림목 곁마다 ──
-for (x, y) in [(51, 31), (35, 35), (73, 33), (44, 52), (60, 57), (27, 43)]:
-    if m.g[y][x] in '.g*' and not m.busy[y][x]: put('well', x, y)
+for (x, y) in [(47, 47), (60, 31)]:
+    if m.g[y][x] in '.g*Y' and not m.busy[y][x]: put('well', x, y)
 
-# ── 대감댁 두 채 (궁 곁) ──
-home(74, 11, True); home(28, 21, True)
 
 # ── 일관대 · 은신처 · 봉수대 ──
 m.blob(97, 16, 5, 3, 'Y', seed=9); do_ = m.bld('observatory', 95, 13, 5, 3, '일관대'); busy(92, 10, 103, 19); path_to_road(97, 16)
@@ -353,16 +345,64 @@ for yy, items in [(26, [('fishrack', 2), ('net', 2)]), (40, [('fishrack', 2), ('
 for (x, y) in [(4, 20), (5, 38), (3, 54), (6, 64)]: put('searock', x, y)
 busy(cx0 - 5, DY - 2, cx0 + 3, DY + 2)
 
-# ── 집: 길을 따라 붙이기 (길 위쪽에 앉혀 대문이 길로) ──
-roadset = {(x, y) for y in range(H) for x in range(W) if m.g[y][x] == ','}
-pos = [(x, y) for y in range(9, H - 16) for x in range(13, W - 10)]
-placed = 0   # 위에서부터 차곡차곡
-for (hx, hy) in pos:
-    if placed >= 32: break
-    gx, gy = hx + 4, hy + 6
-    near = any((gx + i, gy + j) in roadset for i in range(-8, 9) for j in range(-6, 9))
-    if near and home(hx, hy, False, 'fisher' if hx < 26 else None): placed += 1
-print('집', placed)
+# ── 동네: 집 2~4채가 공동 마당(우물·평상·장독대)을 둘러싸고, 텃밭·짚더미·닭장·외양간이 붙음 ──
+def lane_to(x0, y0, x1, y1, seed):
+    p = curve([(x0, y0), ((x0 + x1) / 2 + random.Random(seed).uniform(-2, 2), (y0 + y1) / 2), (x1, y1)], jit=.3, seed=seed)
+    m.road([(round(x), round(y)) for x, y in p], 1, ',')
+def ok_spot(x, y, w=1, h=1):
+    return all(m.ok(x + i, y + j) and not m.sol[y + j][x + i] and not m.busy[y + j][x + i] and m.g[y + j][x + i] in '.g*y' for i in range(w) for j in range(h))
+def hamlet(cx, cy, n, seed, fisher=False, join=None):
+    r = random.Random(seed)
+    if join: lane_to(cx, cy + 1, join[0], join[1], seed + 50)                      # 큰길에서 동네로 드는 길 먼저
+    m.blob(cx, cy, r.uniform(3.5, 5), r.uniform(2.2, 3), 'y', seed=seed)            # 공동 마당
+    # 집 자리: 마당 둘레 위·좌·우 (문은 모두 남쪽, 마당 쪽)
+    # 마당 둘레(위·옆)에서 가까운 빈자리부터 — 자리마다 조금씩 어긋나게
+    slots = [(dx, dy) for dy in range(-12, 1) for dx in range(-16, 13)]
+    slots.sort(key=lambda d: (abs(d[0] + 2) * .7 + abs(d[1] + 6) + r.random() * 3))
+    made = 0
+    for (dx, dy) in slots:
+        if made >= n: break
+        if home(cx + dx, cy + dy, False, 'fisher' if fisher else None): made += 1
+    # 공동 마당 살림
+    for o, w in [('well', 1), ('pyeongsang', 2), ('jars', 1), ('jars', 1), ('haystack', 1), ('chicken', 1), ('chicken', 1)]:
+        for _ in range(12):
+            x, y = cx + r.randint(-4, 4), cy + r.randint(-2, 2)
+            if ok_spot(x, y, w):
+                if o == 'chicken': m.objs.append(['chicken', x, y, 1])
+                else: put(o, x, y, w)
+                break
+    # 둘레: 텃밭·외양간·닭장·짚더미·디딜방아·빨래터
+    extra = ['garden', 'garden', 'barn', 'coop', 'haystack', 'mill'] + (['net', 'fishrack'] if fisher else [])
+    r.shuffle(extra)
+    for o in extra[:r.randint(3, 5)]:
+        w = {'garden': 3, 'barn': 3, 'pyeongsang': 2, 'mill': 2, 'net': 2, 'fishrack': 2}.get(o, 1)
+        h = {'garden': 2, 'barn': 2}.get(o, 1)
+        for _ in range(30):
+            x, y = cx + r.randint(-14, 12), cy + r.randint(-3, 6)
+            if ok_spot(x - 1, y - h, w + 2, h + 2):
+                put(o, x, y, w)
+                if h > 1: busy(x, y - h + 1, x + w - 1, y)
+                for j in range(h):
+                    for i in range(w): m.sol[y - j][x + i] = 1 if o != 'garden' else m.sol[y - j][x + i]
+                break
+    # 동네 나무 무리 (뒤편)
+    for _ in range(r.randint(3, 6)):
+        x, y = cx + r.randint(-14, 14), cy + r.randint(-12, -6)
+        if ok_spot(x, y): put(r.choice(['oak', 'cherry', 'pine2', 'oak']), x, y)
+    busy(cx - 4, cy - 2, cx + 4, cy + 2)
+
+HAMLETS = [  # (마당 가운데, 집 수, 갯마을?, 이어질 큰길 지점)
+    ((34, 28), 3, False, (31, 34)),     # 북서 동네 (수성당 오솔길 곁)
+    ((28, 54), 4, True, (20, 50)),      # 서남 갯마을 (나루 쪽)
+    ((42, 62), 3, False, (55, 58)),     # 강가 서쪽 동네
+    ((72, 63), 3, False, (66, 59)),     # 강가 동쪽 동네
+    ((94, 28), 4, False, (94, 37)),     # 동쪽 동네 (웅진 길 위)
+    ((98, 62), 3, False, (93, 58)),    # 궁남지 아래 동네
+]
+for i, (c, n, fish, j) in enumerate(HAMLETS): hamlet(c[0], c[1], n, 300 + i, fish, j)
+print('집', len(HOMES))
+# 정림사·궁남지 곁 큰길 끝에서 동네로
+way([(78, 55), (93, 58)], 1, 21)
 
 # ── 당산나무 · 장승 ──
 m.obj('bigtree', 60, 30, 2); m.obj('jangseung', 53, r1 + 2, force=True); m.obj('jangseung', 59, r1 + 2, force=True)
@@ -384,27 +424,28 @@ for k, x, y in [('v_guard', 54, 25), ('v_guard', 58, 25), ('gate', AX + 3, r0 - 
                 ('v_child', 66, 60), ('v_elder', 34, 36), ('v_woman', 30, 50), ('ferry', cx0 + 2, DY + 1), ('diver', int(coast(48)) + 2, 48), ('v_farmer', 72, 62), ('v_elder', 88, 36), ('v_woman', 62, 52)]:
     m.npc(k, *spot(x, y), 0)
 
-# ── 빈 땅 꾸미기: 들꽃밭·풀숲·바위와 덤불·통나무·버섯·닭·장승 등을 무리지어 ──
+# ── 빈 땅에 쓰임새: 강가 논, 밭, 나무 무리, 들꽃밭, 풀숲 ──
 def empty(x, y, r_=1):
     return all(m.ok(x + i, y + j) and not m.busy[y + j][x + i] and m.g[y + j][x + i] in '.g*' for i in range(-r_, r_ + 1) for j in range(-r_, r_ + 1))
-for k in range(70):
-    x, y = m.rng.randint(13, W - 3), m.rng.randint(9, 66)
+rr = random.Random(77)
+for (x, y, a_, b_) in [(30, 78, 6, 2.5), (44, 77, 5, 2.4), (70, 78, 6, 2.6), (86, 77, 5, 2.3), (100, 76, 5, 2.4)]:   # 강 남쪽 논
+    if empty(x, y, 2): m.blob(x, y, a_, b_, 'r', seed=x); busy(int(x - a_), int(y - b_), int(x + a_), int(y + b_))
+for k in range(36):                                                             # 나무 무리 (3~5그루)
+    x, y = rr.randint(13, W - 4), rr.randint(9, 66)
     if not empty(x, y, 2): continue
-    t = m.rng.choice(['flowers', 'flowers', 'grass', 'grass', 'rocks', 'woodpile', 'mush', 'grove', 'chick', 'stones'])
-    if t == 'flowers': m.blob(x, y, m.rng.uniform(1.5, 3.2), m.rng.uniform(1.0, 2.2), '*', seed=k)
-    elif t == 'grass':
-        m.blob(x, y, m.rng.uniform(1.5, 3), m.rng.uniform(1, 2), 'g', seed=k + 100)
-        m.objs.append(['grass', x, y, 1])
-    elif t == 'rocks': put('rock', x, y); put('bush', x + 1, y); m.set(x - 1, y, 'g'); m.set(x + 1, y + 1, '*')
-    elif t == 'woodpile': put('log', x, y); put('stump', x + 2, y + 1)
-    elif t == 'mush': put('stump', x, y); m.objs.append(['mushroom', x + 1, y, 1]); m.objs.append(['mushroom', x - 1, y + 1, 1])
-    elif t == 'grove':
-        for (dx, dy) in [(0, 0), (2, 1), (-1, 2)]:
-            if empty(x + dx, y + dy, 0): put(m.rng.choice(['cherry', 'oak', 'ytree_c']), x + dx, y + dy)
-    elif t == 'chick':
-        for (dx, dy) in [(0, 0), (1, 1), (-1, 1)]: m.objs.append(['chicken', x + dx, y + dy, 1])
-    elif t == 'stones': put('jangseung', x, y) if m.rng.random() < .3 else put('rock', x, y)
-    busy(x - 2, y - 2, x + 2, y + 2)
+    for _ in range(rr.randint(3, 5)):
+        xx, yy = x + rr.randint(-2, 2), y + rr.randint(-1, 2)
+        if empty(xx, yy, 0): put(rr.choice(['oak', 'pine2', 'cherry', 'oak', 'pine']), xx, yy)
+    busy(x - 2, y - 1, x + 2, y + 2)
+for k in range(50):                                                             # 들꽃·풀숲·바위 덤불
+    x, y = rr.randint(13, W - 3), rr.randint(9, 80)
+    if not empty(x, y, 1): continue
+    t = rr.choice(['flowers', 'flowers', 'grass', 'grass', 'rocks', 'log'])
+    if t == 'flowers': m.blob(x, y, rr.uniform(1.5, 3), rr.uniform(1, 2), '*', seed=k)
+    elif t == 'grass': m.blob(x, y, rr.uniform(1.5, 3), rr.uniform(1, 2), 'g', seed=k + 100); m.objs.append(['grass', x, y, 1])
+    elif t == 'rocks': put('rock', x, y); put('bush', x + 1, y)
+    else: put('log', x, y); put('stump', x + 1, y)
+    busy(x - 1, y - 1, x + 1, y + 1)
 
 # ── 숲 · 나무 (마을 둘레는 빽빽하게, 안쪽은 드문드문) ──
 for y in range(0, 8):
@@ -412,14 +453,14 @@ for y in range(0, 8):
         if m.g[y][x] == '.' and not m.busy[y][x] and m.rng.random() < (.5 if y < 4 else .25) and (x + y) % 2 == 0:
             m.obj(m.rng.choice(['pine', 'pine', 'pine2', 'oak']), x, y)
 m.scatter(['pine'], 8, (12, 16, 24, 70), gap=3)
-m.scatter(['oak', 'pine2', 'cherry'], 26, (14, 8, 108, 66), gap=4)
+m.scatter(['oak', 'pine2', 'cherry'], 8, (14, 8, 108, 66), gap=5)
 for x in range(12, W, 3):
     y = int(river(x) - 4.6)
     if m.rng.random() < .5: m.obj('willow', x, y)
 for y in range(r1 + 2, H):
     for x in range(10, W):
         if m.g[y][x] == '.' and not m.busy[y][x] and m.rng.random() < .1 and abs(x - AX - 1) > 3: m.obj(m.rng.choice(['pine2', 'oak', 'bush']), x, y)
-m.scatter(['bush'], 30, (12, 8, 108, 66), gap=3)
+m.scatter(['bush'], 14, (12, 8, 108, 66), gap=4)
 m.scatter(['rock'], 6, (12, 8, 108, 80), gap=4)
 m.sprinkle('g', .3, 21, .66); m.sprinkle('*', .3, 22, .7)
 

@@ -28,7 +28,7 @@ GRASSY = set('.*g')            # 길 모서리가 살짝 번져 들어가도 되
 LAYERS = [
     dict(kind='yard', join='yD,', own='y', bleed=True, margin=6, sigma=12, wob=3.0),   # 집 마당: 둥글게 번지듯
     dict(kind='field', join='h', own='h', bleed=False, margin=5, sigma=6, wob=1.5),
-    dict(kind='paddy', join='r', own='r', bleed=False, margin=5, sigma=6, wob=1.0),
+    dict(kind='paddy', join='r', own='r', bleed=True, margin=7, sigma=14, wob=3.0),
     dict(kind='sand', join='s~=', own='s', bleed=True, margin=9, sigma=20, wob=3.0, also='~='),
     dict(kind='water', join='~=', own='~=', bleed=True, margin=6, sigma=18, wob=2.5, full='=', also='s'),
     dict(kind='road', join=',=pY', own=',p', bleed=True, margin=7, sigma=18, wob=3.0),
