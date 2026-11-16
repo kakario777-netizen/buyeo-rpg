@@ -4,6 +4,7 @@ SR = 22050; OUT = 'godot/snd'; rng = np.random.default_rng(3)
 os.makedirs(OUT, exist_ok=True)
 
 def save(name, x, q=3):
+    if name in ('bgm_town', 'bgm_title'): return   # 수노로 만든 곡(art/ref/music)을 씀
     x = np.asarray(x, float); x = x / max(1e-9, np.abs(x).max()) * .89
     tmp = f'/tmp/{name}.wav'
     with wave.open(tmp, 'wb') as w:
