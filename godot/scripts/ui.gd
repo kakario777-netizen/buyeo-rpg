@@ -610,7 +610,7 @@ func _build_title() -> void:
 	var gap := Control.new(); gap.custom_minimum_size = Vector2(0, 14); title_menu.add_child(gap)
 	# 버전 · 빌드 (오른쪽 아래)
 	var bn: int = maxi(game._vnum("res://version.txt"), game._vnum("user://patch_ver.txt") if FileAccess.file_exists("user://patch.pck") else 0)
-	var vl := lbl("v%s · 빌드 %d" % ["1.0", bn], 14, Color("#fff2d8"))
+	var vl := lbl("v2.%d" % bn, 14, Color("#fff2d8"))
 	vl.add_theme_color_override("font_outline_color", Color.BLACK); vl.add_theme_constant_override("outline_size", 4)
 	vl.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); vl.position = Vector2(-190, -34); vl.size = Vector2(176, 24); vl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	title_layer.add_child(vl)
