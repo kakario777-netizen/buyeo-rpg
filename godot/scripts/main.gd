@@ -86,7 +86,7 @@ func _ready() -> void:
 	if not OS.has_environment("BUYEO_SHOT"): check_update()
 
 # ───────── 업데이트 확인 (처음 화면에서만, 게임 중엔 안 함) ─────────
-const REPO := "kakario777-netizen/buyeo-rpg-release"   # 공개 릴리스 저장소(앱 파일만)
+const REPO := "kakario777-netizen/buyeo-rpg"
 var _upd_dl: HTTPRequest = null
 
 func _vnum(p: String) -> int:
@@ -104,8 +104,7 @@ func check_update() -> void:
 		if r[0] == HTTPRequest.RESULT_SUCCESS and r[1] == 200:
 			var j = JSON.parse_string((r[3] as PackedByteArray).get_string_from_utf8())
 			if typeof(j) == TYPE_DICTIONARY:
-				var tg := String(j.get("tag_name", ""))
-				var n_s := tg.get_slice("-", 1) if tg.begins_with("build-") else tg.get_slice(".", tg.get_slice_count(".") - 1)   # v2.75 → 75
+				var n_s := String(j.get("tag_name", "")).get_slice("-", 1)
 				for a in j.get("assets", []):
 					if String(a.get("name", "")) == "buyeo.pck": latest = {"n": int(n_s) if n_s.is_valid_int() else 0, "url": a.browser_download_url}
 	h.queue_free()
