@@ -51,6 +51,16 @@ jobs:
           # 게임 안 자동 업데이트용 내용물(pck)
           $HOME/godot --headless --path . --export-pack "Android" ../buyeo.pck >> ../godot_build.log 2>&1 || true
           ls -la ../buyeo.pck
+      - name: 확인용 스크린샷·움직이는 그림 찍기
+        working-directory: godot
+        run: |
+          mkdir -p ../shots
+          BUYEO_SHOT=$GITHUB_WORKSPACE/shots timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" $HOME/godot --path . --resolution 1280x720 res://main.tscn > ../shot.log 2>&1 || true
+          cd ../shots
+          for d in gif_*; do [ -d "$d" ] && ffmpeg -loglevel error -y -framerate 9 -i "$d/%03d.png" -vf "scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse" "${d#gif_}.gif" || true; done
+          rm -rf gif_*
+          ls
+        continue-on-error: true
       - name: 실패하면 기록 남기기
         if: failure()
         env:
@@ -64,4 +74,5 @@ jobs:
         run: |
           TAG="build-${{ github.run_number }}"
           MSG=$(git log -1 --pretty=%s)
-          gh release create "$TAG" buyeo.apk buyeo.pck --title "부여전기 빌드 ${{ github.run_number }}" --notes "$MSG" --latest
+          SHOTS=$(ls shots/*.png shots/*.gif 2>/dev/null | grep -E "/(0[1-9]|1[0-6])_|\.gif$" | head -24 || true)
+          gh release create "$TAG" buyeo.apk buyeo.pck $SHOTS --title "부여전기 빌드 ${{ github.run_number }}" --notes "$MSG" --latest

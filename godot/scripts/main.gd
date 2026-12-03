@@ -35,6 +35,10 @@ var ground_fx: Node2D
 var flat_layer: Node2D
 var ents: Node2D
 var fx: Node2D
+var grade_rect: ColorRect; var amb: Node2D; var chimneys: Array = []; var flowers: Array = []
+var SWAY: ShaderMaterial; var BOB: ShaderMaterial
+const SWAY_KINDS := ["pine", "pine2", "oak", "willow", "cherry", "bigtree", "ytree_c", "ytree_o", "bush", "reeds", "grass", "banner", "laundry", "lily"]
+const SMOKE_BLDS := ["house", "house2", "fisher", "tavern", "smith", "hideout"]
 var player_node: Node2D
 var ui: CanvasLayer
 
@@ -74,6 +78,8 @@ func _ready() -> void:
 	flat_layer = Node2D.new(); flat_layer.z_index = -10; add_child(flat_layer)
 	ents = Node2D.new(); ents.y_sort_enabled = true; add_child(ents)
 	fx = Node2D.new(); fx.z_index = 20; fx.draw.connect(_draw_fx); add_child(fx)
+	amb = Node2D.new(); amb.z_index = 19; amb.draw.connect(_draw_amb); add_child(amb)
+	_grade_init()
 	cam = Camera2D.new(); add_child(cam); cam.make_current()
 	ui = preload("res://scripts/ui.gd").new(); ui.game = self; add_child(ui)
 	_audio_init()
@@ -214,6 +220,88 @@ func _fx_snd(e: Dictionary) -> void:
 		"hit": sfx("hurt")
 		"heal": sfx("heal")
 		"bolt": sfx("water" if Color(e.get("col", Color.RED)).b > Color(e.get("col", Color.RED)).r else "fire")
+
+# ───────── 살아 있는 풍경 ─────────
+func _sway_mat() -> ShaderMaterial:
+	if SWAY == null:
+		var sh := Shader.new()
+		sh.code = """shader_type canvas_item;
+void vertex() {
+	float ph = MODEL_MATRIX[3].x * 0.013 + MODEL_MATRIX[3].y * 0.007;
+	float k = (1.0 - UV.y); k = k * k;
+	VERTEX.x += (sin(TIME * 1.25 + ph) * 2.6 + sin(TIME * 2.9 + ph * 2.0) * 0.8) * k;
+}"""
+		SWAY = ShaderMaterial.new(); SWAY.shader = sh
+	return SWAY
+
+func _bob_mat() -> ShaderMaterial:
+	if BOB == null:
+		var sh := Shader.new()
+		sh.code = """shader_type canvas_item;
+void vertex() {
+	float ph = MODEL_MATRIX[3].x * 0.02;
+	VERTEX.y += sin(TIME * 1.4 + ph) * 3.0;
+	VERTEX.x += sin(TIME * 0.7 + ph) * 1.5 * (1.0 - UV.y);
+}"""
+		BOB = ShaderMaterial.new(); BOB.shader = sh
+	return BOB
+
+# 화면 전체 색감: 따뜻한 한지빛 + 가장자리 옅은 어둠
+func _grade_init() -> void:
+	var cl := CanvasLayer.new(); cl.layer = 5; add_child(cl)
+	var r := ColorRect.new(); r.set_anchors_preset(Control.PRESET_FULL_RECT); r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sh := Shader.new()
+	sh.code = """shader_type canvas_item;
+uniform sampler2D SCREEN_TEXTURE : hint_screen_texture, filter_linear;
+void fragment() {
+	vec3 c = texture(SCREEN_TEXTURE, SCREEN_UV).rgb;
+	float l = dot(c, vec3(0.299, 0.587, 0.114));
+	c = mix(vec3(l), c, 0.93);
+	c *= vec3(1.035, 1.0, 0.93);
+	c = mix(c, c * c * (3.0 - 2.0 * c), 0.18);
+	vec2 d = (SCREEN_UV - 0.5) * vec2(1.0, 0.85);
+	c *= mix(0.80, 1.0, smoothstep(0.78, 0.32, length(d)));
+	COLOR = vec4(c, 1.0);
+}"""
+	var mt := ShaderMaterial.new(); mt.shader = sh; r.material = mt; cl.add_child(r)
+	grade_rect = r
+
+func _view_rect() -> Rect2:
+	var inv := get_viewport().get_canvas_transform().affine_inverse()
+	return Rect2(inv * Vector2.ZERO, inv.basis_xform(get_viewport().get_visible_rect().size)).grow(120)
+
+func _draw_amb() -> void:
+	if map.is_empty() or not cfg.fx or state != "play": return
+	var vr := _view_rect(); var t := now / 1000.0
+	# 굴뚝 연기
+	for c in chimneys:
+		if not vr.has_point(c): continue
+		var sd: float = fmod(c.x * 0.37, 7.0)
+		for k in 6:
+			var ph: float = fmod(t * 0.42 + k / 6.0 + sd, 1.0)
+			var p: Vector2 = c + Vector2(sin(t * 0.9 + k + sd) * 5.0 + ph * 14.0, -ph * 70.0)
+			amb.draw_circle(p, 5.0 + ph * 11.0, Color(0.93, 0.92, 0.9, 0.30 * (1.0 - ph) * min(1.0, ph * 6.0)))
+	# 나비 (꽃밭 위)
+	for f in flowers:
+		if not vr.has_point(f): continue
+		var sd2: float = fmod(f.x * 0.11 + f.y * 0.07, 6.28)
+		var p2: Vector2 = f + Vector2(sin(t * 0.7 + sd2) * 26.0, cos(t * 0.5 + sd2 * 1.3) * 14.0 - 18.0)
+		var wing: float = abs(sin(t * 14.0 + sd2)) * 4.0 + 1.0
+		var bc := Color(1, 0.97, 0.75) if int(sd2 * 10) % 3 else Color(1, 0.85, 0.9)
+		amb.draw_circle(p2 + Vector2(-wing * 0.7, 0), wing * 0.8, bc); amb.draw_circle(p2 + Vector2(wing * 0.7, 0), wing * 0.8, bc)
+		amb.draw_circle(p2, 1.0, Color(0.2, 0.15, 0.1))
+	# 새 떼 (가끔 하늘을 가로지름)
+	var cyc: float = fmod(t, 26.0)
+	if cyc < 9.0:
+		var seed_: float = floor(t / 26.0)
+		var y0: float = vr.position.y + vr.size.y * (0.18 + fmod(seed_ * 0.37, 0.4))
+		var x0: float = vr.position.x - 80.0 + cyc / 9.0 * (vr.size.x + 160.0)
+		var gull: bool = String(map.get("id", "")) in ["sabi", "getbeol"] and fmod(seed_, 2.0) < 1.0
+		var col := Color(0.95, 0.95, 0.95, 0.9) if gull else Color(0.12, 0.1, 0.1, 0.75)
+		for b in 5:
+			var bp := Vector2(x0 - b * 22.0 - (b % 2) * 6.0, y0 + abs(b - 2) * 12.0 + sin(t * 2.0 + b) * 3.0)
+			var fl: float = sin(t * 9.0 + b * 1.7) * 4.0
+			amb.draw_polyline(PackedVector2Array([bp + Vector2(-7, -fl), bp, bp + Vector2(7, -fl)]), col, 2.0, true)
 
 func _load_json(p: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string(p))
@@ -368,6 +456,8 @@ func _build_world() -> void:
 		var dx := (ox + ow / 2.0) * T - tw / 2.0
 		var dy := (oy + 1) * T - th
 		var s := Sprite2D.new(); s.centered = false; s.texture = t; s.scale = Vector2(k, k)
+		if kind in SWAY_KINDS: s.material = _sway_mat()
+		elif kind in ["boat", "sailboat", "wreck"]: s.material = _bob_mat()
 		if d.get("flat", 0):
 			s.position = Vector2(dx, dy); flat_layer.add_child(s)
 		else:
@@ -375,6 +465,14 @@ func _build_world() -> void:
 			s.position = Vector2(dx, sy); s.offset = Vector2(0, dy - sy) / k; ents.add_child(s)
 		if frames.size() > 1: anim_objs.append([s, frames])
 		if kind == "torch": torches.append(Vector2i(ox, oy))
+	chimneys.clear(); flowers.clear()
+	for b in map.blds:
+		if String(b[0]) in SMOKE_BLDS and not map.get("interior", false): chimneys.append(Vector2((b[1] + b[3] * 0.72) * T, (b[2] + b[4]) * T - 118.0))
+	if map.get("fx", "") != "dark" and not map.get("interior", false):
+		for y in map.h:
+			var rw: String = map.g[y]
+			for x in map.w:
+				if rw[x] == "*" and int(x * 7 + y * 13) % 9 == 0: flowers.append(Vector2(x * T + T / 2.0, y * T + T / 2.0))
 	for b in map.blds:
 		var bt: Array = obj_tex("bld", b[0])
 		var t: Texture2D = bt[0]; var bk: float = bt[1]
@@ -1171,6 +1269,7 @@ func _process(delta: float) -> void:
 	if ui.menu_is_open(): return   # 전체 메뉴를 보는 동안 게임 멈춤
 	var dt: float = min(50.0, delta * 1000.0); now += dt
 	if map.is_empty(): return
+	if amb: amb.queue_redraw()
 	if state == "play":
 		if pe.t < 1.0:
 			pe.t = min(1.0, pe.t + dt / step_ms())
@@ -1687,6 +1786,14 @@ func _snap(dir: String, name: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(dir + "/" + name + ".png")
 
+# 움직이는 그림용 연속 장면 (n장, 간격 ms) → 서버가 GIF로 묶음
+func _frames(dir: String, name: String, n := 30, gap := 100) -> void:
+	DirAccess.make_dir_recursive_absolute(dir + "/gif_" + name)
+	for i in n:
+		await get_tree().create_timer(gap / 1000.0).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(dir + "/gif_%s/%03d.png" % [name, i])
+
 func _shots() -> void:
 	var dir := OS.get_environment("BUYEO_SHOT")
 	await get_tree().create_timer(1.0).timeout
@@ -1695,9 +1802,11 @@ func _shots() -> void:
 	ui.name_edit.text = "주몽"
 	await _snap(dir, "02_create")
 	ui._on_start()
-	for s in [["03_start", "sabi", 56, 30], ["05_market", "sabi", 37, 46], ["09_beach", "sabi", 15, 58], ["11_homes", "sabi", 52, 62], ["12_temple", "sabi", 75, 54], ["13_palace", "sabi", 56, 19], ["14_noble", "sabi", 80, 37], ["10_field", "baekma", 58, 12], ["06_buso", "busosan", 40, 10], ["07_getbeol", "getbeol", 30, 20], ["08_jat", "jat_1", 19, 27], ["04_tomb", "tomb_2", 24, 24]]:
+	for s in [["03_start", "sabi", 56, 27], ["05_market", "sabi", 37, 46], ["09_beach", "sabi", 15, 58], ["11_homes", "sabi", 52, 62], ["12_temple", "sabi", 75, 54], ["13_palace", "sabi", 56, 19], ["14_noble", "sabi", 80, 37], ["10_field", "baekma", 58, 12], ["06_buso", "busosan", 40, 10], ["07_getbeol", "getbeol", 30, 20], ["08_jat", "jat_1", 19, 27], ["04_tomb", "tomb_2", 24, 24]]:
 		enter_map(s[1], s[2], s[3], 0, true)
 		await _snap(dir, s[0])
+	enter_map("sabi", 56, 27, 0, true); await get_tree().create_timer(1.0).timeout
+	await _frames(dir, "village", 36, 110)
 	for k in maps.keys():
 		if String(k).begins_with("in_sabi"):
 			var ex: Array = maps[k].exits[0]

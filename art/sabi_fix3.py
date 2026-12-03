@@ -13,6 +13,11 @@ a = np.array(Image.open(f'{S}/tx_yard.png').convert('RGB').resize((384, 384), Im
 g = a.mean(axis=2, keepdims=True); b = g + (a - g) * .6; mm = b.mean(axis=(0, 1)); b = mm + (b - mm) * .8 + (np.array([196, 172, 136]) - mm)
 save(Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)), f'{G}/ground/yard.png')
 
+# 큰길 흙: 주황빛을 누르고 차분한 황토빛으로 (마당 흙과 어울리게)
+a = np.array(Image.open(f'{S}/tx_road.png').convert('RGB').resize((384, 384), Image.LANCZOS)).astype(float)
+g = a.mean(axis=2, keepdims=True); b = g + (a - g) * .5; mm = b.mean(axis=(0, 1)); b = mm + (b - mm) * .7 + (np.array([190, 160, 118]) - mm)
+save(Image.fromarray(np.clip(b, 0, 255).astype(np.uint8)), f'{G}/ground/road.png')
+
 # ── 나무 1.5배 · 오층석탑(새 그림) ──
 for k, h in {'pine': 340, 'pine2': 370, 'oak': 320, 'willow': 320, 'cherry': 300, 'bigtree': 420, 'pagoda': 300}.items():
     t = body(L(k), 200, 0.02); save(fit(t, h * 3, h), f'{G}/obj2/{k}.png')

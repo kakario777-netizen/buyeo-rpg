@@ -469,6 +469,27 @@ for x in range(AX, AX + 3): m.exits.append([x, H - 1, 'baekma', 34 + (x - AX), 1
 for x in range(85, 88): m.exits.append([x, 0, 'busosan', 40 + (x - 86), 62, 3])
 for y in range(37, 42): m.locks.append([W - 1, y, '웅진 가는 길 — 아직 갈 수 없어요 (다음 빌드)'])
 m.zones = [{'y0': 0, 'y1': 7, 'name': '부소산 기슭'}, {'y0': 8, 'y1': 24, 'name': '사비궁'}, {'y0': 25, 'y1': 66, 'name': '사비성'}, {'y0': 67, 'y1': 99, 'name': '백마강 나루터'}]
+# ── 시작 장면(궁문 앞 마당)은 손으로 꾸밈: 자동 배치를 지우고 정해 둔 자리대로 ──
+HX0, HY0, HX1, HY1 = 44, 25, 68, 33
+m.objs = [o for o in m.objs if not (HX0 <= o[1] <= HX1 and HY0 <= o[2] <= HY1)]
+m.npcs = [n for n in m.npcs if not (HX0 <= n[1] <= HX1 and HY0 - 1 <= n[2] <= HY1)]
+for y in range(HY0, HY1 + 1):
+    for x in range(HX0, HX1 + 1):
+        m.g[y][x] = '.'; m.sol[y][x] = 0; m.busy[y][x] = 0
+for y, (a_, b_) in zip(range(25, 30), [(50, 62), (48, 64), (47, 65), (48, 64), (50, 62)]):   # 돌바닥 마당 (모서리 둥글게)
+    for x in range(a_, b_ + 1): m.g[y][x] = 'p'
+for y in range(30, HY1 + 1):
+    for x in range(55, 58): m.g[y][x] = ','                                              # 장터로 내려가는 길
+for (x, y) in [(44, 25), (45, 26), (44, 26), (68, 25), (67, 26), (68, 26), (46, 29), (66, 29), (47, 30), (65, 30),
+               (54, 31), (58, 31), (54, 33), (58, 33), (49, 32), (50, 33), (62, 32), (61, 33)]: m.g[y][x] = '*'      # 꽃밭
+for (x, y) in [(44, 27), (44, 28), (68, 27), (68, 28), (45, 33), (67, 33), (52, 32), (60, 31)]: m.g[y][x] = 'g'
+HERO = [('lantern', 49, 26), ('lantern', 63, 26), ('lantern', 54, 30), ('lantern', 58, 30), ('banner', 51, 25), ('banner', 61, 25),
+        ('cherry', 46, 27), ('cherry', 66, 27), ('bush', 45, 25), ('bush', 67, 25), ('bush', 45, 30), ('bush', 67, 30),
+        ('well', 64, 32), ('jars', 66, 32), ('sign', 59, 33), ('pine', 44, 31), ('pine', 68, 31)]
+for o, x, y in HERO: m.objs.append([o, x, y, 1]); m.sol[y][x] = 1; m.busy[y][x] = 1
+m.objs.append(['bigtree', 47, 32, 2]); m.sol[32][47] = m.sol[32][48] = 1
+for k, x, y in [('chief', 53, 26), ('v_guard', 54, 25), ('v_guard', 58, 25), ('v_woman', 50, 28), ('v_child', 61, 28), ('v_merchant', 60, 30), ('v_elder', 51, 31)]:
+    m.npc(k, x, y, 0)
 m.dump({'x': AX + 1, 'y': 27, 'dir': 0})
 
 
