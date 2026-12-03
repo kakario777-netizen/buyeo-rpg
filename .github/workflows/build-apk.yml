@@ -57,7 +57,11 @@ jobs:
           mkdir -p ../shots
           BUYEO_SHOT=$GITHUB_WORKSPACE/shots timeout 300 xvfb-run -a -s "-screen 0 1280x720x24" $HOME/godot --path . --resolution 1280x720 res://main.tscn > ../shot.log 2>&1 || true
           cd ../shots
-          for d in gif_*; do [ -d "$d" ] && ffmpeg -loglevel error -y -framerate 9 -i "$d/%03d.png" -vf "scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse" "${d#gif_}.gif" || true; done
+          pip install --break-system-packages -q pillow 2>/dev/null || pip install -q pillow || true
+          python3 -c "import glob,os;from PIL import Image
+          for d in sorted(glob.glob('gif_*')):
+              fr=[Image.open(f).convert('RGB').resize((640,360)) for f in sorted(glob.glob(d+'/*.png'))]
+              if fr: fr[0].save(d[4:]+'.gif',save_all=True,append_images=fr[1:],duration=110,loop=0,optimize=True)" || true
           rm -rf gif_*
           ls
         continue-on-error: true
@@ -74,5 +78,5 @@ jobs:
         run: |
           TAG="build-${{ github.run_number }}"
           MSG=$(git log -1 --pretty=%s)
-          SHOTS=$(ls shots/*.png shots/*.gif 2>/dev/null | grep -E "/(0[1-9]|1[0-6])_|\.gif$" | head -24 || true)
+          SHOTS="$(ls shots/*.gif 2>/dev/null || true) $(ls shots/*.png 2>/dev/null | grep -E "/(0[1-9]|1[0-6])_" | head -22 || true)"
           gh release create "$TAG" buyeo.apk buyeo.pck $SHOTS --title "부여전기 빌드 ${{ github.run_number }}" --notes "$MSG" --latest
