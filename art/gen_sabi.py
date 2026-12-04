@@ -490,6 +490,26 @@ for o, x, y in HERO: m.objs.append([o, x, y, 1]); m.sol[y][x] = 1; m.busy[y][x] 
 m.objs.append(['bigtree', 47, 32, 2]); m.sol[32][47] = m.sol[32][48] = 1
 for k, x, y in [('chief', 53, 26), ('v_guard', 54, 25), ('v_guard', 58, 25), ('v_woman', 50, 28), ('v_child', 61, 28), ('v_merchant', 60, 30), ('v_elder', 51, 31)]:
     m.npc(k, x, y, 0)
+# ── 장터도 손으로: 가운데 길 양옆으로 천막 두 줄이 엇갈리고, 둘레에 수레·장독·장작, 장사꾼과 손님 ──
+MX0, MY0, MX1, MY1 = 41, 39, 64, 47
+KEEP_NPC = ('jumo', 'smith', 'tailor', 'herbalist', 'storage')
+m.objs = [o for o in m.objs if not (MX0 <= o[1] <= MX1 and MY0 <= o[2] <= MY1)]
+m.npcs = [n for n in m.npcs if not (MX0 <= n[1] <= MX1 and MY0 <= n[2] <= MY1) or n[0] in KEEP_NPC]
+for y in range(MY0, MY1 + 1):
+    for x in range(MX0, MX1 + 1):
+        m.g[y][x] = 'Y'; m.sol[y][x] = 0; m.busy[y][x] = 0
+for y in list(range(36, MY0)) + list(range(MY1 + 1, 50)):
+    for x in range(52, 55): m.g[y][x] = ','                                                 # 장터 위아래로 큰길이 들어옴 (장터 안은 흙마당)
+MARKET = [('stall_r', 43, 41, 2), ('stall_b', 46, 41, 2), ('stall_g', 49, 41, 2), ('stall', 56, 41, 2), ('stall_r', 59, 41, 2), ('stall_b', 62, 41, 2),
+          ('stall_g', 44, 44, 2), ('stall', 47, 44, 2), ('stall_b', 57, 44, 2), ('stall_g', 60, 44, 2),
+          ('cart', 41, 46, 2), ('jars', 50, 39, 1), ('jars', 51, 39, 1), ('jars', 63, 47, 1), ('firewood', 64, 46, 1),
+          ('lantern', 51, 43, 1), ('lantern', 55, 43, 1), ('banner', 42, 39, 1), ('banner', 64, 39, 1), ('well', 48, 47, 1), ('sign', 56, 38, 1)]
+for o, x, y, w in MARKET:
+    m.objs.append([o, x, y, w])
+    for i in range(w): m.sol[y][x + i] = 1; m.busy[y][x + i] = 1
+for (x, y) in [(41, 39), (58, 47), (59, 47)]: m.g[y][x] = '*'
+for k, x, y in [('v_merchant', 44, 40), ('v_merchant', 57, 40), ('v_merchant', 61, 43), ('v_woman', 50, 42), ('v_child', 54, 45), ('v_elder', 46, 46)]:
+    m.npc(k, x, y, 0)
 m.dump({'x': AX + 1, 'y': 27, 'dir': 0})
 
 

@@ -1802,7 +1802,7 @@ func _shots() -> void:
 	ui.name_edit.text = "주몽"
 	await _snap(dir, "02_create")
 	ui._on_start()
-	for s in [["03_start", "sabi", 56, 27], ["05_market", "sabi", 37, 46], ["09_beach", "sabi", 15, 58], ["11_homes", "sabi", 52, 62], ["12_temple", "sabi", 75, 54], ["13_palace", "sabi", 56, 19], ["14_noble", "sabi", 80, 37], ["10_field", "baekma", 58, 12], ["06_buso", "busosan", 40, 10], ["07_getbeol", "getbeol", 30, 20], ["08_jat", "jat_1", 19, 27], ["04_tomb", "tomb_2", 24, 24]]:
+	for s in [["03_start", "sabi", 56, 27], ["05_market", "sabi", 53, 43], ["09_beach", "sabi", 15, 58], ["11_homes", "sabi", 52, 62], ["12_temple", "sabi", 75, 54], ["13_palace", "sabi", 56, 19], ["14_noble", "sabi", 80, 37], ["10_field", "baekma", 58, 12], ["06_buso", "busosan", 40, 10], ["07_getbeol", "getbeol", 30, 20], ["08_jat", "jat_1", 19, 27], ["04_tomb", "tomb_2", 24, 24]]:
 		enter_map(s[1], s[2], s[3], 0, true)
 		await _snap(dir, s[0])
 	enter_map("sabi", 56, 27, 0, true); await get_tree().create_timer(1.0).timeout
