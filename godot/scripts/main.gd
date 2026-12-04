@@ -54,6 +54,8 @@ var drops: Array = []         # 바닥에 떨어진 물건 {x, y, id, n} (id == 
 var respawns: Array = []      # {t, sp}
 var regen_t := 0.0
 var pot_cd := 0.0
+var shake_until := -1.0; var shake_amp := 0.0   # 화면 흔들림
+var combo_n := 0; var combo_t := -9999.0          # 3연타
 var hurt_t := -9999.0         # 플레이어가 맞은 시각 (붉게 깜빡)
 var lvl_fx := -9999.0         # 레벨업 빛
 var sk_cd: Dictionary = {}    # 기술 → 다시 쓸 수 있는 시각
@@ -742,8 +744,20 @@ func do_action() -> void:
 	act_cd = now + attack_ms()
 	pe.swing = now
 	if target != null:
-		player_attack(target)
-		skill_fx.append({"kind": "punch" if pl.eq.get("weapon") == null else "slash", "t0": now, "p": _player_px() + Vector2(DIRS[pl.dir]) * 30 + Vector2(0, -24), "d": pl.dir})
+		combo_n = combo_n + 1 if now - combo_t < 1100.0 else 1
+		combo_t = now
+		var heavy: bool = combo_n >= 3
+		if heavy:
+			combo_n = 0
+			add_float_px(_player_px() + Vector2(0, -88), "연타!", Color("#ffb347"), 17)
+			# 세 번째는 넓게: 앞 칸 양옆(대각)까지 벰
+			var side := Vector2i(DIRS[pl.dir].y, DIRS[pl.dir].x)
+			for sp in [Vector2i(target.x, target.y) + side, Vector2i(target.x, target.y) - side]:
+				var o = _mon_at(sp)
+				if o != null: player_attack(o, 1.0)
+		player_attack(target, 1.4 if heavy else 1.0)
+		var wpn: bool = pl.eq.get("weapon") != null
+		skill_fx.append({"kind": "punch" if not wpn else "slash", "t0": now, "p": _player_px() + Vector2(DIRS[pl.dir]) * 30 + Vector2(0, -24), "d": pl.dir, "sc": (.7 if heavy else .46)})
 	elif _drop_at(pl.x, pl.y): pick_up()
 
 func _mon_at(p: Vector2i):
@@ -768,7 +782,7 @@ func def_total() -> int:
 		if k != null and G.ITEMS.has(k): d += int(G.ITEMS[k].get("def", 0))
 	return d
 
-func player_attack(m: Dictionary) -> void:
+func player_attack(m: Dictionary, mult := 1.0) -> void:
 	var lvdiff: int = int(m.def.lv) - int(pl.lv)
 	var hit: float = clamp(0.92 - lvdiff * 0.03 + pl.dex * 0.004, 0.55, 0.98)
 	if not m.aggro: m.atk_t = now + 450   # 처음 맞을 때만 잠깐 멈칫, 그 뒤엔 바로 반격
@@ -776,13 +790,33 @@ func player_attack(m: Dictionary) -> void:
 	if randf() > hit:
 		add_float_px(_actor_px(m) + Vector2(0, -50), "빗나감", Color("#cccccc"), 15); return
 	var r := atk_range()
-	var dmg: int = r.x + randi() % (r.y - r.x + 1)
-	var crit: bool = randf() < 0.05 + pl.dex * 0.002
-	if crit: dmg = int(dmg * 1.6)
+	var dmg: int = int((r.x + randi() % (r.y - r.x + 1)) * mult)
+	var crit: bool = randf() < 0.08 + pl.dex * 0.002
+	if crit: dmg = int(dmg * 1.8)
 	m.hp -= dmg; m.flash = now; sfx("hit")
-	skill_fx.append({"kind": "spark", "t0": now + 90.0, "p": _actor_px(m) + Vector2(randf_range(-8, 8), -30 + randf_range(-8, 8)), "rot": randf() * PI})
-	add_float_px(_actor_px(m) + Vector2(0, -50), str(dmg), Color("#ffd23f") if crit else Color.WHITE, 22 if crit else 18)
+	m.kb = Vector2(m.x - pl.x, m.y - pl.y).normalized()   # 맞으면 뒤로 살짝 밀림
+	m.wind = -1.0; m.atk_t = max(float(m.atk_t), now + 260.0)   # 맞으면 공격 준비가 끊김
+	skill_fx.append({"kind": "spark", "t0": now + 40.0, "p": _actor_px(m) + Vector2(randf_range(-8, 8), -30 + randf_range(-8, 8)), "rot": randf() * PI, "big": crit or mult > 1.0})
+	if crit:
+		add_float_px(_actor_px(m) + Vector2(0, -58), "%d!" % dmg, Color("#ffcf3a"), 30)
+		sfx("mon_hurt"); shake(7.0, 220.0); hitstop(0.075)
+	else:
+		add_float_px(_actor_px(m) + Vector2(0, -50), str(dmg), Color("#ffb347") if mult > 1.0 else Color.WHITE, 22 if mult > 1.0 else 18)
+		hitstop(0.05 if mult > 1.0 else 0.035)
+		if mult > 1.0: shake(4.0, 150.0)
 	if m.hp <= 0: kill_mon(m)
+
+# 히트스톱: 아주 짧게 시간을 멈춰 '퍽' 하는 손맛
+var _stop_n := 0
+func hitstop(sec: float) -> void:
+	_stop_n += 1; Engine.time_scale = 0.05
+	await get_tree().create_timer(sec, true, false, true).timeout
+	_stop_n -= 1
+	if _stop_n <= 0: Engine.time_scale = 1.0
+
+func shake(amp: float, ms: float) -> void:
+	if not cfg.get("shake", true): return
+	shake_amp = max(shake_amp if now < shake_until else 0.0, amp); shake_until = now + ms
 
 func kill_mon(m: Dictionary) -> void:
 	m.dying = now; m.aggro = false; sfx("mon_die")
@@ -850,7 +884,7 @@ func mon_attack(m: Dictionary) -> void:
 	var a: Array = m.def.atk
 	var dmg: int = maxi(1, int(a[0]) + randi() % (int(a[1]) - int(a[0]) + 1) - def_total())
 	dmg = maxi(1, int(dmg * (1.0 - buff("def"))))
-	pl.hp = maxi(0, int(pl.hp) - dmg); hurt_t = now
+	pl.hp = maxi(0, int(pl.hp) - dmg); hurt_t = now; shake(3.0, 120.0)
 	skill_fx.append({"kind": "hit", "t0": now, "p": _player_px() + Vector2(0, -30)})
 	add_float_px(_player_px() + Vector2(0, -56), str(dmg), Color("#ff5a4a"), 18)
 	if m.def.get("poison", 0) and randf() < .3 and now > poison_until:
@@ -1282,6 +1316,7 @@ func _process(delta: float) -> void:
 			if now >= respawns[i].t: _spawn_mon(respawns[i].sp); respawns.remove_at(i)
 		var target := Vector2(lerp(pe.fx, float(pl.x), pe.t) * T + T / 2.0, lerp(pe.fy, float(pl.y), pe.t) * T + T / 2.0)
 		cam.position = _clamp_cam(cam.position.lerp(target, min(1.0, dt / 90.0)))
+		cam.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake_amp * (shake_until - now) / 200.0 if now < shake_until else Vector2.ZERO
 		ui.update_hud()
 	elif state == "title":
 		title_pan += dt * 0.012
@@ -1349,6 +1384,13 @@ func _sync_nodes() -> void:
 		m.node.modulate = Color(1.7, .6, .6, 1) if now - m.flash < 140 else Color(m.def.get("tint", "#ffffff"))
 		var px: float = lerp(m.fx, float(m.x), m.t) * T; var py: float = lerp(m.fy, float(m.y), m.t) * T
 		m.node.position = Vector2(px, py + T - 1)
+		var hk: float = (now - m.flash) / 150.0
+		if hk < 1.0: m.node.position += m.get("kb", Vector2.ZERO) * 12.0 * sin(hk * PI) * (1.0 - hk * .5)
+		var wd: float = float(m.get("wind", -1.0))
+		if wd >= 0.0 and now - m.flash >= 140:
+			var wk: float = clampf((now - wd) / 420.0, 0.0, 1.0)
+			m.node.position -= Vector2(DIRS[m.dir]) * 7.0 * wk   # 뒤로 젖힘
+			m.node.modulate = m.node.modulate.lerp(Color(1.6, .75, .55), wk * (.6 + .4 * sin(now / 40.0)))
 		if map.get("fx", "") == "dark":   # 굴: 불빛 밖 몬스터는 안 보임
 			var lr: float = (230.0 if buff("light") > 0 else 150.0) * .85
 			m.node.modulate.a = clampf((lr - m.node.position.distance_to(_player_px())) / 50.0 + 1.0, 0.0, 1.0)
@@ -1388,11 +1430,15 @@ func _update_mons(dt: float) -> void:
 			var rng: int = int(m.def.get("range", 1))
 			if dist == 1 or (rng > 1 and (dx == 0 or dy == 0) and dist <= rng and _clear_line(m.x, m.y, int(pl.x), int(pl.y))):
 				m.dir = 0 if dy > 0 else (3 if dy < 0 else (2 if dx > 0 else 1))
-				if now >= m.atk_t:
+				if now >= m.atk_t and float(m.get("wind", -1.0)) < 0.0:
+					m.wind = now; m.atk_t = now + (420.0 if dist == 1 else 520.0)   # 공격 예고: 몸을 뒤로 젖힘 → 피할 틈
+				elif now >= m.atk_t:
+					m.wind = -1.0
 					m.atk_t = now + (1300.0 - float(m.def.lv) * 15.0) * (1.3 if dist > 1 else 1.0)
 					if dist > 1: skill_fx.append({"kind": "arrow", "t0": now, "a": _actor_px(m) + Vector2(0, -30), "b": _player_px() + Vector2(0, -30)})
 					mon_attack(m)
 				continue
+			m.wind = -1.0   # 멀어지면 예고 취소 (피함)
 			if now < m.next: continue
 			m.next = now + 560 + randf() * 260   # 쫓을 때도 한 칸씩 틱으로
 			# 플레이어 쪽으로 한 칸 (막히면 다른 축)
@@ -1513,7 +1559,7 @@ func _draw_fx() -> void:
 		if m.dying >= 0 or now - m.hpshow > 4000 or m.node.modulate.a < .5: continue
 		var p := _actor_px(m) + Vector2(-20, -m.node.get_node("S").texture.get_size().y * ART_K - 6)
 		fx.draw_rect(Rect2(p, Vector2(40, 5)), Color(0, 0, 0, .8))
-		fx.draw_rect(Rect2(p + Vector2(1, 1), Vector2(38.0 * max(0, m.hp) / float(m.def.hp), 3)), Color("#e8402a"))
+		fx.draw_rect(Rect2(p + Vector2(1, 1), Vector2(38.0 * clampf(float(m.hp) / float(m.def.hp), 0.0, 1.0), 3)), Color("#e8402a"))
 	# 레벨업·부활 빛기둥
 	var lk: float = (now - lvl_fx) / 1200.0
 	if state == "play" and lk >= 0 and lk < 1:
@@ -1566,9 +1612,9 @@ func _draw_fx() -> void:
 				var nm: String = "fx_arrow" if e.kind == "arrow" else ("fx_water" if Color(e.col).b > Color(e.col).r else "fx_fire")
 				if not _fx_frame(nm, p, min(k, .74), .55, ang):
 					fx.draw_circle(p, 6, e.get("col", Color.WHITE))
-			"slash": _fx_frame("fx_slash", e.p, k, .46, [PI / 2, PI, 0.0, -PI / 2][int(e.get("d", 0))] + PI * .75)
+			"slash": _fx_frame("fx_slash", e.p, k, float(e.get("sc", .46)), [PI / 2, PI, 0.0, -PI / 2][int(e.get("d", 0))] + PI * .75)
 			"spark":   # 맞은 자리 반짝임
-				var sc: float = sin(k * PI); var sp: Vector2 = e.p
+				var sc: float = sin(k * PI) * (1.6 if e.get("big", false) else 1.0); var sp: Vector2 = e.p
 				for ri in 8:
 					var a: float = ri * PI / 4 + float(e.get("rot", 0.0))
 					var ln: float = (18.0 if ri % 2 == 0 else 10.0) * sc
@@ -1794,6 +1840,11 @@ func _frames(dir: String, name: String, n := 30, gap := 100) -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(dir + "/gif_%s/%03d.png" % [name, i])
 
+func _auto_hit(n: int) -> void:
+	for k in n:
+		act_cd = 0; do_action()
+		await get_tree().create_timer(0.38).timeout
+
 func _shots() -> void:
 	var dir := OS.get_environment("BUYEO_SHOT")
 	await get_tree().create_timer(1.0).timeout
@@ -1828,6 +1879,11 @@ func _shots() -> void:
 		if o.id == "squirrel": m = o
 	m.x = 49; m.y = 52; m.fx = 49.0; m.fy = 52.0; m.t = 1.0; m.next = now + 99999
 	drops.append({"x": 48, "y": 53, "id": "money", "n": 12}); drops.append({"x": 47, "y": 52, "id": "pine_nut", "n": 1})
+	# 싸움 움직이는 그림: 3연타·치명타·몬스터 공격 예고
+	m.hp = 9999; m.aggro = true; m.atk_t = now + 300
+	_auto_hit(9)
+	await _frames(dir, "fight", 40, 90)
+	m.hp = int(m.def.hp); m.aggro = false; m.next = now + 99999; pl.hp = pl.maxHp
 	for k in 3:
 		act_cd = 0; do_action(); await get_tree().create_timer(0.3).timeout
 	act_cd = 0; do_action(); await get_tree().create_timer(0.12).timeout
