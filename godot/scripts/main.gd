@@ -746,7 +746,7 @@ func do_action() -> void:
 	if target != null:
 		combo_n = combo_n + 1 if now - combo_t < 1100.0 else 1
 		combo_t = now
-		var heavy: bool = combo_n >= 3
+		var heavy: bool = false   # 바람의나라식: 연타 없음
 		if heavy:
 			combo_n = 0
 			add_float_px(_player_px() + Vector2(0, -88), "연타!", Color("#ffb347"), 17)
@@ -791,19 +791,16 @@ func player_attack(m: Dictionary, mult := 1.0) -> void:
 		add_float_px(_actor_px(m) + Vector2(0, -50), "빗나감", Color("#cccccc"), 15); return
 	var r := atk_range()
 	var dmg: int = int((r.x + randi() % (r.y - r.x + 1)) * mult)
-	var crit: bool = randf() < 0.08 + pl.dex * 0.002
-	if crit: dmg = int(dmg * 1.8)
+	var crit: bool = randf() < 0.05 + pl.dex * 0.002
+	if crit: dmg = int(dmg * 1.6)
 	m.hp -= dmg; m.flash = now; sfx("hit")
 	m.kb = Vector2(m.x - pl.x, m.y - pl.y).normalized()   # 맞으면 뒤로 살짝 밀림
 	m.wind = -1.0; m.atk_t = max(float(m.atk_t), now + 260.0)   # 맞으면 공격 준비가 끊김
 	skill_fx.append({"kind": "spark", "t0": now + 40.0, "p": _actor_px(m) + Vector2(randf_range(-8, 8), -30 + randf_range(-8, 8)), "rot": randf() * PI, "big": crit or mult > 1.0})
 	if crit:
-		add_float_px(_actor_px(m) + Vector2(0, -58), "%d!" % dmg, Color("#ffcf3a"), 30)
-		sfx("mon_hurt"); shake(7.0, 220.0); hitstop(0.075)
+		add_float_px(_actor_px(m) + Vector2(0, -50), str(dmg), Color("#ffd23f"), 22)
 	else:
-		add_float_px(_actor_px(m) + Vector2(0, -50), str(dmg), Color("#ffb347") if mult > 1.0 else Color.WHITE, 22 if mult > 1.0 else 18)
-		hitstop(0.05 if mult > 1.0 else 0.035)
-		if mult > 1.0: shake(4.0, 150.0)
+		add_float_px(_actor_px(m) + Vector2(0, -50), str(dmg), Color.WHITE, 18)
 	if m.hp <= 0: kill_mon(m)
 
 # 히트스톱: 아주 짧게 시간을 멈춰 '퍽' 하는 손맛
@@ -884,7 +881,7 @@ func mon_attack(m: Dictionary) -> void:
 	var a: Array = m.def.atk
 	var dmg: int = maxi(1, int(a[0]) + randi() % (int(a[1]) - int(a[0]) + 1) - def_total())
 	dmg = maxi(1, int(dmg * (1.0 - buff("def"))))
-	pl.hp = maxi(0, int(pl.hp) - dmg); hurt_t = now; shake(3.0, 120.0)
+	pl.hp = maxi(0, int(pl.hp) - dmg); hurt_t = now
 	skill_fx.append({"kind": "hit", "t0": now, "p": _player_px() + Vector2(0, -30)})
 	add_float_px(_player_px() + Vector2(0, -56), str(dmg), Color("#ff5a4a"), 18)
 	if m.def.get("poison", 0) and randf() < .3 and now > poison_until:
@@ -1384,8 +1381,6 @@ func _sync_nodes() -> void:
 		m.node.modulate = Color(1.7, .6, .6, 1) if now - m.flash < 140 else Color(m.def.get("tint", "#ffffff"))
 		var px: float = lerp(m.fx, float(m.x), m.t) * T; var py: float = lerp(m.fy, float(m.y), m.t) * T
 		m.node.position = Vector2(px, py + T - 1)
-		var hk: float = (now - m.flash) / 150.0
-		if hk < 1.0: m.node.position += m.get("kb", Vector2.ZERO) * 12.0 * sin(hk * PI) * (1.0 - hk * .5)
 		var wd: float = float(m.get("wind", -1.0))
 		if wd >= 0.0 and now - m.flash >= 140:
 			var wk: float = clampf((now - wd) / 420.0, 0.0, 1.0)
@@ -1430,9 +1425,7 @@ func _update_mons(dt: float) -> void:
 			var rng: int = int(m.def.get("range", 1))
 			if dist == 1 or (rng > 1 and (dx == 0 or dy == 0) and dist <= rng and _clear_line(m.x, m.y, int(pl.x), int(pl.y))):
 				m.dir = 0 if dy > 0 else (3 if dy < 0 else (2 if dx > 0 else 1))
-				if now >= m.atk_t and float(m.get("wind", -1.0)) < 0.0:
-					m.wind = now; m.atk_t = now + (420.0 if dist == 1 else 520.0)   # 공격 예고: 몸을 뒤로 젖힘 → 피할 틈
-				elif now >= m.atk_t:
+				if now >= m.atk_t:
 					m.wind = -1.0
 					m.atk_t = now + (1300.0 - float(m.def.lv) * 15.0) * (1.3 if dist > 1 else 1.0)
 					if dist > 1: skill_fx.append({"kind": "arrow", "t0": now, "a": _actor_px(m) + Vector2(0, -30), "b": _player_px() + Vector2(0, -30)})
