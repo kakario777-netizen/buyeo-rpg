@@ -1,10 +1,45 @@
 {
- "note": "주인공 걷기만 다시 (지난번 동시 작업 칸 부족으로 실패)",
+ "note": "옛날 바람의나라 크기(1/3)로 다시: 주인공 약 32×48, 여우 약 30×24 도트. 그림체는 지금 그림을 줄인 기준 그림으로",
  "tasks": [
   {
-   "name": "px_player_m_walk",
+   "name": "px3_player_m",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/player_m_s_small.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline. Cute young man of ancient Baekje: dark brown top bun, beige headband, beige hemp jacket with navy sash, grey trousers, straw shoes",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "px3_player_m_walk",
    "path": "/animate-character",
-   "character_ref": "px_player_m",
+   "character_ref": "px3_player_m",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "px3_fox",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/fox_s_small.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline. Cute small red fox, orange fur, white chest and tail tip, black legs, four-legged",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "px3_fox_walk",
+   "path": "/animate-character",
+   "character_ref": "px3_fox",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
