@@ -42,3 +42,22 @@ if __name__ == "__main__":
         p = f"{root}/godot/data/mon_art.json"; art = json.load(open(p)); art[key] = len(pick)
         json.dump(art, open(p, "w"), ensure_ascii=False, indent=1)
         print(key, s.size)
+
+def pack_player(name, out_path, cw=96, ch=144):
+    # 주인공: 3칸(서기·걷기1·걷기2) × 4줄(아래·왼·오른·위), 칸 96×144
+    root = os.path.dirname(os.path.abspath(__file__)) + "/.."
+    fr = frames(f"{root}/pixellab/out/{name}_walk")
+    rot = {d: Image.open(f"{root}/pixellab/out/{name}/c_rotation_urls_{d}.png").convert("RGBA") for d in ORDER}
+    sheet = Image.new("RGBA", (cw * 3, ch * 4), (0, 0, 0, 0))
+    for y, dn in enumerate(ORDER):
+        ims = [rot[dn], fr[dn][2], fr[dn][6]]
+        h0 = rot[dn].crop(rot[dn].getbbox()).height
+        for x, im in enumerate(ims):
+            c = im.crop(im.getbbox())
+            if x > 0:   # 걷기 그림 키를 서 있는 그림 키에 맞춤
+                hw = max(f.crop(f.getbbox()).height for f in fr[dn]); k = h0 / hw
+                c = c.resize((max(1, round(c.width * k)), max(1, round(c.height * k))), Image.LANCZOS)
+            if c.height > ch - 2 or c.width > cw:
+                k = min((ch - 2) / c.height, cw / c.width); c = c.resize((int(c.width * k), int(c.height * k)), Image.LANCZOS)
+            sheet.alpha_composite(c, (x * cw + (cw - c.width) // 2, y * ch + ch - 2 - c.height))
+    sheet.save(out_path); print(out_path, sheet.size)
