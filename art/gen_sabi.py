@@ -421,7 +421,7 @@ m.npc('chief', *spot(53, 27), 0)
 for (dx, dy), k in [(dh, 'm_warrior'), (do_, 'm_mage'), (dt, 'm_priest'), (dhd, 'm_rogue'), (dsr, 'shrine'), (dv, 'jumo'), (dsm, 'smith'), (dsh, 'tailor'), (dst, 'storage'), (dyb, 'herbalist')]:
     m.npc(k, dx + 1, dy, 0)
 for k, x, y in [('v_guard', 54, 25), ('v_guard', 58, 25), ('gate', AX + 3, r0 - 2), ('v_merchant', 50, 42), ('v_merchant', 56, 44), ('v_child', 47, 47),
-                ('v_child', 66, 60), ('v_elder', 34, 36), ('v_woman', 30, 50), ('ferry', cx0 + 2, DY + 1), ('diver', int(coast(48)) + 2, 48), ('v_farmer', 72, 62), ('v_elder', 88, 36), ('v_woman', 62, 52)]:
+                ('v_child', 66, 60), ('v_girl', 68, 60), ('v_elder', 34, 36), ('v_woman', 30, 50), ('ferry', cx0 + 2, DY + 1), ('diver', int(coast(48)) + 2, 48), ('v_farmer', 72, 62), ('v_elder', 88, 36), ('v_woman', 62, 52)]:
     m.npc(k, *spot(x, y), 0)
 
 # ── 빈 땅에 쓰임새: 강가 논, 밭, 나무 무리, 들꽃밭, 풀숲 ──
@@ -488,7 +488,7 @@ HERO = [('lantern', 49, 26), ('lantern', 63, 26), ('lantern', 54, 30), ('lantern
         ('well', 64, 32), ('jars', 66, 32), ('sign', 59, 33), ('pine', 44, 31), ('pine', 68, 31)]
 for o, x, y in HERO: m.objs.append([o, x, y, 1]); m.sol[y][x] = 1; m.busy[y][x] = 1
 m.objs.append(['bigtree', 47, 32, 2]); m.sol[32][47] = m.sol[32][48] = 1
-for k, x, y in [('chief', 53, 26), ('v_guard', 54, 25), ('v_guard', 58, 25), ('v_woman', 50, 28), ('v_child', 61, 28), ('v_merchant', 60, 30), ('v_elder', 51, 31)]:
+for k, x, y in [('chief', 53, 26), ('v_guard', 54, 25), ('v_guard', 58, 25), ('v_woman', 50, 28), ('v_child', 61, 28), ('v_girl', 63, 28), ('v_merchant', 60, 30), ('v_elder', 51, 31)]:
     m.npc(k, x, y, 0)
 # ── 장터도 손으로: 가운데 길 양옆으로 천막 두 줄이 엇갈리고, 둘레에 수레·장독·장작, 장사꾼과 손님 ──
 MX0, MY0, MX1, MY1 = 41, 39, 64, 47

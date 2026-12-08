@@ -509,6 +509,8 @@ func _build_world() -> void:
 		var def: Dictionary = G.NPCS[n[0]]
 		var col := Color("#e8e0c8") if def.get("wander", 0) else Color("#9fe0ff")
 		var node := make_actor(def.name, col); ents.add_child(node)
+		if def.has("up"): node.set_meta("up", float(def.up))
+		if def.has("scale"): node.set_meta("k", ART_K * float(def.scale))
 		var e := {"id": n[0], "def": def, "x": int(n[1]), "y": int(n[2]), "fx": float(n[1]), "fy": float(n[2]), "t": 1.0, "dir": int(n[3]),
 			"home": Vector2i(n[1], n[2]), "next": now + randf() * 3000, "talking": 0.0, "node": node, "frames": char_frames(String(def.get("sprite", "npc_" + n[0])))}
 		npcs.append(e)

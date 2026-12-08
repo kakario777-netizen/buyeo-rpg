@@ -2004,6 +2004,24 @@
     "물때 맞춰 들어가야 갯바위 동굴이 열린다오."
    ],
    "sprite": "npc_woman"
+  },
+  "v_girl": {
+   "name": "순이",
+   "wander": 3,
+   "look": {
+    "cloth": "#e8a040",
+    "cloth2": "#c0392b",
+    "pants": "#e8e0d0",
+    "hair": "#2a1c14",
+    "hat": "topknot"
+   },
+   "lines": [
+    "다리 건너 토끼는 겁이 많아서 먼저 안 덤벼요!",
+    "여우는 조심해요. 먼저 달려들어요."
+   ],
+   "sprite": "npc_girl",
+   "up": 2.0,
+   "scale": 0.85
   }
  },
  "SHOPS": {
