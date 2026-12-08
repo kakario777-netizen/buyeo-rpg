@@ -217,7 +217,7 @@ func best_buy() -> String:
 			var it: Dictionary = g.G.ITEMS[id]
 			if not pl.eq.has(it.type): continue
 			if int(it.get("lv", 0)) > int(pl.lv): continue
-			if float(it.price) > float(pl.money) * 0.7: continue
+			if float(it.price) > float(pl.money) * 0.85: continue
 			var d: float = _gear_score(id) - _gear_score(pl.eq[it.type])
 			if d > gain: gain = d; best = id
 	return best if shop_of(best) == "smith" else ""
@@ -239,7 +239,27 @@ func map_level(mid: String) -> float:
 	_map_lv[mid] = tot / n if n > 0 else -1.0
 	return _map_lv[mid]
 
+func quest_map() -> String:
+	# 진행 중인 의뢰 대상이 사는 맵 (너무 세지 않으면)
+	if g.quest_state() != "active": return ""
+	var q: Dictionary = g.cur_quest()
+	var mons := []
+	for k in g.G.MONSTERS:
+		var d: Dictionary = g.G.MONSTERS[k]
+		if q.kind == "kill" and k == q.target: mons.append(k)
+		if q.kind == "collect":
+			for dr in d.get("drops", []):
+				if (dr[0] if dr is Array else String(dr)) == q.target: mons.append(k)
+	var best := ""; var bl := 999.0
+	for mid in g.G.MAPS:
+		for sp in g.maps[mid].get("spawns", []):
+			if sp.mon in mons and float(g.G.MONSTERS[sp.mon].lv) <= float(g.pl.lv) + 2 and map_level(mid) < bl:
+				bl = map_level(mid); best = mid
+	return best
+
 func pick_map() -> String:
+	var qm := quest_map()
+	if qm != "": return qm
 	var lv: float = float(g.pl.lv)
 	var best := "baekma"; var bl := -1.0
 	for mid in g.G.MAPS:
