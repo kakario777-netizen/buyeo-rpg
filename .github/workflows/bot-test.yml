@@ -42,4 +42,4 @@ jobs:
             TAG=$(gh release list -L 5 --json tagName,isPrerelease -q '[.[] | select(.isPrerelease|not)][0].tagName')
             [ -n "$TAG" ] && break; sleep 30
           done
-          gh release upload "$TAG" bot_${{ matrix.job }}.txt --clobber
+          cp bot_${{ matrix.job }}.txt zz_bot_${{ matrix.job }}.txt && gh release upload "$TAG" "zz_bot_${{ matrix.job }}.txt#zz_봇시험_${{ matrix.job }}.txt" --clobber
