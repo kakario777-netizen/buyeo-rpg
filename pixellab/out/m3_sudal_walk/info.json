@@ -1,0 +1,598 @@
+{
+ "id": "5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff",
+ "name": "tiny low-resolution retro pixel art sprite like 19",
+ "state_name": "Idle",
+ "prompt": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. brown river otter, long body, thick tail, four-legged",
+ "size": {
+  "width": 48,
+  "height": 48
+ },
+ "directions": 4,
+ "created_at": "2026-12-08T04:17:59.665718+00:00",
+ "updated_at": "2026-12-08T04:19:11.716270+00:00",
+ "animation_count": 4,
+ "template_id": "mannequin",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/rotations/south.png?t=1796703551",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/rotations/west.png?t=1796703551",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/rotations/east.png?t=1796703551",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/rotations/north.png?t=1796703551",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "generation_mode": "v3"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "8fe84f50-e780-4156-8987-fe2e0a998cef",
+ "skeletons": {
+  "3d": {
+   "format": "3d",
+   "keypoints": {
+    "NECK": [
+     0.49315196254569676,
+     0.19898688442853485,
+     0.4660718254944692
+    ],
+    "NOSE": [
+     0.49286470948823063,
+     0.13164394660563858,
+     0.5035798072763553
+    ],
+    "LEFT ARM": [
+     0.5680388740784782,
+     0.29082309068515216,
+     0.30094486946357535
+    ],
+    "LEFT EAR": [
+     0.5667427381610032,
+     0.144725201545005,
+     0.5789297897712056
+    ],
+    "LEFT EYE": [
+     0.5214289249691128,
+     0.0698639139017904,
+     0.5616137405444699
+    ],
+    "LEFT HIP": [
+     0.5557646602877134,
+     0.5646847554580651,
+     0.40256522466220285
+    ],
+    "LEFT LEG": [
+     0.5580662875327149,
+     0.5624583634770499,
+     0.28395047040128685
+    ],
+    "LEFT KNEE": [
+     0.5522050730797377,
+     0.5635288454174684,
+     0.3545188223706705
+    ],
+    "RIGHT ARM": [
+     0.4305567810008057,
+     0.2927845035268301,
+     0.2991918498974078
+    ],
+    "RIGHT EAR": [
+     0.4162733197641745,
+     0.14296077362530962,
+     0.5807255155826632
+    ],
+    "RIGHT EYE": [
+     0.46650542899919567,
+     0.07033205712690929,
+     0.5631365991688178
+    ],
+    "RIGHT HIP": [
+     0.4431671492911286,
+     0.5637961615355368,
+     0.39923089466350725
+    ],
+    "RIGHT LEG": [
+     0.4449905791675534,
+     0.5608047562119053,
+     0.28471747350738624
+    ],
+    "LEFT ELBOW": [
+     0.5562590316132489,
+     0.2831681629859339,
+     0.35979159387381515
+    ],
+    "RIGHT KNEE": [
+     0.44914878199454317,
+     0.5597855674181045,
+     0.3531270518437684
+    ],
+    "RIGHT ELBOW": [
+     0.4347303949938755,
+     0.2864392727594376,
+     0.3595245698296106
+    ],
+    "LEFT SHOULDER": [
+     0.5578905790706231,
+     0.27620577080027586,
+     0.44329371468809514
+    ],
+    "RIGHT SHOULDER": [
+     0.43048486033222283,
+     0.2778926251141706,
+     0.44244591861847904
+    ]
+   }
+  },
+  "2d_reference": {
+   "view": "low top-down",
+   "format": "2d",
+   "source": "estimated",
+   "direction": "south",
+   "keypoints": {
+    "NECK": {
+     "x": 0.4907904730902778,
+     "y": 0.8489583333333333
+    },
+    "NOSE": {
+     "x": 0.4893663194444445,
+     "y": 0.8674723307291666
+    },
+    "LEFT ARM": {
+     "x": 0.5349392361111112,
+     "y": 0.9329833984375
+    },
+    "LEFT EAR": {
+     "x": 0.5719672309027778,
+     "y": 0.7877197265625
+    },
+    "LEFT EYE": {
+     "x": 0.5335150824652778,
+     "y": 0.8247477213541666
+    },
+    "LEFT HIP": {
+     "x": 0.5676947699652778,
+     "y": 0.6168212890625
+    },
+    "LEFT LEG": {
+     "x": 0.5833604600694445,
+     "y": 0.6752115885416666
+    },
+    "LEFT KNEE": {
+     "x": 0.5776638454861112,
+     "y": 0.646728515625
+    },
+    "RIGHT ARM": {
+     "x": 0.44379340277777785,
+     "y": 0.9344075520833334
+    },
+    "RIGHT EAR": {
+     "x": 0.4039171006944444,
+     "y": 0.7891438802083334
+    },
+    "RIGHT EYE": {
+     "x": 0.44521755642361116,
+     "y": 0.8247477213541666
+    },
+    "RIGHT HIP": {
+     "x": 0.41815863715277773,
+     "y": 0.6182454427083334
+    },
+    "RIGHT LEG": {
+     "x": 0.42243109809027773,
+     "y": 0.6737874348958334
+    },
+    "LEFT ELBOW": {
+     "x": 0.5449083116319445,
+     "y": 0.903076171875
+    },
+    "RIGHT KNEE": {
+     "x": 0.4167344835069444,
+     "y": 0.6481526692708334
+    },
+    "RIGHT ELBOW": {
+     "x": 0.43524848090277773,
+     "y": 0.9045003255208334
+    },
+    "LEFT SHOULDER": {
+     "x": 0.5648464626736112,
+     "y": 0.8475341796875
+    },
+    "RIGHT SHOULDER": {
+     "x": 0.4167344835069444,
+     "y": 0.8503824869791666
+    }
+   }
+  },
+  "2d_references": {
+   "east": {
+    "view": "low top-down",
+    "format": "2d",
+    "source": "estimated",
+    "direction": "east",
+    "keypoints": {
+     "NECK": {
+      "x": 0.652398020029068,
+      "y": 0.5514322916666667
+     },
+     "NOSE": {
+      "x": 0.908745676279068,
+      "y": 0.426649309694767
+     },
+     "LEFT ARM": {
+      "x": 0.689019113779068,
+      "y": 0.6490885416666666
+     },
+     "LEFT EAR": {
+      "x": 0.8219401041666666,
+      "y": 0.399522565305233
+     },
+     "LEFT EYE": {
+      "x": 0.8544921875,
+      "y": 0.4185112888614337
+     },
+     "LEFT HIP": {
+      "x": 0.436740443110466,
+      "y": 0.5921223958333334
+     },
+     "LEFT LEG": {
+      "x": 0.442165806889534,
+      "y": 0.7277560929457346
+     },
+     "LEFT KNEE": {
+      "x": 0.436740443110466,
+      "y": 0.6680772403875986
+     },
+     "RIGHT ARM": {
+      "x": 0.629340261220932,
+      "y": 0.700629323720932
+     },
+     "RIGHT EAR": {
+      "x": 0.800238698720932,
+      "y": 0.4076605861385663
+     },
+     "RIGHT EYE": {
+      "x": 0.849066823720932,
+      "y": 0.423936627805233
+     },
+     "RIGHT HIP": {
+      "x": 0.3987630208333333,
+      "y": 0.605685755610466
+     },
+     "RIGHT LEG": {
+      "x": 0.4258897652228673,
+      "y": 0.7413194278875986
+     },
+     "LEFT ELBOW": {
+      "x": 0.6863064070542654,
+      "y": 0.6165364583333334
+     },
+     "RIGHT KNEE": {
+      "x": 0.4204644014437993,
+      "y": 0.676215261220932
+     },
+     "RIGHT ELBOW": {
+      "x": 0.6184895833333334,
+      "y": 0.6490885416666666
+     },
+     "LEFT SHOULDER": {
+      "x": 0.689019113779068,
+      "y": 0.537868931889534
+     },
+     "RIGHT SHOULDER": {
+      "x": 0.615776926279068,
+      "y": 0.5649956514437994
+     }
+    }
+   },
+   "west": {
+    "view": "low top-down",
+    "format": "2d",
+    "source": "estimated",
+    "direction": "west",
+    "keypoints": {
+     "NECK": {
+      "x": 0.34130859375,
+      "y": 0.521104596555233
+     },
+     "NOSE": {
+      "x": 0.109375,
+      "y": 0.400390625
+     },
+     "LEFT ARM": {
+      "x": 0.3725043485562007,
+      "y": 0.6797959903875986
+     },
+     "LEFT EAR": {
+      "x": 0.22330729166666666,
+      "y": 0.3841145833333333
+     },
+     "LEFT EYE": {
+      "x": 0.1636284701526165,
+      "y": 0.4031032944718997
+     },
+     "LEFT HIP": {
+      "x": 0.6057942708333334,
+      "y": 0.5821397652228674
+     },
+     "LEFT LEG": {
+      "x": 0.5840928653875986,
+      "y": 0.7177734375
+     },
+     "LEFT KNEE": {
+      "x": 0.5840928653875986,
+      "y": 0.6526692708333334
+     },
+     "RIGHT ARM": {
+      "x": 0.3182508597771327,
+      "y": 0.6363932291666666
+     },
+     "RIGHT EAR": {
+      "x": 0.19889322916666666,
+      "y": 0.3678385416666667
+     },
+     "RIGHT EYE": {
+      "x": 0.158203125,
+      "y": 0.3922526041666667
+     },
+     "RIGHT HIP": {
+      "x": 0.567816823720932,
+      "y": 0.5712890625
+     },
+     "RIGHT LEG": {
+      "x": 0.5623915096124014,
+      "y": 0.7042100528875986
+     },
+     "LEFT ELBOW": {
+      "x": 0.3779296875,
+      "y": 0.6255425264437994
+     },
+     "RIGHT KNEE": {
+      "x": 0.5569661458333334,
+      "y": 0.6472439070542654
+     },
+     "RIGHT ELBOW": {
+      "x": 0.3182508597771327,
+      "y": 0.592990443110466
+     },
+     "LEFT SHOULDER": {
+      "x": 0.375217005610466,
+      "y": 0.5360242972771326
+     },
+     "RIGHT SHOULDER": {
+      "x": 0.307400181889534,
+      "y": 0.5061848958333334
+     }
+    }
+   },
+   "north": {
+    "view": "low top-down",
+    "format": "2d",
+    "source": "estimated",
+    "direction": "north",
+    "keypoints": {
+     "NECK": {
+      "x": 0.49380154079861116,
+      "y": 0.30472819010416663
+     },
+     "NOSE": {
+      "x": 0.49685329861111116,
+      "y": 0.163330078125
+     },
+     "LEFT ARM": {
+      "x": 0.3951280381944444,
+      "y": 0.4827473958333333
+     },
+     "LEFT EAR": {
+      "x": 0.4317491319444444,
+      "y": 0.14095052083333334
+     },
+     "LEFT EYE": {
+      "x": 0.4744737413194445,
+      "y": 0.13688151041666666
+     },
+     "LEFT HIP": {
+      "x": 0.4378526475694445,
+      "y": 0.5478515625
+     },
+     "LEFT LEG": {
+      "x": 0.45209418402777785,
+      "y": 0.669921875
+     },
+     "LEFT KNEE": {
+      "x": 0.4561631944444445,
+      "y": 0.6292317708333334
+     },
+     "RIGHT ARM": {
+      "x": 0.5761990017361112,
+      "y": 0.4827473958333333
+     },
+     "RIGHT EAR": {
+      "x": 0.5619574652777778,
+      "y": 0.14095052083333334
+     },
+     "RIGHT EYE": {
+      "x": 0.5171983506944445,
+      "y": 0.13688151041666666
+     },
+     "RIGHT HIP": {
+      "x": 0.5375434027777778,
+      "y": 0.5498860677083334
+     },
+     "RIGHT LEG": {
+      "x": 0.5314398871527778,
+      "y": 0.6719563802083334
+     },
+     "LEFT ELBOW": {
+      "x": 0.42157660590277773,
+      "y": 0.3810221354166667
+     },
+     "RIGHT KNEE": {
+      "x": 0.5171983506944445,
+      "y": 0.63330078125
+     },
+     "RIGHT ELBOW": {
+      "x": 0.5619574652777778,
+      "y": 0.3789876302083333
+     },
+     "LEFT SHOULDER": {
+      "x": 0.43378363715277773,
+      "y": 0.3037109375
+     },
+     "RIGHT SHOULDER": {
+      "x": 0.5538194444444445,
+      "y": 0.3057454427083333
+     }
+    }
+   },
+   "south": {
+    "view": "low top-down",
+    "format": "2d",
+    "source": "estimated",
+    "direction": "south",
+    "keypoints": {
+     "NECK": {
+      "x": 0.4907904730902778,
+      "y": 0.8489583333333333
+     },
+     "NOSE": {
+      "x": 0.4893663194444445,
+      "y": 0.8674723307291666
+     },
+     "LEFT ARM": {
+      "x": 0.5349392361111112,
+      "y": 0.9329833984375
+     },
+     "LEFT EAR": {
+      "x": 0.5719672309027778,
+      "y": 0.7877197265625
+     },
+     "LEFT EYE": {
+      "x": 0.5335150824652778,
+      "y": 0.8247477213541666
+     },
+     "LEFT HIP": {
+      "x": 0.5676947699652778,
+      "y": 0.6168212890625
+     },
+     "LEFT LEG": {
+      "x": 0.5833604600694445,
+      "y": 0.6752115885416666
+     },
+     "LEFT KNEE": {
+      "x": 0.5776638454861112,
+      "y": 0.646728515625
+     },
+     "RIGHT ARM": {
+      "x": 0.44379340277777785,
+      "y": 0.9344075520833334
+     },
+     "RIGHT EAR": {
+      "x": 0.4039171006944444,
+      "y": 0.7891438802083334
+     },
+     "RIGHT EYE": {
+      "x": 0.44521755642361116,
+      "y": 0.8247477213541666
+     },
+     "RIGHT HIP": {
+      "x": 0.41815863715277773,
+      "y": 0.6182454427083334
+     },
+     "RIGHT LEG": {
+      "x": 0.42243109809027773,
+      "y": 0.6737874348958334
+     },
+     "LEFT ELBOW": {
+      "x": 0.5449083116319445,
+      "y": 0.903076171875
+     },
+     "RIGHT KNEE": {
+      "x": 0.4167344835069444,
+      "y": 0.6481526692708334
+     },
+     "RIGHT ELBOW": {
+      "x": 0.43524848090277773,
+      "y": 0.9045003255208334
+     },
+     "LEFT SHOULDER": {
+      "x": 0.5648464626736112,
+      "y": 0.8475341796875
+     },
+     "RIGHT SHOULDER": {
+      "x": 0.4167344835069444,
+      "y": 0.8503824869791666
+     }
+    }
+   }
+  }
+ },
+ "animations": [
+  {
+   "animation_type": "v3:walking",
+   "display_name": null,
+   "animation_group_id": "498ca9b2-d440-44c5-b47b-1f62a7e9f40c",
+   "directions": [
+    {
+     "direction": "north",
+     "frame_count": 8,
+     "frames": [
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/2efbc5e5-4b4c-4ad5-9985-85d909e7a5d4/north/0.png?t=1796703694",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/2efbc5e5-4b4c-4ad5-9985-85d909e7a5d4/north/1.png?t=1796703694",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/2efbc5e5-4b4c-4ad5-9985-85d909e7a5d4/north/2.png?t=1796703694",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/2efbc5e5-4b4c-4ad5-9985-85d909e7a5d4/north/3.png?t=1796703694",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/2efbc5e5-4b4c-4ad5-9985-85d909e7a5d4/north/4.png?t=1796703694",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/2efbc5e5-4b4c-4ad5-9985-85d909e7a5d4/north/5.png?t=1796703694",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/2efbc5e5-4b4c-4ad5-9985-85d909e7a5d4/north/6.png?t=1796703694",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/2efbc5e5-4b4c-4ad5-9985-85d909e7a5d4/north/7.png?t=1796703694"
+     ]
+    },
+    {
+     "direction": "east",
+     "frame_count": 8,
+     "frames": [
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/47d5618c-65e6-4750-932c-4b8400c13977/east/0.png?t=1796703670",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/47d5618c-65e6-4750-932c-4b8400c13977/east/1.png?t=1796703670",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/47d5618c-65e6-4750-932c-4b8400c13977/east/2.png?t=1796703670",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/47d5618c-65e6-4750-932c-4b8400c13977/east/3.png?t=1796703670",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/47d5618c-65e6-4750-932c-4b8400c13977/east/4.png?t=1796703670",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/47d5618c-65e6-4750-932c-4b8400c13977/east/5.png?t=1796703670",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/47d5618c-65e6-4750-932c-4b8400c13977/east/6.png?t=1796703670",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/47d5618c-65e6-4750-932c-4b8400c13977/east/7.png?t=1796703670"
+     ]
+    },
+    {
+     "direction": "west",
+     "frame_count": 8,
+     "frames": [
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/21a76724-d2d8-42e4-a75e-b0e8a62c1805/west/0.png?t=1796703671",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/21a76724-d2d8-42e4-a75e-b0e8a62c1805/west/1.png?t=1796703671",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/21a76724-d2d8-42e4-a75e-b0e8a62c1805/west/2.png?t=1796703671",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/21a76724-d2d8-42e4-a75e-b0e8a62c1805/west/3.png?t=1796703671",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/21a76724-d2d8-42e4-a75e-b0e8a62c1805/west/4.png?t=1796703671",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/21a76724-d2d8-42e4-a75e-b0e8a62c1805/west/5.png?t=1796703671",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/21a76724-d2d8-42e4-a75e-b0e8a62c1805/west/6.png?t=1796703671",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/21a76724-d2d8-42e4-a75e-b0e8a62c1805/west/7.png?t=1796703671"
+     ]
+    },
+    {
+     "direction": "south",
+     "frame_count": 8,
+     "frames": [
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/34915284-efd9-4b0f-89a4-22d9fc08806b/south/0.png?t=1796703695",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/34915284-efd9-4b0f-89a4-22d9fc08806b/south/1.png?t=1796703695",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/34915284-efd9-4b0f-89a4-22d9fc08806b/south/2.png?t=1796703695",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/34915284-efd9-4b0f-89a4-22d9fc08806b/south/3.png?t=1796703695",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/34915284-efd9-4b0f-89a4-22d9fc08806b/south/4.png?t=1796703695",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/34915284-efd9-4b0f-89a4-22d9fc08806b/south/5.png?t=1796703695",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/34915284-efd9-4b0f-89a4-22d9fc08806b/south/6.png?t=1796703695",
+      "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/5f6d45b4-1a39-4d2c-a54d-d2b39e4e01ff/animations/34915284-efd9-4b0f-89a4-22d9fc08806b/south/7.png?t=1796703695"
+     ]
+    }
+   ]
+  }
+ ]
+}
