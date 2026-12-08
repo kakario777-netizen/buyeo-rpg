@@ -291,7 +291,9 @@ func hunt() -> void:
 			g.use_skill(i); return
 		if sk.kind == "heal" and int(pl.hp) < int(pl.maxHp) * 0.6: g.use_skill(i)
 	# 바닥 물건
+	if g._drop_at(me.x, me.y): g.pick_up()
 	for dr in g.drops:
+		if dr.x == me.x and dr.y == me.y: continue
 		if abs(dr.x - me.x) + abs(dr.y - me.y) <= 3 and pl.inv.size() < g.bag_max():
 			walk_to(Vector2i(dr.x, dr.y), false); return
 	# 가까운 몬스터 쪽으로 (보스는 레벨이 넉넉할 때만)

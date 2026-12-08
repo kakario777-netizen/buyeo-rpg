@@ -837,7 +837,7 @@ func kill_mon(m: Dictionary) -> void:
 func _free_drop_spot(c: Vector2i) -> Vector2i:
 	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1)]:
 		var p: Vector2i = c + d
-		if not solid(p.x, p.y) and not _drop_at(p.x, p.y): return p
+		if not solid(p.x, p.y) and not _drop_at(p.x, p.y) and p != Vector2i(int(pl.x), int(pl.y)): return p   # 내 발밑에 떨어지면 못 주움
 	return c
 
 func _drop_at(x: int, y: int) -> bool:
