@@ -1,11 +1,11 @@
 {
- "note": "먼저 주인공 남녀만 글 설명으로 새로 (결과 보고 나머지 조금씩)",
+ "note": "주인공 남녀 다시: 봇짐 없이 사람만",
  "tasks": [
   {
    "name": "t_player_m",
    "path": "/create-character-v3",
    "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. young Korean Joseon-era commoner man, the hero: black hair tied in a small topknot (sangtu) with a thin dark headband (manggeon), plain off-white hemp jeogori jacket with a short tie ribbon, light grey baji trousers gathered at the ankles with white cloth wraps (haengjeon), straw sandals (jipsin), a small cloth bundle tied on the back, honest determined face",
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. young Korean Joseon-era commoner man, the hero: black hair tied in a small topknot (sangtu) with a thin dark headband (manggeon), plain off-white hemp jeogori jacket with a short tie ribbon, light grey baji trousers gathered at the ankles with white cloth wraps (haengjeon), straw sandals (jipsin), honest determined face. Nothing on the back, no bag, no bundle, no backpack, empty hands",
     "image_size": {
      "width": 64,
      "height": 64
@@ -33,7 +33,7 @@
    "name": "t_player_f",
    "path": "/create-character-v3",
    "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. young Korean Joseon-era commoner woman, the heroine: black hair in a long single braid down the back tied with a red daenggi ribbon, short off-white jeogori jacket with a red tie ribbon, long indigo chima skirt, straw sandals, small cloth bundle on the back, bright brave face",
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. young Korean Joseon-era commoner woman, the heroine: black hair in a long single braid down the back tied with a red daenggi ribbon, short off-white jeogori jacket with a red tie ribbon, long indigo chima skirt, straw sandals, bright brave face. Nothing on the back, no bag, no bundle, no backpack, empty hands",
     "image_size": {
      "width": 64,
      "height": 64
