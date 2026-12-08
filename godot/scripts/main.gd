@@ -63,6 +63,7 @@ var skill_fx: Array = []      # 기술 효과 그림
 var atk_buff := 0.0; var atk_buff_until := -1.0
 var buffs: Dictionary = {}     # 부적 효과: 종류 → {"amt", "until"}
 var poison_until := -1.0; var poison_t := 0.0
+var bot = null                # 자동 플레이 시험 봇
 var pad_used := false         # 게임패드(컨트롤러)를 쓰는 중
 func buff(k: String) -> float:
 	var b = buffs.get(k)
@@ -91,7 +92,7 @@ func _ready() -> void:
 	enter_map(HOME, int(maps[HOME].start.x), int(maps[HOME].start.y), 0, true)
 	ui.show_title(load_save() != null)
 	play_bgm("bgm_title")
-	if not OS.has_environment("BUYEO_SHOT"): check_update()
+	if not OS.has_environment("BUYEO_SHOT") and not OS.has_environment("BUYEO_BOT"): check_update()
 
 # ───────── 업데이트 확인 (처음 화면에서만, 게임 중엔 안 함) ─────────
 const REPO := "kakario777-netizen/buyeo-rpg"
@@ -817,6 +818,7 @@ func shake(amp: float, ms: float) -> void:
 
 func kill_mon(m: Dictionary) -> void:
 	m.dying = now; m.aggro = false; sfx("mon_die")
+	if bot: bot.kills += 1
 	ui.log_msg("%s을(를) 쓰러뜨렸습니다. 경험치 +%d" % [m.def.name, int(m.def.exp)], Color("#ffe08a"))
 	gain_exp(int(m.def.exp))
 	quest_on_kill(m.id)
@@ -1819,6 +1821,8 @@ func _unhandled_input(ev: InputEvent) -> void:
 # ───────── 자동 화면 찍기 (확인용: BUYEO_SHOT=폴더 로 실행) ─────────
 func _enter_tree() -> void:
 	if OS.get_environment("BUYEO_SHOT") != "": call_deferred("_shots")
+	if OS.get_environment("BUYEO_BOT") != "":
+		bot = preload("res://scripts/bot.gd").new(); bot.g = self; add_child.call_deferred(bot)
 
 func _snap(dir: String, name: String) -> void:
 	await get_tree().create_timer(1.2).timeout

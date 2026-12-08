@@ -1,0 +1,416 @@
+# 자동 플레이 시험 봇 (BUYEO_BOT=직업 으로 실행, 예: warrior)
+# 실제 게임 코드(걷기·공격·물건·상점·의뢰·죽음/부활)를 그대로 써서 목표 레벨까지 혼자 키워 보고
+# 레벨마다 걸린 시간·죽은 횟수·막힌 곳을 보고서(BUYEO_BOT_OUT, 기본 user://bot_report.txt)로 남긴다.
+extends Node
+
+var g                      # main.gd
+var job := "warrior"
+var target_lv := 28
+var cap_ms := 14.0 * 3600000.0   # 게임 시간 14시간 넘으면 멈춤
+var path: Array = []       # 지금 맵 안에서 갈 칸들
+var path_goal := Vector2i(-1, -1)
+var path_map := ""
+var errand: Array = []     # 마을 볼일 [npc id, ...]
+var last_town := -9e9
+var stuck_n := 0
+var last_pos := Vector2i(-1, -1)
+var lv_t := {}             # 레벨 → 도달 시각(ms)
+var lv_map := {}           # 레벨 → 그 레벨에 사냥한 맵
+var deaths := {}           # 맵 → 죽은 횟수
+var kills := 0
+var notes: Array = []      # 문제 기록
+var last_exp_t := 0.0
+var last_exp := -1
+var last_lv := 1
+var started := false
+var done := false
+var frames := 0
+var real_t0 := 0
+
+func _ready() -> void:
+	job = OS.get_environment("BUYEO_BOT")
+	if not job in ["warrior", "rogue", "mage", "priest"]: job = "warrior"
+	if OS.get_environment("BUYEO_BOT_LV") != "": target_lv = int(OS.get_environment("BUYEO_BOT_LV"))
+	real_t0 = Time.get_ticks_msec()
+
+func note(s: String) -> void:
+	var line := "[%s] Lv%d %s(%d,%d) %s" % [_tm(g.now), int(g.pl.lv), String(g.pl.map), int(g.pl.x), int(g.pl.y), s]
+	notes.append(line); print("BOT ", line)
+
+func _tm(ms: float) -> String:
+	var m := int(ms / 60000.0)
+	return "%d:%02d" % [m / 60, m % 60]
+
+func _process(_d: float) -> void:
+	frames += 1
+	if done: return
+	if not started:
+		if frames < 5: return
+		Engine.max_fps = 0
+		g.ui.title_menu.get_child(g.ui.title_menu.get_child_count() - 1).emit_signal("pressed")
+		g.ui.name_edit.text = "시험봇"; g.ui._on_start()
+		started = true; lv_t[1] = g.now; last_exp_t = g.now
+		return
+	if g.state != "play" or g.fading: return
+	if g.ui.panel_open(): g.ui.close_panels()
+	var pl: Dictionary = g.pl
+	# 진행 기록
+	if int(pl.lv) != last_lv:
+		for l in range(last_lv + 1, int(pl.lv) + 1): lv_t[l] = g.now; lv_map[l] = String(pl.map)
+		last_lv = int(pl.lv)
+		print("BOT Lv%d  %s  (%s)" % [last_lv, _tm(g.now), pl.map])
+	var prog: int = int(pl.lv) * 1000000 + int(pl.exp)
+	if prog != last_exp: last_exp = prog; last_exp_t = g.now; stuck_n = 0
+	if int(pl.lv) >= target_lv: finish("목표 레벨 도달"); return
+	if g.now > cap_ms: finish("게임 시간 한도 넘음"); return
+	if g.now - last_exp_t > 40 * 60000.0: finish("40분 동안 경험치가 안 오름 (진행 막힘)"); return
+	if g.pe.t < 1.0: return
+	# 위치가 안 바뀌면 막힘 판정
+	var here := Vector2i(int(pl.x), int(pl.y))
+	if here == last_pos: stuck_n += 1
+	else: stuck_n = 0; last_pos = here
+	if stuck_n == 2400:   # 게임 시간 2분
+		note("2분째 같은 칸에 멈춤 (목표 %s)" % str(path_goal)); path.clear()
+	if stuck_n > 2400 and stuck_n % 200 == 0: g.try_step(randi() % 4)
+	think()
+
+func finish(why: String) -> void:
+	done = true
+	var pl: Dictionary = g.pl
+	var r := PackedStringArray()
+	r.append("사비의 바다 자동 플레이 시험 — 직업 %s" % job)
+	r.append("결과: %s / 최종 Lv%d, 게임 시간 %s, 실제 %d초, 잡은 몬스터 %d" % [why, int(pl.lv), _tm(g.now), (Time.get_ticks_msec() - real_t0) / 1000, kills])
+	r.append("장비: %s / 엽전 %d / 체력 %d / 공격 %s / 방어 %d" % [str(pl.eq), int(pl.money), int(pl.maxHp), str(g.atk_range()), g.def_total()])
+	r.append("")
+	r.append("레벨  도달시각  걸린분  사냥터")
+	var prev := 0.0
+	for l in range(2, int(pl.lv) + 1):
+		if not lv_t.has(l): continue
+		r.append("%3d   %7s  %5.1f  %s" % [l, _tm(lv_t[l]), (lv_t[l] - prev) / 60000.0, lv_map.get(l, "")])
+		prev = lv_t[l]
+	r.append("")
+	r.append("죽은 곳: %s" % str(deaths))
+	r.append("마을 볼일 %d번 (마지막 15개):" % events.size())
+	for e in events.slice(maxi(0, events.size() - 15)): r.append("  " + e)
+	r.append("문제 기록 %d건:" % notes.size())
+	for n in notes.slice(0, 60): r.append("  " + n)
+	var out := OS.get_environment("BUYEO_BOT_OUT")
+	if out == "": out = "user://bot_report.txt"
+	var f := FileAccess.open(out, FileAccess.WRITE)
+	f.store_string("\n".join(r)); f.close()
+	print("\n".join(r))
+	get_tree().quit()
+
+# ───────── 판단 ─────────
+func think() -> void:
+	var pl: Dictionary = g.pl
+	if pl.dead:
+		if String(pl.map) != "" and not _dead_noted:
+			_dead_noted = true; deaths[pl.map] = int(deaths.get(pl.map, 0)) + 1
+			if int(deaths[pl.map]) <= 3 or int(deaths[pl.map]) % 5 == 0: note("죽음 (%s에서 %d번째)" % [pl.map, deaths[pl.map]])
+		go_npc("shrine", func(n): g.talk(n))
+		return
+	_dead_noted = false
+	# 직업 입문
+	if pl.job == "peasant" and int(pl.lv) >= 5:
+		go_npc("m_" + job, func(_n): g.join_job(job)); return
+	# 마을 볼일
+	if errand.is_empty() and need_town(): plan_town()
+	if not errand.is_empty():
+		if String(pl.map) != "sabi" and not String(pl.map).begins_with("in_sabi") and _has("return_bell") and g.now > _bell_t:
+			_bell_t = g.now + 20000; _use("return_bell"); return
+		var id: String = errand[0]
+		go_npc(id, func(n): do_errand(id, n)); return
+	hunt()
+
+var _dead_noted := false
+var _bell_t := 0.0
+
+func _has(id: String) -> bool: return g.item_count(id) > 0
+func _use(id: String) -> void:
+	for i in g.pl.inv.size():
+		if g.pl.inv[i].id == id: g.use_item(i); return
+
+func heals() -> int:
+	var n := 0
+	for id in ["herb", "jumeokbap", "boritteok", "insam", "kkuldanji", "pine_nut", "barley_pouch", "pheasant_egg", "crab_meat", "badger_oil"]:
+		n += g.item_count(id)
+	return n
+
+func need_town() -> bool:
+	var pl: Dictionary = g.pl
+	var qs: String = g.quest_state()
+	if qs == "ready" or qs == "offer": return true
+	if g.now - last_town < 4 * 60000.0: return false
+	if heals() < 3 and int(pl.money) >= 60: return true
+	if pl.inv.size() >= g.bag_max() - 2: return true
+	if best_buy() != "": return true
+	return false
+
+func plan_town() -> void:
+	last_town = g.now
+	errand = []
+	var qs: String = g.quest_state()
+	if qs == "ready" or qs == "offer": errand.append("chief")
+	errand.append("jumo")
+	if best_buy() != "": errand.append("smith")
+	if not _has("return_bell"): errand.append("shrine")
+
+var events: Array = []
+func ev(s: String) -> void:
+	events.append("[%s] Lv%d %s" % [_tm(g.now), int(g.pl.lv), s])
+
+func do_errand(id: String, _n) -> void:
+	var pl: Dictionary = g.pl
+	var m0: int = int(pl.money)
+	var q0: int = int(pl.get("qi", 0))
+	match id:
+		"chief":
+			var qs: String = g.quest_state()
+			if qs == "ready": g.quest_complete()
+			if g.quest_state() == "offer": g.quest_accept()
+		"jumo":
+			# 쓸모없는 전리품 팔기 (의뢰 물건은 남김)
+			var keep: String = String(g.cur_quest().get("target", ""))
+			for i in range(pl.inv.size() - 1, -1, -1):
+				var it: Dictionary = g.G.ITEMS[pl.inv[i].id]
+				if it.type == "etc" and pl.inv[i].id != keep: g.sell(i, true)
+				elif it.type in ["weapon", "armor", "helm", "shield", "boots", "acc"]: g.sell(i, true)
+			# 회복약: 가장 좋은 것으로 엽전의 40%까지, 12개 정도
+			var pick := "herb"
+			if int(pl.lv) >= 6 and int(pl.money) > 600: pick = "jumeokbap"
+			if int(pl.lv) >= 12 and int(pl.money) > 1500: pick = "boritteok"
+			var budget: int = int(pl.money * 0.4)
+			var price: int = int(g.G.ITEMS[pick].price)
+			var n := 0
+			while heals() < 14 and budget >= price and pl.inv.size() < g.bag_max() - 3 and n < 20:
+				g.buy(pick); budget -= price; n += 1
+			if g.quick_id("hp") == "": pass
+		"smith":
+			var b := best_buy()
+			var tries := 0
+			while b != "" and tries < 5:
+				g.buy(b)
+				for i in range(pl.inv.size() - 1, -1, -1):
+					if pl.inv[i].id == b: g.equip(i); break
+				tries += 1; b = best_buy()
+		"shrine":
+			if int(pl.money) >= 100: g.buy("return_bell"); g.buy("return_bell")
+	ev("%s: 엽전 %d→%d, 의뢰 %d→%d, 회복약 %d, 장비 %s" % [id, m0, int(pl.money), q0, int(pl.get("qi", 0)), heals(), str(pl.eq.weapon) + "/" + str(pl.eq.armor)])
+	errand.pop_front()
+
+func _gear_score(id) -> float:
+	if id == null or not g.G.ITEMS.has(id): return 0.0
+	var it: Dictionary = g.G.ITEMS[id]
+	if it.has("atk"): return float(it.atk[0] + it.atk[1]) / 2.0
+	return float(it.get("def", 0)) * 2.0 + 0.1
+
+func best_buy() -> String:
+	# 대장간·옷집에서 지금 살 수 있는 더 좋은 장비 (엽전은 회복약 몫 30% 남김)
+	var pl: Dictionary = g.pl
+	var best := ""; var gain := 0.0
+	for shop in ["smith", "tailor"]:
+		for id in g.G.SHOPS[shop].sells:
+			var it: Dictionary = g.G.ITEMS[id]
+			if not pl.eq.has(it.type): continue
+			if int(it.get("lv", 0)) > int(pl.lv): continue
+			if float(it.price) > float(pl.money) * 0.7: continue
+			var d: float = _gear_score(id) - _gear_score(pl.eq[it.type])
+			if d > gain: gain = d; best = id
+	return best if shop_of(best) == "smith" else ""
+
+func shop_of(id: String) -> String:
+	if id == "": return ""
+	return "smith" if id in g.G.SHOPS.smith.sells else "tailor"
+
+# ───────── 사냥 ─────────
+var _map_lv := {}
+func map_level(mid: String) -> float:
+	if _map_lv.has(mid): return _map_lv[mid]
+	var sp: Array = g.maps[mid].get("spawns", [])
+	var tot := 0.0; var n := 0.0
+	for s in sp:
+		var d: Dictionary = g.G.MONSTERS[s.mon]
+		if d.get("boss", false): continue
+		tot += float(d.lv) * float(s.n); n += float(s.n)
+	_map_lv[mid] = tot / n if n > 0 else -1.0
+	return _map_lv[mid]
+
+func pick_map() -> String:
+	var lv: float = float(g.pl.lv)
+	var best := "baekma"; var bl := -1.0
+	for mid in g.G.MAPS:
+		var ml := map_level(mid)
+		if ml < 0: continue
+		# 최근에 많이 죽은 곳은 한 단계 낮춤
+		var pen: float = 2.0 if int(deaths.get(mid, 0)) >= 3 and int(deaths.get(mid, 0)) > int(g.pl.lv) / 4 else 0.0
+		if ml <= lv + 0.5 - pen and ml > bl: bl = ml; best = mid
+	return best
+
+func hunt() -> void:
+	var pl: Dictionary = g.pl
+	if int(pl.hp) < int(pl.maxHp) * 0.45 and heals() > 0 and g.now >= g.pot_cd: g.quick_heal()
+	var want := pick_map()
+	if String(pl.map) != want:
+		go_map(want); return
+	# 바로 옆 몬스터는 때림
+	var me := Vector2i(int(pl.x), int(pl.y))
+	for d in 4:
+		var m = g._mon_at(me + g.DIRS[d])
+		if m != null:
+			pl.dir = d
+			for i in pl.skills.size(): g.use_skill(i)
+			g.do_action(); return
+	# 원거리 기술
+	for i in pl.skills.size():
+		var sk: Dictionary = g.G.SKILLS[pl.skills[i]]
+		if sk.kind == "ranged" and g._ranged_target(int(sk.range)) != null:
+			g.use_skill(i); return
+		if sk.kind == "heal" and int(pl.hp) < int(pl.maxHp) * 0.6: g.use_skill(i)
+	# 바닥 물건
+	for dr in g.drops:
+		if abs(dr.x - me.x) + abs(dr.y - me.y) <= 3 and pl.inv.size() < g.bag_max():
+			walk_to(Vector2i(dr.x, dr.y), false); return
+	# 가까운 몬스터 쪽으로 (보스는 레벨이 넉넉할 때만)
+	var best = null; var bd := 99999
+	for m in g.mons:
+		if m.dying >= 0: continue
+		if m.def.get("boss", false) and int(m.def.lv) > int(pl.lv) - 2: continue
+		var dd: int = absi(m.x - me.x) + absi(m.y - me.y)
+		if dd < bd: bd = dd; best = m
+	if best == null: return
+	walk_to(Vector2i(best.x, best.y), true)
+
+# ───────── 길찾기 ─────────
+func go_map(mid: String) -> void:
+	var route := map_route(String(g.pl.map), mid)
+	if route.size() < 2:
+		note("맵 %s 으로 가는 길이 없음" % mid); errand.clear(); return
+	var nxt: String = route[1]
+	# 다음 맵으로 가는 출구 중 가까운 것
+	var best := Vector2i(-1, -1); var bd := 1 << 30
+	var me := Vector2i(int(g.pl.x), int(g.pl.y))
+	for e in g.map.exits:
+		if e[2] == nxt:
+			var dd: int = absi(e[0] - me.x) + absi(e[1] - me.y)
+			if dd < bd: bd = dd; best = Vector2i(e[0], e[1])
+	_exit_to = nxt
+	walk_to(best, false)
+	_exit_to = ""
+
+var _exit_to := ""   # 이 맵으로 가는 출구는 어느 것이든 목표로 침
+
+func map_route(a: String, b: String) -> Array:
+	var prev := {a: ""}; var q := [a]
+	while not q.is_empty():
+		var c: String = q.pop_front()
+		if c == b: break
+		for e in g.maps[c].exits:
+			var n: String = e[2]
+			if not prev.has(n): prev[n] = c; q.append(n)
+	if not prev.has(b): return []
+	var r := [b]
+	while r[0] != a: r.push_front(prev[r[0]])
+	return r
+
+func find_npc(id: String) -> Array:
+	# [맵, 칸]
+	if String(g.pl.map) != "":
+		for n in g.npcs:
+			if n.id == id: return [String(g.pl.map), Vector2i(n.x, n.y), n]
+	for mid in g.maps:
+		for n in g.maps[mid].npcs:
+			if n[0] == id: return [mid, Vector2i(n[1], n[2]), null]
+	return []
+
+func go_npc(id: String, act: Callable) -> void:
+	var f := find_npc(id)
+	if f.is_empty(): note("NPC %s 를 못 찾음" % id); if not errand.is_empty(): errand.pop_front(); return
+	if f[0] != String(g.pl.map): go_map(f[0]); return
+	var n = f[2]
+	var me := Vector2i(int(g.pl.x), int(g.pl.y))
+	var p: Vector2i = f[1]
+	if absi(p.x - me.x) + absi(p.y - me.y) == 1:
+		for d in 4:
+			if me + g.DIRS[d] == p: g.pl.dir = d
+		act.call(n); g.act_cd = g.now + 400
+		if g.ui.panel_open(): g.ui.close_panels()
+		return
+	walk_to(p, true)
+
+func walk_to(goal: Vector2i, adjacent: bool) -> void:
+	var me := Vector2i(int(g.pl.x), int(g.pl.y))
+	if goal == me and not adjacent: return
+	if path_goal != goal or path_map != String(g.pl.map) or path.is_empty() or path[0] != me:
+		path = bfs(me, goal, adjacent); path_goal = goal; path_map = String(g.pl.map)
+		if path.is_empty():
+			_nopath += 1
+			if _nopath % 50 == 1:
+				var lk := 0
+				for l in g.map.locks: lk += 1
+				note("길 없음 → %s (출구%s, 막힘%s, 잠김%d)" % [str(goal), str(g.is_exit(goal.x, goal.y)), str(g.solid(goal.x, goal.y)), lk])
+				if _nopath == 1: _dump_reach(me)
+			g.try_step(randi() % 4); return
+	_nopath = 0
+	if path.size() < 2: return
+	var nx: Vector2i = path[1]
+	var d: int = g.DIRS.find(nx - me)
+	var before := me
+	g.try_step(d)
+	if Vector2i(int(g.pl.x), int(g.pl.y)) == before:
+		# 몬스터가 막고 있으면 때림, 아니면 길 다시 찾기
+		var m = g._mon_at(nx)
+		if m != null: g.do_action()
+		path.clear()
+	else:
+		path.pop_front()
+var _nopath := 0
+func _dump_reach(a: Vector2i) -> void:
+	var prev := {a: a}; var q := [a]; var i := 0
+	while i < q.size():
+		var c: Vector2i = q[i]; i += 1
+		for d in g.DIRS:
+			var n: Vector2i = c + d
+			if prev.has(n) or not _walkable(n) or not g.is_exit(n.x, n.y).is_empty(): continue
+			prev[n] = c; q.append(n)
+	var miny := 999
+	for p in q: miny = mini(miny, p.y)
+	print("BOT reach ", q.size(), " miny ", miny)
+	for y in range(0, 12):
+		var row := ""
+		for x in range(76, 96):
+			var v := Vector2i(x, y)
+			row += "R" if prev.has(v) else ("E" if not g.is_exit(x, y).is_empty() else ("#" if g.solid(x, y) else ("N" if not _walkable(v) else ".")))
+		print("BOT ", row)
+
+func _walkable(p: Vector2i) -> bool:
+	if g.solid(p.x, p.y): return false
+	for l in g.map.locks:
+		if l[0] == p.x and l[1] == p.y: return false
+	for n in g.npcs:
+		if n.x == p.x and n.y == p.y: return false
+	return true
+
+func bfs(a: Vector2i, b: Vector2i, adjacent: bool) -> Array:
+	var prev := {a: a}; var q := [a]; var hit := Vector2i(-1, -1)
+	var w: int = g.map.w; var h: int = g.map.h
+	var i := 0
+	while i < q.size():
+		var c: Vector2i = q[i]; i += 1
+		if (adjacent and absi(c.x - b.x) + absi(c.y - b.y) == 1) or (not adjacent and c == b): hit = c; break
+		if _exit_to != "" and c != a:
+			var ce := g.is_exit(c.x, c.y)
+			if not ce.is_empty() and ce[2] == _exit_to: hit = c; break
+		for d in g.DIRS:
+			var n: Vector2i = c + d
+			if prev.has(n): continue
+			if n != b and not _walkable(n): continue
+			if n == b and adjacent: continue
+			if n == b and g.solid(n.x, n.y): continue
+			# 출구 칸은 목표일 때만 밟음 (다른 맵으로 새지 않게)
+			if n != b and not g.is_exit(n.x, n.y).is_empty() and (_exit_to == "" or g.is_exit(n.x, n.y)[2] != _exit_to): continue
+			prev[n] = c; q.append(n)
+	if hit.x < 0: return []
+	var r := [hit]
+	while r[0] != a: r.push_front(prev[r[0]])
+	return r

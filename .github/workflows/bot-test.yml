@@ -1,0 +1,45 @@
+name: 자동 플레이 시험 (봇)
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'godot/**', '.github/workflows/bot-test.yml' ]
+  workflow_dispatch:
+    inputs:
+      lv:
+        description: '목표 레벨'
+        default: '28'
+permissions:
+  contents: write
+jobs:
+  bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [warrior, rogue, mage, priest]
+    steps:
+      - uses: actions/checkout@v5
+      - name: Godot 받기
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q Godot_v4.3-stable_linux.x86_64.zip && mv Godot_v4.3-stable_linux.x86_64 $HOME/godot
+      - name: 봇으로 목표 레벨까지 플레이
+        working-directory: godot
+        run: |
+          timeout 120 $HOME/godot --headless --path . --import > /dev/null 2>&1 || true
+          BUYEO_BOT=${{ matrix.job }} BUYEO_BOT_LV=${{ github.event.inputs.lv || '28' }} BUYEO_BOT_OUT=$GITHUB_WORKSPACE/bot_${{ matrix.job }}.txt \
+            timeout 80m $HOME/godot --headless --fixed-fps 20 --path . res://main.tscn > ../bot.log 2>&1 || true
+          cd ..
+          [ -f bot_${{ matrix.job }}.txt ] || echo "보고서가 안 나옴 (멈췄거나 시간 초과)" > bot_${{ matrix.job }}.txt
+          { echo; echo "스크립트 오류:"; grep -A3 "SCRIPT ERROR" bot.log | head -40; } >> bot_${{ matrix.job }}.txt
+          cat bot_${{ matrix.job }}.txt >> $GITHUB_STEP_SUMMARY
+      - name: 최신 빌드 릴리스에 보고서 붙이기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 40); do
+            TAG=$(gh release list -L 5 --json tagName,isPrerelease -q '[.[] | select(.isPrerelease|not)][0].tagName')
+            [ -n "$TAG" ] && break; sleep 30
+          done
+          gh release upload "$TAG" bot_${{ matrix.job }}.txt --clobber
