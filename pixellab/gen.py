@@ -48,6 +48,8 @@ print("잔액:", json.dumps(req("GET", "/balance")))
 for t in job["tasks"]:
     out = f"{root}/{t['name']}"; os.makedirs(out, exist_ok=True)
     print("==", t["name"], t.get("path", "fetch"))
+    if t.get("reference_file"):   # 지금 게임 그림(정면)을 기준 그림으로
+        t["body"]["reference_image"] = {"type": "base64", "base64": base64.b64encode(open(t["reference_file"], "rb").read()).decode()}
     if t.get("character_ref"):
         t.setdefault("body", {})["character_id"] = made.get(t["character_ref"])
         if not t["body"]["character_id"]: print("캐릭터 없음:", t["character_ref"]); continue
