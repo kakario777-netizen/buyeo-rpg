@@ -1,20 +1,23 @@
 {
- "note": "마을 사람 16종 옛 바람의나라 크기 + 4방향 걷기",
+ "note": "주인공 남녀 + 마을 사람 16명 글 설명만으로 새로 (조선 서민 느낌, 옛 바람의나라 도트)",
  "tasks": [
   {
-   "name": "n3_jumo",
+   "name": "t_player_m",
    "path": "/create-character-v3",
-   "reference_file": "pixellab/ref/n3_jumo.png",
    "body": {
-    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Ancient Baekje Korean villager. tavern keeper woman, apron, hair bun, holding a ladle",
-    "n_directions": 4,
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. young Korean Joseon-era commoner man, the hero: black hair tied in a small topknot (sangtu) with a thin dark headband (manggeon), plain off-white hemp jeogori jacket with a short tie ribbon, light grey baji trousers gathered at the ankles with white cloth wraps (haengjeon), straw sandals (jipsin), a small cloth bundle tied on the back, honest determined face",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
     "view": "low top-down"
    }
   },
   {
-   "name": "n3_jumo_walk",
+   "name": "t_player_m_walk",
    "path": "/animate-character",
-   "character_ref": "n3_jumo",
+   "character_ref": "t_player_m",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -27,19 +30,22 @@
    }
   },
   {
-   "name": "n3_smith",
+   "name": "t_player_f",
    "path": "/create-character-v3",
-   "reference_file": "pixellab/ref/n3_smith.png",
    "body": {
-    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Ancient Baekje Korean villager. burly blacksmith man, leather apron, headband, hammer",
-    "n_directions": 4,
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. young Korean Joseon-era commoner woman, the heroine: black hair in a long single braid down the back tied with a red daenggi ribbon, short off-white jeogori jacket with a red tie ribbon, long indigo chima skirt, straw sandals, small cloth bundle on the back, bright brave face",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
     "view": "low top-down"
    }
   },
   {
-   "name": "n3_smith_walk",
+   "name": "t_player_f_walk",
    "path": "/animate-character",
-   "character_ref": "n3_smith",
+   "character_ref": "t_player_f",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -52,19 +58,22 @@
    }
   },
   {
-   "name": "n3_tailor",
+   "name": "t_jumo",
    "path": "/create-character-v3",
-   "reference_file": "pixellab/ref/n3_tailor.png",
    "body": {
-    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Ancient Baekje Korean villager. tailor woman, colorful hanbok, measuring cloth",
-    "n_directions": 4,
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. plump Joseon tavern keeper woman (jumo): hair in a low bun with a wooden binyeo pin, white jeogori with sleeves rolled up, faded brown chima skirt with a white apron, holding a wooden ladle, cheerful face",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
     "view": "low top-down"
    }
   },
   {
-   "name": "n3_tailor_walk",
+   "name": "t_jumo_walk",
    "path": "/animate-character",
-   "character_ref": "n3_tailor",
+   "character_ref": "t_jumo",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -77,19 +86,22 @@
    }
   },
   {
-   "name": "n3_chief",
+   "name": "t_smith",
    "path": "/create-character-v3",
-   "reference_file": "pixellab/ref/n3_chief.png",
    "body": {
-    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Ancient Baekje Korean villager. village official (jwapyeong), dignified older man, official robe and black gat-like cap, beard",
-    "n_directions": 4,
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. burly Joseon blacksmith man: bare strong arms, sleeveless dark vest, leather apron, white cloth headband, short beard, holding a small iron hammer",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
     "view": "low top-down"
    }
   },
   {
-   "name": "n3_chief_walk",
+   "name": "t_smith_walk",
    "path": "/animate-character",
-   "character_ref": "n3_chief",
+   "character_ref": "t_smith",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -102,19 +114,22 @@
    }
   },
   {
-   "name": "n3_guard",
+   "name": "t_tailor",
    "path": "/create-character-v3",
-   "reference_file": "pixellab/ref/n3_guard.png",
    "body": {
-    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Ancient Baekje Korean villager. palace guard soldier, lamellar armor, red-crested helmet, spear",
-    "n_directions": 4,
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. Joseon seamstress woman: neat hair bun with binyeo pin, light green jeogori, pink chima skirt, holding a folded bolt of cloth",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
     "view": "low top-down"
    }
   },
   {
-   "name": "n3_guard_walk",
+   "name": "t_tailor_walk",
    "path": "/animate-character",
-   "character_ref": "n3_guard",
+   "character_ref": "t_tailor",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -127,19 +142,22 @@
    }
   },
   {
-   "name": "n3_shrine",
+   "name": "t_chief",
    "path": "/create-character-v3",
-   "reference_file": "pixellab/ref/n3_shrine.png",
    "body": {
-    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Ancient Baekje Korean villager. shrine keeper shaman woman, white robe, headdress",
-    "n_directions": 4,
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. dignified Joseon village official: black wide-brimmed horsehair gat hat, long light blue dopo robe with dark sash, long black beard, hands folded",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
     "view": "low top-down"
    }
   },
   {
-   "name": "n3_shrine_walk",
+   "name": "t_chief_walk",
    "path": "/animate-character",
-   "character_ref": "n3_shrine",
+   "character_ref": "t_chief",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -152,19 +170,22 @@
    }
   },
   {
-   "name": "n3_storage",
+   "name": "t_guard",
    "path": "/create-character-v3",
-   "reference_file": "pixellab/ref/n3_storage.png",
    "body": {
-    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Ancient Baekje Korean villager. warehouse keeper man, plain clothes, ledger book",
-    "n_directions": 4,
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. Joseon soldier guard: black beonggeoji felt hat with red feather plume, dark blue military coat (jeollip style) with red trim, holding a long spear (chang), stern face",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
     "view": "low top-down"
    }
   },
   {
-   "name": "n3_storage_walk",
+   "name": "t_guard_walk",
    "path": "/animate-character",
-   "character_ref": "n3_storage",
+   "character_ref": "t_guard",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -177,19 +198,22 @@
    }
   },
   {
-   "name": "n3_warrior",
+   "name": "t_shrine",
    "path": "/create-character-v3",
-   "reference_file": "pixellab/ref/n3_warrior.png",
    "body": {
-    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Ancient Baekje Korean villager. warrior guild master, armored veteran with big sword",
-    "n_directions": 4,
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. Korean shaman woman (mudang): tall red ceremonial hat, colorful red and blue robe with long flowing sleeves, holding a small fan, mysterious calm face",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
     "view": "low top-down"
    }
   },
   {
-   "name": "n3_warrior_walk",
+   "name": "t_shrine_walk",
    "path": "/animate-character",
-   "character_ref": "n3_warrior",
+   "character_ref": "t_shrine",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -202,19 +226,22 @@
    }
   },
   {
-   "name": "n3_rogue",
+   "name": "t_storage",
    "path": "/create-character-v3",
-   "reference_file": "pixellab/ref/n3_rogue.png",
    "body": {
-    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Ancient Baekje Korean villager. rogue guild master, dark hooded clothes, daggers",
-    "n_directions": 4,
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. Joseon warehouse keeper man: small black gat hat, plain grey robe, holding an account book and a brush, thin mustache",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
     "view": "low top-down"
    }
   },
   {
-   "name": "n3_rogue_walk",
+   "name": "t_storage_walk",
    "path": "/animate-character",
-   "character_ref": "n3_rogue",
+   "character_ref": "t_storage",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -227,19 +254,22 @@
    }
   },
   {
-   "name": "n3_mage",
+   "name": "t_warrior",
    "path": "/create-character-v3",
-   "reference_file": "pixellab/ref/n3_mage.png",
    "body": {
-    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Ancient Baekje Korean villager. mage guild master, long blue robe, staff",
-    "n_directions": 4,
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. veteran Joseon military officer: black gat-like military hat with plume, dark red armored coat (dumanggap) with metal studs, sword at the waist, thick beard",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
     "view": "low top-down"
    }
   },
   {
-   "name": "n3_mage_walk",
+   "name": "t_warrior_walk",
    "path": "/animate-character",
-   "character_ref": "n3_mage",
+   "character_ref": "t_warrior",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -252,19 +282,22 @@
    }
   },
   {
-   "name": "n3_priest",
+   "name": "t_rogue",
    "path": "/create-character-v3",
-   "reference_file": "pixellab/ref/n3_priest.png",
    "body": {
-    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Ancient Baekje Korean villager. Buddhist monk priest, grey robe, shaved head, prayer beads",
-    "n_directions": 4,
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. mysterious Joseon rogue: black hooded clothes, face cloth mask pulled down, dark grey baji, dagger at the belt, sharp eyes",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
     "view": "low top-down"
    }
   },
   {
-   "name": "n3_priest_walk",
+   "name": "t_rogue_walk",
    "path": "/animate-character",
-   "character_ref": "n3_priest",
+   "character_ref": "t_rogue",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -277,19 +310,22 @@
    }
   },
   {
-   "name": "n3_child",
+   "name": "t_mage",
    "path": "/create-character-v3",
-   "reference_file": "pixellab/ref/n3_child.png",
    "body": {
-    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Ancient Baekje Korean villager. small village child, short hair, simple clothes",
-    "n_directions": 4,
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. old Taoist hermit sage: white topknot, long white beard, flowing pale blue robe, holding a gnarled wooden staff",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
     "view": "low top-down"
    }
   },
   {
-   "name": "n3_child_walk",
+   "name": "t_mage_walk",
    "path": "/animate-character",
-   "character_ref": "n3_child",
+   "character_ref": "t_mage",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -302,19 +338,22 @@
    }
   },
   {
-   "name": "n3_farmer",
+   "name": "t_priest",
    "path": "/create-character-v3",
-   "reference_file": "pixellab/ref/n3_farmer.png",
    "body": {
-    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Ancient Baekje Korean villager. farmer man, straw hat, hemp clothes, hoe",
-    "n_directions": 4,
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. Korean Buddhist monk: shaved head, grey robe with brown kasaya sash, holding prayer beads, gentle smile",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
     "view": "low top-down"
    }
   },
   {
-   "name": "n3_farmer_walk",
+   "name": "t_priest_walk",
    "path": "/animate-character",
-   "character_ref": "n3_farmer",
+   "character_ref": "t_priest",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -327,19 +366,22 @@
    }
   },
   {
-   "name": "n3_woman",
+   "name": "t_child",
    "path": "/create-character-v3",
-   "reference_file": "pixellab/ref/n3_woman.png",
    "body": {
-    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Ancient Baekje Korean villager. village woman, hanbok skirt, carrying a basket",
-    "n_directions": 4,
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. small Joseon village child: hair in two small tufts, short white jeogori and baji, barefoot, playful smile, very small",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
     "view": "low top-down"
    }
   },
   {
-   "name": "n3_woman_walk",
+   "name": "t_child_walk",
    "path": "/animate-character",
-   "character_ref": "n3_woman",
+   "character_ref": "t_child",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -352,19 +394,22 @@
    }
   },
   {
-   "name": "n3_elder",
+   "name": "t_farmer",
    "path": "/create-character-v3",
-   "reference_file": "pixellab/ref/n3_elder.png",
    "body": {
-    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Ancient Baekje Korean villager. old village man, white beard, cane, white hanbok",
-    "n_directions": 4,
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. Joseon farmer man: wide straw hat, white hemp clothes with sleeves and trousers rolled up, carrying a hoe over the shoulder, tanned face",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
     "view": "low top-down"
    }
   },
   {
-   "name": "n3_elder_walk",
+   "name": "t_farmer_walk",
    "path": "/animate-character",
-   "character_ref": "n3_elder",
+   "character_ref": "t_farmer",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -377,19 +422,78 @@
    }
   },
   {
-   "name": "n3_merchant",
+   "name": "t_woman",
    "path": "/create-character-v3",
-   "reference_file": "pixellab/ref/n3_merchant.png",
    "body": {
-    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Ancient Baekje Korean villager. traveling merchant man, backpack frame (jige), hat",
-    "n_directions": 4,
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. Joseon village woman: hair in a bun with a white cloth headscarf, white jeogori, dark blue chima skirt, carrying a water jar on her head",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
     "view": "low top-down"
    }
   },
   {
-   "name": "n3_merchant_walk",
+   "name": "t_woman_walk",
    "path": "/animate-character",
-   "character_ref": "n3_merchant",
+   "character_ref": "t_woman",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "t_elder",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. old Joseon village grandfather: black gat hat, long white beard, white durumagi robe, walking cane, bent back",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "t_elder_walk",
+   "path": "/animate-character",
+   "character_ref": "t_elder",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "t_merchant",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. Joseon peddler (bobusang): straw hat with cotton balls, grey clothes, wooden A-frame backpack (jige) loaded with goods",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "t_merchant_walk",
+   "path": "/animate-character",
+   "character_ref": "t_merchant",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
