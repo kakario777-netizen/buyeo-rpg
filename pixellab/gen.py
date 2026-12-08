@@ -54,6 +54,9 @@ for t in job["tasks"]:
         t.setdefault("body", {})["character_id"] = made.get(t["character_ref"])
         if not t["body"]["character_id"]: print("캐릭터 없음:", t["character_ref"]); continue
     r = {"character_id": t["fetch"]} if t.get("fetch") else req("POST", t["path"], t["body"])
+    for _ in range(30):   # 동시 작업 칸이 모자라면(429) 기다렸다 다시
+        if r or t.get("fetch"): break
+        time.sleep(20); r = req("POST", t["path"], t["body"])
     if not r and t.get("fallback"):   # 크기 등이 안 맞으면 대체 값으로 한 번 더
         t["body"].update(t["fallback"]); r = req("POST", t["path"], t["body"])
     if not r: continue
