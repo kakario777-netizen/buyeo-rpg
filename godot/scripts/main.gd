@@ -411,12 +411,18 @@ func make_actor(name_text: String, name_col: Color) -> Node2D:
 const MON_SIZE := {"rat": .8}   # 새 동물 그림은 크기가 이미 맞춰져 있음
 const ART_K := 0.5   # 캐릭터·동물 그림은 2배 해상도 → 반으로 줄여 그림
 
+# 도트 그림(3배로 키운 시트)이 화면에서 정수 픽셀로 보이게 배율을 살짝 맞춤
+func _pix_k(k: float) -> float:
+	var z: float = cam.zoom.x if cam else 1.0
+	var dot: float = maxf(1.0, roundf(3.0 * k * z))   # 도트 1칸의 화면 픽셀
+	return dot / (3.0 * z)
+
 func set_actor_frame(n: Node2D, t: Texture2D, flip := false, bob := 0.0) -> void:
 	var s: Sprite2D = n.get_node("S")
-	var k: float = n.get_meta("k", ART_K)
+	var k: float = _pix_k(n.get_meta("k", ART_K))
 	s.texture = t; s.flip_h = flip; s.scale = Vector2(k, k)
 	var sz := t.get_size() * k
-	s.position = Vector2(T / 2.0 - sz.x / 2.0, 1 - sz.y - bob)   # 원점이 칸 아래 끝(-1)
+	s.position = (Vector2(T / 2.0 - sz.x / 2.0, 1 - sz.y - bob) * cam.zoom.x).round() / cam.zoom.x   # 원점이 칸 아래 끝(-1)
 	if n.has_node("L"): (n.get_node("L") as Label).position = Vector2(-80, 1 - sz.y - 18)
 
 # ───────── 맵 진입 ─────────
