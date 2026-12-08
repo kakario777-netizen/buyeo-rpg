@@ -10,6 +10,7 @@ var cap_ms := 14.0 * 3600000.0   # 게임 시간 14시간 넘으면 멈춤
 var path: Array = []       # 지금 맵 안에서 갈 칸들
 var path_goal := Vector2i(-1, -1)
 var path_map := ""
+var path_adj := false
 var errand: Array = []     # 마을 볼일 [npc id, ...]
 var last_town := -9e9
 var stuck_n := 0
@@ -70,7 +71,8 @@ func _process(_d: float) -> void:
 	if here == last_pos: stuck_n += 1
 	else: stuck_n = 0; last_pos = here
 	if stuck_n == 2400:   # 게임 시간 2분
-		note("2분째 같은 칸에 멈춤 (목표 %s)" % str(path_goal)); path.clear()
+		var gm = g._mon_at(path_goal)
+		note("2분째 같은 칸에 멈춤 (목표 %s 물건%s 몹%s 막힘%s 가방%d 체력%d)" % [str(path_goal), str(g._drop_at(path_goal.x, path_goal.y)), (gm.id + (" 맞음%d" % int(gm.hp)) if gm != null else "-"), str(g.blocked(path_goal.x, path_goal.y, "pl")), pl.inv.size(), int(pl.hp)] + " 행동:" + _act + " 쿨" + str(g.act_cd - g.now) + " 물건:" + str(g.drops.filter(func(d): return d.x == path_goal.x and d.y == path_goal.y))); path.clear()
 	if stuck_n > 2400 and stuck_n % 200 == 0: g.try_step(randi() % 4)
 	think()
 
@@ -274,6 +276,7 @@ func hunt() -> void:
 	var pl: Dictionary = g.pl
 	if int(pl.hp) < int(pl.maxHp) * 0.45 and heals() > 0 and g.now >= g.pot_cd: g.quick_heal()
 	var want := pick_map()
+	_act = "hunt " + want
 	if String(pl.map) != want:
 		go_map(want); return
 	# 바로 옆 몬스터는 때림
@@ -281,6 +284,7 @@ func hunt() -> void:
 	for d in 4:
 		var m = g._mon_at(me + g.DIRS[d])
 		if m != null:
+			_act = "hit"
 			pl.dir = d
 			for i in pl.skills.size(): g.use_skill(i)
 			g.do_action(); return
@@ -295,7 +299,7 @@ func hunt() -> void:
 	for dr in g.drops:
 		if dr.x == me.x and dr.y == me.y: continue
 		if abs(dr.x - me.x) + abs(dr.y - me.y) <= 3 and pl.inv.size() < g.bag_max():
-			walk_to(Vector2i(dr.x, dr.y), false); return
+			_act = "drop"; walk_to(Vector2i(dr.x, dr.y), false); return
 	# 가까운 몬스터 쪽으로 (보스는 레벨이 넉넉할 때만)
 	var best = null; var bd := 99999
 	for m in g.mons:
@@ -366,8 +370,8 @@ func go_npc(id: String, act: Callable) -> void:
 func walk_to(goal: Vector2i, adjacent: bool) -> void:
 	var me := Vector2i(int(g.pl.x), int(g.pl.y))
 	if goal == me and not adjacent: return
-	if path_goal != goal or path_map != String(g.pl.map) or path.is_empty() or path[0] != me:
-		path = bfs(me, goal, adjacent); path_goal = goal; path_map = String(g.pl.map)
+	if path_goal != goal or path_adj != adjacent or path_map != String(g.pl.map) or path.size() < 2 or path[0] != me:
+		path = bfs(me, goal, adjacent); path_goal = goal; path_adj = adjacent; path_map = String(g.pl.map)
 		if path.is_empty():
 			_nopath += 1
 			if _nopath % 50 == 1:
@@ -377,9 +381,10 @@ func walk_to(goal: Vector2i, adjacent: bool) -> void:
 				if _nopath == 1: _dump_reach(me)
 			g.try_step(randi() % 4); return
 	_nopath = 0
-	if path.size() < 2: return
+	if path.size() < 2: _act += " short%s" % str(path); return
 	var nx: Vector2i = path[1]
 	var d: int = g.DIRS.find(nx - me)
+	_act = "step%d->%s" % [d, str(nx)]
 	var before := me
 	g.try_step(d)
 	if Vector2i(int(g.pl.x), int(g.pl.y)) == before:
@@ -390,6 +395,7 @@ func walk_to(goal: Vector2i, adjacent: bool) -> void:
 	else:
 		path.pop_front()
 var _nopath := 0
+var _act := ""
 func _dump_reach(a: Vector2i) -> void:
 	var prev := {a: a}; var q := [a]; var i := 0
 	while i < q.size():
