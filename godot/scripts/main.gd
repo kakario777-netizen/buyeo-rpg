@@ -328,7 +328,8 @@ func new_player() -> Dictionary:
 		"map": HOME, "x": 0, "y": 0, "dir": 0, "visited": [HOME], "dead": false, "skills": [], "qi": 0, "qon": false, "qcnt": 0, "store": []}
 
 func exp_need(lv: int) -> int:
-	return int(floor(30.0 * pow(lv, 1.8)))
+	# 뒤로 갈수록 확 느려짐 (Lv5 약 1.5배, Lv15 약 5배, Lv25 약 13배)
+	return int(floor(30.0 * pow(lv, 1.8) * (1.0 + pow(lv / 7.0, 2.0))))
 
 # ───────── 화면 배율 (가로: 최소 가로 16칸·세로 8.5칸) ─────────
 func _update_zoom() -> void:
@@ -390,7 +391,6 @@ func mon_frames(key: String) -> Array:
 	return out
 
 func player_key() -> String:
-	if pl.get("job", "") == "warrior": return "musa"
 	return "player_%s_%d" % ["f" if pl.gender == "f" else "m", int(pl.color)]
 
 # 사람/몬스터 노드: 원점 = 발밑(정렬 기준), 자식 스프라이트와 이름표
@@ -1362,11 +1362,12 @@ func _sync_nodes() -> void:
 		var fr: int = [1, 0, 2, 0][int(now / (step_ms() * 0.62)) % 4] if walking else 0
 		player_node.position = Vector2(lerp(pe.fx, float(pl.x), pe.t) * T, lerp(pe.fy, float(pl.y), pe.t) * T + T - 0.5)
 		var sw_t: float = now - pe.swing
-		var ft: Array = fight_frames()
-		if not ft.is_empty() and sw_t >= 0 and sw_t < 300:
-			var armed: bool = pl.eq.get("weapon") != null
-			var seq: Array = [0, 1, 2] if armed else [3, 4, 4]
-			set_actor_frame(player_node, ft[pl.dir][seq[mini(2, int(sw_t / 100))]])
+		if sw_t >= 0 and sw_t < 260:
+			# 때릴 때: 한 발 내딛는 그림 + 앞으로 살짝 쑥 (도트 그림체 유지)
+			set_actor_frame(player_node, char_frames(player_key())[pl.dir][1])
+			var lunge: float = sin(sw_t / 260.0 * PI) * 7.0
+			var sp: Sprite2D = player_node.get_node("S")
+			sp.position += (Vector2(DIRS[pl.dir]) * lunge).round()
 		else:
 			set_actor_frame(player_node, char_frames(player_key())[pl.dir][fr])
 		var pm := Color(TINTS[int(pl.get("tint", 0)) % TINTS.size()])

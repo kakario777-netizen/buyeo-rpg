@@ -510,6 +510,8 @@ for o, x, y, w in MARKET:
 for (x, y) in [(41, 39), (58, 47), (59, 47)]: m.g[y][x] = '*'
 for k, x, y in [('v_merchant', 44, 40), ('v_merchant', 57, 40), ('v_merchant', 61, 43), ('v_woman', 50, 42), ('v_child', 54, 45), ('v_elder', 46, 46)]:
     m.npc(k, x, y, 0)
+# 부소산 가는 북쪽 출구 바로 아래는 비워 둠 (세 칸 모두 밑에서 바로 들어가게)
+m.objs = [o for o in m.objs if not (85 <= o[1] <= 87 and o[2] <= 2)]
 m.dump({'x': AX + 1, 'y': 27, 'dir': 0})
 
 
