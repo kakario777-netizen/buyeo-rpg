@@ -144,6 +144,9 @@ func need_town() -> bool:
 	if g.now - last_town < 4 * 60000.0: return false
 	if heals() < 3 and int(pl.money) >= 60: return true
 	if pl.inv.size() >= g.bag_max() - 2: return true
+	var loot := 0
+	for it in pl.inv: if g.G.ITEMS[it.id].type == "etc": loot += 1
+	if loot >= 8: return true
 	if best_buy() != "": return true
 	return false
 
@@ -399,7 +402,7 @@ func bfs(a: Vector2i, b: Vector2i, adjacent: bool) -> Array:
 		var c: Vector2i = q[i]; i += 1
 		if (adjacent and absi(c.x - b.x) + absi(c.y - b.y) == 1) or (not adjacent and c == b): hit = c; break
 		if _exit_to != "" and c != a:
-			var ce := g.is_exit(c.x, c.y)
+			var ce: Array = g.is_exit(c.x, c.y)
 			if not ce.is_empty() and ce[2] == _exit_to: hit = c; break
 		for d in g.DIRS:
 			var n: Vector2i = c + d
