@@ -1,20 +1,20 @@
 {
- "note": "옛날 바람의나라 크기(1/3)로 다시: 주인공 약 32×48, 여우 약 30×24 도트. 그림체는 지금 그림을 줄인 기준 그림으로",
+ "note": "옛 바람의나라 크기(1/3)로 여자 주인공 + 몬스터 27종 4방향·걷기",
  "tasks": [
   {
-   "name": "px3_player_m",
+   "name": "px3_player_f",
    "path": "/create-character-v3",
-   "reference_file": "pixellab/ref/player_m_s_small.png",
+   "reference_file": "pixellab/ref/p3_f.png",
    "body": {
-    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline. Cute young man of ancient Baekje: dark brown top bun, beige headband, beige hemp jacket with navy sash, grey trousers, straw shoes",
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. cute young woman of ancient Baekje kingdom, hair in a braided bun, simple hemp hanbok-style jacket and long skirt, straw shoes",
     "n_directions": 4,
     "view": "low top-down"
    }
   },
   {
-   "name": "px3_player_m_walk",
+   "name": "px3_player_f_walk",
    "path": "/animate-character",
-   "character_ref": "px3_player_m",
+   "character_ref": "px3_player_f",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -27,19 +27,669 @@
    }
   },
   {
-   "name": "px3_fox",
+   "name": "m3_rabbit",
    "path": "/create-character-v3",
-   "reference_file": "pixellab/ref/fox_s_small.png",
+   "reference_file": "pixellab/ref/m3_rabbit.png",
    "body": {
-    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline. Cute small red fox, orange fur, white chest and tail tip, black legs, four-legged",
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. small wild brown-grey rabbit, long ears, four-legged",
     "n_directions": 4,
     "view": "low top-down"
    }
   },
   {
-   "name": "px3_fox_walk",
+   "name": "m3_rabbit_walk",
    "path": "/animate-character",
-   "character_ref": "px3_fox",
+   "character_ref": "m3_rabbit",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_rat",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_rat.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. small brown field mouse, pink tail, four-legged",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_rat_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_rat",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_cheongseolmo",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_cheongseolmo.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Korean grey-brown squirrel with big bushy tail and ear tufts, four-legged",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_cheongseolmo_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_cheongseolmo",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_kkwong",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_kkwong.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. male common pheasant, red face, green neck, white collar, long striped tail, bird walking on two legs",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_kkwong_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_kkwong",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_dukkeobi",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_dukkeobi.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. fat brown warty toad, squatting",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_dukkeobi_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_dukkeobi",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_neoguri",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_neoguri.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Korean raccoon dog, grey-brown fur, dark eye mask, four-legged",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_neoguri_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_neoguri",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_snake",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_snake.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. green-brown viper snake slithering, coiled body",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_snake_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_snake",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_dog",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_dog.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. lean wild brown dog, four-legged, snarling",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_dog_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_dog",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_sudal",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_sudal.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. brown river otter, long body, thick tail, four-legged",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_sudal_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_sudal",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_gorani",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_gorani.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Korean water deer, tan fur, small tusks, no antlers, four-legged",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_gorani_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_gorani",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_ojeori",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_ojeori.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Korean badger, grey body, black and white striped face, four-legged",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_ojeori_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_ojeori",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_salkwaengi",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_salkwaengi.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. leopard cat, spotted golden-brown fur, four-legged",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_salkwaengi_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_salkwaengi",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_wolf",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_wolf.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. grey wolf, four-legged, fierce",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_wolf_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_wolf",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_bakjwi",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_bakjwi.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. dark brown cave bat flapping wings",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_bakjwi_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_bakjwi",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_galmaegi",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_galmaegi.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. white seagull with grey wings, yellow beak, walking",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_galmaegi_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_galmaegi",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_kkotge",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_kkotge.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. red swimming crab with big claws, sideways",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_kkotge_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_kkotge",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_gaetgajae",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_gaetgajae.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. mantis shrimp, striped green and orange, big folded claws",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_gaetgajae_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_gaetgajae",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_boar",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_boar.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. big wild boar boss, dark bristly fur, white tusks, four-legged",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_boar_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_boar",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_bear",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_bear.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Asian black bear, black fur with white V crescent on chest, four-legged",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_bear_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_bear",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_heukgom",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_heukgom.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. huge black bear boss, black fur, white chest crescent, standing tall and menacing",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_heukgom_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_heukgom",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_bulyeou",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_bulyeou.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. fire fox, red-orange fur with flame tips on tail and ears, four-legged",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_bulyeou_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_bulyeou",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_yeoubul",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_yeoubul.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. floating blue-white will-o-wisp fox fire flame spirit with small eyes",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_yeoubul_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_yeoubul",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_sekkori_yeou",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_sekkori_yeou.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. three-tailed white-gold fox spirit boss, three big fluffy tails, four-legged, mystical",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_sekkori_yeou_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_sekkori_yeou",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_keun_muneo",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_keun_muneo.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. giant red octopus boss with many curling tentacles",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_keun_muneo_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_keun_muneo",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_haegol_byeongsa",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_haegol_byeongsa.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. skeleton soldier with rusty Baekje iron helmet and spear, walking on two legs",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_haegol_byeongsa_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_haegol_byeongsa",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_haegol_gungsu",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_haegol_gungsu.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. skeleton archer with tattered cloth and wooden bow, walking on two legs",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_haegol_gungsu_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_haegol_gungsu",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "m3_jinmyosu",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/m3_jinmyosu.png",
+   "body": {
+    "description": "tiny low-resolution retro pixel art sprite like 1996 Korean MMORPG Kingdom of the Winds, chunky readable pixels, limited palette, dark outline, cute. Baekje tomb guardian beast boss (jinmyosu), stone-grey rhino-like body with one iron horn on head, four-legged, ancient stone statue come alive",
+    "n_directions": 4,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "m3_jinmyosu_walk",
+   "path": "/animate-character",
+   "character_ref": "m3_jinmyosu",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
