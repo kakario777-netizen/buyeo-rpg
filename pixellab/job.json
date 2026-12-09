@@ -1,11 +1,11 @@
 {
- "note": "여주: 남주 설명 그대로, 남→여와 머리만 바꿈",
+ "note": "여주: 남주 설명 그대로(여행 문구 빼서 가방 안 나오게)",
  "tasks": [
   {
-   "name": "t_player_f5",
+   "name": "t_player_f6",
    "path": "/create-character-v3",
    "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. young Korean Joseon-era female adventurer, the heroine ready for travel and battle: long black hair in a high ponytail with a dark headband, short fitted white jeogori jacket with dark navy vest, navy baji trousers tucked into white leg wraps (haengjeon), dark cloth sash around the waist, dark arm guards on both forearms, straw sandals, determined confident face, arms relaxed at her sides, her back shows only the plain jacket",
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. young Korean Joseon-era female adventurer, the heroine ready for battle: long black hair in a high ponytail with a dark headband, short fitted white jeogori jacket with dark navy vest, navy baji trousers tucked into white leg wraps (haengjeon), dark cloth sash around the waist, dark arm guards on both forearms, straw sandals, determined confident face, arms relaxed at her sides, her back shows only the plain jacket",
     "image_size": {
      "width": 64,
      "height": 64
@@ -15,9 +15,9 @@
    }
   },
   {
-   "name": "t_player_f5_walk",
+   "name": "t_player_f6_walk",
    "path": "/animate-character",
-   "character_ref": "t_player_f5",
+   "character_ref": "t_player_f6",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
