@@ -1,63 +1,23 @@
 {
- "note": "주인공 모션 다시: skeleton-v3(모든 방향 같은 3D 동작), 동쪽은 서쪽 좌우반전",
+ "note": "여주인공 기본자세 바로잡기: 지금 여주 그림을 기준으로 똑바로 선 자세 + 걷기",
  "tasks": [
   {
-   "name": "t_player_m2_attack2",
-   "path": "/animate-character",
-   "character_ref": "t_player_m2",
+   "name": "t_player_f8",
+   "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/hero_f7_s.png",
    "body": {
-    "action_description": "attack: draws back and swings a sword in one strong slash toward the direction he is facing, the blade travels in front of the body, then returns to the ready stance",
-    "animation_name": "attack2",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), cute proportions about 3 heads tall, head a little smaller so the body shape shows, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. beautiful adult Korean Joseon-era female warrior heroine with a glamorous curvy hourglass figure: full bust, slim waist, wide hips, long legs. Long glossy black hair in a high ponytail with a dark red headband, long eyelashes, red lips, confident gentle smile. Fitted short white jeogori jacket with a red tie ribbon, dark navy vest tight at the waist, dark red sash, navy baji trousers with white leg wraps, dark arm guards, straw sandals. Arms relaxed at her sides, her back shows only the plain jacket. This exact same character, same face, outfit, colors and proportions. Standing perfectly straight and square to the camera: front view looks directly at the viewer with a symmetrical body, side views are pure 90-degree profiles, back view faces directly away. No pouch, no bag.",
+    "n_directions": 4,
+    "view": "low top-down"
    }
   },
   {
-   "name": "t_player_m2_cast2",
+   "name": "t_player_f8_walk",
    "path": "/animate-character",
-   "character_ref": "t_player_m2",
+   "character_ref": "t_player_f8",
    "body": {
-    "action_description": "casting a spell with no weapon: brings both hands together at the chest, then thrusts both open palms forward toward the facing direction, holds, then lowers the hands back to the stance",
-    "animation_name": "cast2",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "t_player_f7_attack2",
-   "path": "/animate-character",
-   "character_ref": "t_player_f7",
-   "body": {
-    "action_description": "attack: draws back and swings a sword in one strong slash toward the direction he is facing, the blade travels in front of the body, then returns to the ready stance",
-    "animation_name": "attack2",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "t_player_f7_cast2",
-   "path": "/animate-character",
-   "character_ref": "t_player_f7",
-   "body": {
-    "action_description": "casting a spell with no weapon: brings both hands together at the chest, then thrusts both open palms forward toward the facing direction, holds, then lowers the hands back to the stance",
-    "animation_name": "cast2",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
+    "template_action": "walking",
+    "mode": "pixminimax",
     "directions": [
      "south",
      "west",
