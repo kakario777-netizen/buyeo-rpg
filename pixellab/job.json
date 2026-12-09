@@ -1,25 +1,61 @@
 {
- "note": "여주만 새로: 좀 더 글래머러스(3등신)",
+ "note": "남녀 주인공 모션: 공격(베기), 기술 쓰기",
  "tasks": [
   {
-   "name": "t_player_f7",
-   "path": "/create-character-v3",
+   "name": "t_player_m2_attack",
+   "path": "/animate-character",
+   "character_ref": "t_player_m2",
    "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), cute proportions about 3 heads tall, head a little smaller so the body shape shows, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. beautiful adult Korean Joseon-era female warrior heroine with a glamorous curvy hourglass figure: full bust, slim waist, wide hips, long legs. Long glossy black hair in a high ponytail with a dark red headband, long eyelashes, red lips, confident gentle smile. Fitted short white jeogori jacket with a red tie ribbon, dark navy vest tight at the waist, dark red sash, navy baji trousers with white leg wraps, dark arm guards, straw sandals. Arms relaxed at her sides, her back shows only the plain jacket",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "n_directions": 8,
-    "view": "low top-down"
+    "action_description": "attacks: steps forward and swings the right arm in a quick diagonal slash as if striking with a sword",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
    }
   },
   {
-   "name": "t_player_f7_walk",
+   "name": "t_player_m2_cast",
+   "path": "/animate-character",
+   "character_ref": "t_player_m2",
+   "body": {
+    "action_description": "casts a spell: raises both hands forward and pushes energy outward",
+    "animation_name": "cast",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "t_player_f7_attack",
    "path": "/animate-character",
    "character_ref": "t_player_f7",
    "body": {
-    "template_action": "walking",
+    "action_description": "attacks: steps forward and swings the right arm in a quick diagonal slash as if striking with a sword",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "east",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "t_player_f7_cast",
+   "path": "/animate-character",
+   "character_ref": "t_player_f7",
+   "body": {
+    "action_description": "casts a spell: raises both hands forward and pushes energy outward",
+    "animation_name": "cast",
     "mode": "pixminimax",
     "directions": [
      "south",
