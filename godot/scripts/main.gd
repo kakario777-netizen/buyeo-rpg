@@ -16,7 +16,7 @@ var map: Dictionary = {}
 var state := "title"
 var now := 0.0                  # ms
 var pl: Dictionary = {}
-var pe := {"fx": 0.0, "fy": 0.0, "t": 1.0, "swing": -9999.0}
+var pe := {"fx": 0.0, "fy": 0.0, "t": 1.0, "swing": -9999.0, "cast": -9999.0}
 var input_dir := -1
 var input_act := false
 var npcs: Array = []
@@ -355,6 +355,23 @@ func fight_frames() -> Array:
 				var a := AtlasTexture.new(); a.atlas = t; a.region = Rect2(f * 144, d * 144, 144, 144); row.append(a)
 			out.append(row)
 	tex_cache[fk] = out
+	return out
+
+# 주인공 동작 시트(<key>_act.png): 4줄 × 16칸 (공격 8칸 + 기술 8칸). 없으면 빈 배열
+func act_frames(key: String) -> Array:
+	var ck := "act:" + key
+	if tex_cache.has(ck): return tex_cache[ck]
+	var out := []
+	var path := "res://img/chr/%s_act.png" % key
+	if ResourceLoader.exists(path):
+		var t: Texture2D = load(path)
+		var fw := t.get_width() / 16.0; var fh := t.get_height() / 4.0
+		for d in 4:
+			var row := []
+			for f in 16:
+				var a := AtlasTexture.new(); a.atlas = t; a.region = Rect2(f * fw, d * fh, fw, fh); row.append(a)
+			out.append(row)
+	tex_cache[ck] = out
 	return out
 
 func char_frames(key: String) -> Array:
@@ -993,6 +1010,7 @@ func use_skill(i: int) -> void:
 			skill_fx.append({"kind": "heal", "t0": now, "col": Color("#ff9a40")})
 			used = true
 	if used:
+		if str(sk.kind) != "melee": pe.cast = now
 		pl.mp = int(pl.mp) - int(sk.mp)
 		sk_cd[k] = now + float(sk.cd)
 		act_cd = now + 300
@@ -1364,7 +1382,13 @@ func _sync_nodes() -> void:
 		var fr: int = [1, 0, 2, 0][int(now / (step_ms() * 0.62)) % 4] if walking else 0
 		player_node.position = Vector2(lerp(pe.fx, float(pl.x), pe.t) * T, lerp(pe.fy, float(pl.y), pe.t) * T + T - 0.5)
 		var sw_t: float = now - pe.swing
-		if sw_t >= 0 and sw_t < 260:
+		var ct: float = now - float(pe.get("cast", -9999.0))
+		var act := act_frames(player_key())
+		if not act.is_empty() and sw_t >= 0 and sw_t < 320:
+			set_actor_frame(player_node, act[pl.dir][mini(7, int(sw_t / 40.0))])   # 공격 8칸
+		elif not act.is_empty() and ct >= 0 and ct < 400:
+			set_actor_frame(player_node, act[pl.dir][8 + mini(7, int(ct / 50.0))])   # 기술 8칸
+		elif sw_t >= 0 and sw_t < 260:
 			# 때릴 때: 한 발 내딛는 그림 + 앞으로 살짝 쑥 (도트 그림체 유지)
 			set_actor_frame(player_node, char_frames(player_key())[pl.dir][1])
 			var lunge: float = sin(sw_t / 260.0 * PI) * 7.0
@@ -1633,7 +1657,7 @@ func _draw_fx() -> void:
 	# 손에 든 무기: 휘두르기 세 칸에 맞춰 손 위치에서 돌아감
 	var sw: float = (now - pe.swing) / 300.0
 	var wid = pl.eq.get("weapon") if state == "play" else null
-	if wid != null and sw >= 0 and sw < 1 and not pl.dead:
+	if wid != null and sw >= 0 and sw < 1 and not pl.dead and act_frames(player_key()).is_empty():   # 동작 시트에 칼이 있으면 따로 안 그림
 		var wt := tex("res://img/item/%s.png" % String(G.ITEMS.get(wid, {}).get("held", "w_woodsword_held")))
 		if wt != null:
 			var f: int = mini(2, int(sw * 3))
