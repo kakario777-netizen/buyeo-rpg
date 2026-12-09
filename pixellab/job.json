@@ -1,11 +1,11 @@
 {
- "note": "NPC 5차: 농부(사공)·아낙(해녀)",
+ "note": "NPC 6차: 노인(약방)·장꾼",
  "tasks": [
   {
-   "name": "n5_farmer",
+   "name": "n5_elder",
    "path": "/create-character-v3",
    "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. weathered Korean farmer and ferryman: sun-tanned face with a short scruffy beard, wide woven bamboo straw hat (satgat), sleeves and white trousers rolled up to the knees, faded light brown jacket, white cloth tied around his waist, bare calves and straw sandals, holds a long wooden oar upright in his right hand. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. kind old Korean village grandfather: long white beard and white eyebrows, white topknot under a small black horsehair hat, slightly bent back, long white durumagi coat over light grey clothes, leans on a gnarled wooden walking stick held in his right hand. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
     "image_size": {
      "width": 64,
      "height": 64
@@ -15,9 +15,9 @@
    }
   },
   {
-   "name": "n5_farmer_walk",
+   "name": "n5_elder_walk",
    "path": "/animate-character",
-   "character_ref": "n5_farmer",
+   "character_ref": "n5_elder",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -29,10 +29,10 @@
    }
   },
   {
-   "name": "n5_woman",
+   "name": "n5_merchant",
    "path": "/create-character-v3",
    "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. young Korean village wife: black hair in a neat low bun with a simple silver hairpin, gentle smile, short pale yellow jeogori with a red ribbon tie, long grey-blue chima skirt, holds a wooden laundry paddle in her right hand at her side. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. lively Korean traveling peddler (bobusang): weathered smiling face, wide brimmed straw hat with a cotton ball tassel on the side, short dark green jacket with rolled sleeves, light grey trousers with leg wraps, holds a small wooden abacus in his left hand and raises his right hand in a friendly greeting. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
     "image_size": {
      "width": 64,
      "height": 64
@@ -42,9 +42,9 @@
    }
   },
   {
-   "name": "n5_woman_walk",
+   "name": "n5_merchant_walk",
    "path": "/animate-character",
-   "character_ref": "n5_woman",
+   "character_ref": "n5_merchant",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
