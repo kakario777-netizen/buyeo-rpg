@@ -430,6 +430,7 @@ func make_actor(name_text: String, name_col: Color) -> Node2D:
 
 const MON_SIZE := {"rat": .8}   # 새 동물 그림은 크기가 이미 맞춰져 있음
 const ART_K := 0.5   # 캐릭터·동물 그림은 2배 해상도 → 반으로 줄여 그림
+const HERO_SCALE := 1.5   # 주인공(픽셀랩 원본 도트)을 NPC 키에 맞게 키움 — 원본 그대로, 점 크기만 정수배
 
 # 도트 그림(3배로 키운 시트)이 화면에서 정수 픽셀로 보이게 배율을 살짝 맞춤
 func _pix_k(k: float, up := 3.0) -> float:
@@ -539,7 +540,7 @@ func _build_world() -> void:
 	for sp in map.spawns:
 		for i in int(sp.n): _spawn_mon(sp)
 	# 플레이어
-	player_node = make_actor("", Color.WHITE); player_node.set_meta("up", 3.0); ents.add_child(player_node)
+	player_node = make_actor("", Color.WHITE); player_node.set_meta("up", 2.0); player_node.set_meta("k", ART_K * HERO_SCALE); ents.add_child(player_node)
 	player_node.visible = state == "play"
 	# 구름
 	clouds.clear()
