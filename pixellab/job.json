@@ -1,11 +1,11 @@
 {
- "note": "여주: 남주 설명 그대로(여행 문구 빼서 가방 안 나오게)",
+ "note": "여주만 새로: 좀 더 글래머러스(3등신)",
  "tasks": [
   {
-   "name": "t_player_f6",
+   "name": "t_player_f7",
    "path": "/create-character-v3",
    "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. young Korean Joseon-era female adventurer, the heroine ready for battle: long black hair in a high ponytail with a dark headband, short fitted white jeogori jacket with dark navy vest, navy baji trousers tucked into white leg wraps (haengjeon), dark cloth sash around the waist, dark arm guards on both forearms, straw sandals, determined confident face, arms relaxed at her sides, her back shows only the plain jacket",
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), cute proportions about 3 heads tall, head a little smaller so the body shape shows, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. beautiful adult Korean Joseon-era female warrior heroine with a glamorous curvy hourglass figure: full bust, slim waist, wide hips, long legs. Long glossy black hair in a high ponytail with a dark red headband, long eyelashes, red lips, confident gentle smile. Fitted short white jeogori jacket with a red tie ribbon, dark navy vest tight at the waist, dark red sash, navy baji trousers with white leg wraps, dark arm guards, straw sandals. Arms relaxed at her sides, her back shows only the plain jacket",
     "image_size": {
      "width": 64,
      "height": 64
@@ -15,9 +15,9 @@
    }
   },
   {
-   "name": "t_player_f6_walk",
+   "name": "t_player_f7_walk",
    "path": "/animate-character",
-   "character_ref": "t_player_f6",
+   "character_ref": "t_player_f7",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
