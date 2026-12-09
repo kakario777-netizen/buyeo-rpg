@@ -1,36 +1,14 @@
 {
- "note": "남주 공격: 목검 든 버전·쇠칼 든 버전 (시험 2개)",
+ "note": "남주 쇠칼 든 상태 (기본자세만 먼저)",
  "tasks": [
   {
-   "name": "t_player_m2_atk_wood",
-   "path": "/animate-character",
+   "name": "t_player_m2_iron",
+   "path": "/create-character-state",
    "character_ref": "t_player_m2",
    "body": {
-    "action_description": "attack: holding a plain light-brown wooden practice sword in the right hand, raises it high, then swings it down in one strong diagonal slash toward the direction he is facing, then returns to the ready stance holding the sword. The whole sword stays clearly visible in every frame, held in front of the body, never hidden behind the head or back. The sword is short, about half his height.",
-    "animation_name": "atk_wood",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "t_player_m2_atk_iron",
-   "path": "/animate-character",
-   "character_ref": "t_player_m2",
-   "body": {
-    "action_description": "attack: holding a plain straight iron sword with a grey steel blade and a dark brown grip in the right hand, raises it high, then swings it down in one strong diagonal slash toward the direction he is facing, then returns to the ready stance holding the sword. The whole sword stays clearly visible in every frame, held in front of the body, never hidden behind the head or back. The sword is short, about half his height.",
-    "animation_name": "atk_iron",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
+    "edit_description": "holding a short plain straight iron sword in his right hand, blade pointing down and slightly forward at his side, grey steel blade, dark brown grip, the sword clearly visible in every direction. Everything else unchanged.",
+    "state_name": "iron sword",
+    "use_color_palette_from_reference": false
    }
   }
  ]
