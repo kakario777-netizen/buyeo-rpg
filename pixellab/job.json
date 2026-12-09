@@ -1,28 +1,30 @@
 {
- "note": "여주인공 기본자세 바로잡기: 지금 여주 그림을 기준으로 똑바로 선 자세 + 걷기",
+ "note": "여주인공 기본자세만 (똑바로 선 정면), 2장",
  "tasks": [
   {
-   "name": "t_player_f8",
+   "name": "t_player_f9a",
    "path": "/create-character-v3",
-   "reference_file": "pixellab/ref/hero_f7_s.png",
    "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), cute proportions about 3 heads tall, head a little smaller so the body shape shows, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. beautiful adult Korean Joseon-era female warrior heroine with a glamorous curvy hourglass figure: full bust, slim waist, wide hips, long legs. Long glossy black hair in a high ponytail with a dark red headband, long eyelashes, red lips, confident gentle smile. Fitted short white jeogori jacket with a red tie ribbon, dark navy vest tight at the waist, dark red sash, navy baji trousers with white leg wraps, dark arm guards, straw sandals. Arms relaxed at her sides, her back shows only the plain jacket. This exact same character, same face, outfit, colors and proportions. Standing perfectly straight and square to the camera: front view looks directly at the viewer with a symmetrical body, side views are pure 90-degree profiles, back view faces directly away. No pouch, no bag.",
-    "n_directions": 4,
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), cute proportions about 3 heads tall, head a little smaller so the body shape shows, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. beautiful adult Korean Joseon-era female warrior heroine with a glamorous curvy hourglass figure: full bust, slim waist, wide hips, long legs. Long glossy black hair in a high ponytail with a dark red headband, long eyelashes, red lips, confident gentle smile. Fitted short white jeogori jacket with a red tie ribbon, dark navy vest tight at the waist, dark red sash, navy baji trousers with white leg wraps, dark arm guards, straw sandals. Standing perfectly straight and square to the camera in a neutral stance, arms relaxed at her sides, feet together. The front view faces the viewer head-on with a symmetrical body and face, both shoulders level, no turn of the head or hips. Nothing hanging from the waist, no pouch, no bag, no weapon. Her back shows only the plain jacket",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
     "view": "low top-down"
    }
   },
   {
-   "name": "t_player_f8_walk",
-   "path": "/animate-character",
-   "character_ref": "t_player_f8",
+   "name": "t_player_f9b",
+   "path": "/create-character-v3",
    "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), cute proportions about 3 heads tall, head a little smaller so the body shape shows, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. beautiful adult Korean Joseon-era female warrior heroine with a glamorous curvy hourglass figure: full bust, slim waist, wide hips, long legs. Long glossy black hair in a high ponytail with a dark red headband, long eyelashes, red lips, confident gentle smile. Fitted short white jeogori jacket with a red tie ribbon, dark navy vest tight at the waist, dark red sash, navy baji trousers with white leg wraps, dark arm guards, straw sandals. Standing perfectly straight and square to the camera in a neutral stance, arms relaxed at her sides, feet together. The front view faces the viewer head-on with a symmetrical body and face, both shoulders level, no turn of the head or hips. Nothing hanging from the waist, no pouch, no bag, no weapon. Her back shows only the plain jacket",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "view": "low top-down"
    }
   }
  ]
