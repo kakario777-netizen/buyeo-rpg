@@ -433,16 +433,19 @@ const ART_K := 0.5   # 캐릭터·동물 그림은 2배 해상도 → 반으로 
 
 # 도트 그림(3배로 키운 시트)이 화면에서 정수 픽셀로 보이게 배율을 살짝 맞춤
 func _pix_k(k: float, up := 3.0) -> float:
-	var z: float = cam.zoom.x if cam else 1.0
+	# 도트 1칸을 '진짜 화면 픽셀' 정수로 맞춤. 화면 늘이기(stretch) 배율까지 곱해야 함 —
+	# 예전엔 늘이기 전 단위로 반올림해서, 폰에서 주인공(고운 점)은 1칸으로 깎이고 NPC는 2칸으로 올라가 키가 안 맞았음
+	var z: float = (cam.zoom.x if cam else 1.0) * get_viewport().get_final_transform().x.x
 	var dot: float = maxf(1.0, roundf(up * k * z))   # 도트 1칸의 화면 픽셀 (up = 시트를 키운 배수)
-	return dot / (up * z)
+	return dot / (up * z) * get_viewport().get_final_transform().x.x
 
 func set_actor_frame(n: Node2D, t: Texture2D, flip := false, bob := 0.0) -> void:
 	var s: Sprite2D = n.get_node("S")
 	var k: float = _pix_k(n.get_meta("k", ART_K), n.get_meta("up", 3.0))
 	s.texture = t; s.flip_h = flip; s.scale = Vector2(k, k)
 	var sz := t.get_size() * k
-	s.position = (Vector2(T / 2.0 - sz.x / 2.0, 1 - sz.y - bob) * cam.zoom.x).round() / cam.zoom.x   # 원점이 칸 아래 끝(-1)
+	var zs: float = cam.zoom.x * get_viewport().get_final_transform().x.x
+	s.position = (Vector2(T / 2.0 - sz.x / 2.0, 1 - sz.y - bob) * zs).round() / zs   # 원점이 칸 아래 끝(-1)
 	if n.has_node("L"): (n.get_node("L") as Label).position = Vector2(-80, 1 - sz.y - 18)
 
 # ───────── 맵 진입 ─────────
@@ -539,7 +542,7 @@ func _build_world() -> void:
 	for sp in map.spawns:
 		for i in int(sp.n): _spawn_mon(sp)
 	# 플레이어
-	player_node = make_actor("", Color.WHITE); player_node.set_meta("up", 3.0); ents.add_child(player_node)
+	player_node = make_actor("", Color.WHITE); player_node.set_meta("up", 2.0); ents.add_child(player_node)
 	player_node.visible = state == "play"
 	# 구름
 	clouds.clear()
