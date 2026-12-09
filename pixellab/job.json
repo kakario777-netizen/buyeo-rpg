@@ -1,4 +1,69 @@
 {
- "note": "설명서만",
- "tasks": []
+ "note": "주인공 모션 다시: skeleton-v3(모든 방향 같은 3D 동작), 동쪽은 서쪽 좌우반전",
+ "tasks": [
+  {
+   "name": "t_player_m2_attack2",
+   "path": "/animate-character",
+   "character_ref": "t_player_m2",
+   "body": {
+    "action_description": "attack: draws back and swings a sword in one strong slash toward the direction he is facing, the blade travels in front of the body, then returns to the ready stance",
+    "animation_name": "attack2",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "t_player_m2_cast2",
+   "path": "/animate-character",
+   "character_ref": "t_player_m2",
+   "body": {
+    "action_description": "casting a spell with no weapon: brings both hands together at the chest, then thrusts both open palms forward toward the facing direction, holds, then lowers the hands back to the stance",
+    "animation_name": "cast2",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "t_player_f7_attack2",
+   "path": "/animate-character",
+   "character_ref": "t_player_f7",
+   "body": {
+    "action_description": "attack: draws back and swings a sword in one strong slash toward the direction he is facing, the blade travels in front of the body, then returns to the ready stance",
+    "animation_name": "attack2",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "t_player_f7_cast2",
+   "path": "/animate-character",
+   "character_ref": "t_player_f7",
+   "body": {
+    "action_description": "casting a spell with no weapon: brings both hands together at the chest, then thrusts both open palms forward toward the facing direction, holds, then lowers the hands back to the stance",
+    "animation_name": "cast2",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  }
+ ]
 }
