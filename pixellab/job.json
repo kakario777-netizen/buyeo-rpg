@@ -1,23 +1,20 @@
 {
- "note": "여주인공: 남주와 같은 기획(옷·그림체), 성숙한 여성 체형",
+ "note": "여주인공: 남주 그림을 기준 그림으로 넣어 같은 키·그림체로, 여성 버전",
  "tasks": [
   {
-   "name": "t_player_f3",
+   "name": "t_player_f4",
    "path": "/create-character-v3",
+   "reference_file": "pixellab/ref/hero_m2_s.png",
    "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. adult Korean Joseon-era female adventurer, the heroine, same outfit design as the male hero: black hair in a neat high bun with a dark headband, short fitted white jeogori jacket with dark navy vest, navy baji trousers tucked into white leg wraps (haengjeon), dark cloth sash tied around a slim waist, dark arm guards on both forearms, straw sandals, mature curvy feminine figure with fuller hips, pretty confident face, arms relaxed at her sides, her back shows only the plain jacket",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "n_directions": 8,
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. the female version of this exact same hero: same height, same chibi proportions, same art style, same outfit (short white jeogori, dark navy vest, navy baji trousers with white leg wraps, dark sash, dark arm guards, straw sandals). She is a beautiful adult Korean woman: long black hair tied in a high ponytail reaching below the shoulders with a dark headband, long eyelashes, soft red lips, clearly feminine curvy figure with visible bust and wider hips, slim waist, confident face",
+    "n_directions": 4,
     "view": "low top-down"
    }
   },
   {
-   "name": "t_player_f3_walk",
+   "name": "t_player_f4_walk",
    "path": "/animate-character",
-   "character_ref": "t_player_f3",
+   "character_ref": "t_player_f4",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
