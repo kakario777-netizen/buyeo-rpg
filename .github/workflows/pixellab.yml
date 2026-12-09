@@ -11,6 +11,8 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
+      - name: API 설명서 받기
+        run: curl -s https://api.pixellab.ai/v2/openapi.json -o pixellab/out/_openapi.json || true
       - name: 그림 뽑기
         env: { PIXELLAB_TOKEN: '${{ secrets.PIXELLAB_TOKEN }}' }
         run: python3 -u pixellab/gen.py pixellab/job.json pixellab/out
