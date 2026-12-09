@@ -1,11 +1,11 @@
 {
- "note": "NPC 2차: 대장장이·저잣가게 주인·무녀 (머리 비율을 남주에 가깝게)",
+ "note": "NPC 3차: 창고지기·무관·두목",
  "tasks": [
   {
-   "name": "n5_smith",
+   "name": "n5_storage",
    "path": "/create-character-v3",
    "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. burly middle-aged Korean blacksmith: short black hair tied back with a sweat-stained cloth headband, thick black beard, sleeveless rough grey jacket showing strong bare arms, thick brown leather apron down to the knees, dark trousers and straw sandals, holds a short iron hammer in his right hand at his side. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. stout middle-aged Korean warehouse keeper man: balding head with a small topknot, kind round face, brown hemp jacket and trousers with white leg wraps, a large iron key ring hanging from his belt, holds a thin bound ledger book in his left hand. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
     "image_size": {
      "width": 64,
      "height": 64
@@ -15,9 +15,9 @@
    }
   },
   {
-   "name": "n5_smith_walk",
+   "name": "n5_storage_walk",
    "path": "/animate-character",
-   "character_ref": "n5_smith",
+   "character_ref": "n5_storage",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -29,10 +29,10 @@
    }
   },
   {
-   "name": "n5_tailor",
+   "name": "n5_warrior",
    "path": "/create-character-v3",
    "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. cheerful Korean market shopkeeper man: round face with a thin moustache, black horsehair hat (gat) with a narrow brim, light blue long robe with a dark blue sash, holds a neatly folded bolt of red silk cloth against his chest with both hands. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. veteran Baekje military officer: steel helmet with a red plume and neck guard, dark red lamellar armor with gold trim over a black robe, long straight sword in a scabbard at his left hip with his right hand resting on the hilt, short black beard, stern proud face. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
     "image_size": {
      "width": 64,
      "height": 64
@@ -42,9 +42,9 @@
    }
   },
   {
-   "name": "n5_tailor_walk",
+   "name": "n5_warrior_walk",
    "path": "/animate-character",
-   "character_ref": "n5_tailor",
+   "character_ref": "n5_warrior",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -56,10 +56,10 @@
    }
   },
   {
-   "name": "n5_shrine",
+   "name": "n5_rogue",
    "path": "/create-character-v3",
    "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. Korean shaman woman (mudang): black hair in a bun under a tall red ceremonial hat, bright red outer robe with wide blue sleeves over a yellow skirt, holds a cluster of small brass bells in her right hand and a folded paper fan in her left hand, calm mysterious face. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. lean mysterious Korean bandit chief: black hood and a black cloth mask covering the lower face, sharp narrow eyes, tight black clothes with dark grey wraps on arms and legs, a short dagger tucked in his belt, arms crossed over his chest. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
     "image_size": {
      "width": 64,
      "height": 64
@@ -69,9 +69,9 @@
    }
   },
   {
-   "name": "n5_shrine_walk",
+   "name": "n5_rogue_walk",
    "path": "/animate-character",
-   "character_ref": "n5_shrine",
+   "character_ref": "n5_rogue",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
