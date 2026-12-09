@@ -1,43 +1,13 @@
 {
- "note": "여주인공 A 확정: 걷기·공격·기술 (남주와 같은 동작 설명, 오른쪽은 왼쪽 뒤집기)",
+ "note": "남주 공격: 빨간 막대기 들고 휘두르기(막대기 위치·각도로 나중에 무기 붙임, 빼면 맨손)",
  "tasks": [
   {
-   "name": "t_player_f9a_walk",
+   "name": "t_player_m2_attack3",
    "path": "/animate-character",
-   "character_ref": "t_player_f9a",
+   "character_ref": "t_player_m2",
    "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "t_player_f9a_attack2",
-   "path": "/animate-character",
-   "character_ref": "t_player_f9a",
-   "body": {
-    "action_description": "attack: draws back and swings a sword in one strong slash toward the direction he is facing, the blade travels in front of the body, then returns to the ready stance",
-    "animation_name": "attack2",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "t_player_f9a_cast2",
-   "path": "/animate-character",
-   "character_ref": "t_player_f9a",
-   "body": {
-    "action_description": "casting a spell with no weapon: brings both hands together at the chest, then thrusts both open palms forward toward the facing direction, holds, then lowers the hands back to the stance",
-    "animation_name": "cast2",
+    "action_description": "attack: holding a short thin bright red stick in the right hand like a sword, draws back and swings it in one strong slash toward the direction he is facing, the red stick travels in front of the body and stays clearly visible in every frame, then returns to the ready stance",
+    "animation_name": "attack3",
     "mode": "skeleton-v3",
     "frame_count": 8,
     "directions": [
