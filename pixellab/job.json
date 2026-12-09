@@ -1,11 +1,11 @@
 {
- "note": "NPC 1차 다시: 좌평·포졸·주모를 지금 비율(남주에 가깝게)로",
+ "note": "노인·장꾼 다시: 등짐이 생겨서 '가방' 단어 빼고",
  "tasks": [
   {
-   "name": "n6_chief",
+   "name": "n6_elder",
    "path": "/create-character-v3",
    "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. elderly Baekje high minister (jwapyeong): long purple official robe with wide sleeves and a dark belt, black gauze official hat with a small silver flower ornament on the front, neat grey beard and moustache, calm dignified face, hands clasped in front of the belly. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. kind old Korean village grandfather and herb doctor: long white beard and white eyebrows, white topknot under a small black horsehair hat, long white durumagi coat over light grey clothes, leans on a gnarled wooden walking stick held in his right hand, left hand behind his waist. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. Nothing is carried on the back: from behind only the clothes are visible.",
     "image_size": {
      "width": 64,
      "height": 64
@@ -15,9 +15,9 @@
    }
   },
   {
-   "name": "n6_chief_walk",
+   "name": "n6_elder_walk",
    "path": "/animate-character",
-   "character_ref": "n6_chief",
+   "character_ref": "n6_elder",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -29,10 +29,10 @@
    }
   },
   {
-   "name": "n6_guard",
+   "name": "n6_merchant",
    "path": "/create-character-v3",
    "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. Baekje gate guard soldier: round iron helmet with a short red plume, brown iron lamellar armor over a red tunic, dark trousers and leg wraps, holds a tall spear upright in his right hand with the spear point above his head, stern face. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. cheerful Korean market seller man: weathered smiling face, wide brimmed straw hat with a white cotton ball tassel on the side, short dark green jacket with rolled sleeves, light grey trousers with white leg wraps, holds a small wooden abacus in his left hand and raises his right hand in a friendly wave. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. Nothing is carried on the back: from behind only the clothes are visible.",
     "image_size": {
      "width": 64,
      "height": 64
@@ -42,36 +42,9 @@
    }
   },
   {
-   "name": "n6_guard_walk",
+   "name": "n6_merchant_walk",
    "path": "/animate-character",
-   "character_ref": "n6_guard",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "n6_jumo",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. middle-aged plump Korean tavern keeper woman (jumo): black hair in a low bun with a wooden hairpin, short white jeogori with rolled-up sleeves, long dark red chima skirt with a white apron, rosy cheeks and a warm friendly smile, hands resting on her hips. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "n_directions": 8,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "n6_jumo_walk",
-   "path": "/animate-character",
-   "character_ref": "n6_jumo",
+   "character_ref": "n6_merchant",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
