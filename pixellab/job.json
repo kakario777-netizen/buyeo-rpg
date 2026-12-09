@@ -1,13 +1,29 @@
 {
- "note": "남주 공격: 맨손으로 칼 휘두르는 동작(무기 없음)",
+ "note": "남주 공격: 목검 든 버전·쇠칼 든 버전 (시험 2개)",
  "tasks": [
   {
-   "name": "t_player_m2_attack4",
+   "name": "t_player_m2_atk_wood",
    "path": "/animate-character",
    "character_ref": "t_player_m2",
    "body": {
-    "action_description": "attack with empty hands and no weapon or object of any kind: makes a closed fist with the right hand as if gripping an invisible sword, raises it high, then swings it down in one strong diagonal slash toward the direction he is facing, the arm travels in front of the body, then returns to the ready stance. Both hands stay clearly visible.",
-    "animation_name": "attack4",
+    "action_description": "attack: holding a plain light-brown wooden practice sword in the right hand, raises it high, then swings it down in one strong diagonal slash toward the direction he is facing, then returns to the ready stance holding the sword. The whole sword stays clearly visible in every frame, held in front of the body, never hidden behind the head or back. The sword is short, about half his height.",
+    "animation_name": "atk_wood",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "t_player_m2_atk_iron",
+   "path": "/animate-character",
+   "character_ref": "t_player_m2",
+   "body": {
+    "action_description": "attack: holding a plain straight iron sword with a grey steel blade and a dark brown grip in the right hand, raises it high, then swings it down in one strong diagonal slash toward the direction he is facing, then returns to the ready stance holding the sword. The whole sword stays clearly visible in every frame, held in front of the body, never hidden behind the head or back. The sword is short, about half his height.",
+    "animation_name": "atk_iron",
     "mode": "skeleton-v3",
     "frame_count": 8,
     "directions": [
