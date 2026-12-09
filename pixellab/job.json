@@ -1,20 +1,23 @@
 {
- "note": "여주인공: 남주 그림을 기준 그림으로 넣어 같은 키·그림체로, 여성 버전",
+ "note": "여주: 남주 설명 그대로, 남→여와 머리만 바꿈",
  "tasks": [
   {
-   "name": "t_player_f4",
+   "name": "t_player_f5",
    "path": "/create-character-v3",
-   "reference_file": "pixellab/ref/hero_m2_s.png",
    "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. the female version of this exact same hero: same height, same chibi proportions, same art style, same outfit (short white jeogori, dark navy vest, navy baji trousers with white leg wraps, dark sash, dark arm guards, straw sandals). She is a beautiful adult Korean woman: long black hair tied in a high ponytail reaching below the shoulders with a dark headband, long eyelashes, soft red lips, clearly feminine curvy figure with visible bust and wider hips, slim waist, confident face",
-    "n_directions": 4,
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chibi proportions about 2.5 heads tall, big round head, small body, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. young Korean Joseon-era female adventurer, the heroine ready for travel and battle: long black hair in a high ponytail with a dark headband, short fitted white jeogori jacket with dark navy vest, navy baji trousers tucked into white leg wraps (haengjeon), dark cloth sash around the waist, dark arm guards on both forearms, straw sandals, determined confident face, arms relaxed at her sides, her back shows only the plain jacket",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
     "view": "low top-down"
    }
   },
   {
-   "name": "t_player_f4_walk",
+   "name": "t_player_f5_walk",
    "path": "/animate-character",
-   "character_ref": "t_player_f4",
+   "character_ref": "t_player_f5",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
