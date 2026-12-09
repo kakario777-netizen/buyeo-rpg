@@ -408,7 +408,10 @@ func mon_frames(key: String) -> Array:
 	return out
 
 func player_key() -> String:
-	return "player_%s_%d" % ["f" if pl.gender == "f" else "m", int(pl.color)]
+	var k := "player_%s_%d" % ["f" if pl.gender == "f" else "m", int(pl.color)]
+	# 칼을 들었으면 칼 든 그림(지금은 쇠칼 하나, 칼마다 그림이 생기면 무기별로)
+	if pl.has("eq") and pl.eq.get("weapon") != null and ResourceLoader.exists("res://img/chr/%s_iron.png" % k): return k + "_iron"
+	return k
 
 # 사람/몬스터 노드: 원점 = 발밑(정렬 기준), 자식 스프라이트와 이름표
 func make_actor(name_text: String, name_col: Color) -> Node2D:
