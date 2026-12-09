@@ -1,13 +1,13 @@
 {
- "note": "남주 공격: 빨간 막대기 들고 휘두르기(막대기 위치·각도로 나중에 무기 붙임, 빼면 맨손)",
+ "note": "남주 공격: 맨손으로 칼 휘두르는 동작(무기 없음)",
  "tasks": [
   {
-   "name": "t_player_m2_attack3",
+   "name": "t_player_m2_attack4",
    "path": "/animate-character",
    "character_ref": "t_player_m2",
    "body": {
-    "action_description": "attack: holding a short thin bright red stick in the right hand like a sword, draws back and swings it in one strong slash toward the direction he is facing, the red stick travels in front of the body and stays clearly visible in every frame, then returns to the ready stance",
-    "animation_name": "attack3",
+    "action_description": "attack with empty hands and no weapon or object of any kind: makes a closed fist with the right hand as if gripping an invisible sword, raises it high, then swings it down in one strong diagonal slash toward the direction he is facing, the arm travels in front of the body, then returns to the ready stance. Both hands stay clearly visible.",
+    "animation_name": "attack4",
     "mode": "skeleton-v3",
     "frame_count": 8,
     "directions": [
