@@ -1,11 +1,11 @@
 {
- "note": "NPC 3차: 창고지기·무관·두목",
+ "note": "NPC 4차: 큰일관·스님·아이",
  "tasks": [
   {
-   "name": "n5_storage",
+   "name": "n5_mage",
    "path": "/create-character-v3",
    "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. stout middle-aged Korean warehouse keeper man: balding head with a small topknot, kind round face, brown hemp jacket and trousers with white leg wraps, a large iron key ring hanging from his belt, holds a thin bound ledger book in his left hand. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. old Baekje royal astronomer scholar: long white beard, tall black scholar hat, deep navy blue long robe decorated with small gold star patterns and a white collar, holds a rolled paper scroll in both hands in front of his chest, wise calm face. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
     "image_size": {
      "width": 64,
      "height": 64
@@ -15,9 +15,9 @@
    }
   },
   {
-   "name": "n5_storage_walk",
+   "name": "n5_mage_walk",
    "path": "/animate-character",
-   "character_ref": "n5_storage",
+   "character_ref": "n5_mage",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -29,10 +29,10 @@
    }
   },
   {
-   "name": "n5_warrior",
+   "name": "n5_priest",
    "path": "/create-character-v3",
    "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. veteran Baekje military officer: steel helmet with a red plume and neck guard, dark red lamellar armor with gold trim over a black robe, long straight sword in a scabbard at his left hip with his right hand resting on the hilt, short black beard, stern proud face. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. Korean Buddhist monk: clean shaven head, gentle calm face, grey long robe with a brown kasaya draped over the left shoulder, a string of dark prayer beads in his right hand, left hand raised in front of the chest in a prayer gesture. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
     "image_size": {
      "width": 64,
      "height": 64
@@ -42,9 +42,9 @@
    }
   },
   {
-   "name": "n5_warrior_walk",
+   "name": "n5_priest_walk",
    "path": "/animate-character",
-   "character_ref": "n5_warrior",
+   "character_ref": "n5_priest",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -56,10 +56,10 @@
    }
   },
   {
-   "name": "n5_rogue",
+   "name": "n5_child",
    "path": "/create-character-v3",
    "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. lean mysterious Korean bandit chief: black hood and a black cloth mask covering the lower face, sharp narrow eyes, tight black clothes with dark grey wraps on arms and legs, a short dagger tucked in his belt, arms crossed over his chest. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. small Korean village boy about eight years old, noticeably shorter than an adult: long black hair in a single braid down his back, round cheeks, cheerful grin, short white jeogori and light brown baji trousers with rolled cuffs, straw sandals. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
     "image_size": {
      "width": 64,
      "height": 64
@@ -69,9 +69,9 @@
    }
   },
   {
-   "name": "n5_rogue_walk",
+   "name": "n5_child_walk",
    "path": "/animate-character",
-   "character_ref": "n5_rogue",
+   "character_ref": "n5_child",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
