@@ -539,7 +539,7 @@ func _build_world() -> void:
 	for sp in map.spawns:
 		for i in int(sp.n): _spawn_mon(sp)
 	# 플레이어
-	player_node = make_actor("", Color.WHITE); player_node.set_meta("up", 2.0); ents.add_child(player_node)
+	player_node = make_actor("", Color.WHITE); player_node.set_meta("up", 3.0); ents.add_child(player_node)
 	player_node.visible = state == "play"
 	# 구름
 	clouds.clear()
