@@ -1,11 +1,11 @@
 {
- "note": "NPC 4차: 큰일관·스님·아이",
+ "note": "NPC 5차: 농부(사공)·아낙(해녀)",
  "tasks": [
   {
-   "name": "n5_mage",
+   "name": "n5_farmer",
    "path": "/create-character-v3",
    "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. old Baekje royal astronomer scholar: long white beard, tall black scholar hat, deep navy blue long robe decorated with small gold star patterns and a white collar, holds a rolled paper scroll in both hands in front of his chest, wise calm face. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. weathered Korean farmer and ferryman: sun-tanned face with a short scruffy beard, wide woven bamboo straw hat (satgat), sleeves and white trousers rolled up to the knees, faded light brown jacket, white cloth tied around his waist, bare calves and straw sandals, holds a long wooden oar upright in his right hand. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
     "image_size": {
      "width": 64,
      "height": 64
@@ -15,9 +15,9 @@
    }
   },
   {
-   "name": "n5_mage_walk",
+   "name": "n5_farmer_walk",
    "path": "/animate-character",
-   "character_ref": "n5_mage",
+   "character_ref": "n5_farmer",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -29,10 +29,10 @@
    }
   },
   {
-   "name": "n5_priest",
+   "name": "n5_woman",
    "path": "/create-character-v3",
    "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. Korean Buddhist monk: clean shaven head, gentle calm face, grey long robe with a brown kasaya draped over the left shoulder, a string of dark prayer beads in his right hand, left hand raised in front of the chest in a prayer gesture. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. young Korean village wife: black hair in a neat low bun with a simple silver hairpin, gentle smile, short pale yellow jeogori with a red ribbon tie, long grey-blue chima skirt, holds a wooden laundry paddle in her right hand at her side. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
     "image_size": {
      "width": 64,
      "height": 64
@@ -42,36 +42,9 @@
    }
   },
   {
-   "name": "n5_priest_walk",
+   "name": "n5_woman_walk",
    "path": "/animate-character",
-   "character_ref": "n5_priest",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "n5_child",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. small Korean village boy about eight years old, noticeably shorter than an adult: long black hair in a single braid down his back, round cheeks, cheerful grin, short white jeogori and light brown baji trousers with rolled cuffs, straw sandals. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. No backpack, no bag, no bundle on the back.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "n_directions": 8,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "n5_child_walk",
-   "path": "/animate-character",
-   "character_ref": "n5_child",
+   "character_ref": "n5_woman",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
