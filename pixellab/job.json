@@ -1,14 +1,34 @@
 {
- "note": "남주 쇠칼 든 상태 (기본자세만 먼저)",
+ "note": "쇠칼 든 남주: 걷기·공격",
  "tasks": [
   {
-   "name": "t_player_m2_iron",
-   "path": "/create-character-state",
-   "character_ref": "t_player_m2",
+   "name": "t_player_m2_iron_walk",
+   "path": "/animate-character",
+   "character_ref": "t_player_m2_iron",
    "body": {
-    "edit_description": "holding a short plain straight iron sword in his right hand, blade pointing down and slightly forward at his side, grey steel blade, dark brown grip, the sword clearly visible in every direction. Everything else unchanged.",
-    "state_name": "iron sword",
-    "use_color_palette_from_reference": false
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "t_player_m2_iron_attack",
+   "path": "/animate-character",
+   "character_ref": "t_player_m2_iron",
+   "body": {
+    "action_description": "attack: grips the sword in the right hand, raises it high, then swings it down in one strong diagonal slash toward the direction he is facing, then returns to the ready stance with the sword held down at his side. Keep the same sword in his hand in every frame.",
+    "animation_name": "attack",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
    }
   }
  ]
