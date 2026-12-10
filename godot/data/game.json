@@ -1700,7 +1700,8 @@
     "사냥하고 얻은 고기나 가죽은 내가 사 주리다."
    ],
    "shop": "tavern",
-   "sprite": "npc_jumo"
+   "sprite": "npc_jumo",
+   "up": 2.0
   },
   "smith": {
    "name": "대장장이",
@@ -1717,7 +1718,8 @@
     "칠지도를 벼린 집안의 솜씨요. 칼이든 갑옷이든 맡겨 보시오."
    ],
    "shop": "smith",
-   "sprite": "npc_smith"
+   "sprite": "npc_smith",
+   "up": 2.0
   },
   "tailor": {
    "name": "저잣가게 주인",
@@ -1732,7 +1734,8 @@
     "비단이며 관모며 바닷길 건너온 물건도 있다오."
    ],
    "shop": "tailor",
-   "sprite": "npc_tailor"
+   "sprite": "npc_tailor",
+   "up": 2.0
   },
   "chief": {
    "name": "좌평",
@@ -1749,7 +1752,8 @@
     "남쪽 다리를 건너면 백마강 들판이네. 토끼와 청설모부터 잡아 보게.",
     "다섯 해 수련을 쌓으면(5레벨) 성 안 네 수련처 가운데 하나를 골라 길을 정하게."
    ],
-   "sprite": "npc_chief"
+   "sprite": "npc_chief",
+   "up": 2.0
   },
   "gate": {
    "name": "나루 수문장",
@@ -1764,7 +1768,8 @@
    "lines": [
     "다리 건너는 백마강 들판이오. 갈대 늪엔 뱀굴, 동쪽 숲엔 잣나무 굴이 있소."
    ],
-   "sprite": "npc_guard"
+   "sprite": "npc_guard",
+   "up": 2.0
   },
   "gate2": {
    "name": "문지기",
@@ -1779,7 +1784,8 @@
    "lines": [
     "동문 밖 길을 따라가면 국내 성읍이 나오오. 들개 떼를 조심하시오."
    ],
-   "sprite": "npc_guard"
+   "sprite": "npc_guard",
+   "up": 2.0
   },
   "shrine": {
    "name": "수성당 무녀",
@@ -1795,7 +1801,8 @@
     "개양할미께 빌면 다시 몸을 얻을 수 있지."
    ],
    "shop": "shrine",
-   "sprite": "npc_shrine"
+   "sprite": "npc_shrine",
+   "up": 2.0
   },
   "storage": {
    "name": "나루 창고지기",
@@ -1812,7 +1819,8 @@
     "배에 싣기 전 짐은 다 여기 둔다오."
    ],
    "storage": true,
-   "sprite": "npc_storage"
+   "sprite": "npc_storage",
+   "up": 2.0
   },
   "m_warrior": {
    "name": "무사청 무관",
@@ -1829,7 +1837,8 @@
     "5레벨이 넘었다면 무사청에 들어오게. 베어가르기부터 가르쳐 주지."
    ],
    "job": "warrior",
-   "sprite": "npc_warrior"
+   "sprite": "npc_warrior",
+   "up": 2.0
   },
   "m_rogue": {
    "name": "은신처 두목",
@@ -1845,7 +1854,8 @@
     "5레벨이 넘었다면 받아 주지."
    ],
    "job": "rogue",
-   "sprite": "npc_rogue"
+   "sprite": "npc_rogue",
+   "up": 2.0
   },
   "m_mage": {
    "name": "일관대 큰일관",
@@ -1862,7 +1872,8 @@
     "5레벨이 넘었다면 일관대에 들게. 첫 술법은 불씨일세."
    ],
    "job": "mage",
-   "sprite": "npc_mage"
+   "sprite": "npc_mage",
+   "up": 2.0
   },
   "m_priest": {
    "name": "정림사 스님",
@@ -1880,7 +1891,8 @@
    ],
    "job": "priest",
    "shop": "temple",
-   "sprite": "npc_priest"
+   "sprite": "npc_priest",
+   "up": 2.0
   },
   "v_child": {
    "name": "아이",
@@ -1896,7 +1908,9 @@
     "다리 건너 토끼는 겁이 많아서 먼저 안 덤벼요!",
     "여우는 조심해요. 먼저 달려들어요."
    ],
-   "sprite": "npc_child"
+   "sprite": "npc_child",
+   "up": 2.0,
+   "scale": 0.8
   },
   "v_farmer": {
    "name": "농부",
@@ -1913,7 +1927,8 @@
     "올해는 바닷바람이 순해서 보리가 잘 되겠구먼.",
     "청설모 녀석들이 도토리를 다 물어 가."
    ],
-   "sprite": "npc_farmer"
+   "sprite": "npc_farmer",
+   "up": 2.0
   },
   "v_woman": {
    "name": "빨래하는 아낙",
@@ -1928,7 +1943,8 @@
    "lines": [
     "백마강 물이 맑아서 빨래가 잘 된다오."
    ],
-   "sprite": "npc_woman"
+   "sprite": "npc_woman",
+   "up": 2.0
   },
   "v_elder": {
    "name": "노인",
@@ -1945,7 +1961,8 @@
     "궁남지 연꽃 보는 게 낙이지.",
     "바다 건너 섬엔 해적이 산다는 소문이 있다네."
    ],
-   "sprite": "npc_elder"
+   "sprite": "npc_elder",
+   "up": 2.0
   },
   "v_merchant": {
    "name": "장꾼",
@@ -1960,7 +1977,8 @@
    "lines": [
     "왜에서 온 배가 들어왔다오! 저잣거리 구경하고 가시오."
    ],
-   "sprite": "npc_merchant"
+   "sprite": "npc_merchant",
+   "up": 2.0
   },
   "v_guard": {
    "name": "궁성 군사",
@@ -1976,7 +1994,8 @@
    "lines": [
     "북쪽 부소산 뒷산엔 불여우가 나온다오. 왕릉 골짜기는 해골이 지킨다지."
    ],
-   "sprite": "npc_guard"
+   "sprite": "npc_guard",
+   "up": 2.0
   },
   "herbalist": {
    "name": "약방 의원",
@@ -1985,7 +2004,8 @@
     "살모사에 물리면 해독초부터 씹게."
    ],
    "shop": "yakbang",
-   "sprite": "npc_elder"
+   "sprite": "npc_elder",
+   "up": 2.0
   },
   "ferry": {
    "name": "나루 사공",
@@ -1994,7 +2014,8 @@
     "남쪽 갯벌엔 꽃게가 바글바글하다오.",
     "갯바위 동굴엔 큰 문어가 산다는 얘기가 있지."
    ],
-   "sprite": "npc_farmer"
+   "sprite": "npc_farmer",
+   "up": 2.0
   },
   "diver": {
    "name": "해녀",
@@ -2003,7 +2024,8 @@
     "갈매기가 은비녀를 물고 가더라니까!",
     "물때 맞춰 들어가야 갯바위 동굴이 열린다오."
    ],
-   "sprite": "npc_woman"
+   "sprite": "npc_woman",
+   "up": 2.0
   },
   "v_girl": {
    "name": "순이",
