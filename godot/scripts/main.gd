@@ -446,7 +446,26 @@ func set_actor_frame(n: Node2D, t: Texture2D, flip := false, bob := 0.0) -> void
 	var sz := t.get_size() * k
 	var zs: float = cam.zoom.x * get_viewport().get_final_transform().x.x
 	s.position = (Vector2(T / 2.0 - sz.x / 2.0, 1 - sz.y - bob) * zs).round() / zs   # 원점이 칸 아래 끝(-1)
-	if n.has_node("L"): (n.get_node("L") as Label).position = Vector2(-80, 1 - sz.y - 18)
+	if n.has_node("L"): (n.get_node("L") as Label).position = Vector2(-80, 1 - sz.y + _tex_top(t) * k - 18)   # 이름은 머리 바로 위
+
+var _top_cache := {}
+# 그림 칸 위쪽 빈 줄 수(머리 위 여백). 칸마다 한 번만 계산
+func _tex_top(t: Texture2D) -> int:
+	var id := t.get_instance_id()
+	if _top_cache.has(id): return _top_cache[id]
+	var v := 0
+	var img: Image = null
+	if t is AtlasTexture and (t as AtlasTexture).atlas:
+		var at := t as AtlasTexture
+		var full := at.atlas.get_image()
+		if full: img = full.get_region(Rect2i(at.region))
+	else:
+		img = t.get_image()
+	if img:
+		if img.is_compressed(): img = null
+	if img: v = img.get_used_rect().position.y
+	_top_cache[id] = v
+	return v
 
 # ───────── 맵 진입 ─────────
 func enter_map(id: String, x: int, y: int, dir: int, quiet := false) -> void:
