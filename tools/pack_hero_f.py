@@ -4,7 +4,7 @@ sys.path.insert(0, "tools")
 from PIL import Image, ImageOps
 from pack_hero import anim, rot, safe_place, ORDER
 from bare_fix_f import fixed
-HUES = [None, 0.60, 0.38, 0.78]   # 0: 원래 붉은 치마, 1: 남색, 2: 초록, 3: 보라
+HUES = [0.60, None, 0.38, 0.78]   # 옷 색 고르기 동그라미 순서와 같게: 0 파랑, 1 빨강(원래), 2 초록, 3 보라
 def recolor(im, hue, cw, ch):
     if hue is None: return im
     im = im.copy(); px = im.load()
