@@ -1,10 +1,20 @@
 {
- "note": "여주인공(A): 걷기·맨손 공격·기술",
+ "note": "여주인공 쇠칼 든 상태 + 걷기·공격 (남주와 같은 오더)",
  "tasks": [
   {
-   "name": "t_player_f9a_walk",
-   "path": "/animate-character",
+   "name": "t_player_f9a_iron",
+   "path": "/create-character-state",
    "character_ref": "t_player_f9a",
+   "body": {
+    "edit_description": "holding a short plain straight iron sword in her right hand, blade pointing down and slightly forward at her side, grey steel blade, dark brown grip, the sword clearly visible in every direction. Everything else unchanged.",
+    "state_name": "iron sword",
+    "use_color_palette_from_reference": false
+   }
+  },
+  {
+   "name": "t_player_f9a_iron_walk",
+   "path": "/animate-character",
+   "character_ref": "t_player_f9a_iron",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -16,28 +26,12 @@
    }
   },
   {
-   "name": "t_player_f9a_attack",
+   "name": "t_player_f9a_iron_attack",
    "path": "/animate-character",
-   "character_ref": "t_player_f9a",
+   "character_ref": "t_player_f9a_iron",
    "body": {
-    "action_description": "attack with empty hands and no weapon or object of any kind: makes a closed fist with the right hand as if gripping an invisible sword, raises it high, then swings it down in one strong diagonal slash toward the direction she is facing, the arm travels in front of the body, then returns to the ready stance. Both hands stay clearly visible.",
+    "action_description": "attack: grips the sword in the right hand, raises it high, then swings it down in one strong diagonal slash toward the direction she is facing, then returns to the ready stance with the sword held down at her side. Keep the same sword in her hand in every frame.",
     "animation_name": "attack",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "t_player_f9a_cast",
-   "path": "/animate-character",
-   "character_ref": "t_player_f9a",
-   "body": {
-    "action_description": "casting a spell with no weapon: brings both hands together at the chest, then thrusts both open palms forward toward the facing direction, holds, then lowers the hands back to the stance",
-    "animation_name": "cast",
     "mode": "skeleton-v3",
     "frame_count": 8,
     "directions": [
