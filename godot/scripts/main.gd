@@ -343,20 +343,6 @@ func view_size() -> Vector2:
 	return get_viewport_rect().size / cam.zoom.x
 
 # ───────── 캐릭터 그림 ─────────
-func fight_frames() -> Array:
-	var fk: String = "musa_fight" if pl.get("job", "") == "warrior" else "player_fight"
-	if tex_cache.has(fk): return tex_cache[fk]
-	var t := tex("res://img/chr/%s.png" % fk)
-	var out := []
-	if t != null:
-		for d in 4:
-			var row := []
-			for f in 8:
-				var a := AtlasTexture.new(); a.atlas = t; a.region = Rect2(f * 144, d * 144, 144, 144); row.append(a)
-			out.append(row)
-	tex_cache[fk] = out
-	return out
-
 # 주인공 동작 시트(<key>_act.png): 4줄 × 16칸 (공격 8칸 + 기술 8칸). 없으면 빈 배열
 func act_frames(key: String) -> Array:
 	var ck := "act:" + key
@@ -1622,7 +1608,7 @@ func _draw_fx() -> void:
 				var rr := 14.0 + i * 7 + lk * 30
 				fx.draw_arc(c + Vector2(0, -24 - lk * 50), rr, 0, TAU, 32, Color(1, .9, .4, (1 - lk) * (.5 - i * .08)), 3)
 	# 혼령: 동글동글 귀여운 유령
-	var gt := tex("res://img/chr/ghost.png")
+	var gt := tex("res://img/chr/ghost_%s.png" % ("f" if pl.get("gender", "") == "f" else "m"))
 	if state == "play" and pl.dead and gt != null:
 		var gp := _player_px() + Vector2(-24, -72 + sin(now / 260.0) * 4)
 		var gf: int = int(now / 400) % 2
