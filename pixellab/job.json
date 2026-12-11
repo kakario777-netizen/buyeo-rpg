@@ -20,7 +20,7 @@
    "path": "/animate-character",
    "character_ref": "t_player_f9a",
    "body": {
-    "action_description": "attack: holding a plain light-brown wooden practice sword in the right hand, raises it high, then swings it down in one strong diagonal slash toward the direction she is facing, then returns to the ready stance holding the sword. The whole sword stays clearly visible in every frame, held in front of the body, never hidden behind the head or back. The sword is short, about half her height.",
+    "action_description": "attack with empty hands and no weapon or object of any kind: makes a closed fist with the right hand as if gripping an invisible sword, raises it high, then swings it down in one strong diagonal slash toward the direction she is facing, the arm travels in front of the body, then returns to the ready stance. Both hands stay clearly visible.",
     "animation_name": "attack",
     "mode": "skeleton-v3",
     "frame_count": 8,
