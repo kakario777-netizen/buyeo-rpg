@@ -1,26 +1,45 @@
 {
- "note": "주모 다시: 등짐 없이",
+ "note": "여주인공(A): 걷기·맨손 공격·기술",
  "tasks": [
   {
-   "name": "n7_jumo",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), proportions about 3.5 heads tall like a young adult, head only slightly large, body and legs of normal length, chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. middle-aged plump Korean tavern keeper woman (jumo): black hair in a low bun with a wooden hairpin, short white jeogori with rolled-up sleeves, long dark red chima skirt with a white apron tied at the waist, rosy cheeks and a warm friendly smile, hands resting on her hips. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. Nothing is carried on the back: from behind only the clothes are visible.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "n_directions": 8,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "n7_jumo_walk",
+   "name": "t_player_f9a_walk",
    "path": "/animate-character",
-   "character_ref": "n7_jumo",
+   "character_ref": "t_player_f9a",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "t_player_f9a_attack",
+   "path": "/animate-character",
+   "character_ref": "t_player_f9a",
+   "body": {
+    "action_description": "attack: holding a plain light-brown wooden practice sword in the right hand, raises it high, then swings it down in one strong diagonal slash toward the direction she is facing, then returns to the ready stance holding the sword. The whole sword stays clearly visible in every frame, held in front of the body, never hidden behind the head or back. The sword is short, about half her height.",
+    "animation_name": "attack",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "t_player_f9a_cast",
+   "path": "/animate-character",
+   "character_ref": "t_player_f9a",
+   "body": {
+    "action_description": "casting a spell with no weapon: brings both hands together at the chest, then thrusts both open palms forward toward the facing direction, holds, then lowers the hands back to the stance",
+    "animation_name": "cast",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
     "directions": [
      "south",
      "west",
