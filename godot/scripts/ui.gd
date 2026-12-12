@@ -108,20 +108,27 @@ func btn(text: String, cb: Callable, kind := "wood", size := 15) -> Button:
 	return b
 
 func _bar(parent: Control, col: Color) -> Array:
-	var bg := Panel.new(); var s := StyleBoxFlat.new(); s.bg_color = Color("#120c08"); s.border_color = Color.BLACK; s.set_border_width_all(1); s.set_corner_radius_all(3)
-	bg.custom_minimum_size = Vector2(0, 24); parent.add_child(bg)
-	var fr := NinePatchRect.new(); fr.texture = _uitex("f_bar"); fr.patch_margin_left = 22; fr.patch_margin_right = 22; fr.patch_margin_top = 10; fr.patch_margin_bottom = 10
-	s.bg_color = Color("#120c08"); s.set_border_width_all(0); s.content_margin_left = 0
+	# 체력·마력 띠: 틀 그림(f_bar 480×39)을 가로세로 같은 배율로만 줄여 그림(장식이 찌그러지지 않게),
+	# 색 채움과 글자는 틀 안쪽 창(원본 x 20~460, y 7~32)에만 — 밖으로 삐져나오지 않게 잘라 냄
+	const H := 30.0
+	var k: float = H / 39.0
+	var bg := Control.new(); bg.custom_minimum_size = Vector2(0, H); bg.mouse_filter = Control.MOUSE_FILTER_IGNORE; parent.add_child(bg)
+	var hole := Control.new(); hole.clip_contents = true; hole.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hole.anchor_right = 1; hole.anchor_bottom = 1
+	hole.offset_left = roundf(20 * k); hole.offset_right = -roundf(20 * k); hole.offset_top = roundf(7 * k); hole.offset_bottom = -roundf(7 * k)
+	bg.add_child(hole)
+	var dark := ColorRect.new(); dark.color = Color("#160d08"); dark.set_anchors_preset(Control.PRESET_FULL_RECT); dark.mouse_filter = Control.MOUSE_FILTER_IGNORE; hole.add_child(dark)
+	var f := ColorRect.new(); f.color = col; f.anchor_bottom = 1; f.size = Vector2(10, 0); f.mouse_filter = Control.MOUSE_FILTER_IGNORE; hole.add_child(f)
+	var gl := ColorRect.new(); gl.color = Color(1, 1, 1, .16); gl.anchor_right = 1; gl.size = Vector2(0, 3); gl.mouse_filter = Control.MOUSE_FILTER_IGNORE; f.add_child(gl)   # 윗면 광택
+	var sh := ColorRect.new(); sh.color = Color(0, 0, 0, .22); sh.anchor_right = 1; sh.anchor_top = 1; sh.anchor_bottom = 1; sh.offset_top = -3; sh.mouse_filter = Control.MOUSE_FILTER_IGNORE; f.add_child(sh)   # 아랫면 그늘
+	var fr := NinePatchRect.new(); fr.texture = _uitex("f_bar"); fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fr.patch_margin_left = 22; fr.patch_margin_right = 22; fr.patch_margin_top = 0; fr.patch_margin_bottom = 0
+	fr.scale = Vector2(k, k); fr.size = Vector2(100, 39)
 	if fr.texture != null:
-		# 틀 안쪽에만 채움 (틀 밖으로 안 튀어나오게)
-		var e := StyleBoxFlat.new(); e.bg_color = Color("#120c08"); e.set_corner_radius_all(2); e.expand_margin_left = -9; e.expand_margin_right = -9; e.expand_margin_top = -5; e.expand_margin_bottom = -5
-		bg.add_theme_stylebox_override("panel", e)
-	else: bg.add_theme_stylebox_override("panel", s)
-	var f := ColorRect.new(); f.color = col; f.position = Vector2(9, 5); f.size = Vector2(10, 14); bg.add_child(f)
-	fr.set_anchors_preset(Control.PRESET_FULL_RECT); fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if fr.texture != null: bg.add_child(fr)
-	var l := lbl("", 11, INK, num_font); l.set_anchors_preset(Control.PRESET_FULL_RECT); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; bg.add_child(l)   # 양쪽 틀 장식에 안 가리게 가운데
-	l.add_theme_color_override("font_outline_color", Color.BLACK); l.add_theme_constant_override("outline_size", 3)
+		bg.add_child(fr)
+		bg.resized.connect(func(): fr.size = Vector2(bg.size.x / k, 39))
+	var l := lbl("", 11, INK, num_font); l.set_anchors_preset(Control.PRESET_FULL_RECT); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; hole.add_child(l)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, .85)); l.add_theme_constant_override("outline_size", 3)
 	return [bg, f, l]
 
 # ───────── 플레이 화면 ─────────
@@ -551,9 +558,9 @@ func update_hud() -> void:
 	name_lbl.text = pl.name; job_lbl.text = game.G.JOBS[pl.job].name; lv_lbl.text = "Lv %d" % pl.lv
 	var js := StyleBoxFlat.new(); js.bg_color = Color(game.G.JOBS[pl.job].get("color", "#a3352a")); js.set_corner_radius_all(3); js.content_margin_left = 5; js.content_margin_right = 5
 	job_lbl.get_parent().add_theme_stylebox_override("panel", js)
-	var bw: float = hp_fill.get_parent().size.x - 18
-	hp_fill.size.x = bw * float(pl.hp) / pl.maxHp; hp_lbl.text = "체력 %d/%d" % [pl.hp, pl.maxHp]
-	mp_fill.size.x = bw * float(pl.mp) / pl.maxMp; mp_lbl.text = "마력 %d/%d" % [pl.mp, pl.maxMp]
+	var bw: float = hp_fill.get_parent().size.x   # 틀 안쪽 창 폭
+	hp_fill.size.x = roundf(bw * float(pl.hp) / pl.maxHp); hp_lbl.text = "체력 %d/%d" % [pl.hp, pl.maxHp]
+	mp_fill.size.x = roundf(bw * float(pl.mp) / pl.maxMp); mp_lbl.text = "마력 %d/%d" % [pl.mp, pl.maxMp]
 	money_lbl.text = "엽전 %s 전" % _comma(pl.money)
 	var qt := _quest_track()
 	quest_box.visible = qt[0] != ""

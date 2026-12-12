@@ -377,6 +377,7 @@ func char_frames(key: String) -> Array:
 
 var MON_ART: Dictionary = {}
 var WALL_U: Dictionary = {}
+const CORNER_V := {"swall_h": "swall_v", "ewall_h": "ewall_v", "castle4": "swall_v"}   # 가로 담 → 만나는 세로 담
 const NO_SHADOW := ["lily", "lotus", "cloud0", "cloud2", "reeds", "boat", "sailboat", "wreck", "dock", "net", "fence", "fence_h", "fence_h2", "fence_v", "grass", "waterfall", "in_mat", "banner", "banner_b", "banner_r", "laundry", "searock"]
 var _shadow_t: Texture2D
 func _shadow_tex() -> Texture2D:
@@ -432,7 +433,7 @@ func _pix_k(k: float, up := 3.0) -> float:
 	# 예전엔 늘이기 전 단위로 반올림해서, 폰에서 주인공(고운 점)은 1칸으로 깎이고 NPC는 2칸으로 올라가 키가 안 맞았음
 	var z: float = (cam.zoom.x if cam else 1.0) * get_viewport().get_final_transform().x.x
 	var dot: float = maxf(1.0, roundf(up * k * z))   # 도트 1칸의 화면 픽셀 (up = 시트를 키운 배수)
-	return dot / (up * z) * get_viewport().get_final_transform().x.x
+	return dot / (up * z)   # (예전엔 여기에 화면 늘이기 배율을 한 번 더 곱해서, 폰처럼 큰 화면일수록 사람·몬스터만 커지고 집·소품은 그대로라 비율이 깨졌음)
 
 func set_actor_frame(n: Node2D, t: Texture2D, flip := false, bob := 0.0) -> void:
 	var s: Sprite2D = n.get_node("S")
@@ -515,9 +516,19 @@ func _build_world() -> void:
 			s.texture = ut; s.region_enabled = true; s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 			var tw0: float = t.get_width(); var th0: float = t.get_height()
 			if wu.ax == "h":
-				s.region_rect = Rect2(fposmod(dx / k, ut.get_width()), 0, tw0, th0)
-				if not wall_keys.has("%s,%d,%d" % [kind, ox - 1, oy]): caps.append([Rect2(0, 0, c, th0), Vector2(dx, dy)])
-				if not wall_keys.has("%s,%d,%d" % [kind, ox + ow, oy]): caps.append([Rect2(tw0 - c, 0, c, th0), Vector2(dx + (tw0 - c) * k, dy)])
+				# 꺾이는 곳(세로 담과 만나는 칸): 가로 담을 세로 담 한가운데에서 끝내 모서리가 딱 맞물리게(밖으로 반 칸 삐져나오지 않게)
+				var x0 := 0.0; var x1 := tw0
+				var vk: String = CORNER_V.get(kind, "")
+				var lend := not wall_keys.has("%s,%d,%d" % [kind, ox - 1, oy])
+				var rend := not wall_keys.has("%s,%d,%d" % [kind, ox + ow, oy])
+				if vk != "":
+					var tl: int = ox; var tr: int = ox + ow - 1
+					if lend and (wall_keys.has("%s,%d,%d" % [vk, tl, oy + 1]) or wall_keys.has("%s,%d,%d" % [vk, tl, oy - 1])): x0 = maxf(0.0, ((tl * T + T / 2.0 - 9.0) - dx) / k)
+					if rend and (wall_keys.has("%s,%d,%d" % [vk, tr, oy + 1]) or wall_keys.has("%s,%d,%d" % [vk, tr, oy - 1])): x1 = minf(tw0, ((tr * T + T / 2.0 + 9.0) - dx) / k)
+				s.region_rect = Rect2(fposmod((dx + x0 * k) / k, ut.get_width()), 0, x1 - x0, th0)
+				dx += x0 * k
+				if lend: caps.append([Rect2(0, 0, c, th0), Vector2(dx, dy)])
+				if rend: caps.append([Rect2(tw0 - c, 0, c, th0), Vector2(dx + (x1 - x0 - c) * k, dy)])
 			else:
 				s.region_rect = Rect2(0, fposmod(dy / k, ut.get_height()), tw0, th0)
 				if not wall_keys.has("%s,%d,%d" % [kind, ox, oy - 1]): caps.append([Rect2(0, 0, tw0, c), Vector2(dx, dy)])
@@ -2021,4 +2032,5 @@ func _shots() -> void:
 	await _snap(dir, "23_quest_ready")
 	ui.open_storage(); await _snap(dir, "24_storage")
 	get_tree().quit()
+
 

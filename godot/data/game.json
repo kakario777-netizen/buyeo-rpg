@@ -2316,7 +2316,8 @@
   },
   "cart": {
    "w": 2,
-   "solid": 1
+   "solid": 1,
+   "scale": 1.3
   },
   "firewood": {
    "solid": 1
@@ -2326,21 +2327,25 @@
   },
   "stall_r": {
    "w": 2,
-   "solid": 1
+   "solid": 1,
+   "scale": 1.2
   },
   "stall_b": {
    "w": 2,
-   "solid": 1
+   "solid": 1,
+   "scale": 1.2
   },
   "stall_g": {
    "w": 2,
-   "solid": 1
+   "solid": 1,
+   "scale": 1.2
   },
   "pagoda": {
    "solid": 1
   },
   "jangseung": {
-   "solid": 1
+   "solid": 1,
+   "scale": 1.35
   },
   "sotdae": {
    "solid": 1
@@ -2367,7 +2372,8 @@
    "solid": 1
   },
   "laundry": {
-   "solid": 1
+   "solid": 1,
+   "scale": 1.25
   },
   "gatetower": {
    "w": 6,
@@ -2438,7 +2444,8 @@
    "w": 2
   },
   "sailboat": {
-   "w": 2
+   "w": 2,
+   "scale": 1.5
   },
   "wreck": {
    "w": 3,
@@ -2454,14 +2461,16 @@
   },
   "fishrack": {
    "w": 2,
-   "solid": 1
+   "solid": 1,
+   "scale": 1.3
   },
   "saltpile": {
    "solid": 1
   },
   "stall": {
    "w": 2,
-   "solid": 1
+   "solid": 1,
+   "scale": 1.2
   },
   "lantern": {
    "solid": 1
@@ -2479,7 +2488,8 @@
    "solid": 1
   },
   "cave": {
-   "w": 3
+   "w": 3,
+   "scale": 1.7
   },
   "lotus": {
    "flat": 1

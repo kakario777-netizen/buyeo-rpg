@@ -228,7 +228,7 @@ def bake_chunk(mp, cx, cy):
             curb = ((d > 0) & (d <= 7)).astype(np.float32) * A
             over(img, np.clip(img[..., :3] * 1.18 + .03, 0, 1), curb * .85)
             gap = ((d > 7) & (d <= 8.5)).astype(np.float32) * A
-            over(img, np.broadcast_to(np.array([.16, .14, .11], np.float32), img.shape[:2] + (3,)), gap * .7)
+            over(img, np.broadcast_to(np.array([.16, .14, .11], np.float32), img.shape[:2] + (3,)), gap * .3)
             edge = ((d > -1.5) & (d <= .5)).astype(np.float32)
             over(img, np.broadcast_to(np.array([.2, .18, .12], np.float32), img.shape[:2] + (3,)), edge * .35)
         else:              # 선 대신 부드러운 띠: 안쪽은 가장자리로 갈수록 살짝 진하게, 바깥 풀은 밟힌 듯 살짝 어둡게
