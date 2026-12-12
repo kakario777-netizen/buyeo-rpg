@@ -1910,7 +1910,7 @@
    ],
    "sprite": "npc_child",
    "up": 2.0,
-   "scale": 0.8
+   "scale": 0.74
   },
   "v_farmer": {
    "name": "농부",
@@ -2043,7 +2043,7 @@
    ],
    "sprite": "npc_girl",
    "up": 2.0,
-   "scale": 0.85
+   "scale": 0.72
   }
  },
  "SHOPS": {

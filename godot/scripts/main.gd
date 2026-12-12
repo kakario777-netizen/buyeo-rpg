@@ -437,7 +437,7 @@ func _pix_k(k: float, up := 3.0) -> float:
 
 func set_actor_frame(n: Node2D, t: Texture2D, flip := false, bob := 0.0) -> void:
 	var s: Sprite2D = n.get_node("S")
-	var k: float = _pix_k(n.get_meta("k", ART_K), n.get_meta("up", 3.0))
+	var k: float = _pix_k(n.get_meta("k", ART_K), n.get_meta("up", 3.0)) * float(n.get_meta("after", 1.0))
 	s.texture = t; s.flip_h = flip; s.scale = Vector2(k, k)
 	var sz := t.get_size() * k
 	var zs: float = cam.zoom.x * get_viewport().get_final_transform().x.x
@@ -594,7 +594,7 @@ func _build_world() -> void:
 		var col := Color("#e8e0c8") if def.get("wander", 0) else Color("#9fe0ff")
 		var node := make_actor(def.name, col); ents.add_child(node)
 		if def.has("up"): node.set_meta("up", float(def.up))
-		if def.has("scale"): node.set_meta("k", ART_K * float(def.scale))
+		if def.has("scale"): node.set_meta("after", float(def.scale))   # 아이: 어른과 같은 점 크기로 맞춘 뒤 줄임(정수 점으로 맞추면 반토막이 됨)
 		var e := {"id": n[0], "def": def, "x": int(n[1]), "y": int(n[2]), "fx": float(n[1]), "fy": float(n[2]), "t": 1.0, "dir": int(n[3]),
 			"home": Vector2i(n[1], n[2]), "next": now + randf() * 3000, "talking": 0.0, "node": node, "frames": char_frames(String(def.get("sprite", "npc_" + n[0])))}
 		npcs.append(e)

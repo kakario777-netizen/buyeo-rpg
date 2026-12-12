@@ -8,7 +8,7 @@ K = 2; CW, CH = 120, 144
 ORDER = ["south", "west", "east", "north"]
 MAP = {"npc_chief": "n6_chief", "npc_guard": "n6_guard", "npc_jumo": "n7_jumo", "npc_smith": "n5_smith",
        "npc_tailor": "n5_tailor", "npc_shrine": "n5_shrine", "npc_storage": "n5_storage", "npc_warrior": "n5_warrior",
-       "npc_rogue": "n5_rogue", "npc_mage": "n5_mage", "npc_priest": "n5_priest", "npc_child": "n5_child",
+       "npc_rogue": "n5_rogue", "npc_mage": "n5_mage", "npc_priest": "n5_priest", "npc_child": "n10_child", "npc_girl": "n9_girl",
        "npc_farmer": "n5_farmer", "npc_woman": "n5_woman", "npc_elder": "n6_elder", "npc_merchant": "n6_merchant"}
 def walk(n):
     a = json.load(open(f"pixellab/out/{n}_walk/info.json"))["animations"][0]
@@ -31,7 +31,10 @@ def place(sheet, im, cx, cy):
     tmp = Image.new("RGBA", (CW, CH))
     tmp.paste(big, (round(CW / 2 - ax * K - K / 2), CH - 2 - (fy + 1) * K), big)
     sheet.alpha_composite(tmp, (cx * CW, cy * CH))
+import sys
+ONLY = sys.argv[1:]   # 이름을 주면 그것만 다시 만듦
 for sp, n in MAP.items():
+    if ONLY and sp not in ONLY: continue
     R = {d: Image.open(f"pixellab/out/{n}/c_rotation_urls_{d}.png").convert("RGBA") for d in ("south", "west", "north")}
     R["east"] = ImageOps.mirror(R["west"])
     Wk = walk(n)
