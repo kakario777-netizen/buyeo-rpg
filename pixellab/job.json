@@ -1,49 +1,10 @@
 {
- "note": "몬스터 시험: 여우 걷기·공격·쓰러짐, 해골병사 공격 + 독사·여우불·삵 기본 다시",
+ "note": "몬스터 걷기·공격·쓰러짐 전부 + 독사 기본 다시",
  "tasks": [
   {
-   "name": "mm2_snake",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. Korean pit viper (salmosa): slim green-brown snake with a small triangular head and NO hood, body lying in loose S-curves on the ground with the head slightly raised, dark blotch pattern, forked red tongue. Exactly one single creature, centered, whole body inside the frame. Standing still in a relaxed neutral idle pose, head and body facing the same direction.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "n_directions": 8,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "mm2_yeoubul",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. will-o'-the-wisp fox fire: just a floating ball of pale blue-white flame about the size of a head, two small black eyes inside the flame, flickering flame tips on top shaped like two little ears, a long wispy flame tail curling behind. No body, no armor, no legs, no animal - only fire, hovering above the ground. Exactly one single creature, centered, whole body inside the frame. Standing still in a relaxed neutral idle pose, head and body facing the same direction.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "n_directions": 8,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "mm2_salkwaengi",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. Korean leopard cat: small slender wild cat with pale golden-grey fur covered in round dark brown SPOTS (no stripes on the body), two white stripes on the forehead, round ears, long ringed tail, four-legged, alert. Exactly one single creature, centered, whole body inside the frame. Standing still in a relaxed neutral idle pose, head and body facing the same direction.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "n_directions": 8,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "mm_fox_walk",
+   "name": "mm_rat_walk",
    "path": "/animate-character",
-   "character_ref": "mm_fox",
+   "character_ref": "mm_rat",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -55,11 +16,11 @@
    }
   },
   {
-   "name": "mm_fox_attack",
+   "name": "mm_rat_attack",
    "path": "/animate-character",
-   "character_ref": "mm_fox",
+   "character_ref": "mm_rat",
    "body": {
-    "action_description": "attack: crouches low, then lunges forward and snaps its jaws in a quick bite toward the direction it is facing, then steps back to the idle stance.",
+    "action_description": "attack: lunges forward and bites with its front teeth, then returns to the idle stance. Same creature, same colors in every frame.",
     "animation_name": "attack",
     "mode": "pixminimax",
     "frame_count": 8,
@@ -71,21 +32,1000 @@
    }
   },
   {
-   "name": "mm_fox_dead",
-   "path": "/create-character-state",
-   "character_ref": "mm_fox",
+   "name": "mm_rat_death",
+   "path": "/animate-character",
+   "character_ref": "mm_rat",
    "body": {
-    "edit_description": "defeated: lying flat on its side on the ground, eyes closed, legs limp, tail lying flat. Same fox, same colors.",
-    "state_name": "dead",
-    "use_color_palette_from_reference": true
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
    }
   },
   {
-   "name": "mm_haegol_byeongsa_attack",
+   "name": "mm_rabbit_walk",
    "path": "/animate-character",
-   "character_ref": "mm_haegol_byeongsa",
+   "character_ref": "mm_rabbit",
    "body": {
-    "action_description": "attack: raises the rusty sword high, then swings it down in a strong diagonal slash toward the direction it is facing while keeping the shield up, then returns to the ready stance. Keep the same sword and shield in every frame.",
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_rabbit_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_rabbit",
+   "body": {
+    "action_description": "attack: crouches, then hops forward and head-butts with a quick kick of its hind legs, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_rabbit_death",
+   "path": "/animate-character",
+   "character_ref": "mm_rabbit",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_cheongseolmo_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_cheongseolmo",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_cheongseolmo_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_cheongseolmo",
+   "body": {
+    "action_description": "attack: crouches, then leaps forward and scratches and bites, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_cheongseolmo_death",
+   "path": "/animate-character",
+   "character_ref": "mm_cheongseolmo",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_kkwong_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_kkwong",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_kkwong_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_kkwong",
+   "body": {
+    "action_description": "attack: flaps its wings and pecks forward hard with its beak, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_kkwong_death",
+   "path": "/animate-character",
+   "character_ref": "mm_kkwong",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_neoguri_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_neoguri",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_neoguri_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_neoguri",
+   "body": {
+    "action_description": "attack: lunges forward and bites, fur bristling, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_neoguri_death",
+   "path": "/animate-character",
+   "character_ref": "mm_neoguri",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_dukkeobi_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_dukkeobi",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_dukkeobi_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_dukkeobi",
+   "body": {
+    "action_description": "attack: puffs up, then pounces forward and lashes out with its sticky tongue, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_dukkeobi_death",
+   "path": "/animate-character",
+   "character_ref": "mm_dukkeobi",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_dog_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_dog",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_dog_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_dog",
+   "body": {
+    "action_description": "attack: crouches low, then lunges forward and snaps its jaws, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_dog_death",
+   "path": "/animate-character",
+   "character_ref": "mm_dog",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_sudal_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_sudal",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_sudal_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_sudal",
+   "body": {
+    "action_description": "attack: rears up, then lunges forward and bites, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_sudal_death",
+   "path": "/animate-character",
+   "character_ref": "mm_sudal",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_fox_death",
+   "path": "/animate-character",
+   "character_ref": "mm_fox",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_gorani_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_gorani",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_gorani_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_gorani",
+   "body": {
+    "action_description": "attack: lowers its head and charges forward, jabbing with its fang tusks, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_gorani_death",
+   "path": "/animate-character",
+   "character_ref": "mm_gorani",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_ojeori_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_ojeori",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_ojeori_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_ojeori",
+   "body": {
+    "action_description": "attack: rears up and swipes forward with big front claws, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_ojeori_death",
+   "path": "/animate-character",
+   "character_ref": "mm_ojeori",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_bakjwi_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_bakjwi",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_bakjwi_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_bakjwi",
+   "body": {
+    "action_description": "attack: swoops forward and down, biting with its fangs, wings beating, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_bakjwi_death",
+   "path": "/animate-character",
+   "character_ref": "mm_bakjwi",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm2_salkwaengi_walk",
+   "path": "/animate-character",
+   "character_ref": "mm2_salkwaengi",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm2_salkwaengi_attack",
+   "path": "/animate-character",
+   "character_ref": "mm2_salkwaengi",
+   "body": {
+    "action_description": "attack: crouches, then pounces forward slashing with its claws, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm2_salkwaengi_death",
+   "path": "/animate-character",
+   "character_ref": "mm2_salkwaengi",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_galmaegi_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_galmaegi",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_galmaegi_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_galmaegi",
+   "body": {
+    "action_description": "attack: spreads its wings and pecks forward sharply, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_galmaegi_death",
+   "path": "/animate-character",
+   "character_ref": "mm_galmaegi",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_wolf_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_wolf",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_wolf_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_wolf",
+   "body": {
+    "action_description": "attack: crouches, then lunges forward with a vicious bite, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_wolf_death",
+   "path": "/animate-character",
+   "character_ref": "mm_wolf",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm2_yeoubul_walk",
+   "path": "/animate-character",
+   "character_ref": "mm2_yeoubul",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm2_yeoubul_attack",
+   "path": "/animate-character",
+   "character_ref": "mm2_yeoubul",
+   "body": {
+    "action_description": "attack: flares up brightly, then bursts forward spitting a puff of blue fire, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm2_yeoubul_death",
+   "path": "/animate-character",
+   "character_ref": "mm2_yeoubul",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_bulyeou_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_bulyeou",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_bulyeou_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_bulyeou",
+   "body": {
+    "action_description": "attack: lunges forward and bites while its flaming tail flares, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_bulyeou_death",
+   "path": "/animate-character",
+   "character_ref": "mm_bulyeou",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_kkotge_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_kkotge",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_kkotge_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_kkotge",
+   "body": {
+    "action_description": "attack: raises both claws high, then snaps them forward pinching, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_kkotge_death",
+   "path": "/animate-character",
+   "character_ref": "mm_kkotge",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_bear_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_bear",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_bear_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_bear",
+   "body": {
+    "action_description": "attack: rears up on its hind legs and swipes down with a front paw, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_bear_death",
+   "path": "/animate-character",
+   "character_ref": "mm_bear",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_gaetgajae_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_gaetgajae",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_gaetgajae_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_gaetgajae",
+   "body": {
+    "action_description": "attack: punches forward fast with its folded raptorial claws, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_gaetgajae_death",
+   "path": "/animate-character",
+   "character_ref": "mm_gaetgajae",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_boar_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_boar",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_boar_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_boar",
+   "body": {
+    "action_description": "attack: lowers its head and charges forward, goring with its tusks, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_boar_death",
+   "path": "/animate-character",
+   "character_ref": "mm_boar",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_sekkori_yeou_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_sekkori_yeou",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_sekkori_yeou_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_sekkori_yeou",
+   "body": {
+    "action_description": "attack: its three tails flare with blue fire, then it lunges forward and bites, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_sekkori_yeou_death",
+   "path": "/animate-character",
+   "character_ref": "mm_sekkori_yeou",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_keun_muneo_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_keun_muneo",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_keun_muneo_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_keun_muneo",
+   "body": {
+    "action_description": "attack: raises two thick tentacles and slams them down forward, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_keun_muneo_death",
+   "path": "/animate-character",
+   "character_ref": "mm_keun_muneo",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_heukgom_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_heukgom",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_heukgom_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_heukgom",
+   "body": {
+    "action_description": "attack: roars and slashes down with both clawed paws, then returns to the idle stance. Same creature, same colors in every frame.",
     "animation_name": "attack",
     "mode": "skeleton-v3",
     "frame_count": 8,
@@ -94,6 +1034,153 @@
      "west",
      "north"
     ]
+   }
+  },
+  {
+   "name": "mm_heukgom_death",
+   "path": "/animate-character",
+   "character_ref": "mm_heukgom",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_haegol_byeongsa_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_haegol_byeongsa",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_haegol_byeongsa_death",
+   "path": "/animate-character",
+   "character_ref": "mm_haegol_byeongsa",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_haegol_gungsu_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_haegol_gungsu",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_haegol_gungsu_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_haegol_gungsu",
+   "body": {
+    "action_description": "attack: draws an arrow from the quiver, pulls the bow string back and releases the arrow toward the direction it is facing, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_haegol_gungsu_death",
+   "path": "/animate-character",
+   "character_ref": "mm_haegol_gungsu",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm_jinmyosu_walk",
+   "path": "/animate-character",
+   "character_ref": "mm_jinmyosu",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_jinmyosu_attack",
+   "path": "/animate-character",
+   "character_ref": "mm_jinmyosu",
+   "body": {
+    "action_description": "attack: rears up, then charges forward ramming with its horn, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm_jinmyosu_death",
+   "path": "/animate-character",
+   "character_ref": "mm_jinmyosu",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto its side on the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "mm3_snake",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. slim olive-green Korean grass snake lying flat on the ground in a loose S-shaped curve, small rounded head resting low near the ground, NOT a cobra, no hood, no raised neck, dark brown blotches along the back, small forked tongue. Exactly one single creature, centered, whole body inside the frame. Standing still in a relaxed neutral idle pose, head and body facing the same direction.",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "view": "low top-down"
    }
   }
  ]
