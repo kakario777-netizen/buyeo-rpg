@@ -1,0 +1,26 @@
+{
+ "castle4": {
+  "ax": "h",
+  "c": 38
+ },
+ "stonewall": {
+  "ax": "h",
+  "c": 29
+ },
+ "swall_h": {
+  "ax": "h",
+  "c": 9
+ },
+ "ewall_h": {
+  "ax": "h",
+  "c": 9
+ },
+ "swall_v": {
+  "ax": "v",
+  "c": 15
+ },
+ "ewall_v": {
+  "ax": "v",
+  "c": 15
+ }
+}

@@ -26,12 +26,12 @@ GRASSY = set('.*g')            # 길 모서리가 살짝 번져 들어가도 되
 #   join: 같은 덩어리로 보는 칸 / own: 실제로 칠하는 칸 / bleed: 풀밭으로 번짐 허용
 #   margin: 곧은 가장자리에서 칸 안쪽으로 물러나는 px / sigma: 둥근 정도 / wob: 울퉁불퉁한 정도(px)
 LAYERS = [
-    dict(kind='yard', join='yD,', own='y', bleed=True, margin=6, sigma=12, wob=3.0),   # 집 마당: 둥글게 번지듯
-    dict(kind='field', join='h', own='h', bleed=False, margin=5, sigma=6, wob=1.5),
+    dict(kind='yard', join='yD,', own='y', bleed=True, margin=6, sigma=12, wob=3.0, meander=6),   # 집 마당: 둥글게 번지듯
+    dict(kind='field', join='h', own='h', bleed=True, margin=4, sigma=14, wob=3.0, also='~s'),   # 갯벌: 바다·모래 밑까지 깔아 풀 띠가 안 끼게
     dict(kind='paddy', join='r', own='r', bleed=True, margin=7, sigma=14, wob=3.0),
     dict(kind='sand', join='s~=', own='s', bleed=True, margin=9, sigma=20, wob=3.0, also='~='),
-    dict(kind='water', join='~=', own='~=', bleed=True, margin=6, sigma=18, wob=2.5, full='=', also='s'),
-    dict(kind='road', join=',=pY', own=',p', bleed=True, margin=7, sigma=18, wob=3.0),
+    dict(kind='water', join='~=', own='~=', bleed=True, margin=6, sigma=18, wob=2.5, full='=', also='sh'),
+    dict(kind='road', join=',=pY', own=',p', bleed=True, margin=7, sigma=18, wob=3.0, meander=10),
     dict(kind='yard', join='Y', own='Y', bleed=True, margin=6, sigma=14, wob=3.0),   # 넓은 흙마당(장터·궁 앞): 길 끝을 덮으며 둥글게
     dict(kind='pave', join='p,', own='p', bleed=False, margin=3, sigma=4, wob=0.6),
 ]
@@ -85,6 +85,7 @@ class Map:
     def __init__(self, d):
         self.id = d['id']; self.w = d['w']; self.h = d['h']; self.g = d['g']
         self.shade = d['shade']; self.bdir = d.get('bdir', {}); self.dark = d.get('fx') == 'dark'
+        self.has_mud = any('h' in r for r in self.g)
     def inside(self, x, y): return 0 <= x < self.w and 0 <= y < self.h
     def ch(self, x, y):   # 맵 밖은 가장 가까운 가장자리 칸을 이어 씀 (출구 길이 끊기지 않게)
         return self.g[min(max(y, 0), self.h - 1)][min(max(x, 0), self.w - 1)]
@@ -157,7 +158,14 @@ def bake_chunk(mp, cx, cy):
     inmap = np.array([[mp.inside(tx0 + i, ty0 + j) for i in range(n)] for j in range(n)])
     wy, wx = np.mgrid[wy0:wy0 + R, wx0:wx0 + R].astype(np.float64)
     # 바탕: 풀. 돌담 칸은 마당 쪽 절반만 마당 (담 바깥은 풀)
-    img = tex_region('cavefloor' if mp.dark else 'grass', wx0, wy0, R).copy()
+    base = 'cavefloor' if mp.dark else 'grass'
+    img = tex_region(base, wx0, wy0, R).copy()
+    # 같은 무늬가 384px마다 줄지어 보이지 않게: 엇갈린 위치의 같은 그림을 큰 얼룩으로 섞고, 밝기·색을 넓게 흔듦
+    mix = np.clip(value_noise(wx, wy, 150, 31) * 1.6 + .5, 0, 1).astype(np.float32)
+    over(img, tex_region(base, wx0 + 173, wy0 + 229, R), mix)
+    lum = (value_noise(wx, wy, 210, 41) * .06 + value_noise(wx, wy, 60, 42) * .03).astype(np.float32)
+    img[..., :3] *= (1 + lum)[..., None]
+    if not mp.dark: img[..., 0] *= (1 + value_noise(wx, wy, 260, 43) * .05).astype(np.float32)
     ym = np.zeros((R, R), np.float32); h = T // 2
     for j in range(n):
         for i in range(n):
@@ -168,6 +176,14 @@ def bake_chunk(mp, cx, cy):
             if mp.ch(x - 1, y) == 'y': c[:, :h] = 1
             if mp.ch(x + 1, y) == 'y': c[:, h:] = 1
     over(img, tex_region('yard', wx0, wy0, R), ym)
+    # 갯벌 지도: 바다·갯벌·모래 사이 틈에 풀이 비치지 않게 밑바탕을 먼저 깔아 둠 (각 층이 가장자리에서 물러나도 아래는 갯벌/모래)
+    if mp.has_mud:
+        hm = np.isin(chars, ['h']); wm = np.isin(chars, ['~']); sm = np.isin(chars, ['s'])
+        near_h = ndimage.binary_dilation(hm, SQ, iterations=2)
+        nz = (value_noise(wx, wy, 23, 91) * .07 + value_noise(wx, wy, 7, 92) * .03).astype(np.float32)
+        for msk, nm in ((hm | (wm & near_h), 'field'), (sm & near_h, 'sand')):
+            m = ndimage.gaussian_filter(up(msk).astype(np.float32), 14, mode='nearest') + nz
+            over(img, tex_region(nm, wx0, wy0, R), np.clip((m - .45) / .1, 0, 1).astype(np.float32))
     grassy = up(np.isin(chars, list(GRASSY))) & (not mp.dark)
     for L in LAYERS:
         k = L['kind']
@@ -178,27 +194,55 @@ def bake_chunk(mp, cx, cy):
         G = ndimage.gaussian_filter(up(joint).astype(np.float32), sig, mode='nearest', truncate=4.5)
         t = NormalDist().cdf(L['margin'] / sig)
         slope = NormalDist().pdf(L['margin'] / sig) / sig       # 가장자리에서 1px 당 값 변화
-        wob = (value_noise(wx, wy, 26, sum(map(ord, k)) * 7 + 1) * .7 + value_noise(wx, wy, 7, sum(map(ord, k)) * 13 + 5) * .3) * L['wob'] * slope
+        sd = sum(map(ord, k))
+        wob = (value_noise(wx, wy, 26, sd * 7 + 1) * .7 + value_noise(wx, wy, 7, sd * 13 + 5) * .3) * L['wob'] * slope
         allow = own | (grassy if L['bleed'] else False)
         if 'also' in L: allow = allow | up(np.isin(chars, list(L['also'])))
-        M = ((G + wob) > t) & allow
-        if 'full' in L: M |= up(np.isin(chars, list(L['full'])))
+        # 경계까지 거리(px, 안쪽 +). 칼로 자른 선 대신: 잘게 들쭉날쭉(풀잎·흙알갱이) + 몇 px 폭으로 섞음
+        Aal = ndimage.gaussian_filter(allow.astype(np.float32), 3)
+        M0 = ((G + wob - t) > 0) & (Aal > .5)
+        d = (ndimage.distance_transform_edt(M0) - ndimage.distance_transform_edt(~M0)).astype(np.float32)
+        rag = value_noise(wx, wy, 3, sd * 17 + 3) * .65 + value_noise(wx, wy, 8, sd * 19 + 4) * .35
+        d = d + rag * L.get('rag', 2.5) + value_noise(wx, wy, 110, sd * 23 + 6) * L.get('meander', 0)   # 길 폭이 자로 잰 듯 일정하지 않게
+        A = np.clip(.5 + d / L.get('feather', 2.5), 0, 1).astype(np.float32)
+        A *= np.clip((Aal - .2) / .5, 0, 1)
+        if 'full' in L: A = np.maximum(A, up(np.isin(chars, list(L['full']))).astype(np.float32))
         tex = tex_region(k, wx0, wy0, R)
-        over(img, tex, M.astype(np.float32))
+        over(img, tex, A)
+        M = A > .5
         rc = RIM[k]
-        din, dout = rings(M, max(len(rc['in']), len(rc['out'])))
-        out_ok = (~M) & allow
-        for lst, dd, ok in ((rc['in'], din, M), (rc['out'], dout, out_ok)):
-            for d, c in enumerate(lst, 1):
-                sel = (dd == d) & ok
-                if sel.any():
-                    a = np.zeros(sel.shape, np.float32); a[sel] = c[3]
-                    over(img, np.broadcast_to(np.array(c[:3], np.float32) / 255, img.shape[:2] + (3,)), a)
+        if k == 'water' and mp.dark:   # 굴 속 물웅덩이: 모래·거품 테두리 대신 젖은 바위, 물은 어둡게
+            rc = {'in': [[10, 25, 40, .45], [10, 25, 40, .2]], 'out': [[20, 18, 14, .55], [20, 18, 14, .3], [20, 18, 14, .12]]}
+            img[..., :3] = np.where(M[..., None], img[..., :3] * .55, img[..., :3])
+        if k == 'water':   # 물가는 물거품·젖은 모래 띠를 그대로(조금 흐리게)
+            din, dout = rings(M, max(len(rc['in']), len(rc['out'])))
+            out_ok = (~M) & allow
+            for lst, dd, ok in ((rc['in'], din, M), (rc['out'], dout, out_ok)):
+                for dn, c in enumerate(lst, 1):
+                    sel = (dd == dn) & ok
+                    if sel.any():
+                        a = np.zeros(sel.shape, np.float32); a[sel] = c[3]
+                        a = ndimage.gaussian_filter(a, .7)
+                        over(img, np.broadcast_to(np.array(c[:3], np.float32) / 255, img.shape[:2] + (3,)), a)
+        elif k == 'pave':  # 박석: 잘린 돌 대신 가장자리에 긴 테두리돌(밝은 띠)과 그 안쪽 줄눈
+            curb = ((d > 0) & (d <= 7)).astype(np.float32) * A
+            over(img, np.clip(img[..., :3] * 1.18 + .03, 0, 1), curb * .85)
+            gap = ((d > 7) & (d <= 8.5)).astype(np.float32) * A
+            over(img, np.broadcast_to(np.array([.16, .14, .11], np.float32), img.shape[:2] + (3,)), gap * .7)
+            edge = ((d > -1.5) & (d <= .5)).astype(np.float32)
+            over(img, np.broadcast_to(np.array([.2, .18, .12], np.float32), img.shape[:2] + (3,)), edge * .35)
+        else:              # 선 대신 부드러운 띠: 안쪽은 가장자리로 갈수록 살짝 진하게, 바깥 풀은 밟힌 듯 살짝 어둡게
+            ci = np.array(rc['in'][0][:3], np.float32) / 255
+            band_in = np.clip(1 - d / 7, 0, 1) * A * rc['in'][0][3] * .7
+            over(img, np.broadcast_to(ci, img.shape[:2] + (3,)), band_in.astype(np.float32))
+            co = np.array(rc['out'][0][:3], np.float32) / 255
+            band_out = np.clip(1 + d / 6, 0, 1) * (1 - A) * np.clip((Aal - .2) / .5, 0, 1) * rc['out'][0][3] * .55
+            over(img, np.broadcast_to(co, img.shape[:2] + (3,)), band_out.astype(np.float32))
     # 굴 벽: 위는 어두운 바위, 바닥과 맞닿은 아래쪽 칸은 바위 벽면(위 테두리 밝게, 발치 그늘)
     vm = np.isin(chars, ['v'])
     if vm.any():
         wn = value_noise(wx, wy, 19, 77) * .10 + value_noise(wx, wy, 6, 78) * .04
-        Vs = ndimage.gaussian_filter(up(vm).astype(np.float32), 12, mode='nearest') + wn
+        Vs = ndimage.gaussian_filter(up(vm).astype(np.float32), 16, mode='nearest') + wn
         wall = Vs > .5
         # 아래쪽 바닥까지 거리 → 벽면(FH px)
         FH = 58
@@ -210,7 +254,10 @@ def bake_chunk(mp, cx, cy):
         ry = np.clip(((FH - dist) * (th - 1) / FH).astype(int), 0, th - 1)
         rx = (wx.astype(int)) % tw
         facetex = wt[ry, rx][..., :3]
-        top = tex_region('cavewall', wx0 + 50, wy0 + 30, R)[..., :3] * .22
+        # 벽 윗면: 반복 격자가 비치지 않게 굴 바닥 무늬 두 장을 엇갈려 섞고 어둡게 + 넓은 얼룩
+        t1 = tex_region('cavefloor', wx0 + 97, wy0 + 151, R)[..., :3]; t2 = tex_region('cavefloor', wx0 + 211, wy0 + 37, R)[..., :3]
+        mx = np.clip(value_noise(wx, wy, 70, 79) + .5, 0, 1)[..., None]
+        top = (t1 * (1 - mx) + t2 * mx) * (.30 + value_noise(wx, wy, 45, 80)[..., None] * .06)
         over(img, top, wall.astype(np.float32))
         k = np.clip(1 - dist / FH, 0, 1)[..., None]          # 아래로 갈수록 밝게, 맨 아래는 살짝 어둡게
         shade = .45 + .5 * k - .25 * (dist < 5)[..., None]

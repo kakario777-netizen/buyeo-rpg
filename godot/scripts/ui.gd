@@ -11,7 +11,9 @@ const INK := Color("#f2e8d2")
 const DIM := Color("#a99b80")
 const RED := Color("#a3352a")
 
-var serif: Font = preload("res://fonts/SongMyung-Regular.ttf")
+var serif: Font = preload("res://fonts/YeonSung-Regular.ttf")      # 창 제목·이름 (연성)
+var brush: Font = preload("res://fonts/EastSeaDokdo-Regular.ttf")  # 큰 알림 붓글씨 (동해독도)
+var num_font: Font = preload("res://fonts/Galmuri11.ttf")           # 숫자 (갈무리11, 11의 배수 크기로)
 var band_tex: Texture2D
 
 var root: Control
@@ -118,7 +120,7 @@ func _bar(parent: Control, col: Color) -> Array:
 	var f := ColorRect.new(); f.color = col; f.position = Vector2(9, 5); f.size = Vector2(10, 14); bg.add_child(f)
 	fr.set_anchors_preset(Control.PRESET_FULL_RECT); fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if fr.texture != null: bg.add_child(fr)
-	var l := lbl("", 13); l.set_anchors_preset(Control.PRESET_FULL_RECT); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; bg.add_child(l)   # 양쪽 틀 장식에 안 가리게 가운데
+	var l := lbl("", 11, INK, num_font); l.set_anchors_preset(Control.PRESET_FULL_RECT); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; bg.add_child(l)   # 양쪽 틀 장식에 안 가리게 가운데
 	l.add_theme_color_override("font_outline_color", Color.BLACK); l.add_theme_constant_override("outline_size", 3)
 	return [bg, f, l]
 
@@ -142,7 +144,7 @@ func _build_play_ui() -> void:
 	var mb := _bar(v, Color("#2a56c0")); mp_fill = mb[1]; mp_lbl = mb[2]
 	var mrow := HBoxContainer.new(); v.add_child(mrow)
 	var pad_m := Control.new(); pad_m.custom_minimum_size = Vector2(14, 0); mrow.add_child(pad_m)   # 왼쪽 아래 장식 피하기
-	money_lbl = lbl("", 15, GOLD); mrow.add_child(money_lbl)
+	money_lbl = lbl("", 11, GOLD, num_font); mrow.add_child(money_lbl)
 	# 의뢰 알림 (왼쪽 상시 · 머리를 누르면 접기/펴기)
 	quest_box = PanelContainer.new(); var qsb := sb(Color(.07, .05, .03, .62), Color(.79, .62, .3, .55), 1, 6, 6); qsb.content_margin_left = 10; qsb.content_margin_right = 10
 	quest_box.add_theme_stylebox_override("panel", qsb); quest_box.position = Vector2(8, 136); quest_box.custom_minimum_size = Vector2(216, 0); play_ui.add_child(quest_box)
@@ -194,7 +196,7 @@ func _build_play_ui() -> void:
 	var eb := ColorRect.new(); eb.color = Color("#111111"); eb.set_anchors_preset(Control.PRESET_BOTTOM_WIDE); eb.offset_top = -6; eb.mouse_filter = Control.MOUSE_FILTER_IGNORE; play_ui.add_child(eb)
 	exp_fill = ColorRect.new(); exp_fill.color = Color("#e8c46a"); exp_fill.size = Vector2(0, 6); eb.add_child(exp_fill)
 	# 지역 이름 띄우기
-	banner_lbl = lbl("", 34, Color.WHITE, serif); banner_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner_lbl = lbl("", 50, Color.WHITE, brush); banner_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner_lbl.set_anchors_preset(Control.PRESET_CENTER_TOP); banner_lbl.position = Vector2(-300, 100); banner_lbl.size = Vector2(600, 60)
 	banner_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, .9)); banner_lbl.add_theme_constant_override("outline_size", 10)
 	banner_lbl.modulate.a = 0; banner_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(banner_lbl)
@@ -577,7 +579,12 @@ func set_zone(s: String) -> void:
 	zone_lbl.text = s
 
 func log_msg(s: String, c := Color("#eeeeee")) -> void:
-	var l := lbl(s, 14, c); l.add_theme_color_override("font_outline_color", Color.BLACK); l.add_theme_constant_override("outline_size", 4)
+	var t := lbl(s, 14, c); t.add_theme_color_override("font_outline_color", Color.BLACK); t.add_theme_constant_override("outline_size", 4)
+	# 글자 뒤에 옅은 그늘(땅 무늬 위에서도 읽히게), 글자 폭만큼만
+	var l := PanelContainer.new(); l.mouse_filter = Control.MOUSE_FILTER_IGNORE; l.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var sb := StyleBoxFlat.new(); sb.bg_color = Color(0.04, 0.03, 0.02, 0.42); sb.set_corner_radius_all(4)
+	sb.content_margin_left = 8; sb.content_margin_right = 8; sb.content_margin_top = 0; sb.content_margin_bottom = 1
+	l.add_theme_stylebox_override("panel", sb); l.add_child(t)
 	log_box.add_child(l)
 	while log_box.get_child_count() > 5: log_box.get_child(0).free()
 	var tw := create_tween(); tw.tween_interval(6.0); tw.tween_property(l, "modulate:a", 0.0, 1.5); tw.tween_callback(func(): if is_instance_valid(l): l.queue_free())

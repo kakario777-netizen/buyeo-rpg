@@ -295,7 +295,7 @@ func _draw_amb() -> void:
 		amb.draw_circle(p2, 1.0, Color(0.2, 0.15, 0.1))
 	# 새 떼 (가끔 하늘을 가로지름)
 	var cyc: float = fmod(t, 26.0)
-	if cyc < 9.0:
+	if cyc < 9.0 and not map.get("interior", false) and map.get("fx", "") != "dark":   # 집 안·굴에는 새 떼 없음
 		var seed_: float = floor(t / 26.0)
 		var y0: float = vr.position.y + vr.size.y * (0.18 + fmod(seed_ * 0.37, 0.4))
 		var x0: float = vr.position.x - 80.0 + cyc / 9.0 * (vr.size.x + 160.0)
@@ -376,6 +376,15 @@ func char_frames(key: String) -> Array:
 	return out
 
 var MON_ART: Dictionary = {}
+var WALL_U: Dictionary = {}
+const NO_SHADOW := ["lily", "lotus", "cloud0", "cloud2", "reeds", "boat", "sailboat", "wreck", "dock", "net", "fence", "fence_h", "fence_h2", "fence_v", "grass", "waterfall", "in_mat", "banner", "banner_b", "banner_r", "laundry", "searock"]
+var _shadow_t: Texture2D
+func _shadow_tex() -> Texture2D:
+	if _shadow_t == null:
+		var gr := Gradient.new(); gr.set_color(0, Color(0, 0, 0, 0.38)); gr.set_color(1, Color(0, 0, 0, 0)); gr.add_point(0.55, Color(0, 0, 0, 0.22))
+		var g := GradientTexture2D.new(); g.gradient = gr; g.fill = GradientTexture2D.FILL_RADIAL; g.fill_from = Vector2(.5, .5); g.fill_to = Vector2(1, .5); g.width = 64; g.height = 64
+		_shadow_t = g
+	return _shadow_t   # 이어 그리는 담 (tools/wall_tiles.py)
 func mon_frames(key: String) -> Array:
 	if MON_ART.is_empty(): MON_ART = JSON.parse_string(FileAccess.get_file_as_string("res://data/mon_art.json"))
 	var ck := "mon:" + key
@@ -478,6 +487,11 @@ func _build_world() -> void:
 	_clear(ground_layer); _clear(flat_layer); _clear(ents)
 	chunk_nodes.clear(); anim_objs.clear(); torches.clear(); water_tiles.clear(); floats.clear(); parts.clear(); drops.clear(); respawns.clear()
 	var od: Dictionary = G.OBJ_DEF
+	if WALL_U.is_empty(): WALL_U = JSON.parse_string(FileAccess.get_file_as_string("res://data/wall_units.json"))
+	var wall_keys := {}
+	for o in map.objs:
+		if WALL_U.has(o[0]):   # 담이 덮는 칸 표시(옆에 같은 담이 이어지는지 볼 때)
+			for i in int(o[3]): wall_keys["%s,%d,%d" % [o[0], int(o[1]) + i, o[2]]] = true
 	for o in map.objs:
 		var kind: String = o[0]; var ox: int = o[1]; var oy: int = o[2]; var ow: int = o[3]
 		var d: Dictionary = od.get(kind, {})
@@ -493,13 +507,44 @@ func _build_world() -> void:
 		var dx := (ox + ow / 2.0) * T - tw / 2.0
 		var dy := (oy + 1) * T - th
 		var s := Sprite2D.new(); s.centered = false; s.texture = t; s.scale = Vector2(k, k)
-		if kind in SWAY_KINDS: s.material = _sway_mat()
+		var caps := []   # 담 줄 끝 마감 [원본 영역, 그릴 위치(왼쪽 위)]
+		var wu: Dictionary = WALL_U.get(kind, {})
+		if not wu.is_empty() and tex("res://img/obj2/%s_u.png" % kind) != null:
+			# 담: 조각마다 '끝없이 이어지는 띠'에서 세상 좌표에 맞는 부분을 그려 옆 조각과 무늬가 이어짐(이음매·마감선 없음)
+			var ut: Texture2D = tex("res://img/obj2/%s_u.png" % kind); var c: float = float(wu.c)
+			s.texture = ut; s.region_enabled = true; s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+			var tw0: float = t.get_width(); var th0: float = t.get_height()
+			if wu.ax == "h":
+				s.region_rect = Rect2(fposmod(dx / k, ut.get_width()), 0, tw0, th0)
+				if not wall_keys.has("%s,%d,%d" % [kind, ox - 1, oy]): caps.append([Rect2(0, 0, c, th0), Vector2(dx, dy)])
+				if not wall_keys.has("%s,%d,%d" % [kind, ox + ow, oy]): caps.append([Rect2(tw0 - c, 0, c, th0), Vector2(dx + (tw0 - c) * k, dy)])
+			else:
+				s.region_rect = Rect2(0, fposmod(dy / k, ut.get_height()), tw0, th0)
+				if not wall_keys.has("%s,%d,%d" % [kind, ox, oy - 1]): caps.append([Rect2(0, 0, tw0, c), Vector2(dx, dy)])
+				if not wall_keys.has("%s,%d,%d" % [kind, ox, oy + 1]): caps.append([Rect2(0, th0 - c, tw0, c), Vector2(dx, dy + (th0 - c) * k)])
+		if kind in SWAY_KINDS:
+			s.material = _sway_mat()
+			# 같은 나무가 줄지어 똑같아 보이지 않게: 자리마다 좌우 뒤집기·색 조금씩
+			var hv: int = (ox * 73856093) ^ (oy * 19349663)
+			if hv % 2: s.flip_h = true
+			var tint: float = 0.94 + float(abs(hv) % 7) * 0.02
+			s.modulate = Color(tint, tint, tint * 0.98)
+		if wu.is_empty() and not d.get("flat", 0) and not kind in NO_SHADOW:
+			# 발밑 그늘(소품이 땅에 붙어 보이게)
+			var sh := Sprite2D.new(); sh.texture = _shadow_tex()
+			var sw: float = minf(tw * 0.62, ow * T * 1.1)
+			sh.scale = Vector2(sw / 64.0, sw * 0.28 / 64.0)
+			sh.position = Vector2(dx + tw / 2.0, (oy + 1) * T - 5); flat_layer.add_child(sh)
 		elif kind in ["boat", "sailboat", "wreck"]: s.material = _bob_mat()
 		if d.get("flat", 0):
 			s.position = Vector2(dx, dy); flat_layer.add_child(s)
 		else:
 			var sy := oy * T + T - 1 + float(d.get("dy", 0))
 			s.position = Vector2(dx, sy); s.offset = Vector2(0, dy - sy) / k; ents.add_child(s)
+			for cp in caps:
+				var cs := Sprite2D.new(); cs.centered = false; cs.texture = t; cs.scale = Vector2(k, k)
+				cs.region_enabled = true; cs.region_rect = cp[0]
+				cs.position = Vector2(cp[1].x, sy); cs.offset = Vector2(0, cp[1].y - sy) / k; ents.add_child(cs)
 		if frames.size() > 1: anim_objs.append([s, frames])
 		if kind == "torch": torches.append(Vector2i(ox, oy))
 	chimneys.clear(); flowers.clear()
@@ -1312,6 +1357,8 @@ func talk(n: Dictionary) -> void:
 
 func add_float_px(p: Vector2, s: String, c: Color, size := 16) -> void:
 	var l := Label.new(); l.text = s; l.add_theme_font_size_override("font_size", size)
+	if s.strip_edges().trim_prefix("+").trim_prefix("-").trim_suffix("!").is_valid_int():   # 피해·회복 숫자는 도트 숫자 글꼴
+		l.add_theme_font_override("font", ui.num_font); l.add_theme_font_size_override("font_size", 22 if size >= 16 else 11)
 	l.add_theme_color_override("font_color", c); l.add_theme_color_override("font_outline_color", Color.BLACK); l.add_theme_constant_override("outline_size", 5)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.size = Vector2(200, 30); l.position = p - Vector2(100, 15); l.z_index = 30
 	l.scale = Vector2(.6, .6); l.pivot_offset = Vector2(100, 15)
