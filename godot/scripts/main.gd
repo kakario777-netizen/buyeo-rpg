@@ -1635,6 +1635,10 @@ func _draw_fx() -> void:
 		for n in npcs:
 			if n.id != "chief": continue
 			var p := _actor_px(n) + Vector2(0, -96 + sin(now / 250.0) * 4)
+			# 이름표 바로 위에 띄움 (이름표와 겹치지 않게)
+			if n.has("node") and n.node and n.node.has_node("L"):
+				var L: Label = n.node.get_node("L")
+				p = Vector2(n.node.position.x, n.node.position.y + L.position.y - 14 + sin(now / 250.0) * 3)
 			fx.draw_circle(p, 13, Color(0, 0, 0, .7)); fx.draw_circle(p, 11, Color("#ffd23f") if qs == "offer" else Color("#7dff8a"))
 			fx.draw_string(ThemeDB.fallback_font, p + Vector2(-10, 7), "!" if qs == "offer" else "?", HORIZONTAL_ALIGNMENT_CENTER, 20, 20, Color("#3a2a00"))
 	# 기술·공격 효과 (그림 띠 4칸)

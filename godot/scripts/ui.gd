@@ -118,7 +118,7 @@ func _bar(parent: Control, col: Color) -> Array:
 	var f := ColorRect.new(); f.color = col; f.position = Vector2(9, 5); f.size = Vector2(10, 14); bg.add_child(f)
 	fr.set_anchors_preset(Control.PRESET_FULL_RECT); fr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if fr.texture != null: bg.add_child(fr)
-	var l := lbl("", 13); l.position = Vector2(14, 1); bg.add_child(l)
+	var l := lbl("", 13); l.set_anchors_preset(Control.PRESET_FULL_RECT); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; bg.add_child(l)   # 양쪽 틀 장식에 안 가리게 가운데
 	l.add_theme_color_override("font_outline_color", Color.BLACK); l.add_theme_constant_override("outline_size", 3)
 	return [bg, f, l]
 
@@ -130,15 +130,19 @@ func _build_play_ui() -> void:
 	var h := framed(Vector2(240, 0)); h.position = Vector2(8, 6); h.scale = Vector2(.9, .9); h.mouse_filter = Control.MOUSE_FILTER_IGNORE; play_ui.add_child(h)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 4); h.add_child(v)
 	var top := HBoxContainer.new(); v.add_child(top)
+	var pad_l := Control.new(); pad_l.custom_minimum_size = Vector2(10, 0); top.add_child(pad_l)   # 왼쪽 위 장식 피하기
 	name_lbl = lbl("", 18, Color("#f8ecd0"), serif); top.add_child(name_lbl)
 	job_lbl = lbl("", 12, Color.WHITE)
 	var jp := PanelContainer.new(); var js := StyleBoxFlat.new(); js.bg_color = RED; js.set_corner_radius_all(3); js.content_margin_left = 5; js.content_margin_right = 5
 	jp.add_theme_stylebox_override("panel", js); jp.add_child(job_lbl); jp.size_flags_vertical = Control.SIZE_SHRINK_CENTER; top.add_child(jp)
 	var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(sp)
 	lv_lbl = lbl("", 16, GOLD, serif); top.add_child(lv_lbl)
+	var pad_r := Control.new(); pad_r.custom_minimum_size = Vector2(10, 0); top.add_child(pad_r)
 	var hb := _bar(v, Color("#c0352a")); hp_fill = hb[1]; hp_lbl = hb[2]
 	var mb := _bar(v, Color("#2a56c0")); mp_fill = mb[1]; mp_lbl = mb[2]
-	money_lbl = lbl("", 15, GOLD); v.add_child(money_lbl)
+	var mrow := HBoxContainer.new(); v.add_child(mrow)
+	var pad_m := Control.new(); pad_m.custom_minimum_size = Vector2(14, 0); mrow.add_child(pad_m)   # 왼쪽 아래 장식 피하기
+	money_lbl = lbl("", 15, GOLD); mrow.add_child(money_lbl)
 	# 의뢰 알림 (왼쪽 상시 · 머리를 누르면 접기/펴기)
 	quest_box = PanelContainer.new(); var qsb := sb(Color(.07, .05, .03, .62), Color(.79, .62, .3, .55), 1, 6, 6); qsb.content_margin_left = 10; qsb.content_margin_right = 10
 	quest_box.add_theme_stylebox_override("panel", qsb); quest_box.position = Vector2(8, 136); quest_box.custom_minimum_size = Vector2(216, 0); play_ui.add_child(quest_box)
@@ -151,7 +155,7 @@ func _build_play_ui() -> void:
 	quest_lbl = lbl("", 13, Color("#f2e6c8")); quest_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; quest_lbl.custom_minimum_size = Vector2(196, 0); quest_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	quest_lbl.add_theme_color_override("font_outline_color", Color.BLACK); quest_lbl.add_theme_constant_override("outline_size", 3); qv.add_child(quest_lbl)
 	# 지역 이름
-	var zp := PanelContainer.new(); var zs := sb(Color("#2a1e12"), GOLD2, 1, 3, 6); zs.content_margin_left = 14; zs.content_margin_right = 14
+	var zp := PanelContainer.new(); var zs := sb(Color("#2a1e12"), GOLD2, 1, 3, 6); zs.content_margin_left = 16; zs.content_margin_right = 18
 	zp.add_theme_stylebox_override("panel", zs); zp.set_anchors_preset(Control.PRESET_TOP_RIGHT); zp.position = Vector2(-142, 10); zp.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	zone_lbl = lbl("", 15, Color("#f8ecd0"), serif); zp.add_child(zone_lbl); play_ui.add_child(zp)
 	# 메뉴 6개
@@ -171,9 +175,9 @@ func _build_play_ui() -> void:
 	# 행동·물약 버튼
 	act_btn = Control.new(); act_btn.size = Vector2(110, 110); act_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); act_btn.position = Vector2(-136, -136)
 	act_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE; act_btn.draw.connect(_draw_round.bind(act_btn, Color("#b8452f"), "공격")); play_ui.add_child(act_btn)
-	pot_btn = Control.new(); pot_btn.size = Vector2(58, 58); pot_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); pot_btn.position = Vector2(-212, -70)
+	pot_btn = Control.new(); pot_btn.size = Vector2(58, 58); pot_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); pot_btn.position = Vector2(-212, -88)
 	pot_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE; pot_btn.draw.connect(_draw_quick.bind(pot_btn, "hp")); play_ui.add_child(pot_btn)
-	mp_btn = Control.new(); mp_btn.size = Vector2(58, 58); mp_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); mp_btn.position = Vector2(-278, -70)
+	mp_btn = Control.new(); mp_btn.size = Vector2(58, 58); mp_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); mp_btn.position = Vector2(-278, -88)
 	mp_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE; mp_btn.draw.connect(_draw_quick.bind(mp_btn, "mp")); play_ui.add_child(mp_btn)
 	run_btn = Control.new(); run_btn.size = Vector2(66, 66); run_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); run_btn.position = Vector2(-114, -216)
 	run_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE; run_btn.draw.connect(_draw_round.bind(run_btn, Color("#3a6aa8"), "달리기")); play_ui.add_child(run_btn)
@@ -486,20 +490,20 @@ func open_world() -> void:
 	var b := open_panel("세계 지도")
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); b.add_child(h)
 	var tip := hint("장소를 누르면 설명이 나와요.")
-	var gmap := Control.new(); gmap.custom_minimum_size = Vector2(352, 320)
+	var gmap := Control.new(); gmap.custom_minimum_size = Vector2(440, 320)   # 이름이 긴 곳(7글자)도 안 겹치게 넓힘
 	var W: Dictionary = game.G.WORLD
-	var pos := func(k): return Vector2(16 + W[k].gx * 86, 26 + W[k].gy * 74)
+	var pos := func(k): return Vector2(16 + W[k].gx * 104, 26 + W[k].gy * 74)
 	gmap.draw.connect(func():
 		gmap.draw_style_box(sb(Color("#26301c"), GOLD2, 1, 8, 0), Rect2(Vector2.ZERO, gmap.custom_minimum_size))
 		if ResourceLoader.exists("res://img/ui/worldmap.png"):
 			gmap.draw_texture_rect(load("res://img/ui/worldmap.png"), Rect2(Vector2(2, 2), gmap.custom_minimum_size - Vector2(4, 4)), false, Color(1, 1, 1, .55))
 		for l in game.G.WORLD_LINKS:
 			var col := Color("#555555") if W[l[1]].get("locked", false) else Color("#c9a44a")
-			gmap.draw_line(pos.call(l[0]) + Vector2(36, 16), pos.call(l[1]) + Vector2(36, 16), col, 3))
+			gmap.draw_line(pos.call(l[0]) + Vector2(48, 16), pos.call(l[1]) + Vector2(48, 16), col, 3))
 	for k in W:
 		var w: Dictionary = W[k]
 		var col := Color("#444444") if w.get("locked", false) else (Color("#c0392b") if w.kind == "town" else (Color("#5a4a6a") if w.kind == "dungeon" else Color("#3f8a3a")))
-		var nb := Button.new(); nb.text = w.name; nb.add_theme_font_size_override("font_size", 12); nb.position = pos.call(k); nb.size = Vector2(72, 32)
+		var nb := Button.new(); nb.text = w.name; nb.add_theme_font_size_override("font_size", 12); nb.position = pos.call(k); nb.size = Vector2(96, 32); nb.custom_minimum_size = Vector2(96, 32); nb.clip_text = true
 		var here: bool = k == game.pl.map
 		var st := sb(col, GOLD if here else Color.BLACK, 3 if here else 1, 6, 2); st.shadow_size = 0
 		nb.add_theme_stylebox_override("normal", st); nb.add_theme_stylebox_override("hover", st); nb.add_theme_stylebox_override("pressed", st); nb.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
@@ -738,7 +742,7 @@ const MENU_TABS := [["stat", "능력 · 기술"], ["gear", "장비 · 가방"], 
 
 func _build_menu() -> void:
 	menu_layer = Control.new(); menu_layer.set_anchors_preset(Control.PRESET_FULL_RECT); menu_layer.visible = false; root.add_child(menu_layer)
-	var bg := ColorRect.new(); bg.color = Color(.06, .045, .03, .96); bg.set_anchors_preset(Control.PRESET_FULL_RECT); menu_layer.add_child(bg)
+	var bg := ColorRect.new(); bg.color = Color(.06, .045, .03, 1.0); bg.set_anchors_preset(Control.PRESET_FULL_RECT); menu_layer.add_child(bg)
 	var top := HBoxContainer.new(); top.set_anchors_preset(Control.PRESET_TOP_WIDE); top.offset_left = 12; top.offset_right = -12; top.offset_top = 8; top.offset_bottom = 54
 	top.add_theme_constant_override("separation", 6); menu_layer.add_child(top)
 	menu_tabs = HBoxContainer.new(); menu_tabs.add_theme_constant_override("separation", 4); top.add_child(menu_tabs)
