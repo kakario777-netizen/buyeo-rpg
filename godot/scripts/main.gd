@@ -1599,11 +1599,11 @@ func _draw_fx() -> void:
 		# 머리 바로 위(그림 칸의 빈 윗줄은 빼고) — 예전엔 칸 꼭대기 기준이라 머리에서 한참 떠 있었음
 		var ms: Sprite2D = m.node.get_node("S")
 		var p := (_actor_px(m) + Vector2(-20, ms.position.y + _tex_top(ms.texture) * ms.scale.y - 10)).round()
-		var r := clampf(float(m.hp) / float(m.def.hp), 0.0, 1.0)
+		var hr := clampf(float(m.hp) / float(m.def.hp), 0.0, 1.0)
 		fx.draw_rect(Rect2(p - Vector2(1, 1), Vector2(42, 7)), Color(0, 0, 0, .85))
 		fx.draw_rect(Rect2(p, Vector2(40, 5)), Color("#3a0d08"))
-		fx.draw_rect(Rect2(p, Vector2(roundf(40.0 * r), 5)), Color("#d8321f"))
-		fx.draw_rect(Rect2(p, Vector2(roundf(40.0 * r), 1)), Color("#ff8a6a"))
+		fx.draw_rect(Rect2(p, Vector2(roundf(40.0 * hr), 5)), Color("#d8321f"))
+		fx.draw_rect(Rect2(p, Vector2(roundf(40.0 * hr), 1)), Color("#ff8a6a"))
 	# 레벨업·부활 빛기둥
 	var lk: float = (now - lvl_fx) / 1200.0
 	if state == "play" and lk >= 0 and lk < 1:
@@ -1974,3 +1974,4 @@ func _shots() -> void:
 	await _snap(dir, "23_quest_ready")
 	ui.open_storage(); await _snap(dir, "24_storage")
 	get_tree().quit()
+
