@@ -1,11 +1,11 @@
 {
- "note": "아이 둘 다시: 아이 몸 비율(2.5등신)",
+ "note": "아이(남자아이) 다시: 등에 바구니 없이",
  "tasks": [
   {
-   "name": "n9_child",
+   "name": "n10_child",
    "path": "/create-character-v3",
    "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. CHILD body proportions: about 2.5 heads tall, big round head, short neck, small chubby torso, short arms and short legs, small hands and feet - clearly a little kid, not a shrunken adult. small Korean village boy about seven years old: black hair tied in a short single braid, round rosy cheeks, cheerful wide grin, short white jeogori jacket and light brown baji trousers with rolled cuffs, straw sandals. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. Nothing is carried on the back: from behind only the clothes and hair are visible.",
+    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. CHILD body proportions: about 2.5 heads tall, big round head, short neck, small chubby torso, short arms and short legs, small hands and feet - clearly a little kid, not a shrunken adult. small Korean village boy about seven years old: black hair tied in a short single braid, round rosy cheeks, cheerful wide grin, short white jeogori jacket tied with a thin cord, light brown baji trousers with rolled cuffs, small dark cloth shoes. Both hands empty and relaxed at the sides. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. Seen from behind, only his white jacket, trousers and braid are visible.",
     "image_size": {
      "width": 64,
      "height": 64
@@ -15,36 +15,9 @@
    }
   },
   {
-   "name": "n9_child_walk",
+   "name": "n10_child_walk",
    "path": "/animate-character",
-   "character_ref": "n9_child",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "n9_girl",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "tiny retro pixel art RPG sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited warm earthy palette, 1px dark brown outline, soft simple shading lit from top-left, black dot eyes, full body standing, feet visible, plain transparent background. CHILD body proportions: about 2.5 heads tall, big round head, short neck, small chubby torso, short arms and short legs, small hands and feet - clearly a little kid, not a shrunken adult. small Korean village girl about seven years old named Suni: black hair in a single long braid with a red ribbon at the end, round rosy cheeks, shy sweet smile, short yellow-green jeogori with a red ribbon tie, long navy blue chima skirt reaching the ankles, white beoseon socks and small straw shoes. Exactly one single character, centered. Standing upright and still in a relaxed neutral pose, head and body facing the same direction, symmetrical posture. Nothing is carried on the back: from behind only the clothes and hair are visible.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "n_directions": 8,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "n9_girl_walk",
-   "path": "/animate-character",
-   "character_ref": "n9_girl",
+   "character_ref": "n10_child",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
