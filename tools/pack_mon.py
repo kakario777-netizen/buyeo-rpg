@@ -43,15 +43,22 @@ def build(key):
     for row, d in enumerate(["south", "west", "east", "north"]):
         src = "west" if d == "east" else d
         flip = d == "east"
-        idle = rot[src]
+        # 서기는 걷기 첫 칸으로(기본 그림과 걷기 그림 크기가 조금 다를 때가 있어서 걷기에 맞춤)
+        idle = W[src][0] if W.get(src) else rot[src]
         walk = pick(W.get(src, []), 4, 1) or [idle] * 4
         atk = A.get(src, [])
         atk = pick(atk, 6, 1, len(atk) - 1) if atk else [idle] * 6
         dsrc = src if src in D else "south"
         dd = D.get(dsrc, [])
-        dead = [dd[len(dd) // 2], dd[-1]] if dd else [idle, idle]
+        # 쓰러짐: 가장 납작한(키가 가장 작은) 칸을 마지막으로, 그 바로 앞 단계를 가운데로 (끝 칸이 다시 서 있는 경우가 있어서)
+        if dd:
+            hs = [(im.getbbox() or (0, 0, 0, 0)) for im in dd]
+            lo = min(range(len(dd)), key=lambda i: (hs[i][3] - hs[i][1], -i))
+            dead = [dd[max(0, lo // 2)], dd[lo]]
+        else: dead = [idle, idle]
         frames = [idle] + walk + atk + dead
         ax, fy = anchor(idle)
+        if dd and dsrc != src: dd = dd
         for c, im in enumerate(frames):
             if flip: im = ImageOps.mirror(im)
             a2x = (im.width - 1 - ax) if flip else ax
