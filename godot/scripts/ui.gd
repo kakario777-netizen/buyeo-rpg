@@ -107,7 +107,7 @@ func btn(text: String, cb: Callable, kind := "wood", size := 15) -> Button:
 	b.pressed.connect(func(): game.sfx("click", 0.0)); b.pressed.connect(cb); b.mouse_filter = Control.MOUSE_FILTER_PASS   # 창 안에서 끌어 스크롤되게
 	return b
 
-func _bar(parent: Control, col: Color) -> Array:
+func _bar(parent: Control, col: Color, title := "") -> Array:
 	# 체력·마력 띠: 틀 그림(f_bar 480×39)을 가로세로 같은 배율로만 줄여 그림(장식이 찌그러지지 않게),
 	# 색 채움과 글자는 틀 안쪽 창(원본 x 20~460, y 7~32)에만 — 밖으로 삐져나오지 않게 잘라 냄
 	const H := 30.0
@@ -127,8 +127,14 @@ func _bar(parent: Control, col: Color) -> Array:
 	if fr.texture != null:
 		bg.add_child(fr)
 		bg.resized.connect(func(): fr.size = Vector2(bg.size.x / k, 39))
-	var l := lbl("", 11, INK, num_font); l.set_anchors_preset(Control.PRESET_FULL_RECT); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; hole.add_child(l)
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, .85)); l.add_theme_constant_override("outline_size", 3)
+	# 글자: 왼쪽에 이름(연성·금빛), 오른쪽에 수치(고운바탕) — 진한 밤색 테두리
+	var edge := Color("#2a1408")
+	if title != "":
+		var t := lbl(title, 13, Color("#f6d682"), serif); t.set_anchors_preset(Control.PRESET_FULL_RECT); t.offset_left = 6
+		t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; t.add_theme_color_override("font_outline_color", edge); t.add_theme_constant_override("outline_size", 4); hole.add_child(t)
+	var l := lbl("", 12, Color("#fff3d6")); l.set_anchors_preset(Control.PRESET_FULL_RECT); l.offset_right = -6
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; hole.add_child(l)
+	l.add_theme_color_override("font_outline_color", edge); l.add_theme_constant_override("outline_size", 4)
 	return [bg, f, l]
 
 # ───────── 플레이 화면 ─────────
@@ -147,11 +153,11 @@ func _build_play_ui() -> void:
 	var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; top.add_child(sp)
 	lv_lbl = lbl("", 16, GOLD, serif); top.add_child(lv_lbl)
 	var pad_r := Control.new(); pad_r.custom_minimum_size = Vector2(10, 0); top.add_child(pad_r)
-	var hb := _bar(v, Color("#c0352a")); hp_fill = hb[1]; hp_lbl = hb[2]
-	var mb := _bar(v, Color("#2a56c0")); mp_fill = mb[1]; mp_lbl = mb[2]
+	var hb := _bar(v, Color("#c0352a"), "체력"); hp_fill = hb[1]; hp_lbl = hb[2]
+	var mb := _bar(v, Color("#2a56c0"), "마력"); mp_fill = mb[1]; mp_lbl = mb[2]
 	var mrow := HBoxContainer.new(); v.add_child(mrow)
 	var pad_m := Control.new(); pad_m.custom_minimum_size = Vector2(14, 0); mrow.add_child(pad_m)   # 왼쪽 아래 장식 피하기
-	money_lbl = lbl("", 11, GOLD, num_font); mrow.add_child(money_lbl)
+	money_lbl = lbl("", 14, GOLD); mrow.add_child(money_lbl)
 	# 의뢰 알림 (왼쪽 상시 · 머리를 누르면 접기/펴기)
 	quest_box = PanelContainer.new(); var qsb := sb(Color(.07, .05, .03, .62), Color(.79, .62, .3, .55), 1, 6, 6); qsb.content_margin_left = 10; qsb.content_margin_right = 10
 	quest_box.add_theme_stylebox_override("panel", qsb); quest_box.position = Vector2(8, 136); quest_box.custom_minimum_size = Vector2(216, 0); play_ui.add_child(quest_box)
@@ -559,8 +565,8 @@ func update_hud() -> void:
 	var js := StyleBoxFlat.new(); js.bg_color = Color(game.G.JOBS[pl.job].get("color", "#a3352a")); js.set_corner_radius_all(3); js.content_margin_left = 5; js.content_margin_right = 5
 	job_lbl.get_parent().add_theme_stylebox_override("panel", js)
 	var bw: float = hp_fill.get_parent().size.x   # 틀 안쪽 창 폭
-	hp_fill.size.x = roundf(bw * float(pl.hp) / pl.maxHp); hp_lbl.text = "체력 %d/%d" % [pl.hp, pl.maxHp]
-	mp_fill.size.x = roundf(bw * float(pl.mp) / pl.maxMp); mp_lbl.text = "마력 %d/%d" % [pl.mp, pl.maxMp]
+	hp_fill.size.x = roundf(bw * float(pl.hp) / pl.maxHp); hp_lbl.text = "%d / %d" % [pl.hp, pl.maxHp]
+	mp_fill.size.x = roundf(bw * float(pl.mp) / pl.maxMp); mp_lbl.text = "%d / %d" % [pl.mp, pl.maxMp]
 	money_lbl.text = "엽전 %s 전" % _comma(pl.money)
 	var qt := _quest_track()
 	quest_box.visible = qt[0] != ""

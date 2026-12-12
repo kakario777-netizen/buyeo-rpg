@@ -2033,4 +2033,3 @@ func _shots() -> void:
 	ui.open_storage(); await _snap(dir, "24_storage")
 	get_tree().quit()
 
-
