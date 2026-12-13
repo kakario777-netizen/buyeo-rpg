@@ -7,7 +7,8 @@ import json, os, sys
 from PIL import Image, ImageOps
 K = 2; C = 150          # 칸 크기(2배 뒤)
 OUT = "pixellab/out"
-BASE = {"yeoubul": "mm2_yeoubul", "salkwaengi": "mm2_salkwaengi", "snake": "sv4_snake"}
+SIDE_AS_FRONT = {"kkotge"}
+BASE = {"kkwong": "mm5_kkwong", "haegol_byeongsa": "mm5_haegol_byeongsa", "yeoubul": "mm2_yeoubul", "salkwaengi": "mm2_salkwaengi", "snake": "sv4_snake"}
 def ref(k): return BASE.get(k, "mm_" + k)
 def anim(n):
     p = f"{OUT}/{n}/info.json"
@@ -43,6 +44,8 @@ def build(key):
     for row, d in enumerate(["south", "west", "east", "north"]):
         src = "west" if d == "east" else d
         flip = d == "east"
+        if key in SIDE_AS_FRONT and src == "west":   # 꽃게는 옆으로 걸으니 좌우도 앞모습으로(옆모습이 세로로 길쭉하게 나와서)
+            src = "south"; flip = False
         # 서기는 걷기 첫 칸으로(기본 그림과 걷기 그림 크기가 조금 다를 때가 있어서 걷기에 맞춤)
         idle = W[src][0] if W.get(src) else rot[src]
         walk = pick(W.get(src, []), 4, 1) or [idle] * 4
