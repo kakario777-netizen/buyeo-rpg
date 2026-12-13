@@ -29,7 +29,11 @@
   "atk": 6,
   "dead": 2
  },
- "snake": 4,
+ "snake": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
  "wolf": {
   "walk": 4,
   "atk": 6,

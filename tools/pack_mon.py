@@ -7,7 +7,7 @@ import json, os, sys
 from PIL import Image, ImageOps
 K = 2; C = 150          # 칸 크기(2배 뒤)
 OUT = "pixellab/out"
-BASE = {"yeoubul": "mm2_yeoubul", "salkwaengi": "mm2_salkwaengi", "snake": "mm3_snake"}
+BASE = {"yeoubul": "mm2_yeoubul", "salkwaengi": "mm2_salkwaengi", "snake": "mm4_snake"}
 def ref(k): return BASE.get(k, "mm_" + k)
 def anim(n):
     p = f"{OUT}/{n}/info.json"
