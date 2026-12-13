@@ -1,11 +1,95 @@
 {
- "note": "독사 네 번째: 납작하게 기어가는 뱀",
+ "note": "독사: 코브라(mm4) 동작 + 다른 뱀 시안 4개(서 있는 그림만)",
  "tasks": [
   {
-   "name": "mm4_snake",
+   "name": "mm4_snake_walk",
+   "path": "/animate-character",
+   "character_ref": "mm4_snake",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm4_snake_attack",
+   "path": "/animate-character",
+   "character_ref": "mm4_snake",
+   "body": {
+    "action_description": "attack: rears its head back, then strikes forward fast with open fangs, then returns to the idle stance. Same snake, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "mm4_snake_death",
+   "path": "/animate-character",
+   "character_ref": "mm4_snake",
+   "body": {
+    "action_description": "death: gets hit, writhes, then its body goes limp and lies flat and still on the ground at the end. Same snake, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "sv1_snake",
    "path": "/create-character-v3",
    "body": {
-    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. a long thin green snake slithering forward on the ground in a wavy S-curve, its whole body lying flat on the ground, the small head also flat on the ground and pointing forward, the neck exactly as thin as the rest of the body, olive green scales with dark brown blotches, tiny forked tongue. It is a slithering grass snake, not a cobra: no hood, no coil, no raised neck. Exactly one single creature, centered, whole body inside the frame.",
+    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. Korean mamushi pit viper: short thick brown body with dark round bands, wide triangular head held low just above the ground, body lying in two loose curves behind it, heat pits on the snout, no hood, slim neck. Exactly one single creature, centered, whole body inside the frame.",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "sv2_snake",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. a green snake lying in a flat spiral on the ground with its small head resting on top of the coils, like a coiled rope seen slightly from above, no hood, neck as thin as the body. Exactly one single creature, centered, whole body inside the frame.",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "sv3_snake",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. a thin olive-green snake seen from above slithering in a wavy S-shape on the ground, small oval head at the front, dark blotches along its back, tiny forked tongue. Exactly one single creature, centered, whole body inside the frame.",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "view": "high top-down"
+   }
+  },
+  {
+   "name": "sv4_snake",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. cute classic 16-bit RPG snake monster: chubby round green body made of a few curved segments wriggling on the ground, big round head with two big eyes, small fangs, tongue out, no hood. Exactly one single creature, centered, whole body inside the frame.",
     "image_size": {
      "width": 64,
      "height": 64
