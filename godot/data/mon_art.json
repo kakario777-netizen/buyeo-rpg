@@ -1,30 +1,142 @@
 {
- "bear": 4,
- "boar": 4,
- "dog": 4,
- "fox": 4,
- "rabbit": 4,
- "rat": 4,
- "snake": 4,
- "wolf": 4,
- "cheongseolmo": 4,
- "neoguri": 4,
- "sudal": 4,
- "gorani": 4,
- "salkwaengi": 4,
- "ojeori": 4,
- "kkwong": 4,
- "dukkeobi": 4,
- "kkotge": 4,
- "galmaegi": 4,
- "bakjwi": 4,
- "heukgom": 4,
- "bulyeou": 4,
- "yeoubul": 4,
- "sekkori_yeou": 4,
- "gaetgajae": 4,
- "keun_muneo": 4,
- "jinmyosu": 4,
- "haegol_byeongsa": 4,
- "haegol_gungsu": 4
+ "bear": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "boar": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "dog": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "fox": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "rabbit": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "rat": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "snake": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "wolf": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "cheongseolmo": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "neoguri": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "sudal": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "gorani": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "salkwaengi": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "ojeori": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "kkwong": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "dukkeobi": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "kkotge": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "galmaegi": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "bakjwi": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "heukgom": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "bulyeou": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "yeoubul": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "sekkori_yeou": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "gaetgajae": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "keun_muneo": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "jinmyosu": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "haegol_byeongsa": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "haegol_gungsu": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ }
 }

@@ -376,6 +376,8 @@ func char_frames(key: String) -> Array:
 	return out
 
 var MON_ART: Dictionary = {}
+var MON_NEW: Dictionary = {}   # 새 몬스터 시트(걷기·공격·쓰러짐 따로)
+const MON_AFTER := {"rat": .5, "rabbit": .5, "cheongseolmo": .5, "dukkeobi": .55, "kkotge": .65, "bakjwi": .65, "galmaegi": .65, "kkwong": .7, "neoguri": .7, "yeoubul": .7, "ojeori": .75, "sudal": .75, "salkwaengi": .75, "snake": .8, "fox": .8, "gaetgajae": .8, "dog": .85, "bulyeou": .9, "gorani": .95, "wolf": 1.0, "haegol_byeongsa": 1.0, "haegol_gungsu": 1.0, "sekkori_yeou": 1.1, "bear": 1.15, "boar": 1.15, "keun_muneo": 1.2, "heukgom": 1.35, "jinmyosu": 1.35}   # 사람 키를 1로 본 크기
 var WALL_U: Dictionary = {}
 const CORNER_V := {"swall_h": "swall_v", "ewall_h": "ewall_v", "castle4": "swall_v"}   # 가로 담 → 만나는 세로 담
 const NO_SHADOW := ["lily", "lotus", "cloud0", "cloud2", "reeds", "boat", "sailboat", "wreck", "dock", "net", "fence", "fence_h", "fence_h2", "fence_v", "grass", "waterfall", "in_mat", "banner", "banner_b", "banner_r", "laundry", "searock"]
@@ -392,8 +394,11 @@ func mon_frames(key: String) -> Array:
 	if tex_cache.has(ck): return tex_cache[ck]
 	var t := tex("res://img/mon/%s.png" % key)
 	var out := []
+	# 새 시트(tools/pack_mon.py): 칸 13개 = 서기 1 + 걷기 4 + 공격 6 + 쓰러짐 2 → 칸 수만 다르고 자르는 법은 같음
+	var lay = MON_ART.get(key, 1)
+	if typeof(lay) == TYPE_DICTIONARY: MON_NEW[key] = lay
 	# 4줄(아래·왼·오른·위) × 걷기 n칸 (n 은 data/mon_art.json)
-	var nf: int = int(MON_ART.get(key, 1))
+	var nf: int = (1 + int(lay.walk) + int(lay.atk) + int(lay.dead)) if typeof(lay) == TYPE_DICTIONARY else int(lay)
 	var fw := t.get_width() / float(nf); var fh := t.get_height() / 4.0
 	for d in 4:
 		var row := []
@@ -618,9 +623,13 @@ func _spawn_mon(sp: Dictionary) -> void:
 		if not blocked(x, y, null):
 			var def: Dictionary = G.MONSTERS[sp.mon]
 			var node := make_actor(def.name if def.get("boss", false) else "", Color("#ff8a6a")); ents.add_child(node)
-			node.set_meta("k", ART_K * float(MON_SIZE.get(String(def.sprite), 1.0)) * float(def.get("scale", 1.0)))
+			var mf := mon_frames(def.sprite)
+			if MON_NEW.has(String(def.sprite)):
+				node.set_meta("up", 2.0); node.set_meta("after", float(MON_AFTER.get(String(def.sprite), 1.0)) * float(def.get("scale", 1.0)))
+			else:
+				node.set_meta("k", ART_K * float(MON_SIZE.get(String(def.sprite), 1.0)) * float(def.get("scale", 1.0)))
 			mons.append({"id": sp.mon, "def": def, "x": x, "y": y, "fx": float(x), "fy": float(y), "t": 1.0,
-				"dir": randi() % 4, "next": now + randf() * 2000, "home": Vector2i(x, y), "node": node, "frames": mon_frames(def.sprite),
+				"dir": randi() % 4, "next": now + randf() * 2000, "home": Vector2i(x, y), "node": node, "frames": mf,
 				"hp": int(def.hp), "sp": sp, "aggro": false, "atk_t": 0.0, "flash": -9999.0, "hpshow": -9999.0, "dying": -1.0})
 			return
 
@@ -1478,6 +1487,16 @@ func _sync_nodes() -> void:
 	for i in range(mons.size() - 1, -1, -1):
 		var m: Dictionary = mons[i]
 		if m.dying >= 0:
+			var lay: Dictionary = MON_NEW.get(String(m.def.sprite), {})
+			if not lay.is_empty():
+				# 새 시트: 쓰러지는 두 칸(맞고 휘청 → 바닥에 누움) 뒤 잠깐 누워 있다가 서서히 사라짐
+				var e: float = now - m.dying
+				if e >= 1500.0: m.node.queue_free(); mons.remove_at(i); continue
+				var d0: int = 1 + int(lay.walk) + int(lay.atk)
+				set_actor_frame(m.node, m.frames[m.dir][d0 + (0 if e < 180.0 else 1)])
+				var tint := Color(m.def.get("tint", "#ffffff"))
+				m.node.modulate = Color(tint.r, tint.g, tint.b, clampf((1500.0 - e) / 600.0, 0.0, 1.0))
+				continue
 			var k: float = (now - m.dying) / 450.0
 			if k >= 1.0: m.node.queue_free(); mons.remove_at(i); continue
 			m.node.modulate = Color(1.5, 1.5, 1.5, 1.0 - k)
@@ -1495,6 +1514,14 @@ func _sync_nodes() -> void:
 			m.node.modulate.a = clampf((lr - m.node.position.distance_to(_player_px())) / 50.0 + 1.0, 0.0, 1.0)
 		var row: Array = m.frames[m.dir]
 		var at: float = now - float(m.get("atk_anim", -99999.0))
+		var nl: Dictionary = MON_NEW.get(String(m.def.sprite), {})
+		if not nl.is_empty():
+			# 새 시트: 공격 6칸(약 0.42초) / 걷기 4칸 / 서기
+			if at < 420.0:
+				set_actor_frame(m.node, row[1 + int(nl.walk) + mini(int(nl.atk) - 1, int(at / 70.0))]); continue
+			if m.t < 1.0: set_actor_frame(m.node, row[1 + int(now / 110) % int(nl.walk)])
+			else: set_actor_frame(m.node, row[0])
+			continue
 		if at < 320.0 and row.size() >= 6:
 			# 사람형: 공격 두 칸 (치켜들기 → 내려치기 / 시위 당김 → 튕김)
 			set_actor_frame(m.node, row[4] if at < 160.0 else row[5])
