@@ -1,32 +1,32 @@
 {
- "note": "늑대 시험: 네발짐승 기본 몸(개)으로 4방향",
+ "note": "늑대 시험2: 개 기본 몸, 인물 수준 묘사, 80px",
  "tasks": [
   {
-   "name": "q1_wolf",
+   "name": "q2_wolf",
    "path": "/create-character-with-4-directions",
    "body": {
-    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left. A grey wolf with thick shaggy dark grey-brown fur, lighter chest, yellow eyes, pointed ears, bushy tail, menacing. Standing straight on four legs, body exactly aligned with the viewing direction.",
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, simple two-tone shading lit from the top-left, same level of detail as a typical NPC sprite. A grey wolf: grey-brown fur with a darker back and lighter cream chest and belly, yellow eyes, dark nose, pointed ears, bushy tail with a dark tip, slightly menacing. Standing straight on four legs, body exactly aligned with the viewing direction.",
     "image_size": {
-     "width": 64,
-     "height": 64
+     "width": 80,
+     "height": 80
     },
     "template_id": "dog",
     "view": "low top-down",
-    "outline": "single color black outline",
-    "shading": "basic shading",
+    "outline": "single color outline",
+    "shading": "medium shading",
     "detail": "medium detail"
    },
    "fallback": {
     "image_size": {
-     "width": 80,
-     "height": 80
+     "width": 64,
+     "height": 64
     }
    }
   },
   {
-   "name": "q1_wolf_walk",
+   "name": "q2_wolf_walk",
    "path": "/animate-character",
-   "character_ref": "q1_wolf",
+   "character_ref": "q2_wolf",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
