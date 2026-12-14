@@ -1,14 +1,14 @@
 {
- "note": "몬스터 27종 그림체 통일: 기본 몸(네발짐승·사람) 4방향 + 걷기",
+ "note": "몬스터: 작은 셋·여우불·갯가재 다시 + 전부 공격·쓰러짐",
  "tasks": [
   {
-   "name": "r_rat",
+   "name": "r2_rat",
    "path": "/create-character-with-4-directions",
    "body": {
     "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). small brown field mouse, round ears, long thin pink tail, beady black eyes. Standing straight, body exactly aligned with the viewing direction.",
     "image_size": {
-     "width": 48,
-     "height": 48
+     "width": 72,
+     "height": 72
     },
     "template_id": "cat",
     "view": "low top-down",
@@ -18,9 +18,9 @@
    }
   },
   {
-   "name": "r_rat_walk",
+   "name": "r2_rat_walk",
    "path": "/animate-character",
-   "character_ref": "r_rat",
+   "character_ref": "r2_rat",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -32,13 +32,13 @@
    }
   },
   {
-   "name": "r_rabbit",
+   "name": "r2_rabbit",
    "path": "/create-character-with-4-directions",
    "body": {
     "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). small wild grey-brown hare, long upright ears, fluffy white tail. Standing straight, body exactly aligned with the viewing direction.",
     "image_size": {
-     "width": 48,
-     "height": 48
+     "width": 72,
+     "height": 72
     },
     "template_id": "cat",
     "view": "low top-down",
@@ -48,9 +48,9 @@
    }
   },
   {
-   "name": "r_rabbit_walk",
+   "name": "r2_rabbit_walk",
    "path": "/animate-character",
-   "character_ref": "r_rabbit",
+   "character_ref": "r2_rabbit",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -62,104 +62,14 @@
    }
   },
   {
-   "name": "r_cheongseolmo",
+   "name": "r2_cheongseolmo",
    "path": "/create-character-with-4-directions",
    "body": {
     "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). Korean grey-brown squirrel with tall ear tufts and a big bushy tail held up behind its back. Standing straight, body exactly aligned with the viewing direction.",
     "image_size": {
-     "width": 48,
-     "height": 48
-    },
-    "template_id": "cat",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
-   }
-  },
-  {
-   "name": "r_cheongseolmo_walk",
-   "path": "/animate-character",
-   "character_ref": "r_cheongseolmo",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_neoguri",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). Korean raccoon dog: dark eye mask, round fluffy grey-brown body, short dark legs, bushy ringed tail. Standing straight, body exactly aligned with the viewing direction.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "template_id": "dog",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
-   }
-  },
-  {
-   "name": "r_neoguri_walk",
-   "path": "/animate-character",
-   "character_ref": "r_neoguri",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_dog",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). lean wild dog with tan fur, darker back, pointed ears, bared fangs. Standing straight, body exactly aligned with the viewing direction.",
-    "image_size": {
      "width": 72,
      "height": 72
     },
-    "template_id": "dog",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
-   }
-  },
-  {
-   "name": "r_dog_walk",
-   "path": "/animate-character",
-   "character_ref": "r_dog",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_sudal",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). river otter: sleek dark brown wet fur, long low body, thick tapering tail, white whiskers. Standing straight, body exactly aligned with the viewing direction.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
     "template_id": "cat",
     "view": "low top-down",
     "outline": "single color outline",
@@ -168,9 +78,9 @@
    }
   },
   {
-   "name": "r_sudal_walk",
+   "name": "r2_cheongseolmo_walk",
    "path": "/animate-character",
-   "character_ref": "r_sudal",
+   "character_ref": "r2_cheongseolmo",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -182,10 +92,10 @@
    }
   },
   {
-   "name": "r_fox",
+   "name": "r2_yeoubul",
    "path": "/create-character-with-4-directions",
    "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). red fox: orange fur, white chest and muzzle, black legs, big bushy tail with a white tip. Standing straight, body exactly aligned with the viewing direction.",
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). ghostly fox made entirely of glowing pale blue fire: translucent blue body, blue flames rising from its back, ears and a big tail made of flickering blue flames, no white fur. Standing straight, body exactly aligned with the viewing direction.",
     "image_size": {
      "width": 64,
      "height": 64
@@ -198,9 +108,9 @@
    }
   },
   {
-   "name": "r_fox_walk",
+   "name": "r2_yeoubul_walk",
    "path": "/animate-character",
-   "character_ref": "r_fox",
+   "character_ref": "r2_yeoubul",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -212,391 +122,136 @@
    }
   },
   {
-   "name": "r_gorani",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). Korean water deer: small light brown deer without antlers, two long fang tusks from the upper jaw, slender legs. Standing straight, body exactly aligned with the viewing direction.",
-    "image_size": {
-     "width": 80,
-     "height": 80
-    },
-    "template_id": "horse",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
-   }
-  },
-  {
-   "name": "r_gorani_walk",
-   "path": "/animate-character",
-   "character_ref": "r_gorani",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_ojeori",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). Korean badger: black and white striped face, stocky grey body, short legs with big claws. Standing straight, body exactly aligned with the viewing direction.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "template_id": "bear",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
-   }
-  },
-  {
-   "name": "r_ojeori_walk",
-   "path": "/animate-character",
-   "character_ref": "r_ojeori",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_salkwaengi",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). Korean leopard cat: pale golden-grey fur covered in round dark brown spots, two white stripes on the forehead, long ringed tail. Standing straight, body exactly aligned with the viewing direction.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "template_id": "cat",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
-   }
-  },
-  {
-   "name": "r_salkwaengi_walk",
-   "path": "/animate-character",
-   "character_ref": "r_salkwaengi",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_yeoubul",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). fox spirit made of pale blue-white fire: small fox-shaped body glowing blue, ears and tail made of flickering blue flames. Standing straight, body exactly aligned with the viewing direction.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "template_id": "dog",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
-   }
-  },
-  {
-   "name": "r_yeoubul_walk",
-   "path": "/animate-character",
-   "character_ref": "r_yeoubul",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_bulyeou",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). fire fox: crimson red fox whose tail and mane burn with orange flames, glowing ember eyes. Standing straight, body exactly aligned with the viewing direction.",
-    "image_size": {
-     "width": 72,
-     "height": 72
-    },
-    "template_id": "dog",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
-   }
-  },
-  {
-   "name": "r_bulyeou_walk",
-   "path": "/animate-character",
-   "character_ref": "r_bulyeou",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_bear",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). Asiatic black bear: black fur with a white crescent moon mark on the chest, round ears, brown muzzle. Standing straight, body exactly aligned with the viewing direction.",
-    "image_size": {
-     "width": 88,
-     "height": 88
-    },
-    "template_id": "bear",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
-   }
-  },
-  {
-   "name": "r_bear_walk",
-   "path": "/animate-character",
-   "character_ref": "r_bear",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_boar",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). large wild boar: bristly dark brown fur, ridge of spiky hair along the back, long curved white tusks, small angry red eyes, flat snout. Standing straight, body exactly aligned with the viewing direction.",
-    "image_size": {
-     "width": 88,
-     "height": 88
-    },
-    "template_id": "bear",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
-   }
-  },
-  {
-   "name": "r_boar_walk",
-   "path": "/animate-character",
-   "character_ref": "r_boar",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_sekkori_yeou",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). three-tailed fox spirit: white-gold fur, three large flowing tails tipped with blue fox-fire, glowing red eyes, elegant and eerie. Standing straight, body exactly aligned with the viewing direction.",
-    "image_size": {
-     "width": 88,
-     "height": 88
-    },
-    "template_id": "dog",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
-   }
-  },
-  {
-   "name": "r_sekkori_yeou_walk",
-   "path": "/animate-character",
-   "character_ref": "r_sekkori_yeou",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_jinmyosu",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). Baekje tomb guardian beast (jinmyosu): stocky mythical beast carved of grey stone with patches of moss, a single curved horn on its head, fierce wide-mouthed face, small stone wings on its sides, glowing amber eyes. Standing straight, body exactly aligned with the viewing direction.",
-    "image_size": {
-     "width": 104,
-     "height": 104
-    },
-    "template_id": "lion",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
-   }
-  },
-  {
-   "name": "r_jinmyosu_walk",
-   "path": "/animate-character",
-   "character_ref": "r_jinmyosu",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_heukgom",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). huge black bear walking upright on its hind legs like a person, scarred face, long claws, thick black fur, menacing. Standing straight, body exactly aligned with the viewing direction.",
-    "image_size": {
-     "width": 104,
-     "height": 104
-    },
-    "template_id": "mannequin",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
-   }
-  },
-  {
-   "name": "r_heukgom_walk",
-   "path": "/animate-character",
-   "character_ref": "r_heukgom",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_haegol_byeongsa",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). undead skeleton soldier of ancient Baekje: bone body wearing rusted iron lamellar armor and a dented iron helmet, holding a rusty straight sword in the right hand and a cracked round wooden shield in the left hand. Standing straight, body exactly aligned with the viewing direction.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "template_id": "mannequin",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
-   }
-  },
-  {
-   "name": "r_haegol_byeongsa_walk",
-   "path": "/animate-character",
-   "character_ref": "r_haegol_byeongsa",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_haegol_gungsu",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). undead skeleton archer of ancient Baekje: bone body in a tattered dark grey hood and leather vest, holding a wooden bow in the left hand, quiver of arrows on the back. Standing straight, body exactly aligned with the viewing direction.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "template_id": "mannequin",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
-   }
-  },
-  {
-   "name": "r_haegol_gungsu_walk",
-   "path": "/animate-character",
-   "character_ref": "r_haegol_gungsu",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_kkwong",
+   "name": "r2_gaetgajae",
    "path": "/create-character-v3",
    "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). male ring-necked pheasant standing on two legs: iridescent green-blue head, red face patch, white neck ring, golden-brown speckled body, long striped tail. Exactly one creature. Front view faces the viewer straight on and is symmetrical; side views are a clean profile; back view shows only its back.",
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). mantis shrimp: long segmented green-orange body, big folded raptorial claws, eye stalks, many small legs, fan-shaped tail. Exactly one creature. In the front view its head, eye stalks and both claws face the viewer and the long body goes straight back away from the viewer; in side views the body lies horizontally. Front view faces the viewer straight on and is symmetrical; side views are a clean profile; back view shows only its back.",
     "image_size": {
-     "width": 56,
-     "height": 56
+     "width": 64,
+     "height": 64
     },
     "n_directions": 8,
     "view": "low top-down",
     "outline": "single color outline",
     "detail": "medium detail"
-   },
-   "fallback": {
-    "outline": null,
-    "detail": null
    }
   },
   {
-   "name": "r_kkwong_walk",
+   "name": "r2_gaetgajae_walk",
+   "path": "/animate-character",
+   "character_ref": "r2_gaetgajae",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r2_rat_attack",
+   "path": "/animate-character",
+   "character_ref": "r2_rat",
+   "body": {
+    "action_description": "attack: lunges forward and bites with its front teeth, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r2_rat_death",
+   "path": "/animate-character",
+   "character_ref": "r2_rat",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "r2_rabbit_attack",
+   "path": "/animate-character",
+   "character_ref": "r2_rabbit",
+   "body": {
+    "action_description": "attack: crouches, then hops forward and head-butts, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r2_rabbit_death",
+   "path": "/animate-character",
+   "character_ref": "r2_rabbit",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "r2_cheongseolmo_attack",
+   "path": "/animate-character",
+   "character_ref": "r2_cheongseolmo",
+   "body": {
+    "action_description": "attack: crouches, then leaps forward and scratches, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r2_cheongseolmo_death",
+   "path": "/animate-character",
+   "character_ref": "r2_cheongseolmo",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "r_kkwong_attack",
    "path": "/animate-character",
    "character_ref": "r_kkwong",
    "body": {
-    "template_action": "walking",
+    "action_description": "attack: flaps its wings and pecks forward hard with its beak, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
     "mode": "pixminimax",
+    "frame_count": 8,
     "directions": [
      "south",
      "west",
@@ -605,31 +260,29 @@
    }
   },
   {
-   "name": "r_galmaegi",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). seagull standing on two legs: white body, grey wings folded, yellow beak with a red spot, black wing tips, orange legs. Exactly one creature. Front view faces the viewer straight on and is symmetrical; side views are a clean profile; back view shows only its back.",
-    "image_size": {
-     "width": 56,
-     "height": 56
-    },
-    "n_directions": 8,
-    "view": "low top-down",
-    "outline": "single color outline",
-    "detail": "medium detail"
-   },
-   "fallback": {
-    "outline": null,
-    "detail": null
-   }
-  },
-  {
-   "name": "r_galmaegi_walk",
+   "name": "r_kkwong_death",
    "path": "/animate-character",
-   "character_ref": "r_galmaegi",
+   "character_ref": "r_kkwong",
    "body": {
-    "template_action": "walking",
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
     "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "r_neoguri_attack",
+   "path": "/animate-character",
+   "character_ref": "r_neoguri",
+   "body": {
+    "action_description": "attack: lunges forward and bites, fur bristling, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
     "directions": [
      "south",
      "west",
@@ -638,31 +291,29 @@
    }
   },
   {
-   "name": "r_dukkeobi",
-   "path": "/create-character-v3",
+   "name": "r_neoguri_death",
+   "path": "/animate-character",
+   "character_ref": "r_neoguri",
    "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). big fat warty brown toad, squat body, wide mouth, golden eyes. Exactly one creature. Front view faces the viewer straight on and is symmetrical; side views are a clean profile; back view shows only its back.",
-    "image_size": {
-     "width": 48,
-     "height": 48
-    },
-    "n_directions": 8,
-    "view": "low top-down",
-    "outline": "single color outline",
-    "detail": "medium detail"
-   },
-   "fallback": {
-    "outline": null,
-    "detail": null
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
    }
   },
   {
-   "name": "r_dukkeobi_walk",
+   "name": "r_dukkeobi_attack",
    "path": "/animate-character",
    "character_ref": "r_dukkeobi",
    "body": {
-    "template_action": "walking",
+    "action_description": "attack: puffs up, then pounces forward and lashes out with its tongue, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
     "mode": "pixminimax",
+    "frame_count": 8,
     "directions": [
      "south",
      "west",
@@ -671,64 +322,29 @@
    }
   },
   {
-   "name": "r_snake",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). cute chubby green snake monster with darker green blotches and a cream belly, big round head with two big eyes, small fangs, forked tongue, body in a loose coil, no hood. Exactly one creature. Front view faces the viewer straight on and is symmetrical; side views are a clean profile; back view shows only its back.",
-    "image_size": {
-     "width": 56,
-     "height": 56
-    },
-    "n_directions": 8,
-    "view": "low top-down",
-    "outline": "single color outline",
-    "detail": "medium detail"
-   },
-   "fallback": {
-    "outline": null,
-    "detail": null
-   }
-  },
-  {
-   "name": "r_snake_walk",
+   "name": "r_dukkeobi_death",
    "path": "/animate-character",
-   "character_ref": "r_snake",
+   "character_ref": "r_dukkeobi",
    "body": {
-    "template_action": "walking",
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
     "mode": "pixminimax",
+    "frame_count": 8,
     "directions": [
      "south",
-     "west",
-     "north"
+     "west"
     ]
    }
   },
   {
-   "name": "r_kkotge",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). blue-shelled crab with two big orange-red claws raised, small eye stalks, six thin legs. Exactly one creature. Front view faces the viewer straight on and is symmetrical; side views are a clean profile; back view shows only its back.",
-    "image_size": {
-     "width": 56,
-     "height": 56
-    },
-    "n_directions": 8,
-    "view": "low top-down",
-    "outline": "single color outline",
-    "detail": "medium detail"
-   },
-   "fallback": {
-    "outline": null,
-    "detail": null
-   }
-  },
-  {
-   "name": "r_kkotge_walk",
+   "name": "r_dog_attack",
    "path": "/animate-character",
-   "character_ref": "r_kkotge",
+   "character_ref": "r_dog",
    "body": {
-    "template_action": "walking",
+    "action_description": "attack: crouches low, then lunges forward and snaps its jaws, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
     "mode": "pixminimax",
+    "frame_count": 8,
     "directions": [
      "south",
      "west",
@@ -737,64 +353,29 @@
    }
   },
   {
-   "name": "r_gaetgajae",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). mantis shrimp: long segmented green-orange body, big folded raptorial claws, eye stalks, many small legs, fan-shaped tail. Exactly one creature. Front view faces the viewer straight on and is symmetrical; side views are a clean profile; back view shows only its back.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "n_directions": 8,
-    "view": "low top-down",
-    "outline": "single color outline",
-    "detail": "medium detail"
-   },
-   "fallback": {
-    "outline": null,
-    "detail": null
-   }
-  },
-  {
-   "name": "r_gaetgajae_walk",
+   "name": "r_dog_death",
    "path": "/animate-character",
-   "character_ref": "r_gaetgajae",
+   "character_ref": "r_dog",
    "body": {
-    "template_action": "walking",
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
     "mode": "pixminimax",
+    "frame_count": 8,
     "directions": [
      "south",
-     "west",
-     "north"
+     "west"
     ]
    }
   },
   {
-   "name": "r_keun_muneo",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). giant octopus: reddish purple body, big round head with large eyes, eight thick tentacles spread on the ground with suckers. Exactly one creature. Front view faces the viewer straight on and is symmetrical; side views are a clean profile; back view shows only its back.",
-    "image_size": {
-     "width": 96,
-     "height": 96
-    },
-    "n_directions": 8,
-    "view": "low top-down",
-    "outline": "single color outline",
-    "detail": "medium detail"
-   },
-   "fallback": {
-    "outline": null,
-    "detail": null
-   }
-  },
-  {
-   "name": "r_keun_muneo_walk",
+   "name": "r_sudal_attack",
    "path": "/animate-character",
-   "character_ref": "r_keun_muneo",
+   "character_ref": "r_sudal",
    "body": {
-    "template_action": "walking",
+    "action_description": "attack: rears up, then lunges forward and bites, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
     "mode": "pixminimax",
+    "frame_count": 8,
     "directions": [
      "south",
      "west",
@@ -803,35 +384,575 @@
    }
   },
   {
-   "name": "r_bakjwi",
-   "path": "/create-character-v3",
+   "name": "r_sudal_death",
+   "path": "/animate-character",
+   "character_ref": "r_sudal",
    "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). a real brown bat (not a gargoyle, no horns, no stone): small furry body, big pointed ears, leathery wings spread wide in flight, tiny fangs. Exactly one creature. Front view faces the viewer straight on and is symmetrical; side views are a clean profile; back view shows only its back.",
-    "image_size": {
-     "width": 56,
-     "height": 56
-    },
-    "n_directions": 8,
-    "view": "low top-down",
-    "outline": "single color outline",
-    "detail": "medium detail"
-   },
-   "fallback": {
-    "outline": null,
-    "detail": null
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
    }
   },
   {
-   "name": "r_bakjwi_walk",
+   "name": "r_fox_attack",
+   "path": "/animate-character",
+   "character_ref": "r_fox",
+   "body": {
+    "action_description": "attack: crouches, then pounces forward and bites, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_fox_death",
+   "path": "/animate-character",
+   "character_ref": "r_fox",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "r_gorani_attack",
+   "path": "/animate-character",
+   "character_ref": "r_gorani",
+   "body": {
+    "action_description": "attack: lowers its head and charges forward, jabbing with its fang tusks, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_gorani_death",
+   "path": "/animate-character",
+   "character_ref": "r_gorani",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "r_ojeori_attack",
+   "path": "/animate-character",
+   "character_ref": "r_ojeori",
+   "body": {
+    "action_description": "attack: rears up and swipes forward with big front claws, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_ojeori_death",
+   "path": "/animate-character",
+   "character_ref": "r_ojeori",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "r_bakjwi_attack",
    "path": "/animate-character",
    "character_ref": "r_bakjwi",
    "body": {
-    "template_action": "walking",
+    "action_description": "attack: swoops forward and down, biting, wings beating, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
     "mode": "pixminimax",
+    "frame_count": 8,
     "directions": [
      "south",
      "west",
      "north"
+    ]
+   }
+  },
+  {
+   "name": "r_bakjwi_death",
+   "path": "/animate-character",
+   "character_ref": "r_bakjwi",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "r_salkwaengi_attack",
+   "path": "/animate-character",
+   "character_ref": "r_salkwaengi",
+   "body": {
+    "action_description": "attack: crouches, then pounces forward slashing with its claws, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_salkwaengi_death",
+   "path": "/animate-character",
+   "character_ref": "r_salkwaengi",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "r_galmaegi_attack",
+   "path": "/animate-character",
+   "character_ref": "r_galmaegi",
+   "body": {
+    "action_description": "attack: spreads its wings and pecks forward sharply, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_galmaegi_death",
+   "path": "/animate-character",
+   "character_ref": "r_galmaegi",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "q2_wolf_attack",
+   "path": "/animate-character",
+   "character_ref": "q2_wolf",
+   "body": {
+    "action_description": "attack: crouches, then lunges forward with a vicious bite, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "q2_wolf_death",
+   "path": "/animate-character",
+   "character_ref": "q2_wolf",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "r2_yeoubul_attack",
+   "path": "/animate-character",
+   "character_ref": "r2_yeoubul",
+   "body": {
+    "action_description": "attack: flares up brightly, then bursts forward spitting a puff of blue fire, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r2_yeoubul_death",
+   "path": "/animate-character",
+   "character_ref": "r2_yeoubul",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "r_bulyeou_attack",
+   "path": "/animate-character",
+   "character_ref": "r_bulyeou",
+   "body": {
+    "action_description": "attack: lunges forward and bites while its flaming tail flares, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_bulyeou_death",
+   "path": "/animate-character",
+   "character_ref": "r_bulyeou",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "r_kkotge_attack",
+   "path": "/animate-character",
+   "character_ref": "r_kkotge",
+   "body": {
+    "action_description": "attack: raises both claws high, then snaps them forward pinching, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_kkotge_death",
+   "path": "/animate-character",
+   "character_ref": "r_kkotge",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "r_bear_attack",
+   "path": "/animate-character",
+   "character_ref": "r_bear",
+   "body": {
+    "action_description": "attack: rears up on its hind legs and swipes down with a front paw, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_bear_death",
+   "path": "/animate-character",
+   "character_ref": "r_bear",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "r2_gaetgajae_attack",
+   "path": "/animate-character",
+   "character_ref": "r2_gaetgajae",
+   "body": {
+    "action_description": "attack: punches forward fast with its folded raptorial claws, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r2_gaetgajae_death",
+   "path": "/animate-character",
+   "character_ref": "r2_gaetgajae",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "r_boar_attack",
+   "path": "/animate-character",
+   "character_ref": "r_boar",
+   "body": {
+    "action_description": "attack: lowers its head and charges forward, goring with its tusks, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_boar_death",
+   "path": "/animate-character",
+   "character_ref": "r_boar",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "r_sekkori_yeou_attack",
+   "path": "/animate-character",
+   "character_ref": "r_sekkori_yeou",
+   "body": {
+    "action_description": "attack: its three tails flare with blue fire, then it lunges forward and bites, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_sekkori_yeou_death",
+   "path": "/animate-character",
+   "character_ref": "r_sekkori_yeou",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "r_keun_muneo_attack",
+   "path": "/animate-character",
+   "character_ref": "r_keun_muneo",
+   "body": {
+    "action_description": "attack: raises two thick tentacles and slams them down forward, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_keun_muneo_death",
+   "path": "/animate-character",
+   "character_ref": "r_keun_muneo",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "r_heukgom_attack",
+   "path": "/animate-character",
+   "character_ref": "r_heukgom",
+   "body": {
+    "action_description": "attack: roars and slashes down with both clawed paws, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_heukgom_death",
+   "path": "/animate-character",
+   "character_ref": "r_heukgom",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "r_jinmyosu_attack",
+   "path": "/animate-character",
+   "character_ref": "r_jinmyosu",
+   "body": {
+    "action_description": "attack: rears up, then charges forward ramming with its head, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_jinmyosu_death",
+   "path": "/animate-character",
+   "character_ref": "r_jinmyosu",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "r_snake_attack",
+   "path": "/animate-character",
+   "character_ref": "r_snake",
+   "body": {
+    "action_description": "attack: pulls its head back, then lunges forward fast with mouth wide open, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_snake_death",
+   "path": "/animate-character",
+   "character_ref": "r_snake",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
     ]
    }
   }
