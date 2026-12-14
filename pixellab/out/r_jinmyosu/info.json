@@ -1,0 +1,38 @@
+{
+ "id": "ffa6b1e9-4f7c-47a7-a69a-a2dc0bf8a444",
+ "name": "retro pixel art RPG monster sprite in the style of...",
+ "state_name": "Idle",
+ "prompt": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). Baekje tomb guardian beast (jinmyosu): stocky mythical beast carved of grey stone with patches of moss, a single curved horn on its head, fierce wide-mouthed face, small stone wings on its sides, glowing amber eyes. Standing straight, body exactly aligned with the viewing direction.",
+ "size": {
+  "width": 148,
+  "height": 148
+ },
+ "directions": 4,
+ "created_at": "2026-12-14T07:59:08.400117+00:00",
+ "updated_at": "2026-12-14T07:59:43.520418+00:00",
+ "animation_count": 0,
+ "template_id": "lion",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/ffa6b1e9-4f7c-47a7-a69a-a2dc0bf8a444/rotations/south.png?t=1797235183",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/ffa6b1e9-4f7c-47a7-a69a-a2dc0bf8a444/rotations/west.png?t=1797235183",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/ffa6b1e9-4f7c-47a7-a69a-a2dc0bf8a444/rotations/east.png?t=1797235183",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/ffa6b1e9-4f7c-47a7-a69a-a2dc0bf8a444/rotations/north.png?t=1797235183",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "detail": "medium detail",
+  "outline": "single color outline",
+  "shading": "detailed shading"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "db2ecf4e-25e1-4b1e-969c-0a010de4d9fc",
+ "skeletons": null,
+ "animations": []
+}

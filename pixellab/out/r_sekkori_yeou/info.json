@@ -1,0 +1,38 @@
+{
+ "id": "9af02b17-3242-4fb4-8cc4-bb46bee1474b",
+ "name": "retro pixel art RPG monster sprite in the style of...",
+ "state_name": "Idle",
+ "prompt": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). three-tailed fox spirit: white-gold fur, three large flowing tails tipped with blue fox-fire, glowing red eyes, elegant and eerie. Standing straight, body exactly aligned with the viewing direction.",
+ "size": {
+  "width": 124,
+  "height": 124
+ },
+ "directions": 4,
+ "created_at": "2026-12-14T07:56:52.440090+00:00",
+ "updated_at": "2026-12-14T07:58:02.080874+00:00",
+ "animation_count": 0,
+ "template_id": "dog",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/9af02b17-3242-4fb4-8cc4-bb46bee1474b/rotations/south.png?t=1797235082",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/9af02b17-3242-4fb4-8cc4-bb46bee1474b/rotations/west.png?t=1797235082",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/9af02b17-3242-4fb4-8cc4-bb46bee1474b/rotations/east.png?t=1797235082",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/9af02b17-3242-4fb4-8cc4-bb46bee1474b/rotations/north.png?t=1797235082",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "detail": "medium detail",
+  "outline": "single color outline",
+  "shading": "detailed shading"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "cf603546-6be9-4b0e-934c-3502f316a767",
+ "skeletons": null,
+ "animations": []
+}

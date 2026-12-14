@@ -1,0 +1,38 @@
+{
+ "id": "17b5cabb-810e-46c4-9614-cd79b6646418",
+ "name": "retro pixel art RPG monster sprite in the style of...",
+ "state_name": "Idle",
+ "prompt": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). undead skeleton archer of ancient Baekje: bone body in a tattered dark grey hood and leather vest, holding a wooden bow in the left hand, quiver of arrows on the back. Standing straight, body exactly aligned with the viewing direction.",
+ "size": {
+  "width": 92,
+  "height": 92
+ },
+ "directions": 4,
+ "created_at": "2026-12-14T08:05:20.631000+00:00",
+ "updated_at": "2026-12-14T08:05:34.512384+00:00",
+ "animation_count": 0,
+ "template_id": "mannequin",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/17b5cabb-810e-46c4-9614-cd79b6646418/rotations/south.png?t=1797235534",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/17b5cabb-810e-46c4-9614-cd79b6646418/rotations/west.png?t=1797235534",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/17b5cabb-810e-46c4-9614-cd79b6646418/rotations/east.png?t=1797235534",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/17b5cabb-810e-46c4-9614-cd79b6646418/rotations/north.png?t=1797235534",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "detail": "medium detail",
+  "outline": "single color outline",
+  "shading": "detailed shading"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "0cd88ff4-4465-40a6-a893-5429e40eeab7",
+ "skeletons": null,
+ "animations": []
+}

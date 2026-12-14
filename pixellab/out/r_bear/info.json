@@ -1,0 +1,38 @@
+{
+ "id": "1b7cc7e7-501f-4b66-a820-34025dc55f4f",
+ "name": "retro pixel art RPG monster sprite in the style of...",
+ "state_name": "Idle",
+ "prompt": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). Asiatic black bear: black fur with a white crescent moon mark on the chest, round ears, brown muzzle. Standing straight, body exactly aligned with the viewing direction.",
+ "size": {
+  "width": 124,
+  "height": 124
+ },
+ "directions": 4,
+ "created_at": "2026-12-14T07:50:28.987605+00:00",
+ "updated_at": "2026-12-14T07:50:58.560078+00:00",
+ "animation_count": 0,
+ "template_id": "bear",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/1b7cc7e7-501f-4b66-a820-34025dc55f4f/rotations/south.png?t=1797234658",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/1b7cc7e7-501f-4b66-a820-34025dc55f4f/rotations/west.png?t=1797234658",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/1b7cc7e7-501f-4b66-a820-34025dc55f4f/rotations/east.png?t=1797234658",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/1b7cc7e7-501f-4b66-a820-34025dc55f4f/rotations/north.png?t=1797234658",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "detail": "medium detail",
+  "outline": "single color outline",
+  "shading": "detailed shading"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "c03eff14-d3f5-4b10-9c15-448b2ac6640d",
+ "skeletons": null,
+ "animations": []
+}

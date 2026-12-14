@@ -1,0 +1,38 @@
+{
+ "id": "a9804662-ce69-4ed0-a936-54b4f31a0fed",
+ "name": "retro pixel art RPG monster sprite in the style of...",
+ "state_name": "Idle",
+ "prompt": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). huge black bear walking upright on its hind legs like a person, scarred face, long claws, thick black fur, menacing. Standing straight, body exactly aligned with the viewing direction.",
+ "size": {
+  "width": 148,
+  "height": 148
+ },
+ "directions": 4,
+ "created_at": "2026-12-14T08:01:25.755341+00:00",
+ "updated_at": "2026-12-14T08:01:53.777046+00:00",
+ "animation_count": 0,
+ "template_id": "mannequin",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/a9804662-ce69-4ed0-a936-54b4f31a0fed/rotations/south.png?t=1797235313",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/a9804662-ce69-4ed0-a936-54b4f31a0fed/rotations/west.png?t=1797235313",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/a9804662-ce69-4ed0-a936-54b4f31a0fed/rotations/east.png?t=1797235313",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/a9804662-ce69-4ed0-a936-54b4f31a0fed/rotations/north.png?t=1797235313",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "detail": "medium detail",
+  "outline": "single color outline",
+  "shading": "detailed shading"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "f6c59bf6-2861-40da-8bf4-4ec2af0cd996",
+ "skeletons": null,
+ "animations": []
+}

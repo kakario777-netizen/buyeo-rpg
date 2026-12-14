@@ -1,0 +1,38 @@
+{
+ "id": "e8c44701-7a20-47eb-9ecf-16b97ff85e70",
+ "name": "retro pixel art RPG monster sprite in the style of...",
+ "state_name": "Idle",
+ "prompt": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). undead skeleton soldier of ancient Baekje: bone body wearing rusted iron lamellar armor and a dented iron helmet, holding a rusty straight sword in the right hand and a cracked round wooden shield in the left hand. Standing straight, body exactly aligned with the viewing direction.",
+ "size": {
+  "width": 92,
+  "height": 92
+ },
+ "directions": 4,
+ "created_at": "2026-12-14T08:03:31.891283+00:00",
+ "updated_at": "2026-12-14T08:03:58.803755+00:00",
+ "animation_count": 0,
+ "template_id": "mannequin",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e8c44701-7a20-47eb-9ecf-16b97ff85e70/rotations/south.png?t=1797235438",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e8c44701-7a20-47eb-9ecf-16b97ff85e70/rotations/west.png?t=1797235438",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e8c44701-7a20-47eb-9ecf-16b97ff85e70/rotations/east.png?t=1797235438",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/e8c44701-7a20-47eb-9ecf-16b97ff85e70/rotations/north.png?t=1797235438",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "detail": "medium detail",
+  "outline": "single color outline",
+  "shading": "detailed shading"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "bcfeddd0-3541-4ff5-8fa4-e18d8a559451",
+ "skeletons": null,
+ "animations": []
+}

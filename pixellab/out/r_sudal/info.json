@@ -1,0 +1,38 @@
+{
+ "id": "71a32a9d-e2b9-4f53-925b-957ff148205a",
+ "name": "retro pixel art RPG monster sprite in the style of...",
+ "state_name": "Idle",
+ "prompt": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). river otter: sleek dark brown wet fur, long low body, thick tapering tail, white whiskers. Standing straight, body exactly aligned with the viewing direction.",
+ "size": {
+  "width": 92,
+  "height": 92
+ },
+ "directions": 4,
+ "created_at": "2026-12-14T07:32:22.604661+00:00",
+ "updated_at": "2026-12-14T07:32:40.461145+00:00",
+ "animation_count": 0,
+ "template_id": "cat",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/71a32a9d-e2b9-4f53-925b-957ff148205a/rotations/south.png?t=1797233560",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/71a32a9d-e2b9-4f53-925b-957ff148205a/rotations/west.png?t=1797233560",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/71a32a9d-e2b9-4f53-925b-957ff148205a/rotations/east.png?t=1797233560",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/71a32a9d-e2b9-4f53-925b-957ff148205a/rotations/north.png?t=1797233560",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "detail": "medium detail",
+  "outline": "single color outline",
+  "shading": "detailed shading"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "eb6f75c5-aba5-454b-9791-6c7bb76bba1e",
+ "skeletons": null,
+ "animations": []
+}

@@ -1,0 +1,38 @@
+{
+ "id": "36686f27-b987-47e4-aefb-eed20e338144",
+ "name": "retro pixel art RPG monster sprite in the style of...",
+ "state_name": "Idle",
+ "prompt": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). Korean water deer: small light brown deer without antlers, two long fang tusks from the upper jaw, slender legs. Standing straight, body exactly aligned with the viewing direction.",
+ "size": {
+  "width": 112,
+  "height": 112
+ },
+ "directions": 4,
+ "created_at": "2026-12-14T07:37:03.375405+00:00",
+ "updated_at": "2026-12-14T07:37:40.239247+00:00",
+ "animation_count": 0,
+ "template_id": "horse",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/36686f27-b987-47e4-aefb-eed20e338144/rotations/south.png?t=1797233860",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/36686f27-b987-47e4-aefb-eed20e338144/rotations/west.png?t=1797233860",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/36686f27-b987-47e4-aefb-eed20e338144/rotations/east.png?t=1797233860",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/36686f27-b987-47e4-aefb-eed20e338144/rotations/north.png?t=1797233860",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "detail": "medium detail",
+  "outline": "single color outline",
+  "shading": "detailed shading"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "f950d5c6-78cb-4bf8-b8f8-0f5523636a0b",
+ "skeletons": null,
+ "animations": []
+}

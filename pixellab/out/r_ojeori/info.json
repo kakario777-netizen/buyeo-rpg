@@ -1,0 +1,38 @@
+{
+ "id": "1d26e359-fb88-4836-8d76-b4d19c013a54",
+ "name": "retro pixel art RPG monster sprite in the style of...",
+ "state_name": "Idle",
+ "prompt": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). Korean badger: black and white striped face, stocky grey body, short legs with big claws. Standing straight, body exactly aligned with the viewing direction.",
+ "size": {
+  "width": 92,
+  "height": 92
+ },
+ "directions": 4,
+ "created_at": "2026-12-14T07:40:02.283605+00:00",
+ "updated_at": "2026-12-14T07:41:00.272606+00:00",
+ "animation_count": 0,
+ "template_id": "bear",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/1d26e359-fb88-4836-8d76-b4d19c013a54/rotations/south.png?t=1797234060",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/1d26e359-fb88-4836-8d76-b4d19c013a54/rotations/west.png?t=1797234060",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/1d26e359-fb88-4836-8d76-b4d19c013a54/rotations/east.png?t=1797234060",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/1d26e359-fb88-4836-8d76-b4d19c013a54/rotations/north.png?t=1797234060",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "detail": "medium detail",
+  "outline": "single color outline",
+  "shading": "detailed shading"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "357304fa-17b2-4a65-b2aa-030761510caf",
+ "skeletons": null,
+ "animations": []
+}
