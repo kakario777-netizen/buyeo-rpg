@@ -8,7 +8,13 @@ from PIL import Image, ImageOps
 K = 2; C = 150          # 칸 크기(2배 뒤)
 OUT = "pixellab/out"
 SIDE_AS_FRONT = set()
-ATK_IDX = {}
+ATK_IDX = {("cheongseolmo", "south"): [1, 2, 6, 7, 8, 1]}   # 얼굴이 꼬리에 가리는 칸 빼기
+NO_RED = {"cheongseolmo"}   # 입가에 붉은 피 같은 점 지우기
+def strip_red(im):
+    import numpy as np
+    a = np.array(im); r, g, b = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
+    m = (r > 140) & (r - g > 80) & (r - b > 70); a[m, 3] = 0
+    return Image.fromarray(a)
 CROP_LEFT = {"kkwong"}   # 앞·뒤 그림에 새가 두 마리 나온 것: 왼쪽 한 마리만 잘라 가운데로
 def crop_left(im):
     import numpy as np
@@ -88,6 +94,7 @@ def build(key):
             dead = [dd[max(0, lo // 2)], dd[lo]]
         else: dead = [idle, idle]
         frames = [idle] + walk + atk + dead
+        if key in NO_RED: frames = [strip_red(f) for f in frames]
         ax, fy = anchor(idle)
         if dd and dsrc != src: dd = dd
         for c, im in enumerate(frames):

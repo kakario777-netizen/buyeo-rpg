@@ -1,96 +1,31 @@
 {
- "note": "장끼 다시 2안(한 마리만)",
+ "note": "장끼 네방향 틀(한 마리)",
  "tasks": [
   {
-   "name": "r5_kkwong",
-   "path": "/create-character-v3",
+   "name": "r6_kkwong",
+   "path": "/create-character-with-4-directions",
    "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. A single male ring-necked pheasant, centered, nothing else in the image: copper-red body, green head, red face patch, white neck ring, long striped tail. Only one bird in every view. Front view: facing the viewer, symmetrical. Side views: clean profile, beak pointing exactly left or right. Back view: seen from behind, its back only.",
-    "image_size": {
-     "width": 48,
-     "height": 48
-    },
-    "n_directions": 8,
-    "view": "low top-down",
-    "outline": "single color outline",
-    "detail": "medium detail"
-   },
-   "fallback": {
-    "outline": null,
-    "detail": null
-   }
-  },
-  {
-   "name": "r5_kkwong_walk",
-   "path": "/animate-character",
-   "character_ref": "r5_kkwong",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r5_kkwong_attack",
-   "path": "/animate-character",
-   "character_ref": "r5_kkwong",
-   "body": {
-    "action_description": "attack: pecks forward hard with its beak, wings half open, then returns to the idle stance. Keeps facing the same direction in every frame, never turns its head or body sideways. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r5_kkwong_death",
-   "path": "/animate-character",
-   "character_ref": "r5_kkwong",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r5b_kkwong",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. one plump Korean pheasant (kkwong) seen alone, centered, walking on two legs: reddish-brown speckled body, dark green neck, small red face, white collar, short tail. The image contains only ONE bird and nothing else. Front view facing the viewer straight on. Side views in clean profile. Back view from directly behind.",
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. ONE male ring-necked pheasant bird (Korean janggi), a bird walking on its TWO bird legs, no other legs: copper-red speckled body held horizontal like a chicken, green-blue head, red face patch, white neck ring, long striped tail straight behind. Exactly one bird, one head, one tail. Body exactly aligned with the viewing direction.",
     "image_size": {
      "width": 64,
      "height": 64
     },
-    "n_directions": 8,
+    "template_id": "cat",
     "view": "low top-down",
     "outline": "single color outline",
+    "shading": "detailed shading",
     "detail": "medium detail"
-   },
-   "fallback": {
-    "outline": null,
-    "detail": null
    }
   },
   {
-   "name": "r5b_kkwong_walk",
+   "name": "r6_kkwong_walk",
    "path": "/animate-character",
-   "character_ref": "r5b_kkwong",
+   "character_ref": "r6_kkwong",
    "body": {
-    "template_action": "walking",
+    "action_description": "walking forward on its two bird legs, head bobbing like a chicken. Same bird, same colors.",
+    "animation_name": "walk",
     "mode": "pixminimax",
+    "frame_count": 8,
     "directions": [
      "south",
      "west",
@@ -99,9 +34,9 @@
    }
   },
   {
-   "name": "r5b_kkwong_attack",
+   "name": "r6_kkwong_attack",
    "path": "/animate-character",
-   "character_ref": "r5b_kkwong",
+   "character_ref": "r6_kkwong",
    "body": {
     "action_description": "attack: pecks forward hard with its beak, wings half open, then returns to the idle stance. Keeps facing the same direction in every frame, never turns its head or body sideways. Same creature, same colors in every frame.",
     "animation_name": "attack",
@@ -115,9 +50,9 @@
    }
   },
   {
-   "name": "r5b_kkwong_death",
+   "name": "r6_kkwong_death",
    "path": "/animate-character",
-   "character_ref": "r5b_kkwong",
+   "character_ref": "r6_kkwong",
    "body": {
     "action_description": "death: gets hit, staggers, then collapses and lies flat on the ground, completely still at the end. Same creature, same colors.",
     "animation_name": "death",
