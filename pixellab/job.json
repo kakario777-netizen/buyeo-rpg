@@ -1,11 +1,11 @@
 {
- "note": "들쥐·청설모(네 발로), 갈매기, 갯가재 2안 완전히 새로",
+ "note": "청설모 2안, 장끼, 꽃게 2안, 갈매기 앞 공격",
  "tasks": [
   {
-   "name": "r3_rat",
+   "name": "r4_cheongseolmo",
    "path": "/create-character-with-4-directions",
    "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. small brown field mouse, round ears, long thin pink tail, beady black eyes. It stands on all four paws in every view, like a walking animal: NOT sitting up, NOT standing on its hind legs, body horizontal. Body exactly aligned with the viewing direction.",
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. Korean grey-brown squirrel with ear tufts, standing on all four paws, body horizontal. Its bushy tail lies low and straight behind it along the ground, NOT raised over its back, so from the front the tail is hidden behind the body and from the back only one tail is seen. Exactly one creature, one head, one body, one tail. Body exactly aligned with the viewing direction.",
     "image_size": {
      "width": 72,
      "height": 72
@@ -18,9 +18,9 @@
    }
   },
   {
-   "name": "r3_rat_walk",
+   "name": "r4_cheongseolmo_walk",
    "path": "/animate-character",
-   "character_ref": "r3_rat",
+   "character_ref": "r4_cheongseolmo",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -32,11 +32,11 @@
    }
   },
   {
-   "name": "r3_rat_attack",
+   "name": "r4_cheongseolmo_attack",
    "path": "/animate-character",
-   "character_ref": "r3_rat",
+   "character_ref": "r4_cheongseolmo",
    "body": {
-    "action_description": "attack: lunges forward and bites with its front teeth, then returns to the idle stance. Same creature, same colors in every frame.",
+    "action_description": "attack: lunges forward and bites, then returns to the idle stance. Keeps facing the same direction in every frame, never turns its head or body sideways. Same creature, same colors in every frame.",
     "animation_name": "attack",
     "mode": "pixminimax",
     "frame_count": 8,
@@ -48,9 +48,9 @@
    }
   },
   {
-   "name": "r3_rat_death",
+   "name": "r4_cheongseolmo_death",
    "path": "/animate-character",
-   "character_ref": "r3_rat",
+   "character_ref": "r4_cheongseolmo",
    "body": {
     "action_description": "death: gets hit, staggers, then collapses and lies flat on the ground, completely still at the end. Same creature, same colors.",
     "animation_name": "death",
@@ -63,10 +63,10 @@
    }
   },
   {
-   "name": "r3_cheongseolmo",
+   "name": "r4b_cheongseolmo",
    "path": "/create-character-with-4-directions",
    "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. Korean grey-brown squirrel with tall ear tufts and a big bushy tail curving up over its back. It stands on all four paws in every view, like a walking animal: NOT sitting up, NOT standing on its hind legs, body horizontal. Body exactly aligned with the viewing direction.",
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. small Korean grey-brown squirrel with ear tufts, standing on all four paws, body horizontal, with a slim tail curled tightly into a small loop just behind its rump, the tail never larger than its head. Exactly one creature, one head, one body, one tail. Body exactly aligned with the viewing direction.",
     "image_size": {
      "width": 72,
      "height": 72
@@ -79,9 +79,9 @@
    }
   },
   {
-   "name": "r3_cheongseolmo_walk",
+   "name": "r4b_cheongseolmo_walk",
    "path": "/animate-character",
-   "character_ref": "r3_cheongseolmo",
+   "character_ref": "r4b_cheongseolmo",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -93,11 +93,11 @@
    }
   },
   {
-   "name": "r3_cheongseolmo_attack",
+   "name": "r4b_cheongseolmo_attack",
    "path": "/animate-character",
-   "character_ref": "r3_cheongseolmo",
+   "character_ref": "r4b_cheongseolmo",
    "body": {
-    "action_description": "attack: crouches, then leaps forward and scratches, then returns to the idle stance. Same creature, same colors in every frame.",
+    "action_description": "attack: lunges forward and bites, then returns to the idle stance. Keeps facing the same direction in every frame, never turns its head or body sideways. Same creature, same colors in every frame.",
     "animation_name": "attack",
     "mode": "pixminimax",
     "frame_count": 8,
@@ -109,9 +109,9 @@
    }
   },
   {
-   "name": "r3_cheongseolmo_death",
+   "name": "r4b_cheongseolmo_death",
    "path": "/animate-character",
-   "character_ref": "r3_cheongseolmo",
+   "character_ref": "r4b_cheongseolmo",
    "body": {
     "action_description": "death: gets hit, staggers, then collapses and lies flat on the ground, completely still at the end. Same creature, same colors.",
     "animation_name": "death",
@@ -124,10 +124,10 @@
    }
   },
   {
-   "name": "r3_galmaegi",
+   "name": "r4_kkwong",
    "path": "/create-character-v3",
    "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. ONE seagull standing upright on two legs: white body, grey folded wings, yellow beak with a red spot, black wing tips, orange legs. Exactly one bird. Front view: facing the viewer straight on, perfectly symmetrical, beak pointing at the viewer. Side views: clean profile, beak pointing exactly left or right. Back view: only its back and tail.",
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. ONE male ring-necked pheasant (Korean janggi) standing on two legs: copper-red body, green-blue head, red face wattle, white neck ring, long striped tail. Exactly one bird. Front view: facing the viewer straight on, perfectly symmetrical, beak pointing at the viewer, tail hidden behind. Side views: clean profile, beak pointing exactly left or right, long tail straight out the other side. Back view: only its back and the long tail pointing straight down toward the viewer, perfectly symmetrical, head not visible.",
     "image_size": {
      "width": 56,
      "height": 56
@@ -143,9 +143,9 @@
    }
   },
   {
-   "name": "r3_galmaegi_walk",
+   "name": "r4_kkwong_walk",
    "path": "/animate-character",
-   "character_ref": "r3_galmaegi",
+   "character_ref": "r4_kkwong",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -157,11 +157,11 @@
    }
   },
   {
-   "name": "r3_galmaegi_attack",
+   "name": "r4_kkwong_attack",
    "path": "/animate-character",
-   "character_ref": "r3_galmaegi",
+   "character_ref": "r4_kkwong",
    "body": {
-    "action_description": "attack: spreads its wings and pecks forward sharply, then returns to the idle stance. Same creature, same colors in every frame.",
+    "action_description": "attack: pecks forward hard with its beak, wings half open, then returns to the idle stance. Keeps facing the same direction in every frame, never turns its head or body sideways. Same creature, same colors in every frame.",
     "animation_name": "attack",
     "mode": "pixminimax",
     "frame_count": 8,
@@ -173,9 +173,9 @@
    }
   },
   {
-   "name": "r3_galmaegi_death",
+   "name": "r4_kkwong_death",
    "path": "/animate-character",
-   "character_ref": "r3_galmaegi",
+   "character_ref": "r4_kkwong",
    "body": {
     "action_description": "death: gets hit, staggers, then collapses and lies flat on the ground, completely still at the end. Same creature, same colors.",
     "animation_name": "death",
@@ -188,13 +188,13 @@
    }
   },
   {
-   "name": "r3_gaetgajae",
+   "name": "r4_kkotge",
    "path": "/create-character-v3",
    "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. ONE single mantis shrimp, only one animal in the picture: a long segmented green-and-orange shrimp body lying flat on the ground, two folded raptorial claws at the front, two eye stalks, a fan-shaped tail at the back. Front view: head and claws face the viewer, body straight behind. Side views: body lies horizontally, head exactly left or right. Back view: the tail fan faces the viewer.",
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. ONE red shore crab (Korean kkotge) with two big claws and four legs on each side, low flat body. Exactly one crab. Front view: facing the viewer, eyes and both claws toward the viewer, symmetrical. Side views: the crab seen from its left or right side: a low narrow profile, one claw and its legs on the near side clearly visible, eyes on top, NOT the front view. Back view: the back of the shell, symmetrical.",
     "image_size": {
-     "width": 64,
-     "height": 64
+     "width": 48,
+     "height": 48
     },
     "n_directions": 8,
     "view": "low top-down",
@@ -207,9 +207,9 @@
    }
   },
   {
-   "name": "r3_gaetgajae_walk",
+   "name": "r4_kkotge_walk",
    "path": "/animate-character",
-   "character_ref": "r3_gaetgajae",
+   "character_ref": "r4_kkotge",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -221,11 +221,11 @@
    }
   },
   {
-   "name": "r3_gaetgajae_attack",
+   "name": "r4_kkotge_attack",
    "path": "/animate-character",
-   "character_ref": "r3_gaetgajae",
+   "character_ref": "r4_kkotge",
    "body": {
-    "action_description": "attack: punches forward fast with its folded raptorial claws, then returns to the idle stance. Same creature, same colors in every frame.",
+    "action_description": "attack: raises its claws and snaps them forward, then returns to the idle stance. Keeps facing the same direction in every frame, never turns its head or body sideways. Same creature, same colors in every frame.",
     "animation_name": "attack",
     "mode": "pixminimax",
     "frame_count": 8,
@@ -237,9 +237,9 @@
    }
   },
   {
-   "name": "r3_gaetgajae_death",
+   "name": "r4_kkotge_death",
    "path": "/animate-character",
-   "character_ref": "r3_gaetgajae",
+   "character_ref": "r4_kkotge",
    "body": {
     "action_description": "death: gets hit, staggers, then collapses and lies flat on the ground, completely still at the end. Same creature, same colors.",
     "animation_name": "death",
@@ -252,13 +252,13 @@
    }
   },
   {
-   "name": "r3b_gaetgajae",
+   "name": "r4b_kkotge",
    "path": "/create-character-with-4-directions",
    "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. ONE giant mantis shrimp monster that crawls like a four-legged animal: long segmented green-and-orange armored shrimp body, two big folded raptorial claws held in front of its head, two eye stalks, fan-shaped tail at the back, four jointed crustacean legs. Only one creature.",
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. ONE red shore crab (Korean kkotge) with two big claws and four thin legs on each side, low flat wide shell, eyes on stalks. Exactly one creature, one head, one body, one tail. Body exactly aligned with the viewing direction.",
     "image_size": {
-     "width": 72,
-     "height": 72
+     "width": 64,
+     "height": 64
     },
     "template_id": "cat",
     "view": "low top-down",
@@ -268,9 +268,9 @@
    }
   },
   {
-   "name": "r3b_gaetgajae_walk",
+   "name": "r4b_kkotge_walk",
    "path": "/animate-character",
-   "character_ref": "r3b_gaetgajae",
+   "character_ref": "r4b_kkotge",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -282,11 +282,11 @@
    }
   },
   {
-   "name": "r3b_gaetgajae_attack",
+   "name": "r4b_kkotge_attack",
    "path": "/animate-character",
-   "character_ref": "r3b_gaetgajae",
+   "character_ref": "r4b_kkotge",
    "body": {
-    "action_description": "attack: punches forward fast with its folded raptorial claws, then returns to the idle stance. Same creature, same colors in every frame.",
+    "action_description": "attack: raises its claws and snaps them forward, then returns to the idle stance. Keeps facing the same direction in every frame, never turns its head or body sideways. Same creature, same colors in every frame.",
     "animation_name": "attack",
     "mode": "pixminimax",
     "frame_count": 8,
@@ -298,9 +298,9 @@
    }
   },
   {
-   "name": "r3b_gaetgajae_death",
+   "name": "r4b_kkotge_death",
    "path": "/animate-character",
-   "character_ref": "r3b_gaetgajae",
+   "character_ref": "r4b_kkotge",
    "body": {
     "action_description": "death: gets hit, staggers, then collapses and lies flat on the ground, completely still at the end. Same creature, same colors.",
     "animation_name": "death",
@@ -309,6 +309,20 @@
     "directions": [
      "south",
      "west"
+    ]
+   }
+  },
+  {
+   "name": "r4_galmaegi_attack",
+   "path": "/animate-character",
+   "character_ref": "r3_galmaegi",
+   "body": {
+    "action_description": "attack: facing the viewer the whole time, spreads both wings symmetrically and lunges straight forward with its beak, then returns to the idle stance. Never turns its head or body sideways. Same bird, same colors.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south"
     ]
    }
   }
