@@ -8,8 +8,11 @@ from PIL import Image, ImageOps
 K = 2; C = 150          # 칸 크기(2배 뒤)
 OUT = "pixellab/out"
 SIDE_AS_FRONT = {"kkotge"}
-BASE = {"kkwong": "mm5_kkwong", "haegol_byeongsa": "mm5_haegol_byeongsa", "yeoubul": "mm2_yeoubul", "salkwaengi": "mm2_salkwaengi", "snake": "sv4_snake"}
-def ref(k): return BASE.get(k, "mm_" + k)
+BASE = {}   # 그림체 통일판(2026-12-14): 아래 ref()에서 정함
+NEW2 = {"rat", "rabbit", "cheongseolmo", "yeoubul", "gaetgajae"}
+def ref(k):
+    if k == "wolf": return "q2_wolf"
+    return ("r2_" if k in NEW2 else "r_") + k
 def anim(n):
     p = f"{OUT}/{n}/info.json"
     if not os.path.exists(p): return {}
@@ -36,10 +39,12 @@ def anchor(im):
     xs.sort()
     return (xs[len(xs) // 2] if xs else W // 2), feet
 def build(key):
+    global C
     r = ref(key)
     rot = {d: Image.open(f"{OUT}/{r}/c_rotation_urls_{d}.png").convert("RGBA") for d in ("south", "west", "north")}
     W, A, D = anim(r + "_walk"), anim(r + "_attack"), anim(r + "_death")
     cols = 13
+    C = rot["south"].width * K + 8      # 칸 크기는 캔버스 크기에 맞춤(48~104px → 104~216)
     sheet = Image.new("RGBA", (C * cols, C * 4))
     for row, d in enumerate(["south", "west", "east", "north"]):
         src = "west" if d == "east" else d
