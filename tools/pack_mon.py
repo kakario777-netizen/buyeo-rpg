@@ -7,9 +7,10 @@ import json, os, sys
 from PIL import Image, ImageOps
 K = 2; C = 150          # 칸 크기(2배 뒤)
 OUT = "pixellab/out"
-SIDE_AS_FRONT = {"kkotge"}
-ATK_IDX = {("cheongseolmo", "south"): [1, 2, 3, 3, 2, 8]}   # 남쪽 공격이 뒤집혀 보이는 칸을 빼고 씀
-R3 = {"rat": "r3_rat", "cheongseolmo": "r3_cheongseolmo", "galmaegi": "r3_galmaegi", "gaetgajae": "r3b_gaetgajae"}
+SIDE_AS_FRONT = set()
+ATK_IDX = {}
+ATK_SRC = {"galmaegi": "r4_galmaegi_attack"}   # 이 방향 공격만 따로 다시 뽑은 것
+R3 = {"rat": "r3_rat", "cheongseolmo": "r4_cheongseolmo", "kkotge": "r4b_kkotge", "galmaegi": "r3_galmaegi", "gaetgajae": "r3b_gaetgajae"}
 BASE = {}   # 그림체 통일판(2026-12-14): 아래 ref()에서 정함
 NEW2 = {"rat", "rabbit", "cheongseolmo", "yeoubul", "gaetgajae"}
 def ref(k):
@@ -46,6 +47,7 @@ def build(key):
     r = ref(key)
     rot = {d: Image.open(f"{OUT}/{r}/c_rotation_urls_{d}.png").convert("RGBA") for d in ("south", "west", "north")}
     W, A, D = anim(r + "_walk"), anim(r + "_attack"), anim(r + "_death")
+    if key in ATK_SRC: A.update(anim(ATK_SRC[key]))
     cols = 13
     C = rot["south"].width * K + 8      # 칸 크기는 캔버스 크기에 맞춤(48~104px → 104~216)
     sheet = Image.new("RGBA", (C * cols, C * 4))

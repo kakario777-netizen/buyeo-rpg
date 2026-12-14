@@ -1,197 +1,11 @@
 {
- "note": "청설모 2안, 장끼, 꽃게 2안, 갈매기 앞 공격",
+ "note": "장끼 다시 2안(한 마리만)",
  "tasks": [
   {
-   "name": "r4_cheongseolmo",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. Korean grey-brown squirrel with ear tufts, standing on all four paws, body horizontal. Its bushy tail lies low and straight behind it along the ground, NOT raised over its back, so from the front the tail is hidden behind the body and from the back only one tail is seen. Exactly one creature, one head, one body, one tail. Body exactly aligned with the viewing direction.",
-    "image_size": {
-     "width": 72,
-     "height": 72
-    },
-    "template_id": "cat",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
-   }
-  },
-  {
-   "name": "r4_cheongseolmo_walk",
-   "path": "/animate-character",
-   "character_ref": "r4_cheongseolmo",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r4_cheongseolmo_attack",
-   "path": "/animate-character",
-   "character_ref": "r4_cheongseolmo",
-   "body": {
-    "action_description": "attack: lunges forward and bites, then returns to the idle stance. Keeps facing the same direction in every frame, never turns its head or body sideways. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r4_cheongseolmo_death",
-   "path": "/animate-character",
-   "character_ref": "r4_cheongseolmo",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r4b_cheongseolmo",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. small Korean grey-brown squirrel with ear tufts, standing on all four paws, body horizontal, with a slim tail curled tightly into a small loop just behind its rump, the tail never larger than its head. Exactly one creature, one head, one body, one tail. Body exactly aligned with the viewing direction.",
-    "image_size": {
-     "width": 72,
-     "height": 72
-    },
-    "template_id": "cat",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
-   }
-  },
-  {
-   "name": "r4b_cheongseolmo_walk",
-   "path": "/animate-character",
-   "character_ref": "r4b_cheongseolmo",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r4b_cheongseolmo_attack",
-   "path": "/animate-character",
-   "character_ref": "r4b_cheongseolmo",
-   "body": {
-    "action_description": "attack: lunges forward and bites, then returns to the idle stance. Keeps facing the same direction in every frame, never turns its head or body sideways. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r4b_cheongseolmo_death",
-   "path": "/animate-character",
-   "character_ref": "r4b_cheongseolmo",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r4_kkwong",
+   "name": "r5_kkwong",
    "path": "/create-character-v3",
    "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. ONE male ring-necked pheasant (Korean janggi) standing on two legs: copper-red body, green-blue head, red face wattle, white neck ring, long striped tail. Exactly one bird. Front view: facing the viewer straight on, perfectly symmetrical, beak pointing at the viewer, tail hidden behind. Side views: clean profile, beak pointing exactly left or right, long tail straight out the other side. Back view: only its back and the long tail pointing straight down toward the viewer, perfectly symmetrical, head not visible.",
-    "image_size": {
-     "width": 56,
-     "height": 56
-    },
-    "n_directions": 8,
-    "view": "low top-down",
-    "outline": "single color outline",
-    "detail": "medium detail"
-   },
-   "fallback": {
-    "outline": null,
-    "detail": null
-   }
-  },
-  {
-   "name": "r4_kkwong_walk",
-   "path": "/animate-character",
-   "character_ref": "r4_kkwong",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r4_kkwong_attack",
-   "path": "/animate-character",
-   "character_ref": "r4_kkwong",
-   "body": {
-    "action_description": "attack: pecks forward hard with its beak, wings half open, then returns to the idle stance. Keeps facing the same direction in every frame, never turns its head or body sideways. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r4_kkwong_death",
-   "path": "/animate-character",
-   "character_ref": "r4_kkwong",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r4_kkotge",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. ONE red shore crab (Korean kkotge) with two big claws and four legs on each side, low flat body. Exactly one crab. Front view: facing the viewer, eyes and both claws toward the viewer, symmetrical. Side views: the crab seen from its left or right side: a low narrow profile, one claw and its legs on the near side clearly visible, eyes on top, NOT the front view. Back view: the back of the shell, symmetrical.",
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. A single male ring-necked pheasant, centered, nothing else in the image: copper-red body, green head, red face patch, white neck ring, long striped tail. Only one bird in every view. Front view: facing the viewer, symmetrical. Side views: clean profile, beak pointing exactly left or right. Back view: seen from behind, its back only.",
     "image_size": {
      "width": 48,
      "height": 48
@@ -207,9 +21,9 @@
    }
   },
   {
-   "name": "r4_kkotge_walk",
+   "name": "r5_kkwong_walk",
    "path": "/animate-character",
-   "character_ref": "r4_kkotge",
+   "character_ref": "r5_kkwong",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -221,11 +35,11 @@
    }
   },
   {
-   "name": "r4_kkotge_attack",
+   "name": "r5_kkwong_attack",
    "path": "/animate-character",
-   "character_ref": "r4_kkotge",
+   "character_ref": "r5_kkwong",
    "body": {
-    "action_description": "attack: raises its claws and snaps them forward, then returns to the idle stance. Keeps facing the same direction in every frame, never turns its head or body sideways. Same creature, same colors in every frame.",
+    "action_description": "attack: pecks forward hard with its beak, wings half open, then returns to the idle stance. Keeps facing the same direction in every frame, never turns its head or body sideways. Same creature, same colors in every frame.",
     "animation_name": "attack",
     "mode": "pixminimax",
     "frame_count": 8,
@@ -237,9 +51,9 @@
    }
   },
   {
-   "name": "r4_kkotge_death",
+   "name": "r5_kkwong_death",
    "path": "/animate-character",
-   "character_ref": "r4_kkotge",
+   "character_ref": "r5_kkwong",
    "body": {
     "action_description": "death: gets hit, staggers, then collapses and lies flat on the ground, completely still at the end. Same creature, same colors.",
     "animation_name": "death",
@@ -252,25 +66,28 @@
    }
   },
   {
-   "name": "r4b_kkotge",
-   "path": "/create-character-with-4-directions",
+   "name": "r5b_kkwong",
+   "path": "/create-character-v3",
    "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. ONE red shore crab (Korean kkotge) with two big claws and four thin legs on each side, low flat wide shell, eyes on stalks. Exactly one creature, one head, one body, one tail. Body exactly aligned with the viewing direction.",
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. one plump Korean pheasant (kkwong) seen alone, centered, walking on two legs: reddish-brown speckled body, dark green neck, small red face, white collar, short tail. The image contains only ONE bird and nothing else. Front view facing the viewer straight on. Side views in clean profile. Back view from directly behind.",
     "image_size": {
      "width": 64,
      "height": 64
     },
-    "template_id": "cat",
+    "n_directions": 8,
     "view": "low top-down",
     "outline": "single color outline",
-    "shading": "detailed shading",
     "detail": "medium detail"
+   },
+   "fallback": {
+    "outline": null,
+    "detail": null
    }
   },
   {
-   "name": "r4b_kkotge_walk",
+   "name": "r5b_kkwong_walk",
    "path": "/animate-character",
-   "character_ref": "r4b_kkotge",
+   "character_ref": "r5b_kkwong",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -282,11 +99,11 @@
    }
   },
   {
-   "name": "r4b_kkotge_attack",
+   "name": "r5b_kkwong_attack",
    "path": "/animate-character",
-   "character_ref": "r4b_kkotge",
+   "character_ref": "r5b_kkwong",
    "body": {
-    "action_description": "attack: raises its claws and snaps them forward, then returns to the idle stance. Keeps facing the same direction in every frame, never turns its head or body sideways. Same creature, same colors in every frame.",
+    "action_description": "attack: pecks forward hard with its beak, wings half open, then returns to the idle stance. Keeps facing the same direction in every frame, never turns its head or body sideways. Same creature, same colors in every frame.",
     "animation_name": "attack",
     "mode": "pixminimax",
     "frame_count": 8,
@@ -298,9 +115,9 @@
    }
   },
   {
-   "name": "r4b_kkotge_death",
+   "name": "r5b_kkwong_death",
    "path": "/animate-character",
-   "character_ref": "r4b_kkotge",
+   "character_ref": "r5b_kkwong",
    "body": {
     "action_description": "death: gets hit, staggers, then collapses and lies flat on the ground, completely still at the end. Same creature, same colors.",
     "animation_name": "death",
@@ -309,20 +126,6 @@
     "directions": [
      "south",
      "west"
-    ]
-   }
-  },
-  {
-   "name": "r4_galmaegi_attack",
-   "path": "/animate-character",
-   "character_ref": "r3_galmaegi",
-   "body": {
-    "action_description": "attack: facing the viewer the whole time, spreads both wings symmetrically and lunges straight forward with its beak, then returns to the idle stance. Never turns its head or body sideways. Same bird, same colors.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south"
     ]
    }
   }
