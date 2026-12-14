@@ -1,0 +1,38 @@
+{
+ "id": "4034ff54-2367-426f-88c6-01dd2edb5c59",
+ "name": "retro pixel art RPG monster sprite in the style of...",
+ "state_name": "Idle",
+ "prompt": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, simple two-tone shading lit from the top-left, same level of detail as a typical NPC sprite. A grey wolf: grey-brown fur with a darker back and lighter cream chest and belly, yellow eyes, dark nose, pointed ears, bushy tail with a dark tip, slightly menacing. Standing straight on four legs, body exactly aligned with the viewing direction.",
+ "size": {
+  "width": 112,
+  "height": 112
+ },
+ "directions": 4,
+ "created_at": "2026-12-14T07:02:41.707393+00:00",
+ "updated_at": "2026-12-14T07:03:08.648246+00:00",
+ "animation_count": 0,
+ "template_id": "dog",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/4034ff54-2367-426f-88c6-01dd2edb5c59/rotations/south.png?t=1797231788",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/4034ff54-2367-426f-88c6-01dd2edb5c59/rotations/west.png?t=1797231788",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/4034ff54-2367-426f-88c6-01dd2edb5c59/rotations/east.png?t=1797231788",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/4034ff54-2367-426f-88c6-01dd2edb5c59/rotations/north.png?t=1797231788",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "detail": "medium detail",
+  "outline": "single color outline",
+  "shading": "medium shading"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "adb362ab-0005-41cd-84e3-3870229e8bfc",
+ "skeletons": null,
+ "animations": []
+}
