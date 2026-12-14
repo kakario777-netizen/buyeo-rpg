@@ -9,8 +9,18 @@ K = 2; C = 150          # 칸 크기(2배 뒤)
 OUT = "pixellab/out"
 SIDE_AS_FRONT = set()
 ATK_IDX = {}
+CROP_LEFT = {"kkwong"}   # 앞·뒤 그림에 새가 두 마리 나온 것: 왼쪽 한 마리만 잘라 가운데로
+def crop_left(im):
+    import numpy as np
+    a = list(np.array(im)[:, :, 3].sum(0) > 0); runs = []; st = None
+    for i, x in enumerate(a + [False]):
+        if x and st is None: st = i
+        if not x and st is not None: runs.append((st, i)); st = None
+    if len(runs) < 2: return None
+    a0, b0 = runs[0]; c = im.crop((a0, 0, b0, im.height))
+    out = Image.new("RGBA", im.size); out.paste(c, ((im.width - c.width) // 2, 0)); return out
 ATK_SRC = {"galmaegi": "r4_galmaegi_attack"}   # 이 방향 공격만 따로 다시 뽑은 것
-R3 = {"rat": "r3_rat", "cheongseolmo": "r4_cheongseolmo", "kkotge": "r4b_kkotge", "galmaegi": "r3_galmaegi", "gaetgajae": "r3b_gaetgajae"}
+R3 = {"rat": "r3_rat", "cheongseolmo": "r4_cheongseolmo", "kkotge": "r4b_kkotge", "kkwong": "r4_kkwong", "galmaegi": "r3_galmaegi", "gaetgajae": "r3b_gaetgajae"}
 BASE = {}   # 그림체 통일판(2026-12-14): 아래 ref()에서 정함
 NEW2 = {"rat", "rabbit", "cheongseolmo", "yeoubul", "gaetgajae"}
 def ref(k):
@@ -48,6 +58,13 @@ def build(key):
     rot = {d: Image.open(f"{OUT}/{r}/c_rotation_urls_{d}.png").convert("RGBA") for d in ("south", "west", "north")}
     W, A, D = anim(r + "_walk"), anim(r + "_attack"), anim(r + "_death")
     if key in ATK_SRC: A.update(anim(ATK_SRC[key]))
+    if key in CROP_LEFT:
+        for d in ("south", "north"):
+            rot[d] = crop_left(rot[d]) or rot[d]
+            W[d] = [x for x in (crop_left(f) for f in W.get(d, [])) if x]
+            ok = [x for x in (crop_left(f) for f in A.get(d, [])) if x]
+            A[d] = ok if len(ok) >= 6 else W[d][:4] + W[d][:2]
+            D.pop(d, None)
     cols = 13
     C = rot["south"].width * K + 8      # 칸 크기는 캔버스 크기에 맞춤(48~104px → 104~216)
     sheet = Image.new("RGBA", (C * cols, C * 4))
@@ -62,7 +79,7 @@ def build(key):
         atk = A.get(src, [])
         if (key, src) in ATK_IDX: atk = [atk[i] for i in ATK_IDX[(key, src)]]
         else: atk = pick(atk, 6, 1, len(atk) - 1) if atk else [idle] * 6
-        dsrc = src if src in D else "south"
+        dsrc = src if src in D else ("south" if "south" in D else "west")
         dd = D.get(dsrc, [])
         # 쓰러짐: 가장 납작한(키가 가장 작은) 칸을 마지막으로, 그 바로 앞 단계를 가운데로 (끝 칸이 다시 서 있는 경우가 있어서)
         if dd:
