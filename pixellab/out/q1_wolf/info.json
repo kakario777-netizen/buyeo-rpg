@@ -1,0 +1,38 @@
+{
+ "id": "31b3ca0a-199e-4300-9497-0d20c6ddfb43",
+ "name": "tiny retro pixel art RPG monster sprite in the sty...",
+ "state_name": "Idle",
+ "prompt": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left. A grey wolf with thick shaggy dark grey-brown fur, lighter chest, yellow eyes, pointed ears, bushy tail, menacing. Standing straight on four legs, body exactly aligned with the viewing direction.",
+ "size": {
+  "width": 92,
+  "height": 92
+ },
+ "directions": 4,
+ "created_at": "2026-12-14T06:44:34.251860+00:00",
+ "updated_at": "2026-12-14T06:45:05.959571+00:00",
+ "animation_count": 0,
+ "template_id": "dog",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/31b3ca0a-199e-4300-9497-0d20c6ddfb43/rotations/south.png?t=1797230705",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/31b3ca0a-199e-4300-9497-0d20c6ddfb43/rotations/west.png?t=1797230705",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/31b3ca0a-199e-4300-9497-0d20c6ddfb43/rotations/east.png?t=1797230705",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/31b3ca0a-199e-4300-9497-0d20c6ddfb43/rotations/north.png?t=1797230705",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "detail": "medium detail",
+  "outline": "single color black outline",
+  "shading": "basic shading"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "f4a98d30-c086-4808-a810-fbe3884089c7",
+ "skeletons": null,
+ "animations": []
+}
