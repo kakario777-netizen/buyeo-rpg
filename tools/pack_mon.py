@@ -15,7 +15,7 @@ def strip_red(im):
     a = np.array(im); r, g, b = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
     m = (r > 140) & (r - g > 80) & (r - b > 70); a[m, 3] = 0
     return Image.fromarray(a)
-CROP_LEFT = {"kkwong"}   # 앞·뒤 그림에 새가 두 마리 나온 것: 왼쪽 한 마리만 잘라 가운데로
+CROP_LEFT = {"kkwong": ["south"]}   # 앞·뒤 그림에 새가 두 마리 나온 것: 왼쪽 한 마리만 잘라 가운데로
 def crop_left(im):
     import numpy as np
     a = list(np.array(im)[:, :, 3].sum(0) > 0); runs = []; st = None
@@ -26,7 +26,7 @@ def crop_left(im):
     a0, b0 = runs[0]; c = im.crop((a0, 0, b0, im.height))
     out = Image.new("RGBA", im.size); out.paste(c, ((im.width - c.width) // 2, 0)); return out
 ATK_SRC = {"galmaegi": "r4_galmaegi_attack"}   # 이 방향 공격만 따로 다시 뽑은 것
-R3 = {"rat": "r3_rat", "cheongseolmo": "r4_cheongseolmo", "kkotge": "r4b_kkotge", "kkwong": "r4_kkwong", "galmaegi": "r3_galmaegi", "gaetgajae": "r3b_gaetgajae"}
+R3 = {"rat": "r3_rat", "cheongseolmo": "r4_cheongseolmo", "kkotge": "r4b_kkotge", "kkwong": "r7b_kkwong", "galmaegi": "r3_galmaegi", "gaetgajae": "r3b_gaetgajae"}
 BASE = {}   # 그림체 통일판(2026-12-14): 아래 ref()에서 정함
 NEW2 = {"rat", "rabbit", "cheongseolmo", "yeoubul", "gaetgajae"}
 def ref(k):
@@ -65,7 +65,7 @@ def build(key):
     W, A, D = anim(r + "_walk"), anim(r + "_attack"), anim(r + "_death")
     if key in ATK_SRC: A.update(anim(ATK_SRC[key]))
     if key in CROP_LEFT:
-        for d in ("south", "north"):
+        for d in CROP_LEFT[key]:
             rot[d] = crop_left(rot[d]) or rot[d]
             W[d] = [x for x in (crop_left(f) for f in W.get(d, [])) if x]
             ok = [x for x in (crop_left(f) for f in A.get(d, [])) if x]
