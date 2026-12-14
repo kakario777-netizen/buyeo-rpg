@@ -1,119 +1,40 @@
 {
- "note": "뒷모습이 틀린 장끼·해골병사 다시",
+ "note": "늑대 시험: 네발짐승 기본 몸(개)으로 4방향",
  "tasks": [
   {
-   "name": "mm5_kkwong",
-   "path": "/create-character-v3",
+   "name": "q1_wolf",
+   "path": "/create-character-with-4-directions",
    "body": {
-    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. male ring-necked pheasant on two legs: iridescent green-blue head, red face patch, white neck ring, golden-brown speckled body, long striped tail. Exactly one single creature, centered, whole body inside the frame. Standing still in a relaxed neutral idle pose, head and body facing the same direction. Seen from the back it shows its long striped tail and the back of its head; from the side it faces left or right.",
+    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left. A grey wolf with thick shaggy dark grey-brown fur, lighter chest, yellow eyes, pointed ears, bushy tail, menacing. Standing straight on four legs, body exactly aligned with the viewing direction.",
     "image_size": {
      "width": 64,
      "height": 64
     },
-    "n_directions": 8,
-    "view": "low top-down"
+    "template_id": "dog",
+    "view": "low top-down",
+    "outline": "single color black outline",
+    "shading": "basic shading",
+    "detail": "medium detail"
+   },
+   "fallback": {
+    "image_size": {
+     "width": 80,
+     "height": 80
+    }
    }
   },
   {
-   "name": "mm5_kkwong_walk",
+   "name": "q1_wolf_walk",
    "path": "/animate-character",
-   "character_ref": "mm5_kkwong",
+   "character_ref": "q1_wolf",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
     "directions": [
      "south",
      "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "mm5_kkwong_attack",
-   "path": "/animate-character",
-   "character_ref": "mm5_kkwong",
-   "body": {
-    "action_description": "attack: flaps its wings and pecks forward hard with its beak, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "mm5_kkwong_death",
-   "path": "/animate-character",
-   "character_ref": "mm5_kkwong",
-   "body": {
-    "action_description": "death: gets hit, staggers back, then collapses onto the ground and lies completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "mm5_haegol_byeongsa",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. undead skeleton soldier of ancient Baekje: bone body wearing rusted lamellar armor and a dented iron helmet, holding a rusty straight sword and a cracked round wooden shield, humanoid, standing upright. Exactly one single creature, centered, whole body inside the frame. Standing still in a relaxed neutral idle pose, head and body facing the same direction. Seen from the back only the back of the helmet, the backplate and the round shield's rim are visible, no face.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "n_directions": 8,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "mm5_haegol_byeongsa_walk",
-   "path": "/animate-character",
-   "character_ref": "mm5_haegol_byeongsa",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "mm5_haegol_byeongsa_attack",
-   "path": "/animate-character",
-   "character_ref": "mm5_haegol_byeongsa",
-   "body": {
-    "action_description": "attack: raises the rusty sword high, then swings it down in a strong diagonal slash toward the direction it is facing while keeping the shield up, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "mm5_haegol_byeongsa_death",
-   "path": "/animate-character",
-   "character_ref": "mm5_haegol_byeongsa",
-   "body": {
-    "action_description": "death: gets hit, staggers back, then collapses onto the ground and lies completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
+     "north",
+     "east"
     ]
    }
   }
