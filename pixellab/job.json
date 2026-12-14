@@ -1,40 +1,837 @@
 {
- "note": "늑대 시험2: 개 기본 몸, 인물 수준 묘사, 80px",
+ "note": "몬스터 27종 그림체 통일: 기본 몸(네발짐승·사람) 4방향 + 걷기",
  "tasks": [
   {
-   "name": "q2_wolf",
+   "name": "r_rat",
    "path": "/create-character-with-4-directions",
    "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, simple two-tone shading lit from the top-left, same level of detail as a typical NPC sprite. A grey wolf: grey-brown fur with a darker back and lighter cream chest and belly, yellow eyes, dark nose, pointed ears, bushy tail with a dark tip, slightly menacing. Standing straight on four legs, body exactly aligned with the viewing direction.",
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). small brown field mouse, round ears, long thin pink tail, beady black eyes. Standing straight, body exactly aligned with the viewing direction.",
     "image_size": {
-     "width": 80,
-     "height": 80
+     "width": 48,
+     "height": 48
     },
-    "template_id": "dog",
+    "template_id": "cat",
     "view": "low top-down",
     "outline": "single color outline",
-    "shading": "medium shading",
+    "shading": "detailed shading",
     "detail": "medium detail"
-   },
-   "fallback": {
-    "image_size": {
-     "width": 64,
-     "height": 64
-    }
    }
   },
   {
-   "name": "q2_wolf_walk",
+   "name": "r_rat_walk",
    "path": "/animate-character",
-   "character_ref": "q2_wolf",
+   "character_ref": "r_rat",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
     "directions": [
      "south",
      "west",
-     "north",
-     "east"
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_rabbit",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). small wild grey-brown hare, long upright ears, fluffy white tail. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 48,
+     "height": 48
+    },
+    "template_id": "cat",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   }
+  },
+  {
+   "name": "r_rabbit_walk",
+   "path": "/animate-character",
+   "character_ref": "r_rabbit",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_cheongseolmo",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). Korean grey-brown squirrel with tall ear tufts and a big bushy tail held up behind its back. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 48,
+     "height": 48
+    },
+    "template_id": "cat",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   }
+  },
+  {
+   "name": "r_cheongseolmo_walk",
+   "path": "/animate-character",
+   "character_ref": "r_cheongseolmo",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_neoguri",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). Korean raccoon dog: dark eye mask, round fluffy grey-brown body, short dark legs, bushy ringed tail. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "template_id": "dog",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   }
+  },
+  {
+   "name": "r_neoguri_walk",
+   "path": "/animate-character",
+   "character_ref": "r_neoguri",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_dog",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). lean wild dog with tan fur, darker back, pointed ears, bared fangs. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 72,
+     "height": 72
+    },
+    "template_id": "dog",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   }
+  },
+  {
+   "name": "r_dog_walk",
+   "path": "/animate-character",
+   "character_ref": "r_dog",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_sudal",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). river otter: sleek dark brown wet fur, long low body, thick tapering tail, white whiskers. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "template_id": "cat",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   }
+  },
+  {
+   "name": "r_sudal_walk",
+   "path": "/animate-character",
+   "character_ref": "r_sudal",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_fox",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). red fox: orange fur, white chest and muzzle, black legs, big bushy tail with a white tip. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "template_id": "dog",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   }
+  },
+  {
+   "name": "r_fox_walk",
+   "path": "/animate-character",
+   "character_ref": "r_fox",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_gorani",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). Korean water deer: small light brown deer without antlers, two long fang tusks from the upper jaw, slender legs. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 80,
+     "height": 80
+    },
+    "template_id": "horse",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   }
+  },
+  {
+   "name": "r_gorani_walk",
+   "path": "/animate-character",
+   "character_ref": "r_gorani",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_ojeori",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). Korean badger: black and white striped face, stocky grey body, short legs with big claws. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "template_id": "bear",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   }
+  },
+  {
+   "name": "r_ojeori_walk",
+   "path": "/animate-character",
+   "character_ref": "r_ojeori",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_salkwaengi",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). Korean leopard cat: pale golden-grey fur covered in round dark brown spots, two white stripes on the forehead, long ringed tail. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "template_id": "cat",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   }
+  },
+  {
+   "name": "r_salkwaengi_walk",
+   "path": "/animate-character",
+   "character_ref": "r_salkwaengi",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_yeoubul",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). fox spirit made of pale blue-white fire: small fox-shaped body glowing blue, ears and tail made of flickering blue flames. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "template_id": "dog",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   }
+  },
+  {
+   "name": "r_yeoubul_walk",
+   "path": "/animate-character",
+   "character_ref": "r_yeoubul",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_bulyeou",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). fire fox: crimson red fox whose tail and mane burn with orange flames, glowing ember eyes. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 72,
+     "height": 72
+    },
+    "template_id": "dog",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   }
+  },
+  {
+   "name": "r_bulyeou_walk",
+   "path": "/animate-character",
+   "character_ref": "r_bulyeou",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_bear",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). Asiatic black bear: black fur with a white crescent moon mark on the chest, round ears, brown muzzle. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 88,
+     "height": 88
+    },
+    "template_id": "bear",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   }
+  },
+  {
+   "name": "r_bear_walk",
+   "path": "/animate-character",
+   "character_ref": "r_bear",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_boar",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). large wild boar: bristly dark brown fur, ridge of spiky hair along the back, long curved white tusks, small angry red eyes, flat snout. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 88,
+     "height": 88
+    },
+    "template_id": "bear",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   }
+  },
+  {
+   "name": "r_boar_walk",
+   "path": "/animate-character",
+   "character_ref": "r_boar",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_sekkori_yeou",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). three-tailed fox spirit: white-gold fur, three large flowing tails tipped with blue fox-fire, glowing red eyes, elegant and eerie. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 88,
+     "height": 88
+    },
+    "template_id": "dog",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   }
+  },
+  {
+   "name": "r_sekkori_yeou_walk",
+   "path": "/animate-character",
+   "character_ref": "r_sekkori_yeou",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_jinmyosu",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). Baekje tomb guardian beast (jinmyosu): stocky mythical beast carved of grey stone with patches of moss, a single curved horn on its head, fierce wide-mouthed face, small stone wings on its sides, glowing amber eyes. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 104,
+     "height": 104
+    },
+    "template_id": "lion",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   }
+  },
+  {
+   "name": "r_jinmyosu_walk",
+   "path": "/animate-character",
+   "character_ref": "r_jinmyosu",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_heukgom",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). huge black bear walking upright on its hind legs like a person, scarred face, long claws, thick black fur, menacing. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 104,
+     "height": 104
+    },
+    "template_id": "mannequin",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   }
+  },
+  {
+   "name": "r_heukgom_walk",
+   "path": "/animate-character",
+   "character_ref": "r_heukgom",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_haegol_byeongsa",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). undead skeleton soldier of ancient Baekje: bone body wearing rusted iron lamellar armor and a dented iron helmet, holding a rusty straight sword in the right hand and a cracked round wooden shield in the left hand. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "template_id": "mannequin",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   }
+  },
+  {
+   "name": "r_haegol_byeongsa_walk",
+   "path": "/animate-character",
+   "character_ref": "r_haegol_byeongsa",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_haegol_gungsu",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). undead skeleton archer of ancient Baekje: bone body in a tattered dark grey hood and leather vest, holding a wooden bow in the left hand, quiver of arrows on the back. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "template_id": "mannequin",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   }
+  },
+  {
+   "name": "r_haegol_gungsu_walk",
+   "path": "/animate-character",
+   "character_ref": "r_haegol_gungsu",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_kkwong",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). male ring-necked pheasant standing on two legs: iridescent green-blue head, red face patch, white neck ring, golden-brown speckled body, long striped tail. Exactly one creature. Front view faces the viewer straight on and is symmetrical; side views are a clean profile; back view shows only its back.",
+    "image_size": {
+     "width": 56,
+     "height": 56
+    },
+    "n_directions": 8,
+    "view": "low top-down",
+    "outline": "single color outline",
+    "detail": "medium detail"
+   },
+   "fallback": {
+    "outline": null,
+    "detail": null
+   }
+  },
+  {
+   "name": "r_kkwong_walk",
+   "path": "/animate-character",
+   "character_ref": "r_kkwong",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_galmaegi",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). seagull standing on two legs: white body, grey wings folded, yellow beak with a red spot, black wing tips, orange legs. Exactly one creature. Front view faces the viewer straight on and is symmetrical; side views are a clean profile; back view shows only its back.",
+    "image_size": {
+     "width": 56,
+     "height": 56
+    },
+    "n_directions": 8,
+    "view": "low top-down",
+    "outline": "single color outline",
+    "detail": "medium detail"
+   },
+   "fallback": {
+    "outline": null,
+    "detail": null
+   }
+  },
+  {
+   "name": "r_galmaegi_walk",
+   "path": "/animate-character",
+   "character_ref": "r_galmaegi",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_dukkeobi",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). big fat warty brown toad, squat body, wide mouth, golden eyes. Exactly one creature. Front view faces the viewer straight on and is symmetrical; side views are a clean profile; back view shows only its back.",
+    "image_size": {
+     "width": 48,
+     "height": 48
+    },
+    "n_directions": 8,
+    "view": "low top-down",
+    "outline": "single color outline",
+    "detail": "medium detail"
+   },
+   "fallback": {
+    "outline": null,
+    "detail": null
+   }
+  },
+  {
+   "name": "r_dukkeobi_walk",
+   "path": "/animate-character",
+   "character_ref": "r_dukkeobi",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_snake",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). cute chubby green snake monster with darker green blotches and a cream belly, big round head with two big eyes, small fangs, forked tongue, body in a loose coil, no hood. Exactly one creature. Front view faces the viewer straight on and is symmetrical; side views are a clean profile; back view shows only its back.",
+    "image_size": {
+     "width": 56,
+     "height": 56
+    },
+    "n_directions": 8,
+    "view": "low top-down",
+    "outline": "single color outline",
+    "detail": "medium detail"
+   },
+   "fallback": {
+    "outline": null,
+    "detail": null
+   }
+  },
+  {
+   "name": "r_snake_walk",
+   "path": "/animate-character",
+   "character_ref": "r_snake",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_kkotge",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). blue-shelled crab with two big orange-red claws raised, small eye stalks, six thin legs. Exactly one creature. Front view faces the viewer straight on and is symmetrical; side views are a clean profile; back view shows only its back.",
+    "image_size": {
+     "width": 56,
+     "height": 56
+    },
+    "n_directions": 8,
+    "view": "low top-down",
+    "outline": "single color outline",
+    "detail": "medium detail"
+   },
+   "fallback": {
+    "outline": null,
+    "detail": null
+   }
+  },
+  {
+   "name": "r_kkotge_walk",
+   "path": "/animate-character",
+   "character_ref": "r_kkotge",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_gaetgajae",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). mantis shrimp: long segmented green-orange body, big folded raptorial claws, eye stalks, many small legs, fan-shaped tail. Exactly one creature. Front view faces the viewer straight on and is symmetrical; side views are a clean profile; back view shows only its back.",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "view": "low top-down",
+    "outline": "single color outline",
+    "detail": "medium detail"
+   },
+   "fallback": {
+    "outline": null,
+    "detail": null
+   }
+  },
+  {
+   "name": "r_gaetgajae_walk",
+   "path": "/animate-character",
+   "character_ref": "r_gaetgajae",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_keun_muneo",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). giant octopus: reddish purple body, big round head with large eyes, eight thick tentacles spread on the ground with suckers. Exactly one creature. Front view faces the viewer straight on and is symmetrical; side views are a clean profile; back view shows only its back.",
+    "image_size": {
+     "width": 96,
+     "height": 96
+    },
+    "n_directions": 8,
+    "view": "low top-down",
+    "outline": "single color outline",
+    "detail": "medium detail"
+   },
+   "fallback": {
+    "outline": null,
+    "detail": null
+   }
+  },
+  {
+   "name": "r_keun_muneo_walk",
+   "path": "/animate-character",
+   "character_ref": "r_keun_muneo",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r_bakjwi",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). a real brown bat (not a gargoyle, no horns, no stone): small furry body, big pointed ears, leathery wings spread wide in flight, tiny fangs. Exactly one creature. Front view faces the viewer straight on and is symmetrical; side views are a clean profile; back view shows only its back.",
+    "image_size": {
+     "width": 56,
+     "height": 56
+    },
+    "n_directions": 8,
+    "view": "low top-down",
+    "outline": "single color outline",
+    "detail": "medium detail"
+   },
+   "fallback": {
+    "outline": null,
+    "detail": null
+   }
+  },
+  {
+   "name": "r_bakjwi_walk",
+   "path": "/animate-character",
+   "character_ref": "r_bakjwi",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
     ]
    }
   }
