@@ -8,10 +8,13 @@ from PIL import Image, ImageOps
 K = 2; C = 150          # 칸 크기(2배 뒤)
 OUT = "pixellab/out"
 SIDE_AS_FRONT = {"kkotge"}
+ATK_IDX = {("cheongseolmo", "south"): [1, 2, 3, 3, 2, 8]}   # 남쪽 공격이 뒤집혀 보이는 칸을 빼고 씀
+R3 = {"rat": "r3_rat", "cheongseolmo": "r3_cheongseolmo", "galmaegi": "r3_galmaegi", "gaetgajae": "r3b_gaetgajae"}
 BASE = {}   # 그림체 통일판(2026-12-14): 아래 ref()에서 정함
 NEW2 = {"rat", "rabbit", "cheongseolmo", "yeoubul", "gaetgajae"}
 def ref(k):
     if k == "wolf": return "q2_wolf"
+    if k in R3: return R3[k]
     return ("r2_" if k in NEW2 else "r_") + k
 def anim(n):
     p = f"{OUT}/{n}/info.json"
@@ -55,7 +58,8 @@ def build(key):
         idle = W[src][0] if W.get(src) else rot[src]
         walk = pick(W.get(src, []), 4, 1) or [idle] * 4
         atk = A.get(src, [])
-        atk = pick(atk, 6, 1, len(atk) - 1) if atk else [idle] * 6
+        if (key, src) in ATK_IDX: atk = [atk[i] for i in ATK_IDX[(key, src)]]
+        else: atk = pick(atk, 6, 1, len(atk) - 1) if atk else [idle] * 6
         dsrc = src if src in D else "south"
         dd = D.get(dsrc, [])
         # 쓰러짐: 가장 납작한(키가 가장 작은) 칸을 마지막으로, 그 바로 앞 단계를 가운데로 (끝 칸이 다시 서 있는 경우가 있어서)
