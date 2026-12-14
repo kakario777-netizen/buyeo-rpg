@@ -1,0 +1,38 @@
+{
+ "id": "29a0f3ab-875c-4e95-a6f8-7e1bf8e7e43b",
+ "name": "retro pixel art RPG monster sprite in the style of...",
+ "state_name": "Idle",
+ "prompt": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. ONE red shore crab (Korean kkotge) with two big claws and four thin legs on each side, low flat wide shell, eyes on stalks. Exactly one creature, one head, one body, one tail. Body exactly aligned with the viewing direction.",
+ "size": {
+  "width": 92,
+  "height": 92
+ },
+ "directions": 4,
+ "created_at": "2026-12-14T15:41:39.246531+00:00",
+ "updated_at": "2026-12-14T15:42:01.209703+00:00",
+ "animation_count": 0,
+ "template_id": "cat",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/29a0f3ab-875c-4e95-a6f8-7e1bf8e7e43b/rotations/south.png?t=1797262921",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/29a0f3ab-875c-4e95-a6f8-7e1bf8e7e43b/rotations/west.png?t=1797262921",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/29a0f3ab-875c-4e95-a6f8-7e1bf8e7e43b/rotations/east.png?t=1797262921",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/29a0f3ab-875c-4e95-a6f8-7e1bf8e7e43b/rotations/north.png?t=1797262921",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "detail": "medium detail",
+  "outline": "single color outline",
+  "shading": "detailed shading"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "49fd1345-77ec-4cd2-a123-ddd0062140b7",
+ "skeletons": null,
+ "animations": []
+}
