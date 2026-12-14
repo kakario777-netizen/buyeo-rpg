@@ -1,42 +1,49 @@
 {
- "note": "장끼 기본 그림만 2안(확인 뒤 동작)",
+ "note": "장끼 r7b 동작",
  "tasks": [
   {
-   "name": "r7_kkwong",
-   "path": "/create-character-v3",
+   "name": "r7b_kkwong_walk",
+   "path": "/animate-character",
+   "character_ref": "r7b_kkwong",
    "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. ONE male pheasant standing upright on two legs, like a chicken: copper-red speckled body, dark green head, red face patch, white neck ring, tail feathers folded short behind. Exactly one bird with exactly one head. Front view: facing the viewer straight on, perfectly symmetrical, beak pointing at the viewer. Side views: clean profile, beak pointing exactly left or right, only one eye visible. Back view: only its back and tail.",
-    "image_size": {
-     "width": 56,
-     "height": 56
-    },
-    "n_directions": 8,
-    "view": "low top-down",
-    "outline": "single color outline",
-    "detail": "medium detail"
-   },
-   "fallback": {
-    "outline": null,
-    "detail": null
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
    }
   },
   {
-   "name": "r7b_kkwong",
-   "path": "/create-character-v3",
+   "name": "r7b_kkwong_attack",
+   "path": "/animate-character",
+   "character_ref": "r7b_kkwong",
    "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. ONE plump male pheasant like a small chicken standing on two legs: copper-red body, green head, red cheek, white collar, short tail. Exactly one bird, one head, one beak. Front view: facing the viewer straight on, symmetrical. Side views: clean profile facing exactly left or right. Back view: only its back.",
-    "image_size": {
-     "width": 56,
-     "height": 56
-    },
-    "n_directions": 8,
-    "view": "low top-down",
-    "outline": "single color outline",
-    "detail": "medium detail"
-   },
-   "fallback": {
-    "outline": null,
-    "detail": null
+    "action_description": "attack: pecks forward hard with its beak, wings half open, then returns to the idle stance. Keeps facing the same direction in every frame. Exactly one bird.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "r7b_kkwong_death",
+   "path": "/animate-character",
+   "character_ref": "r7b_kkwong",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on the ground, completely still at the end. Exactly one bird.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
    }
   }
  ]
