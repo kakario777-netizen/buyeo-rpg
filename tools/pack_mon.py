@@ -14,6 +14,12 @@ def strip_red(im):
     import numpy as np
     a = np.array(im); r, g, b = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
     m = (r > 140) & (r - g > 80) & (r - b > 70); a[m, 3] = 0
+    from scipy import ndimage   # 몸에서 떨어진 작은 점(먼지 자국) 지우기
+    lab, n = ndimage.label(a[..., 3] > 0, structure=np.ones((3, 3)))
+    if n > 1:
+        sz = ndimage.sum(np.ones(lab.shape), lab, range(1, n + 1))
+        for i, v in enumerate(sz, 1):
+            if v < 0.05 * sz.max(): a[lab == i, 3] = 0
     return Image.fromarray(a)
 CROP_LEFT = {"kkwong": ["south"]}   # 앞·뒤 그림에 새가 두 마리 나온 것: 왼쪽 한 마리만 잘라 가운데로
 def crop_left(im):
