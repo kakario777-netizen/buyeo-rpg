@@ -8,7 +8,7 @@ from PIL import Image, ImageOps
 K = 2; C = 150          # 칸 크기(2배 뒤)
 OUT = "pixellab/out"
 SIDE_AS_FRONT = set()
-ATK_IDX = {("cheongseolmo", "south"): [1, 2, 6, 7, 8, 1]}   # 얼굴이 꼬리에 가리는 칸 빼기
+ATK_IDX = {("cheongseolmo", "south"): [1, 2, 6, 7, 8, 1], ("cheongseolmo", "west"): [1, 2, 3, 4, 5, 5]}   # 얼굴이 꼬리에 가리는 칸 빼기
 NO_RED = {"cheongseolmo"}   # 입가에 붉은 피 같은 점 지우기
 def strip_red(im):
     import numpy as np
