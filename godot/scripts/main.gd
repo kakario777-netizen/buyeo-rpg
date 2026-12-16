@@ -377,7 +377,7 @@ func char_frames(key: String) -> Array:
 
 var MON_ART: Dictionary = {}
 var MON_NEW: Dictionary = {}   # 새 몬스터 시트(걷기·공격·쓰러짐 따로)
-const MON_AFTER := {"rat": .5, "rabbit": .5, "cheongseolmo": .5, "dukkeobi": .55, "kkotge": .65, "bakjwi": .65, "galmaegi": .65, "kkwong": .7, "neoguri": .7, "yeoubul": .7, "ojeori": .75, "sudal": .75, "salkwaengi": .75, "snake": .8, "fox": .8, "gaetgajae": .8, "dog": .85, "bulyeou": .9, "gorani": .95, "wolf": 1.0, "haegol_byeongsa": 1.0, "haegol_gungsu": 1.0, "sekkori_yeou": 1.1, "bear": 1.15, "boar": 1.15, "keun_muneo": 1.2, "heukgom": 1.35, "jinmyosu": 1.35}   # 사람 키를 1로 본 크기
+const MON_AFTER := {}   # 사람 키를 1로 본 크기
 var WALL_U: Dictionary = {}
 const CORNER_V := {"swall_h": "swall_v", "ewall_h": "ewall_v", "castle4": "swall_v"}   # 가로 담 → 만나는 세로 담
 const NO_SHADOW := ["lily", "lotus", "cloud0", "cloud2", "reeds", "boat", "sailboat", "wreck", "dock", "net", "fence", "fence_h", "fence_h2", "fence_v", "grass", "waterfall", "in_mat", "banner", "banner_b", "banner_r", "laundry", "searock"]

@@ -7,9 +7,38 @@ import json, os, sys
 from PIL import Image, ImageOps
 K = 2; C = 150          # 칸 크기(2배 뒤)
 OUT = "pixellab/out"
-SIDE_AS_FRONT = {"kkotge"}
-BASE = {"kkwong": "mm5_kkwong", "haegol_byeongsa": "mm5_haegol_byeongsa", "yeoubul": "mm2_yeoubul", "salkwaengi": "mm2_salkwaengi", "snake": "sv4_snake"}
-def ref(k): return BASE.get(k, "mm_" + k)
+SIDE_AS_FRONT = set()
+ATK_IDX = {("cheongseolmo", "south"): [1, 2, 6, 7, 8, 1], ("cheongseolmo", "west"): [1, 2, 3, 4, 5, 5]}   # 얼굴이 꼬리에 가리는 칸 빼기
+NO_RED = {"cheongseolmo"}   # 입가에 붉은 피 같은 점 지우기
+def strip_red(im):
+    import numpy as np
+    a = np.array(im); r, g, b = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
+    m = (r > 140) & (r - g > 80) & (r - b > 70); a[m, 3] = 0
+    from scipy import ndimage   # 몸에서 떨어진 작은 점(먼지 자국) 지우기
+    lab, n = ndimage.label(a[..., 3] > 0, structure=np.ones((3, 3)))
+    if n > 1:
+        sz = ndimage.sum(np.ones(lab.shape), lab, range(1, n + 1))
+        for i, v in enumerate(sz, 1):
+            if v < 0.05 * sz.max(): a[lab == i, 3] = 0
+    return Image.fromarray(a)
+CROP_LEFT = {"kkwong": ["south"]}   # 앞·뒤 그림에 새가 두 마리 나온 것: 왼쪽 한 마리만 잘라 가운데로
+def crop_left(im):
+    import numpy as np
+    a = list(np.array(im)[:, :, 3].sum(0) > 0); runs = []; st = None
+    for i, x in enumerate(a + [False]):
+        if x and st is None: st = i
+        if not x and st is not None: runs.append((st, i)); st = None
+    if len(runs) < 2: return None
+    a0, b0 = runs[0]; c = im.crop((a0, 0, b0, im.height))
+    out = Image.new("RGBA", im.size); out.paste(c, ((im.width - c.width) // 2, 0)); return out
+ATK_SRC = {"galmaegi": "r4_galmaegi_attack"}   # 이 방향 공격만 따로 다시 뽑은 것
+R3 = {"rat": "r3_rat", "cheongseolmo": "r4_cheongseolmo", "kkotge": "r4b_kkotge", "kkwong": "r7b_kkwong", "galmaegi": "r3_galmaegi", "gaetgajae": "r3b_gaetgajae"}
+BASE = {}   # 그림체 통일판(2026-12-14): 아래 ref()에서 정함
+NEW2 = {"rat", "rabbit", "cheongseolmo", "yeoubul", "gaetgajae"}
+def ref(k):
+    if k == "wolf": return "q2_wolf"
+    if k in R3: return R3[k]
+    return ("r2_" if k in NEW2 else "r_") + k
 def anim(n):
     p = f"{OUT}/{n}/info.json"
     if not os.path.exists(p): return {}
@@ -36,10 +65,20 @@ def anchor(im):
     xs.sort()
     return (xs[len(xs) // 2] if xs else W // 2), feet
 def build(key):
+    global C
     r = ref(key)
     rot = {d: Image.open(f"{OUT}/{r}/c_rotation_urls_{d}.png").convert("RGBA") for d in ("south", "west", "north")}
     W, A, D = anim(r + "_walk"), anim(r + "_attack"), anim(r + "_death")
+    if key in ATK_SRC: A.update(anim(ATK_SRC[key]))
+    if key in CROP_LEFT:
+        for d in CROP_LEFT[key]:
+            rot[d] = crop_left(rot[d]) or rot[d]
+            W[d] = [x for x in (crop_left(f) for f in W.get(d, [])) if x]
+            ok = [x for x in (crop_left(f) for f in A.get(d, [])) if x]
+            A[d] = ok if len(ok) >= 6 else W[d][:4] + W[d][:2]
+            D.pop(d, None)
     cols = 13
+    C = rot["south"].width * K + 8      # 칸 크기는 캔버스 크기에 맞춤(48~104px → 104~216)
     sheet = Image.new("RGBA", (C * cols, C * 4))
     for row, d in enumerate(["south", "west", "east", "north"]):
         src = "west" if d == "east" else d
@@ -50,8 +89,9 @@ def build(key):
         idle = W[src][0] if W.get(src) else rot[src]
         walk = pick(W.get(src, []), 4, 1) or [idle] * 4
         atk = A.get(src, [])
-        atk = pick(atk, 6, 1, len(atk) - 1) if atk else [idle] * 6
-        dsrc = src if src in D else "south"
+        if (key, src) in ATK_IDX: atk = [atk[i] for i in ATK_IDX[(key, src)]]
+        else: atk = pick(atk, 6, 1, len(atk) - 1) if atk else [idle] * 6
+        dsrc = src if src in D else ("south" if "south" in D else "west")
         dd = D.get(dsrc, [])
         # 쓰러짐: 가장 납작한(키가 가장 작은) 칸을 마지막으로, 그 바로 앞 단계를 가운데로 (끝 칸이 다시 서 있는 경우가 있어서)
         if dd:
@@ -60,6 +100,7 @@ def build(key):
             dead = [dd[max(0, lo // 2)], dd[lo]]
         else: dead = [idle, idle]
         frames = [idle] + walk + atk + dead
+        if key in NO_RED: frames = [strip_red(f) for f in frames]
         ax, fy = anchor(idle)
         if dd and dsrc != src: dd = dd
         for c, im in enumerate(frames):

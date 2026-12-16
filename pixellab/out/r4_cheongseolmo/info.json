@@ -1,0 +1,38 @@
+{
+ "id": "861feca9-cf09-4826-a4e5-c6ab2b0a7bed",
+ "name": "retro pixel art RPG monster sprite in the style of...",
+ "state_name": "Idle",
+ "prompt": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. Korean grey-brown squirrel with ear tufts, standing on all four paws, body horizontal. Its bushy tail lies low and straight behind it along the ground, NOT raised over its back, so from the front the tail is hidden behind the body and from the back only one tail is seen. Exactly one creature, one head, one body, one tail. Body exactly aligned with the viewing direction.",
+ "size": {
+  "width": 104,
+  "height": 104
+ },
+ "directions": 4,
+ "created_at": "2026-12-14T15:19:20.045626+00:00",
+ "updated_at": "2026-12-14T15:20:12.279091+00:00",
+ "animation_count": 0,
+ "template_id": "cat",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/861feca9-cf09-4826-a4e5-c6ab2b0a7bed/rotations/south.png?t=1797261612",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/861feca9-cf09-4826-a4e5-c6ab2b0a7bed/rotations/west.png?t=1797261612",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/861feca9-cf09-4826-a4e5-c6ab2b0a7bed/rotations/east.png?t=1797261612",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/861feca9-cf09-4826-a4e5-c6ab2b0a7bed/rotations/north.png?t=1797261612",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "detail": "medium detail",
+  "outline": "single color outline",
+  "shading": "detailed shading"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "43e76f62-ff5f-479e-8bc4-f0e800f8dfdf",
+ "skeletons": null,
+ "animations": []
+}
