@@ -2568,6 +2568,9 @@
   "mill": {
    "w": 2,
    "solid": 1
+  },
+  "cwall_v": {
+   "solid": 1
   }
  },
  "SOLID_TILES": {

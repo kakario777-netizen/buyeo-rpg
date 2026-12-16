@@ -244,7 +244,7 @@ PX0, PY0, PX1, PY1 = 41, 8, 72, 24
 rect(PX0 + 1, PY0 + 1, PX1 - 1, PY1 - 1, '.')
 rect(49, 15, 63, 23, 'p')
 for x in range(PX0, PX1 + 1): piece('swall_h', x, PY0)
-for y in range(PY0 + 1, PY1): piece('swall_v', PX0, y); piece('swall_v', PX1, y)
+for y in range(PY0 + 1, PY1): piece('cwall_v', PX0, y); piece('cwall_v', PX1, y)   # 궁성 옆 성벽(위에서 본 띠)
 for x in (PX0, PX0 + 4, PX0 + 8, 52, 57, 61, 65, 69): m.objs.append(['castle4', x, PY1, 4])   # 52·57은 문루 뒤에 숨어 담이 문루까지 붙게
 for x in range(PX0, PX1 + 1):
     if not (53 <= x <= 59): m.sol[PY1][x] = 1

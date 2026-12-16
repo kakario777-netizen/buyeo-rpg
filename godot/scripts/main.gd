@@ -379,7 +379,8 @@ var MON_ART: Dictionary = {}
 var MON_NEW: Dictionary = {}   # 새 몬스터 시트(걷기·공격·쓰러짐 따로)
 const MON_AFTER := {}   # 사람 키를 1로 본 크기
 var WALL_U: Dictionary = {}
-const CORNER_V := {"swall_h": "swall_v", "ewall_h": "ewall_v", "castle4": "swall_v"}   # 가로 담 → 만나는 세로 담
+const CORNER_V := {"swall_h": "swall_v", "ewall_h": "ewall_v", "castle4": "cwall_v"}
+const WALL_POST := {"castle4": "wall_castle_post", "cwall_v": "wall_castle_post"}   # 담 끝·꺾이는 곳에 세우는 기둥(이음새 덮기)   # 가로 담 → 만나는 세로 담
 const NO_SHADOW := ["lily", "lotus", "cloud0", "cloud2", "reeds", "boat", "sailboat", "wreck", "dock", "net", "fence", "fence_h", "fence_h2", "fence_v", "grass", "waterfall", "in_mat", "banner", "banner_b", "banner_r", "laundry", "searock"]
 var _shadow_t: Texture2D
 func _shadow_tex() -> Texture2D:
@@ -489,6 +490,11 @@ func enter_map(id: String, x: int, y: int, dir: int, quiet := false) -> void:
 func _clear(n: Node) -> void:
 	for c in n.get_children(): c.queue_free()
 
+func _in_bld(c: Vector2i) -> bool:
+	for b in map.blds:
+		if c.x >= int(b[1]) and c.x < int(b[1]) + int(b[3]) and c.y >= int(b[2]) and c.y < int(b[2]) + int(b[4]): return true
+	return false
+
 func _build_world() -> void:
 	_clear(ground_layer); _clear(flat_layer); _clear(ents)
 	chunk_nodes.clear(); anim_objs.clear(); torches.clear(); water_tiles.clear(); floats.clear(); parts.clear(); drops.clear(); respawns.clear()
@@ -514,6 +520,7 @@ func _build_world() -> void:
 		var dy := (oy + 1) * T - th
 		var s := Sprite2D.new(); s.centered = false; s.texture = t; s.scale = Vector2(k, k)
 		var caps := []   # 담 줄 끝 마감 [원본 영역, 그릴 위치(왼쪽 위)]
+		var posts := []   # 기둥 세울 칸
 		var wu: Dictionary = WALL_U.get(kind, {})
 		if not wu.is_empty() and tex("res://img/obj2/%s_u.png" % kind) != null:
 			# 담: 조각마다 '끝없이 이어지는 띠'에서 세상 좌표에 맞는 부분을 그려 옆 조각과 무늬가 이어짐(이음매·마감선 없음)
@@ -526,17 +533,23 @@ func _build_world() -> void:
 				var vk: String = CORNER_V.get(kind, "")
 				var lend := not wall_keys.has("%s,%d,%d" % [kind, ox - 1, oy])
 				var rend := not wall_keys.has("%s,%d,%d" % [kind, ox + ow, oy])
+				var tl: int = ox; var tr: int = ox + ow - 1
+				if WALL_POST.has(kind):
+					if lend: posts.append(Vector2i(tl, oy))
+					if rend: posts.append(Vector2i(tr, oy))
 				if vk != "":
-					var tl: int = ox; var tr: int = ox + ow - 1
-					if lend and (wall_keys.has("%s,%d,%d" % [vk, tl, oy + 1]) or wall_keys.has("%s,%d,%d" % [vk, tl, oy - 1])): x0 = maxf(0.0, ((tl * T + T / 2.0 - 9.0) - dx) / k)
-					if rend and (wall_keys.has("%s,%d,%d" % [vk, tr, oy + 1]) or wall_keys.has("%s,%d,%d" % [vk, tr, oy - 1])): x1 = minf(tw0, ((tr * T + T / 2.0 + 9.0) - dx) / k)
+					var hw := 14.0 if vk == "cwall_v" else 9.0
+					if lend and (wall_keys.has("%s,%d,%d" % [vk, tl, oy + 1]) or wall_keys.has("%s,%d,%d" % [vk, tl, oy - 1])): x0 = maxf(0.0, ((tl * T + T / 2.0 - hw) - dx) / k)
+					if rend and (wall_keys.has("%s,%d,%d" % [vk, tr, oy + 1]) or wall_keys.has("%s,%d,%d" % [vk, tr, oy - 1])): x1 = minf(tw0, ((tr * T + T / 2.0 + hw) - dx) / k)
 				s.region_rect = Rect2(fposmod((dx + x0 * k) / k, ut.get_width()), 0, x1 - x0, th0)
 				dx += x0 * k
 				if lend: caps.append([Rect2(0, 0, c, th0), Vector2(dx, dy)])
 				if rend: caps.append([Rect2(tw0 - c, 0, c, th0), Vector2(dx + (x1 - x0 - c) * k, dy)])
 			else:
 				s.region_rect = Rect2(0, fposmod(dy / k, ut.get_height()), tw0, th0)
-				if not wall_keys.has("%s,%d,%d" % [kind, ox, oy - 1]): caps.append([Rect2(0, 0, tw0, c), Vector2(dx, dy)])
+				if not wall_keys.has("%s,%d,%d" % [kind, ox, oy - 1]):
+					caps.append([Rect2(0, 0, tw0, c), Vector2(dx, dy)])
+					if WALL_POST.has(kind): posts.append(Vector2i(ox, oy))
 				if not wall_keys.has("%s,%d,%d" % [kind, ox, oy + 1]): caps.append([Rect2(0, th0 - c, tw0, c), Vector2(dx, dy + (th0 - c) * k)])
 		if kind in SWAY_KINDS:
 			s.material = _sway_mat()
@@ -561,6 +574,14 @@ func _build_world() -> void:
 				var cs := Sprite2D.new(); cs.centered = false; cs.texture = t; cs.scale = Vector2(k, k)
 				cs.region_enabled = true; cs.region_rect = cp[0]
 				cs.position = Vector2(cp[1].x, sy); cs.offset = Vector2(0, cp[1].y - sy) / k; ents.add_child(cs)
+			for pp: Vector2i in posts:
+				if _in_bld(pp): continue   # 문루 뒤에 숨은 끝은 기둥 안 세움
+				var pt: Texture2D = tex("res://img/obj2/%s.png" % WALL_POST[kind])
+				if pt == null: continue
+				var ps := Sprite2D.new(); ps.centered = false; ps.texture = pt; ps.scale = Vector2(0.5, 0.5)
+				var psy: float = pp.y * T + T + 0.5
+				ps.position = Vector2(pp.x * T + T / 2.0 - pt.get_width() * 0.25, psy)
+				ps.offset = Vector2(0, (pp.y + 1) * T + 2 - pt.get_height() * 0.5 - psy) / 0.5; ents.add_child(ps)
 		if frames.size() > 1: anim_objs.append([s, frames])
 		if kind == "torch": torches.append(Vector2i(ox, oy))
 	chimneys.clear(); flowers.clear()
