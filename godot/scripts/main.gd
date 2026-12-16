@@ -380,7 +380,7 @@ var MON_NEW: Dictionary = {}   # 새 몬스터 시트(걷기·공격·쓰러짐 
 const MON_AFTER := {}   # 사람 키를 1로 본 크기
 var WALL_U: Dictionary = {}
 const CORNER_V := {"swall_h": "swall_v", "ewall_h": "ewall_v", "castle4": "cwall_v"}
-const WALL_POST := {"castle4": "wall_castle_post", "cwall_v": "wall_castle_post"}   # 담 끝·꺾이는 곳에 세우는 기둥(이음새 덮기)   # 가로 담 → 만나는 세로 담
+const WALL_POST := {"castle4": "wall_castle_post", "cwall_v": "wall_castle_post", "swall_h": "wall_giwa_post", "swall_v": "wall_giwa_post", "ewall_h": "wall_earth_post", "ewall_v": "wall_earth_post"}   # 담 끝·꺾이는 곳에 세우는 기둥(이음새 덮기)   # 가로 담 → 만나는 세로 담
 const NO_SHADOW := ["lily", "lotus", "cloud0", "cloud2", "reeds", "boat", "sailboat", "wreck", "dock", "net", "fence", "fence_h", "fence_h2", "fence_v", "grass", "waterfall", "in_mat", "banner", "banner_b", "banner_r", "laundry", "searock"]
 var _shadow_t: Texture2D
 func _shadow_tex() -> Texture2D:
@@ -549,7 +549,11 @@ func _build_world() -> void:
 				s.region_rect = Rect2(0, fposmod(dy / k, ut.get_height()), tw0, th0)
 				if not wall_keys.has("%s,%d,%d" % [kind, ox, oy - 1]):
 					caps.append([Rect2(0, 0, tw0, c), Vector2(dx, dy)])
-					if WALL_POST.has(kind): posts.append(Vector2i(ox, oy))
+					if WALL_POST.has(kind):
+						var above := false   # 바로 위에 가로 담이 있으면 그쪽 기둥이 덮으므로 안 세움
+						for wk in WALL_POST.keys():
+							if wall_keys.has("%s,%d,%d" % [wk, ox, oy - 1]): above = true
+						if not above: posts.append(Vector2i(ox, oy))
 				if not wall_keys.has("%s,%d,%d" % [kind, ox, oy + 1]): caps.append([Rect2(0, th0 - c, tw0, c), Vector2(dx, dy + (th0 - c) * k)])
 		if kind in SWAY_KINDS:
 			s.material = _sway_mat()
