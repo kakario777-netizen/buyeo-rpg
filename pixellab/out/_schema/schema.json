@@ -1,0 +1,2453 @@
+{
+ "all": [
+  "/generate-image-v2",
+  "/create-image-pixen",
+  "/generate-with-style-v2",
+  "/create-image-pixflux",
+  "/create-image-pixflux-background",
+  "/create-image-bitforge",
+  "/image-to-pixelart",
+  "/image-to-pixelart-pro",
+  "/image-to-pixelart-pro-flash",
+  "/create-character-v3",
+  "/create-character-pro",
+  "/characters/animations",
+  "/animate-character",
+  "/create-character-state",
+  "/create-character-with-4-directions",
+  "/characters",
+  "/characters/{character_id}",
+  "/characters/{character_id}/zip",
+  "/characters/{character_id}/spritesheet",
+  "/characters/{character_id}/tags",
+  "/create-1-direction-object",
+  "/create-8-direction-object",
+  "/objects/{object_id}/animations",
+  "/objects/{object_id}/states",
+  "/objects/{object_id}/select-frames",
+  "/objects/{object_id}/dismiss-review",
+  "/objects/{object_id}/expand-rotations",
+  "/objects",
+  "/objects/{object_id}",
+  "/objects/{object_id}/tags",
+  "/objects/{object_id}/spritesheet",
+  "/characters/{character_id}/animations",
+  "/characters/{character_id}/animations/{animation_group_id}",
+  "/characters/{character_id}/animations/{animation_group_id}/directions/{direction}",
+  "/animate-with-text-v3",
+  "/animate-pixminimax",
+  "/interpolation-v2",
+  "/edit-animation-v2",
+  "/transfer-outfit-v2",
+  "/animate-with-text-v2",
+  "/animate-with-text",
+  "/estimate-skeleton",
+  "/estimate-custom-skeleton",
+  "/animate-with-skeleton-v3",
+  "/animate-with-skeleton",
+  "/vfx",
+  "/vfx/effects",
+  "/vfx/effects/{effect_id}",
+  "/music",
+  "/music/{song_id}/loop",
+  "/music/improve-style",
+  "/music/lyrics",
+  "/music/{song_id}",
+  "/sound-effects",
+  "/sound-effects/{sound_effect_id}",
+  "/generate-8-rotations-v3",
+  "/generate-8-rotations-v2",
+  "/rotate",
+  "/edit-images-v2",
+  "/edit-image-pixen",
+  "/save-to-asset",
+  "/edit-image",
+  "/inpaint-v3",
+  "/inpaint",
+  "/tilesets",
+  "/create-tileset",
+  "/tilesets/{tileset_id}",
+  "/tilesets/import",
+  "/tilesets-sidescroller",
+  "/create-tileset-sidescroller",
+  "/tilesets-sidescroller/{tileset_id}",
+  "/create-tiles-pro",
+  "/tiles-pro/{tile_id}",
+  "/tiles-pro/import",
+  "/tiles-pro",
+  "/create-isometric-tile",
+  "/isometric-tiles/{tile_id}",
+  "/isometric-tiles",
+  "/map-objects",
+  "/map-objects/{object_id}",
+  "/create-room",
+  "/rooms/{room_id}/cut-out-furniture",
+  "/rooms/{room_id}/add-furniture-to-objects",
+  "/rooms",
+  "/rooms/{room_id}",
+  "/rooms/{room_id}/pack.zip",
+  "/rooms/{room_id}/kit.zip",
+  "/objects/{object_id}/animations/{animation_group_id}",
+  "/characters/{character_id}/duplicate",
+  "/characters/{character_id}/ungroup",
+  "/objects/{object_id}/duplicate",
+  "/objects/{object_id}/ungroup",
+  "/characters/{character_id}/canvas",
+  "/objects/{object_id}/canvas",
+  "/characters/{character_id}/equipment",
+  "/characters/{character_id}/equipment/items",
+  "/characters/{character_id}/equipment/items/{item_id}/wear",
+  "/characters/{character_id}/equipment/items/{item_id}",
+  "/characters/{character_id}/equipment/items/{item_id}/recolour",
+  "/characters/{character_id}/equipment/fit-hair",
+  "/characters/{character_id}/equipment/animations/{animation_group_id}",
+  "/characters/{character_id}/equipment/take-apart",
+  "/characters/{character_id}/equipment/export",
+  "/characters/{character_id}/animations/{animation_group_id}/mirror",
+  "/objects/{object_id}/animations/{animation_group_id}/mirror",
+  "/characters/{character_id}/aseprite",
+  "/characters/{character_id}/gif",
+  "/objects/{object_id}/aseprite",
+  "/objects/{object_id}/gif",
+  "/objects/{object_id}/zip",
+  "/objects/import",
+  "/create-ui-asset",
+  "/generate-ui-v2",
+  "/ui-assets/{ui_asset_id}/split",
+  "/ui-assets/states",
+  "/ui-assets",
+  "/ui-assets/{ui_asset_id}",
+  "/ui-assets/{ui_asset_id}/zip",
+  "/portrait-character-pro",
+  "/portrait-character-pro/{job_id}",
+  "/characters/{character_id}/portrait",
+  "/characters/{character_id}/vocal-animation/{mood}",
+  "/vocal-animation",
+  "/vocal-animation/{job_id}",
+  "/talking-gif",
+  "/lip-sync",
+  "/generate-font-pro",
+  "/generate-font-pro/{job_id}",
+  "/unzoom",
+  "/correct-pixelart",
+  "/reduce-colors",
+  "/remove-background",
+  "/normal-map",
+  "/resize",
+  "/enhance-pixen-prompt",
+  "/enhance-character-v3-prompt",
+  "/enhance-animation-v3-prompt",
+  "/image-to-text",
+  "/background-jobs/{job_id}",
+  "/create-image-pro-flash",
+  "/edit-image-pro-flash",
+  "/inpaint-image-pro-flash",
+  "/create-character-pro-flash",
+  "/create-object-pro-flash",
+  "/pro-flash/capabilities",
+  "/pro-flash/cost",
+  "/balance",
+  "/uploads",
+  "/uploads/{ticket}",
+  "/llms.txt"
+ ],
+ "/create-image-pixflux": {
+  "desc": "Creates a pixel art image based on the provided parameters. Called \"Create image (new)\" in the plugin.\n\nSupported image size: \n- Minimum area 32x32 and maximum area 400x400  \n\nSupported features:\n- Init image\n- Forced palette\n- Transparent background\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\nresponse = client.generate_image_pixflux(\n    description=\"cute dragon\",\n    image_size=dict(width=128, height=128),\n)\nresponse.image.pil_image()\n```",
+  "body": {
+   "content": {
+    "application/json": {
+     "schema": {
+      "$ref": "#/components/schemas/CreateImagePixfluxRequest"
+     }
+    }
+   },
+   "required": true
+  }
+ },
+ "/generate-image-v2": {
+  "desc": "Generate pixel art images from text description.\n\nThis endpoint creates multiple pixel art images based on a text description,\nwith optional reference images for style and subject guidance.\nReturns immediately with a background job ID. Poll `GET /v2/background-jobs/{job_id}`\nto check status and retrieve results.\n\n**Key Features:**\n- Text-to-image pixel art generation\n- Optional reference images for subject guidance (up to 4)\n- Optional style image for consistent pixel art style\n- Optional colour palette (`target_palette`, beta): 2-256 hex colours the image is\n  drawn for and every result pixel is put on (1-bit, Game Boy, PICO-8, NES, any\n  Lospec palette as hex), plus an optional `max_colors` cap per image. With a\n  palette, set `style_options.color_palette` to false - the palette sets the colours\n- Automatic background removal\n- Non-blocking: returns job ID immediately\n\n**Output Counts by Size (by max dimension):**\n- Up to 32px: 64 images (8x8 grid)\n- 33-35px: 49 images (7x7 grid)\n- 36-41px: 36 images (6x6 grid)\n- 42-50px: 25 images (5x5 grid)\n- 51-64px: 16 images (4x4 grid)\n- 65-84px: 9 images (3x3 grid)\n- 85px: 16 images (4x4 grid)\n- 86-170px: 4 images (2x2 grid)\n- Above 170px: 1 image\n\n**Supported Sizes:**\n- Minimum 16x16. Maximum depends on aspect ratio (e.g. 512x512 for square, 688x384 for 16:9).\n\n**Usage Pattern:**\n1. POST to this endpoint (returns `background_job_id`)\n2. Poll `GET /v2/background-jobs/{background_job_id}` every 5-10 seconds\n3. When `status` is `completed`, images are in `last_response`\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\nresponse = client.generate_image_v2(\n    description=\"cute wizard character\",\n    image_size=dict(width=64, height=64)\n)\n\n# Access generated images\nfor i, image in enumerate(response.images):\n    image.pil_image().save(f\"image_{i}.png\")\n```",
+  "body": {
+   "content": {
+    "application/json": {
+     "schema": {
+      "$ref": "#/components/schemas/GenerateImageV2Request"
+     }
+    }
+   },
+   "required": true
+  }
+ },
+ "/generate-with-style-v2": {
+  "desc": "Generate new pixel art images that match the style of reference images.\n\nThis endpoint creates new pixel art based on a text description while matching\nthe visual style (colors, shading, detail level) of provided style reference images.\nReturns immediately with a background job ID. Poll `GET /v2/background-jobs/{job_id}`\nto check status and retrieve results.\n\n**Key Features:**\n- Style-consistent generation from reference images\n- Multiple style references supported (1-4 images)\n- Optional style description for fine-tuning\n- Automatic background removal\n- Non-blocking: returns job ID immediately\n\n**Output Size:**\n- Deduced from the style images: the largest dimension across all style\n  images becomes the (square) output size, minimum 16, maximum 512 pixels\n- Non-square style images are centered on a square canvas\n\n**Output Counts by Size:**\n- 16-32 pixels: Returns 64 images (8x8 grid)\n- 33-35 pixels: Returns 49 images (7x7 grid)\n- 36-41 pixels: Returns 36 images (6x6 grid)\n- 42-50 pixels: Returns 25 images (5x5 grid)\n- 51-64 pixels: Returns 16 images (4x4 grid)\n- 65-84 pixels: Returns 9 images (3x3 grid)\n- 85 pixels: Returns 16 images (4x4 grid)\n- 86-170 pixels: Returns 4 images (2x2 grid)\n- 171-512 pixels: Returns 1 image\n\n**Usage Pattern:**\n1. POST to this endpoint (returns `background_job_id`)\n2. Poll `GET /v2/background-jobs/{background_job_id}` every 5-10 seconds\n3. When `status` is `completed`, images are in `last_response`\n\n**Example:**\n```python\nresponse = client.generate_with_style_v2(\n    style_images=[{\"image\": style_img, \"width\": 64, \"height\": 64}],\n    description=\"a wizard casting a spell\",\n    style_description=\"16-bit RPG style with bright colors\",\n)\n# Output size is deduced from the style images (64x64 here)\n```",
+  "body": {
+   "content": {
+    "application/json": {
+     "schema": {
+      "$ref": "#/components/schemas/GenerateWithStyleV2Request"
+     }
+    }
+   },
+   "required": true
+  }
+ },
+ "/edit-images-v2": {
+  "desc": "Edit pixel art images using text or reference image.\n\nThis endpoint supports two editing methods:\n1. **edit_with_text**: Apply edits based on a text description\n2. **edit_with_reference**: Match the style of a reference image\n\nReturns immediately with a background job ID. Poll `GET /v2/background-jobs/{job_id}`\nto check status and retrieve results.\n\n**Output sizes (image_size):**\n- **Range:** 32x32 to 512x512 pixels. Each returned image has the dimensions you set in `image_size`.\n- Input images (`edit_images`, `reference_image`) must be at most 512x512 each.\n\n**Key Features:**\n- Edit multiple images consistently\n- Text-guided or reference-guided editing\n- Preserves original structure and poses\n- Optional background removal\n- Non-blocking: returns job ID immediately\n\n**Frame limits by output size (image_size):**\n- 32-64px: Up to 16 frames (4x4 grid), 15 with reference\n- 65-80px: Up to 9 frames (3x3 grid), 8 with reference\n- 81-128px: Up to 4 frames (2x2 grid), 3 with reference\n- 129-512px: 1 frame (both methods)\n\n**Usage Pattern:**\n1. POST to this endpoint (returns `background_job_id`)\n2. Poll `GET /v2/background-jobs/{background_job_id}` every 5-10 seconds\n3. When `status` is `completed`, edited images are in `last_response`\n\n**edit_with_text Example:**\n```python\nresponse = client.edit_images_v2(\n    method=\"edit_with_text\",\n    edit_images=[{\"image\": img, \"width\": 64, \"height\": 64}],\n    image_size={\"width\": 64, \"height\": 64},\n    description=\"add a wizard hat\"\n)\n```\n\n**edit_with_reference Example:**\n```python\nresponse = client.edit_images_v2(\n    method=\"edit_with_reference\",\n    edit_images=[{\"image\": img, \"width\": 64, \"height\": 64}],\n    image_size={\"width\": 64, \"height\": 64},\n    reference_image={\"image\": ref_img, \"width\": 64, \"height\": 64}\n)\n```",
+  "body": {
+   "content": {
+    "application/json": {
+     "schema": {
+      "$ref": "#/components/schemas/EditImagesV2Request"
+     }
+    }
+   },
+   "required": true
+  }
+ },
+ "/edit-image": {
+  "desc": "Edit an existing pixel art image based on a text description.\n\nReturns immediately with a background job ID. Poll `GET /v2/background-jobs/{job_id}`\nto check status and retrieve results.\n\n### Supported Image Sizes\n- **Reference image**: 16x16 to 400x400 pixels (minimum 16x16 area)\n- **Target canvas**: 16x16 to 400x400 pixels (minimum 16x16 area)\n- **Free tier limit**: Maximum 200x200 pixels for target canvas\n\n### Output\nReturns a single edited image matching the target canvas dimensions.\n\n### Usage Pattern\n1. POST to this endpoint (returns `background_job_id`)\n2. Poll `GET /v2/background-jobs/{background_job_id}` every 5-10 seconds\n3. When `status` is `completed`, edited image is in `last_response`",
+  "body": {
+   "content": {
+    "application/json": {
+     "schema": {
+      "$ref": "#/components/schemas/EditImageRequest"
+     }
+    }
+   },
+   "required": true
+  }
+ },
+ "/inpaint-v3": {
+  "desc": "Inpaint/edit pixel art images using AI.\n\nThis endpoint uses AI-powered inpainting for high-quality\nresults. It allows you to edit specific areas of an image based on a\ntext description.\nReturns immediately with a background job ID. Poll `GET /v2/background-jobs/{job_id}`\nto check status and retrieve results.\n\n**Key Features:**\n- AI-powered inpainting with text descriptions\n- Optional context image for style guidance\n- Bounding box support for precise editing\n- Background removal option\n- Mask-based editing (white = generate, black = preserve)\n- Non-blocking: returns job ID immediately\n\n**Image Sizes:**\n- Inpainting image: 32x32 to 512x512 pixels\n- Context image: up to 1024x1024 pixels (optional)\n\n**Mask Format:**\n- White pixels = areas to generate/replace\n- Black pixels = areas to preserve\n\n**Usage Pattern:**\n1. POST to this endpoint (returns `background_job_id`)\n2. Poll `GET /v2/background-jobs/{background_job_id}` every 5-10 seconds\n3. When `status` is `completed`, inpainted image is in `last_response`\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\nresponse = client.inpaint_v3(\n    description=\"add a glowing sword\",\n    inpainting_image=character_image,\n    mask_image=sword_area_mask,\n)\n\nresponse.images[0].pil_image().save(\"edited.png\")\n```",
+  "body": {
+   "content": {
+    "application/json": {
+     "schema": {
+      "$ref": "#/components/schemas/InpaintV3Request"
+     }
+    }
+   },
+   "required": true
+  }
+ },
+ "/map-objects": {
+  "desc": "Creates a pixel art object with transparent background for game maps.\n\nReturns immediately with job ID. Processing takes ~15-30 seconds.\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\nresponse = client.create_map_object(\n    description=\"wooden treasure chest\",\n    image_size={\"width\": 128, \"height\": 128}\n)\n```",
+  "body": {
+   "content": {
+    "application/json": {
+     "schema": {
+      "$ref": "#/components/schemas/CreateMapObjectRequest"
+     }
+    }
+   },
+   "required": true
+  }
+ },
+ "/create-tileset": {
+  "desc": "Creates a complete tileset for game development with seamlessly connecting tiles.\n\nA tileset is a collection of individual tiles (16 for standard, 25 for transition_size=1.0) that can be combined\nto create larger maps and environments. This endpoint generates tiles representing two terrain levels - \"lower\"\nand \"upper\" - that connect seamlessly when placed adjacent to each other.\n\n**Understanding Lower and Upper Terrain:**\n- **Lower terrain**: The base level terrain (e.g., water, grass, lava)\n- **Upper terrain**: The elevated terrain level (e.g., beach, dirt path, rock)\n- **Transition size**: Controls the visual height difference between levels. Larger transitions (0.25-0.5)\n  create a more pronounced elevation effect, making it appear as if the upper terrain is on a higher plane\n\n**Using the tiles (Wang corner autotiling):**\nDefine your terrain on a vertex grid — one terrain value (\"lower\"/\"upper\") per vertex, so a\nmap of W×H cells has (W+1)×(H+1) vertices. Each map cell reads its 4 corner vertices\n(NW, NE, SW, SE) and you place the tile whose `pattern_4x4` (or `corners`) matches those\nvalues. Adjacent cells share vertices, so tiles connect seamlessly by construction.\n\n**transition_size=1.0 (cliff tilesets):**\n- Returns 25 tiles instead of 16, and corners take a third value: \"transition\"\n- A cliff wall occupies the map cell BELOW the terrain boundary, so a cliff spans two rows\n- The 25 tiles cover only 21 distinct corner combinations — 4 wall-continuation tiles share\n  their corners with a twin. Select tiles by `pattern_4x4`, not by `corners` alone, or those\n  twins collapse into one another\n\nFeatures:\n- Returns individual tiles with unique IDs (16 for standard, 25 for transition_size=1.0)\n- Corner-based terrain classification (NW, NE, SW, SE)\n- A 4x4 terrain pattern per tile, for matching tiles against a painted map\n- Lower and upper terrain levels for elevation variety\n- Tile sizes: 16, 24 or 32 (standard); 16/32/64 with mode='pro'\n- Walkability per terrain (`lower_walkable` / `upper_walkable`) for map and engine-export collision\n- Seamless tile connections for map creation\n- Vertical transitions support with transition_size=1.0\n- Style control via outline, shading, and detail parameters\n- Reference images for style guidance\n- Color palette control\n- A style image (mode='pro'): a picture of your game's art, painted in its style\n\nResponse format:\n- Each tile includes: UUID, name, description, base64 image, corner data, 4x4 pattern\n- Corner data specifies \"lower\", \"upper\", or \"transition\" terrain for each corner (NW, NE, SW, SE)\n- `pattern_4x4` encodes terrain as 0=lower, 1=upper, 2=transition, 255=wildcard. `row_1`/`row_2`\n  hold the four corners; `row_0`/`row_3` hold the terrain above/below (only meaningful for\n  transition tiles). This is the field to match on when placing tiles\n- `connections` is deprecated and not populated for new top-down tilesets — use `pattern_4x4` (or `corners`) instead\n- Metadata includes terrain prompts and creation timestamp\n\nCommon use cases:\n- **Beach environments**: water/sand with wet sand transitions\n- **Forest paths**: grass/dirt with muddy transitions\n- **Dungeon floors**: stone floor/walls with cracked stone transitions\n- **Snow landscapes**: snow/rock with icy transitions\n- **Desert oases**: sand/water with muddy bank transitions\n- **Lava caves**: rock/lava with molten rock transitions\n\nUsing the Python client:\n```python\nimport pixellab\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\n# Generate a beach/ocean tileset\nresponse = client.generate_tileset(\n    lower_description=\"deep blue ocean water with gentle waves\",\n    upper_description=\"golden sandy beach\",\n    transition_description=\"wet sand with foam\",\n    tile_size=dict(width=16, height=16),\n    transition_size=0.5,\n    view=\"high top-down\"\n)\n\n# Access individual tiles\nfor tile in response.tileset.tiles:\n    print(f\"Tile {tile.name}: {tile.description}\")\n    print(f\"  Corners: NW={tile.corners.NW}, NE={tile.corners.NE}, SW={tile.corners.SW}, SE={tile.corners.SE}\")\n    print(f\"  Pattern: {tile.pattern_4x4.row_1} / {tile.pattern_4x4.row_2}\")\n\n    # Save individual tile images\n    import base64\n    with open(f\"tile_{tile.id[:8]}.png\", \"wb\") as f:\n        f.write(base64.b64decode(tile.image.base64))\n```",
+  "body": {
+   "content": {
+    "application/json": {
+     "schema": {
+      "$ref": "#/components/schemas/CreateTilesetRequest"
+     },
+     "examples": {
+      "basic": {
+       "summary": "Basic tileset",
+       "description": "Simple beach/ocean tileset with default settings",
+       "value": {
+        "lower_description": "deep blue ocean water with gentle waves",
+        "upper_description": "golden sandy beach",
+        "transition_description": "wet sand with foam",
+        "tile_size": {
+         "width": 16,
+         "height": 16
+        },
+        "transition_size": 0.5,
+        "view": "high top-down"
+       }
+      },
+      "forest": {
+       "summary": "Forest path tileset",
+       "description": "Forest path with grass and dirt",
+       "value": {
+        "lower_description": "lush green grass",
+        "upper_description": "dirt path",
+        "transition_description": "grass with scattered dirt",
+        "tile_size": {
+         "width": 32,
+         "height": 32
+        },
+        "transition_size": 0.25,
+        "view": "low top-down"
+       }
+      }
+     }
+    }
+   },
+   "required": true
+  }
+ },
+ "/image-to-pixelart": {
+  "desc": "Convert regular images to pixel art style.\n\nSupported image sizes:\n- Input: Minimum 16x16, maximum 2048x2048\n- Output: Minimum 16x16, maximum 512x512\n\n**Best practices:**\n- Recommended output sizes is 1/4 of the input size\n- Keep the same aspect ratio as the input image\n\n**Staying close to the source:** by default the model reinterprets the image as\npixel art. To reproduce it faithfully instead, set `fixer=true` (faithful mode)\nand raise `init_image_strength` (0-999), which starts the diffusion from the\nsource image rather than from noise.\n\nUsing the Python client:\n```python\nimport pixellab\nfrom PIL import Image\n\nclient = pixellab.Client(secret=\"YOUR_API_TOKEN\")\n\nsource_img = Image.open(\"photo.png\")\n\nresult = client.image_to_pixelart(\n    image=source_img,\n    image_size=dict(width=256, height=256),\n    output_size=dict(width=64, height=64),\n)\nresult.image.pil_image().save(\"pixelart.png\")\n```",
+  "body": {
+   "content": {
+    "application/json": {
+     "schema": {
+      "$ref": "#/components/schemas/ImageToPixelartRequest"
+     }
+    }
+   },
+   "required": true
+  }
+ },
+ "schemas": {
+  "CreateImagePixfluxRequest": {
+   "properties": {
+    "description": {
+     "type": "string",
+     "title": "Description",
+     "description": "Text description of the image to generate"
+    },
+    "negative_description": {
+     "type": "string",
+     "title": "Negative Description",
+     "description": "(Deprecated)",
+     "default": ""
+    },
+    "image_size": {
+     "$ref": "#/components/schemas/app__endpoints__external__v2__create_image_pixflux__ImageSize"
+    },
+    "text_guidance_scale": {
+     "type": "number",
+     "maximum": 20.0,
+     "minimum": 1.0,
+     "title": "Text Guidance Scale",
+     "description": "How closely to follow the text description",
+     "default": 8
+    },
+    "outline": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/Outline"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Outline style reference (weakly guiding)"
+    },
+    "shading": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/Shading"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Shading style reference (weakly guiding)"
+    },
+    "detail": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/Detail"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Detail style reference (weakly guiding)"
+    },
+    "view": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/CameraView"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Camera view angle (weakly guiding)"
+    },
+    "direction": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/Direction"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Subject direction (weakly guiding)"
+    },
+    "isometric": {
+     "type": "boolean",
+     "title": "Isometric",
+     "description": "Generate in isometric view (weakly guiding)",
+     "default": false
+    },
+    "no_background": {
+     "type": "boolean",
+     "title": "No Background",
+     "description": "Remove the background. It comes back transparent at any canvas size. Rarely, above 200x200 of AREA (40,000px), a cut-out that comes out near-empty or blank falls back to the flat generated background (no transparent pixels), charged the same: key it out client-side by flood-filling the corner colour to alpha.",
+     "default": false
+    },
+    "background_removal_task": {
+     "type": "string",
+     "enum": [
+      "remove_simple_background",
+      "remove_complex_background"
+     ],
+     "title": "Background Removal Task",
+     "description": "Background removal complexity. 'remove_simple_background' is faster, 'remove_complex_background' handles complex edges better",
+     "default": "remove_simple_background"
+    },
+    "init_image": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/Base64Image"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Initial image to start from"
+    },
+    "init_image_strength": {
+     "type": "integer",
+     "maximum": 999.0,
+     "minimum": 1.0,
+     "title": "Init Image Strength",
+     "description": "Strength of the initial image influence",
+     "default": 300
+    },
+    "color_image": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/Base64Image"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Forced color palette, image containing colors used for palette"
+    },
+    "seed": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Seed",
+     "description": "Seed decides the starting noise"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "description",
+    "image_size"
+   ],
+   "title": "CreateImagePixfluxRequest",
+   "description": "Request model for pixflux image generation endpoint",
+   "example": {
+    "description": "cute dragon",
+    "image_size": {
+     "height": 128,
+     "width": 128
+    },
+    "no_background": true
+   }
+  },
+  "app__endpoints__external__v2__create_image_pixflux__ImageSize": {
+   "properties": {
+    "width": {
+     "type": "integer",
+     "maximum": 400.0,
+     "minimum": 16.0,
+     "title": "Width",
+     "description": "Image width in pixels"
+    },
+    "height": {
+     "type": "integer",
+     "maximum": 400.0,
+     "minimum": 16.0,
+     "title": "Height",
+     "description": "Image height in pixels"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "width",
+    "height"
+   ],
+   "title": "ImageSize",
+   "example": {
+    "height": 128,
+    "width": 128
+   }
+  },
+  "Outline": {
+   "type": "string",
+   "enum": [
+    "single color black outline",
+    "single color outline",
+    "selective outline",
+    "lineless"
+   ],
+   "title": "Outline"
+  },
+  "Shading": {
+   "type": "string",
+   "enum": [
+    "flat shading",
+    "basic shading",
+    "medium shading",
+    "detailed shading",
+    "highly detailed shading"
+   ],
+   "title": "Shading"
+  },
+  "Detail": {
+   "type": "string",
+   "enum": [
+    "low detail",
+    "medium detail",
+    "highly detailed"
+   ],
+   "title": "Detail"
+  },
+  "CameraView": {
+   "type": "string",
+   "enum": [
+    "side",
+    "low top-down",
+    "high top-down"
+   ],
+   "title": "CameraView"
+  },
+  "Direction": {
+   "type": "string",
+   "enum": [
+    "north",
+    "north-east",
+    "east",
+    "south-east",
+    "south",
+    "south-west",
+    "west",
+    "north-west"
+   ],
+   "title": "Direction"
+  },
+  "Base64Image": {
+   "properties": {
+    "type": {
+     "type": "string",
+     "const": "base64",
+     "title": "Type",
+     "description": "Image data type",
+     "default": "base64"
+    },
+    "base64": {
+     "type": "string",
+     "title": "Base64",
+     "description": "Base64 encoded image data"
+    },
+    "format": {
+     "type": "string",
+     "title": "Format",
+     "description": "Image format",
+     "default": "png"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "base64"
+   ],
+   "title": "Base64Image",
+   "description": "A base64 encoded image.\n\nAttributes:\n    type (Literal[\"base64\"]): Always \"base64\" to indicate the image encoding type\n    base64 (str): The base64 encoded image data\n    format (str): The image format (e.g., \"png\", \"jpeg\")"
+  },
+  "GenerateImageV2Request": {
+   "properties": {
+    "description": {
+     "type": "string",
+     "maxLength": 2000,
+     "minLength": 1,
+     "title": "Description",
+     "description": "Description of the image to generate"
+    },
+    "image_size": {
+     "$ref": "#/components/schemas/app__endpoints__external__v2__generate_image_v2__ImageSize",
+     "description": "Size of the output image"
+    },
+    "seed": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0.0
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Seed",
+     "description": "Seed for reproducible generation"
+    },
+    "no_background": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "No Background",
+     "description": "Remove background from generated images",
+     "default": true
+    },
+    "reference_images": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/components/schemas/app__endpoints__external__v2__generate_image_v2__ReferenceImage"
+       },
+       "type": "array",
+       "maxItems": 4
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Reference Images",
+     "description": "Optional reference images for subject guidance (up to 4)"
+    },
+    "style_image": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/app__endpoints__external__v2__generate_image_v2__ReferenceImage"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Optional style image for pixel size and style reference"
+    },
+    "style_options": {
+     "$ref": "#/components/schemas/StyleOptions",
+     "description": "Options for what to copy from the style image"
+    },
+    "target_palette": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/TargetPalette"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Colours the result must use and/or a colour cap: {\"colors\": [\"#081820\", \"#346856\", \"#88c070\", \"#e0f8d0\"], \"name\": \"Game Boy\", \"max_colors\": 4}. With colors the image is drawn for them and every pixel is one of them; max_colors (2-64) caps each image. With a style_image, set style_options.color_palette to false."
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "description",
+    "image_size"
+   ],
+   "title": "GenerateImageV2Request",
+   "description": "Request model for generate-image-v2 endpoint",
+   "example": {
+    "description": "a cute wizard character",
+    "image_size": {
+     "height": 64,
+     "width": 64
+    },
+    "no_background": true,
+    "seed": 42
+   }
+  },
+  "app__endpoints__external__v2__generate_image_v2__ImageSize": {
+   "properties": {
+    "width": {
+     "type": "integer",
+     "maximum": 792.0,
+     "minimum": 16.0,
+     "title": "Width",
+     "description": "Image width in pixels (16 to aspect-ratio max)"
+    },
+    "height": {
+     "type": "integer",
+     "maximum": 688.0,
+     "minimum": 16.0,
+     "title": "Height",
+     "description": "Image height in pixels (16 to aspect-ratio max)"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "width",
+    "height"
+   ],
+   "title": "ImageSize",
+   "example": {
+    "height": 64,
+    "width": 64
+   }
+  },
+  "app__endpoints__external__v2__generate_image_v2__ReferenceImage": {
+   "properties": {
+    "image": {
+     "$ref": "#/components/schemas/Base64Image",
+     "description": "Reference image as base64 PNG/JPEG"
+    },
+    "size": {
+     "$ref": "#/components/schemas/app__endpoints__external__v2__generate_image_v2__ReferenceImageSize",
+     "description": "Size of the reference image. Images larger than 1024x1024 will be downscaled."
+    },
+    "usage_description": {
+     "anyOf": [
+      {
+       "type": "string",
+       "maxLength": 500
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Usage Description",
+     "description": "Optional description of how this reference should be used"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "image",
+    "size"
+   ],
+   "title": "ReferenceImage",
+   "description": "Reference image with size and optional description.\n\nAs a `reference_images` entry: images larger than 1024x1024 are downscaled and\nnon-square ones padded to square with transparent pixels before processing\n(`pad_and_resize_reference_image`).\n\nNOT as `style_image`, which shares this class and none of that handling: the\nstyle image is passed through at its own size and only padded — centred on a\ntransparent square of the OUTPUT's longer side — when it is smaller than the\noutput (`generate_image_new.py`, the `original_frame_size` block). Nothing\ndownscales it. Reading this docstring as one rule for both published a size\nlimit for style images that does not exist (2026-12-13).",
+   "example": {
+    "image": {
+     "base64": "data:image/png;base64,..."
+    },
+    "size": {
+     "height": 64,
+     "width": 64
+    },
+    "usage_description": "Use as color reference"
+   }
+  },
+  "app__endpoints__external__v2__generate_image_v2__ReferenceImageSize": {
+   "properties": {
+    "width": {
+     "type": "integer",
+     "minimum": 1.0,
+     "title": "Width",
+     "description": "Reference image width"
+    },
+    "height": {
+     "type": "integer",
+     "minimum": 1.0,
+     "title": "Height",
+     "description": "Reference image height"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "width",
+    "height"
+   ],
+   "title": "ReferenceImageSize",
+   "example": {
+    "height": 64,
+    "width": 64
+   }
+  },
+  "StyleOptions": {
+   "properties": {
+    "color_palette": {
+     "type": "boolean",
+     "title": "Color Palette",
+     "description": "Copy color palette from style image",
+     "default": true
+    },
+    "outline": {
+     "type": "boolean",
+     "title": "Outline",
+     "description": "Copy outline style",
+     "default": true
+    },
+    "detail": {
+     "type": "boolean",
+     "title": "Detail",
+     "description": "Copy detail level",
+     "default": true
+    },
+    "shading": {
+     "type": "boolean",
+     "title": "Shading",
+     "description": "Copy shading style",
+     "default": true
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "title": "StyleOptions",
+   "description": "Options for what to copy from the style image.",
+   "example": {
+    "color_palette": true,
+    "detail": true,
+    "outline": true,
+    "shading": true
+   }
+  },
+  "TargetPalette": {
+   "properties": {
+    "colors": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Colors",
+     "description": "2 to 256 hex colours like '#1a2b3c'."
+    },
+    "name": {
+     "anyOf": [
+      {
+       "type": "string",
+       "maxLength": 100
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Name",
+     "description": "The palette's name ('Game Boy', 'PICO-8'); helps the look."
+    },
+    "max_colors": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "maximum": 64.0,
+       "minimum": 2.0
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Max Colors",
+     "description": "At most this many colours in each image (from colors if given)."
+    },
+    "smart": {
+     "type": "boolean",
+     "title": "Smart",
+     "description": "Beta, single images only: put each object on the palette as a whole (a face stays skin-coloured, wood stays brown) instead of giving every pixel its nearest colour. Needs colors; adds about 15-60 s.",
+     "default": false
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "title": "TargetPalette",
+   "description": "Colours the result must use (colors) and/or at most max_colors per image."
+  },
+  "GenerateWithStyleV2Request": {
+   "properties": {
+    "style_images": {
+     "items": {
+      "$ref": "#/components/schemas/StyleImage"
+     },
+     "type": "array",
+     "maxItems": 4,
+     "minItems": 1,
+     "title": "Style Images",
+     "description": "Style reference images (1-4 images)"
+    },
+    "description": {
+     "type": "string",
+     "maxLength": 2000,
+     "minLength": 1,
+     "title": "Description",
+     "description": "Description of what to generate"
+    },
+    "style_description": {
+     "anyOf": [
+      {
+       "type": "string",
+       "maxLength": 500
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Style Description",
+     "description": "Description of the style to match"
+    },
+    "seed": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0.0
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Seed",
+     "description": "Seed for reproducible generation"
+    },
+    "no_background": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "No Background",
+     "description": "Remove background from generated images",
+     "default": true
+    },
+    "target_palette": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/TargetPalette"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Colours the result must use and/or a colour cap: {\"colors\": [\"#081820\", \"#346856\", \"#88c070\", \"#e0f8d0\"], \"name\": \"Game Boy\", \"max_colors\": 4}. With colors every pixel of every image is one of them; max_colors (2-64) caps the colours of every image."
+    },
+    "image_size": {
+     "anyOf": [
+      {
+       "additionalProperties": {
+        "type": "integer"
+       },
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Image Size",
+     "description": "REMOVED. Output size is deduced from the style images.",
+     "deprecated": true
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "style_images",
+    "description"
+   ],
+   "title": "GenerateWithStyleV2Request",
+   "description": "Request model for generate-with-style-v2 endpoint",
+   "example": {
+    "description": "a warrior with a sword",
+    "no_background": true,
+    "seed": 42,
+    "style_description": "16-bit RPG style",
+    "style_images": [
+     {
+      "height": 64,
+      "image": {
+       "base64": "data:image/png;base64,..."
+      },
+      "width": 64
+     }
+    ]
+   }
+  },
+  "StyleImage": {
+   "properties": {
+    "image": {
+     "$ref": "#/components/schemas/Base64Image",
+     "description": "Style image as base64 PNG/JPEG"
+    },
+    "width": {
+     "type": "integer",
+     "maximum": 512.0,
+     "minimum": 1.0,
+     "title": "Width",
+     "description": "Image width in pixels (max 512, matches model)"
+    },
+    "height": {
+     "type": "integer",
+     "maximum": 512.0,
+     "minimum": 1.0,
+     "title": "Height",
+     "description": "Image height in pixels (max 512, matches model)"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "image",
+    "width",
+    "height"
+   ],
+   "title": "StyleImage",
+   "description": "Style reference image with dimensions.",
+   "example": {
+    "height": 64,
+    "image": {
+     "base64": "data:image/png;base64,..."
+    },
+    "width": 64
+   }
+  },
+  "EditImagesV2Request": {
+   "properties": {
+    "method": {
+     "type": "string",
+     "enum": [
+      "edit_with_text",
+      "edit_with_reference"
+     ],
+     "title": "Method",
+     "description": "Edit method: 'edit_with_text' or 'edit_with_reference'",
+     "default": "edit_with_text"
+    },
+    "edit_images": {
+     "items": {
+      "$ref": "#/components/schemas/EditImage"
+     },
+     "type": "array",
+     "maxItems": 16,
+     "minItems": 1,
+     "title": "Edit Images",
+     "description": "Images to edit (1-16 images depending on size)"
+    },
+    "image_size": {
+     "$ref": "#/components/schemas/app__endpoints__external__v2__edit_images_v2__ImageSize",
+     "description": "Size of output images"
+    },
+    "description": {
+     "anyOf": [
+      {
+       "type": "string",
+       "maxLength": 2000,
+       "minLength": 1
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Description",
+     "description": "Edit description (required for edit_with_text method)"
+    },
+    "reference_image": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/app__endpoints__external__v2__edit_images_v2__ReferenceImage"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Reference image (required for edit_with_reference method)"
+    },
+    "seed": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0.0
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Seed",
+     "description": "Seed for reproducible generation"
+    },
+    "no_background": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "No Background",
+     "description": "Remove background from edited images",
+     "default": false
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "edit_images",
+    "image_size"
+   ],
+   "title": "EditImagesV2Request",
+   "description": "Request model for edit-images endpoint",
+   "example": {
+    "description": "add a red hat",
+    "edit_images": [
+     {
+      "height": 64,
+      "image": {
+       "base64": "data:image/png;base64,..."
+      },
+      "width": 64
+     }
+    ],
+    "image_size": {
+     "height": 64,
+     "width": 64
+    },
+    "method": "edit_with_text",
+    "no_background": false,
+    "seed": 42
+   }
+  },
+  "EditImage": {
+   "properties": {
+    "image": {
+     "$ref": "#/components/schemas/Base64Image",
+     "description": "Image to edit as base64 PNG/JPEG"
+    },
+    "width": {
+     "type": "integer",
+     "maximum": 512.0,
+     "minimum": 1.0,
+     "title": "Width",
+     "description": "Image width in pixels"
+    },
+    "height": {
+     "type": "integer",
+     "maximum": 512.0,
+     "minimum": 1.0,
+     "title": "Height",
+     "description": "Image height in pixels"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "image",
+    "width",
+    "height"
+   ],
+   "title": "EditImage",
+   "description": "An image to edit with its dimensions.",
+   "example": {
+    "height": 64,
+    "image": {
+     "base64": "data:image/png;base64,..."
+    },
+    "width": 64
+   }
+  },
+  "app__endpoints__external__v2__edit_images_v2__ImageSize": {
+   "properties": {
+    "width": {
+     "type": "integer",
+     "maximum": 512.0,
+     "minimum": 32.0,
+     "title": "Width",
+     "description": "Image width in pixels"
+    },
+    "height": {
+     "type": "integer",
+     "maximum": 512.0,
+     "minimum": 32.0,
+     "title": "Height",
+     "description": "Image height in pixels"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "width",
+    "height"
+   ],
+   "title": "ImageSize",
+   "example": {
+    "height": 64,
+    "width": 64
+   }
+  },
+  "app__endpoints__external__v2__edit_images_v2__ReferenceImage": {
+   "properties": {
+    "image": {
+     "$ref": "#/components/schemas/Base64Image",
+     "description": "Reference image as base64 PNG/JPEG"
+    },
+    "width": {
+     "type": "integer",
+     "maximum": 512.0,
+     "minimum": 1.0,
+     "title": "Width",
+     "description": "Image width in pixels"
+    },
+    "height": {
+     "type": "integer",
+     "maximum": 512.0,
+     "minimum": 1.0,
+     "title": "Height",
+     "description": "Image height in pixels"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "image",
+    "width",
+    "height"
+   ],
+   "title": "ReferenceImage",
+   "description": "Reference image for edit_with_reference method.",
+   "example": {
+    "height": 64,
+    "image": {
+     "base64": "data:image/png;base64,..."
+    },
+    "width": 64
+   }
+  },
+  "EditImageRequest": {
+   "properties": {
+    "image": {
+     "$ref": "#/components/schemas/Base64Image",
+     "description": "Reference image to edit as base64 PNG/JPEG"
+    },
+    "image_size": {
+     "$ref": "#/components/schemas/app__endpoints__external__v2__edit_image__ImageSize",
+     "description": "Size of the reference image"
+    },
+    "description": {
+     "type": "string",
+     "maxLength": 500,
+     "minLength": 1,
+     "title": "Description",
+     "description": "Text description of the edit to apply"
+    },
+    "width": {
+     "type": "integer",
+     "maximum": 400.0,
+     "minimum": 16.0,
+     "title": "Width",
+     "description": "Target canvas width in pixels (16-400)"
+    },
+    "height": {
+     "type": "integer",
+     "maximum": 400.0,
+     "minimum": 16.0,
+     "title": "Height",
+     "description": "Target canvas height in pixels (16-400)"
+    },
+    "seed": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0.0
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Seed",
+     "description": "Seed for reproducible generation (0 for random)"
+    },
+    "no_background": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "No Background",
+     "description": "Generate with transparent background",
+     "default": true
+    },
+    "text_guidance_scale": {
+     "anyOf": [
+      {
+       "type": "number",
+       "maximum": 10.0,
+       "minimum": 1.0
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Text Guidance Scale",
+     "description": "How closely to follow the text description (1.0-10.0)",
+     "default": 8.0
+    },
+    "color_image": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/Base64Image"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Color reference image for style guidance"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "image",
+    "image_size",
+    "description",
+    "width",
+    "height"
+   ],
+   "title": "EditImageRequest",
+   "description": "Request model for image editing endpoint",
+   "example": {
+    "description": "make it more colorful",
+    "height": 128,
+    "image": {
+     "base64": "data:image/png;base64,..."
+    },
+    "image_size": {
+     "height": 64,
+     "width": 64
+    },
+    "no_background": true,
+    "seed": 42,
+    "text_guidance_scale": 8.0,
+    "width": 128
+   }
+  },
+  "app__endpoints__external__v2__edit_image__ImageSize": {
+   "properties": {
+    "width": {
+     "type": "integer",
+     "maximum": 400.0,
+     "minimum": 16.0,
+     "title": "Width",
+     "description": "Image width in pixels (16-400)"
+    },
+    "height": {
+     "type": "integer",
+     "maximum": 400.0,
+     "minimum": 16.0,
+     "title": "Height",
+     "description": "Image height in pixels (16-400)"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "width",
+    "height"
+   ],
+   "title": "ImageSize",
+   "example": {
+    "height": 64,
+    "width": 64
+   }
+  },
+  "InpaintV3Request": {
+   "properties": {
+    "description": {
+     "type": "string",
+     "maxLength": 2000,
+     "minLength": 1,
+     "title": "Description",
+     "description": "Description of what to generate in the masked area"
+    },
+    "inpainting_image": {
+     "$ref": "#/components/schemas/InpaintImage",
+     "description": "Image to inpaint (32x32 to 512x512)"
+    },
+    "mask_image": {
+     "$ref": "#/components/schemas/InpaintImage",
+     "description": "Mask for the image (same dimensions as inpainting_image). White = generate, Black = preserve"
+    },
+    "context_image": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/InpaintImage"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Context image (deprecated)",
+     "deprecated": true
+    },
+    "bounding_box": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/BoundingBox"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Bounding box (deprecated)",
+     "deprecated": true
+    },
+    "seed": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0.0
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Seed",
+     "description": "Seed for reproducible generation"
+    },
+    "no_background": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "No Background",
+     "description": "Remove background from generated content",
+     "default": false
+    },
+    "crop_to_mask": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Crop To Mask",
+     "description": "Whether to crop generated content to mask boundary (ensures clean edges)",
+     "default": true
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "description",
+    "inpainting_image",
+    "mask_image"
+   ],
+   "title": "InpaintV3Request",
+   "description": "Request model for inpaint-v3 endpoint",
+   "example": {
+    "description": "add a glowing sword",
+    "inpainting_image": {
+     "image": {
+      "base64": "..."
+     },
+     "size": {
+      "height": 64,
+      "width": 64
+     }
+    },
+    "mask_image": {
+     "image": {
+      "base64": "..."
+     },
+     "size": {
+      "height": 64,
+      "width": 64
+     }
+    },
+    "no_background": false,
+    "seed": 42
+   }
+  },
+  "InpaintImage": {
+   "properties": {
+    "image": {
+     "$ref": "#/components/schemas/Base64Image",
+     "description": "Image as base64 PNG/JPEG"
+    },
+    "size": {
+     "$ref": "#/components/schemas/app__endpoints__external__v2__inpaint_v3__ImageSize",
+     "description": "Size of the image"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "image",
+    "size"
+   ],
+   "title": "InpaintImage",
+   "description": "Image with size for inpainting.",
+   "example": {
+    "image": {
+     "base64": "data:image/png;base64,..."
+    },
+    "size": {
+     "height": 64,
+     "width": 64
+    }
+   }
+  },
+  "app__endpoints__external__v2__inpaint_v3__ImageSize": {
+   "properties": {
+    "width": {
+     "type": "integer",
+     "minimum": 1.0,
+     "title": "Width",
+     "description": "Image width in pixels"
+    },
+    "height": {
+     "type": "integer",
+     "minimum": 1.0,
+     "title": "Height",
+     "description": "Image height in pixels"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "width",
+    "height"
+   ],
+   "title": "ImageSize",
+   "example": {
+    "height": 64,
+    "width": 64
+   }
+  },
+  "BoundingBox": {
+   "properties": {
+    "x": {
+     "type": "integer",
+     "minimum": 0.0,
+     "title": "X",
+     "description": "X coordinate of the bounding box"
+    },
+    "y": {
+     "type": "integer",
+     "minimum": 0.0,
+     "title": "Y",
+     "description": "Y coordinate of the bounding box"
+    },
+    "width": {
+     "type": "integer",
+     "minimum": 1.0,
+     "title": "Width",
+     "description": "Width of the bounding box"
+    },
+    "height": {
+     "type": "integer",
+     "minimum": 1.0,
+     "title": "Height",
+     "description": "Height of the bounding box"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "x",
+    "y",
+    "width",
+    "height"
+   ],
+   "title": "BoundingBox",
+   "description": "Bounding box to mark the editing area on the context image.",
+   "example": {
+    "height": 32,
+    "width": 32,
+    "x": 10,
+    "y": 10
+   }
+  },
+  "CreateMapObjectRequest": {
+   "properties": {
+    "description": {
+     "type": "string",
+     "maxLength": 2000,
+     "minLength": 1,
+     "title": "Description",
+     "description": "Object description (e.g., 'wooden barrel', 'stone fountain')"
+    },
+    "image_size": {
+     "$ref": "#/components/schemas/app__endpoints__external__v2__create_map_object__ImageSize",
+     "description": "Object dimensions",
+     "default": {
+      "width": 128,
+      "height": 128
+     }
+    },
+    "view": {
+     "type": "string",
+     "enum": [
+      "low top-down",
+      "high top-down",
+      "side"
+     ],
+     "title": "View",
+     "description": "Camera angle",
+     "default": "high top-down"
+    },
+    "outline": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "single color outline",
+        "selective outline",
+        "lineless"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Outline",
+     "description": "Outline style",
+     "default": "single color outline"
+    },
+    "shading": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "flat shading",
+        "basic shading",
+        "medium shading",
+        "detailed shading"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Shading",
+     "description": "Shading complexity",
+     "default": "medium shading"
+    },
+    "detail": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "low detail",
+        "medium detail",
+        "high detail"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Detail",
+     "description": "Level of detail",
+     "default": "medium detail"
+    },
+    "text_guidance_scale": {
+     "type": "number",
+     "maximum": 20.0,
+     "minimum": 1.0,
+     "title": "Text Guidance Scale",
+     "description": "How closely to follow the description",
+     "default": 8.0
+    },
+    "init_image": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/Base64Image"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Initial image to start from"
+    },
+    "init_image_strength": {
+     "type": "integer",
+     "maximum": 999.0,
+     "minimum": 1.0,
+     "title": "Init Image Strength",
+     "description": "Strength of initial image influence",
+     "default": 300
+    },
+    "color_image": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/Base64Image"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Image containing colors for forced palette"
+    },
+    "background_image": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/Base64Image"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Background/map image for style matching. Required when using inpainting."
+    },
+    "inpainting": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/MaskInpainting"
+      },
+      {
+       "$ref": "#/components/schemas/OvalInpainting"
+      },
+      {
+       "$ref": "#/components/schemas/RectangleInpainting"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Inpainting",
+     "description": "Inpainting configuration for style matching. Options: mask (custom), oval (auto-generated), rectangle (auto-generated)"
+    },
+    "seed": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0.0
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Seed",
+     "description": "Seed for reproducible generation"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "description"
+   ],
+   "title": "CreateMapObjectRequest",
+   "description": "Request for creating a map object with transparent background",
+   "example": {
+    "description": "wooden treasure chest",
+    "detail": "medium detail",
+    "image_size": {
+     "height": 128,
+     "width": 128
+    },
+    "outline": "single color outline",
+    "shading": "medium shading",
+    "view": "high top-down"
+   }
+  },
+  "app__endpoints__external__v2__create_map_object__ImageSize": {
+   "properties": {
+    "width": {
+     "type": "integer",
+     "maximum": 400.0,
+     "minimum": 32.0,
+     "title": "Width",
+     "description": "Width in pixels (32-400)"
+    },
+    "height": {
+     "type": "integer",
+     "maximum": 400.0,
+     "minimum": 32.0,
+     "title": "Height",
+     "description": "Height in pixels (32-400)"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "width",
+    "height"
+   ],
+   "title": "ImageSize",
+   "description": "Image dimensions for map objects.\n\nSupports any aspect ratio:\n- Both width and height: 32px minimum, 400px maximum\n- Basic mode (no inpainting): max 400×400 total area (160,000 pixels)\n- Inpainting mode: max 192×192 total area (36,864 pixels)\n- Common sizes: 64×64, 128×128, 192×192, 256×128, 384×96",
+   "example": {
+    "height": 128,
+    "width": 128
+   }
+  },
+  "MaskInpainting": {
+   "properties": {
+    "type": {
+     "type": "string",
+     "const": "mask",
+     "title": "Type",
+     "default": "mask"
+    },
+    "mask_image": {
+     "$ref": "#/components/schemas/Base64Image",
+     "description": "Mask image: black (0,0,0)=frozen context, white (255,255,255)=generate area"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "mask_image"
+   ],
+   "title": "MaskInpainting",
+   "description": "Manual mask image for precise control"
+  },
+  "OvalInpainting": {
+   "properties": {
+    "type": {
+     "type": "string",
+     "const": "oval",
+     "title": "Type",
+     "default": "oval"
+    },
+    "fraction": {
+     "type": "number",
+     "maximum": 0.95,
+     "minimum": 0.05,
+     "title": "Fraction",
+     "description": "Size of oval as fraction of background (0.05-0.95). E.g., 0.3 = oval covers 30% of background",
+     "default": 0.3
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "title": "OvalInpainting",
+   "description": "Automatic oval/ellipse mask generation"
+  },
+  "RectangleInpainting": {
+   "properties": {
+    "type": {
+     "type": "string",
+     "const": "rectangle",
+     "title": "Type",
+     "default": "rectangle"
+    },
+    "fraction": {
+     "type": "number",
+     "maximum": 0.95,
+     "minimum": 0.05,
+     "title": "Fraction",
+     "description": "Size of rectangle as fraction of background (0.05-0.95). E.g., 0.5 = rectangle covers 50% of background",
+     "default": 0.3
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "title": "RectangleInpainting",
+   "description": "Automatic rectangular mask generation"
+  },
+  "CreateTilesetRequest": {
+   "properties": {
+    "lower_description": {
+     "type": "string",
+     "minLength": 1,
+     "title": "Lower Description",
+     "description": "Description of the lower/base terrain level (e.g., 'ocean', 'grass', 'lava')",
+     "example": "deep blue ocean water with gentle waves"
+    },
+    "upper_description": {
+     "type": "string",
+     "minLength": 1,
+     "title": "Upper Description",
+     "description": "Description of the upper/elevated terrain level (e.g., 'sand', 'stone', 'snow')",
+     "example": "golden sandy beach"
+    },
+    "transition_description": {
+     "type": "string",
+     "title": "Transition Description",
+     "description": "Optional description of transition area between lower and upper",
+     "default": "",
+     "example": "wet sand with foam"
+    },
+    "lower_base_tile_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Lower Base Tile Id",
+     "description": "Optional ID to identify the lower base tile in metadata",
+     "example": "123e4567-e89b-12d3-a456-426614174000"
+    },
+    "upper_base_tile_id": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Upper Base Tile Id",
+     "description": "Optional ID to identify the upper base tile in metadata",
+     "example": "987fcdeb-51a2-43f1-9876-543210fedcba"
+    },
+    "tile_size": {
+     "$ref": "#/components/schemas/TileSize",
+     "description": "Size of individual tiles within the tileset",
+     "default": {
+      "width": 16,
+      "height": 16
+     }
+    },
+    "mode": {
+     "type": "string",
+     "enum": [
+      "standard",
+      "pro"
+     ],
+     "title": "Mode",
+     "description": "Pro needs a Tier 1+ plan (not a trial). Generation pipeline. \"standard\": the website's standard tileset (pixen, 16, 24 or 32px tiles, round borders unless shape_style='square'; raggedness, shape_seed and the side_wall_* dials shape it), cheap and fast. \"pro\": the richest tiles - painted texture, raised banks - 16/32/64px; use it when the look matters. raggedness, roundness, boundary_amplitude and step_slope shape its border (not shape_style - mode='pro' with shape_style is rejected). lower_reference_image/upper_reference_image make the shared terrain match an existing tileset's tile exactly.",
+     "default": "standard"
+    },
+    "shape_style": {
+     "anyOf": [
+      {
+       "type": "string",
+       "enum": [
+        "square",
+        "round"
+       ]
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Shape Style",
+     "description": "Procedural boundary geometry for mode='standard'; 'round' when omitted, as on the website. mode='standard' ONLY — passing it with mode='pro' is rejected (pro's own shape controls are raggedness, roundness, boundary_amplitude and step_slope). Set 'square' or 'round' to generate with that exact tileset layout. Supports square 16, 24 or 32px tiles."
+    },
+    "enhance": {
+     "type": "boolean",
+     "title": "Enhance",
+     "description": "Standard tilesets only (on by default; pro ignores it). AI-enhances the terrain descriptions at the chosen detail/shading levels and picks matching base colours before generation. The stored tileset keeps the enhanced text (so chained tilesets reuse the prompt that made the pixels); your original prompts are kept in its metadata.",
+     "default": true
+    },
+    "spread_x": {
+     "type": "number",
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Spread X",
+     "description": "No effect - the Pro pipeline no longer uses it; kept so existing calls work.",
+     "default": 0.5
+    },
+    "slope_size": {
+     "type": "number",
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Slope Size",
+     "description": "No effect - the Pro pipeline no longer uses it; kept so existing calls work.",
+     "default": 0.0
+    },
+    "raggedness": {
+     "anyOf": [
+      {
+       "type": "number",
+       "maximum": 1.0,
+       "minimum": 0.0
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Raggedness",
+     "description": "Terrain boundary wobble, 0 = clean lines to 1 = rough. Both modes; tall pro sets (transition_size above 0.4) are half as rough. Omit for the generator's default: 0 on pro, 0.45 on standard (the website's Standard tab starts at 0)."
+    },
+    "side_wall_thickness": {
+     "anyOf": [
+      {
+       "type": "number",
+       "maximum": 1.0,
+       "minimum": 0.0
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Side Wall Thickness",
+     "description": "mode='standard', transition_size above 0. How thick the wall reads on the top rim and down both sides of the front face, 0-1 (transition_size sets the face depth). Omit for the default width (the website starts at 0.1)."
+    },
+    "side_wall_placement": {
+     "anyOf": [
+      {
+       "type": "number",
+       "maximum": 1.0,
+       "minimum": 0.0
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Side Wall Placement",
+     "description": "mode='standard', transition_size above 0. Which side of the border the wall sits on: 0 = it sticks out past the terrain (the default when omitted), 1 = it is carved into the terrain so the shape stays put (the website starts at 0.5)."
+    },
+    "shape_seed": {
+     "type": "integer",
+     "maximum": 99.0,
+     "minimum": 0.0,
+     "title": "Shape Seed",
+     "description": "mode='standard'. Which wobble raggedness draws (0-99, the website's Reshuffle): another number gives a different boundary at the same raggedness.",
+     "default": 0
+    },
+    "lower_walkable": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Lower Walkable",
+     "description": "Whether the lower terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from the terrain's name). Feeds the map and engine-export collision. Only for a terrain this tileset makes: a terrain reused through lower_base_tile_id keeps its own tileset's answer."
+    },
+    "upper_walkable": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Upper Walkable",
+     "description": "Whether the upper terrain can be walked on: true / false, or omit (null) to leave it unstated (engine exports then guess from the terrain's name). Feeds the map and engine-export collision. Only for a terrain this tileset makes: a terrain reused through upper_base_tile_id keeps its own tileset's answer."
+    },
+    "roundness": {
+     "anyOf": [
+      {
+       "type": "number",
+       "maximum": 2.0,
+       "minimum": 0.0
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Roundness",
+     "description": "mode='pro' or shape_style only. Corner shape of the border between the two terrains: 0 = square, 1 = round, 2 = corners cut at 45 degrees (values in between blend). Above 1 needs mode='pro'. Omit for the default (0.85 on pro, 0.6 with shape_style). On tall pro sets (transition_size above 0.4) up to 1 leaves the corners to the shape picked from the descriptions, and 1-2 cuts them toward 45 degrees."
+    },
+    "boundary_amplitude": {
+     "type": "number",
+     "maximum": 0.3,
+     "minimum": 0.0,
+     "title": "Boundary Amplitude",
+     "description": "Uneven boundary: mode='pro' (any transition_size), or standard with transition_size up to 0.5. How far the border between the terrains meanders instead of running straight, 0 = straight (default) to 0.3 = the most. Tiles still connect seamlessly. On a raised pro set a taller bank gets a gentler curve (half at transition_size 0.25), and tall walls (above 0.4) gentler still.",
+     "default": 0.0
+    },
+    "boundary_seed": {
+     "type": "integer",
+     "minimum": 0.0,
+     "title": "Boundary Seed",
+     "description": "Boundary shape for boundary_amplitude: another number gives a different meander at the same amount; the same number gives the same shape.",
+     "default": 0
+    },
+    "step_slope": {
+     "type": "number",
+     "maximum": 2.0,
+     "minimum": 0.0,
+     "title": "Step Slope",
+     "description": "Edge steepness: mode='pro' with transition_size 0.25 only (a raised 16-tile set). How the bank between the terrains falls: 0 = a cliff, straight down (default), up to 2.0 = a gentle slope spread over more ground.",
+     "default": 0.0
+    },
+    "connect_diagonals": {
+     "type": "boolean",
+     "title": "Connect Diagonals",
+     "description": "mode='pro' only. The two diagonal tiles (upper terrain in opposite corners): true joins the two upper corners through the middle into one area; false (default) leaves the lower terrain running between them. On tall walls (transition_size above 0.4) the upper corner's wall turns forward to meet the lower block.",
+     "default": false
+    },
+    "extended": {
+     "type": "boolean",
+     "title": "Extended",
+     "description": "mode='pro' with tall walls (transition_size 0.5 or 1.0) only: 6 more tiles built from the set's own after painting - one-row steps (one part of a raised area reaching one row further down than the part beside it) and wall feet (a wall's foot touching another raised area's corner). The set then has 30 tiles and its tileset15 sheet 2 more columns on the right. No extra cost.",
+     "default": false
+    },
+    "text_guidance_scale": {
+     "type": "number",
+     "maximum": 20.0,
+     "minimum": 1.0,
+     "title": "Text Guidance Scale",
+     "description": "No effect: standard runs on pixen and pro ignores it; kept so existing calls work.",
+     "default": 8.0
+    },
+    "outline": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/Outline"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "No effect: standard runs on pixen and pro ignores it; kept so existing calls work."
+    },
+    "shading": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/Shading"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Shading style reference"
+    },
+    "detail": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/Detail"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Detail style reference"
+    },
+    "view": {
+     "$ref": "#/components/schemas/TilesetCameraView",
+     "description": "Camera view angle, honoured by mode='pro'. Standard (pixen) always draws high top-down.",
+     "default": "high top-down"
+    },
+    "tile_strength": {
+     "type": "number",
+     "maximum": 2.0,
+     "minimum": 0.1,
+     "title": "Tile Strength",
+     "description": "No effect: standard runs on pixen and pro ignores it; kept so existing calls work.",
+     "default": 1.0
+    },
+    "tileset_adherence_freedom": {
+     "type": "number",
+     "maximum": 900.0,
+     "minimum": 0.0,
+     "title": "Tileset Adherence Freedom",
+     "description": "No effect: standard runs on pixen and pro ignores it; kept so existing calls work.",
+     "default": 500.0
+    },
+    "tileset_adherence": {
+     "type": "number",
+     "maximum": 500.0,
+     "minimum": 0.0,
+     "title": "Tileset Adherence",
+     "description": "No effect: standard runs on pixen and pro ignores it; kept so existing calls work.",
+     "default": 100.0
+    },
+    "transition_size": {
+     "type": "number",
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "title": "Transition Size",
+     "description": "Size of transition area. Pro accepts 0, 0.25, 0.5, or 1.0. Standard accepts any value from 0 to 1; values above 0.5 use the extended 4x8 layout, which needs 16px tiles. Pro reads it as the HEIGHT of the upper terrain, not a blend width: 0 = flat ground, 0.25 = a low raised bank, 0.5 = low walls, 1.0 = walls a full tile tall (above 0.4 the set has tall walls and 25 tiles).",
+     "default": 0.0
+    },
+    "lower_reference_image": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/Base64Image"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Reference image for lower terrain style"
+    },
+    "upper_reference_image": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/Base64Image"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Reference image for upper terrain style"
+    },
+    "transition_reference_image": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/Base64Image"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Reference image for transition area style"
+    },
+    "color_image": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/Base64Image"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "No effect on standard (pixen picks its own colours); for pro, use target_palette."
+    },
+    "target_palette": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/TargetPalette"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Colours the result must use and/or a colour cap: {\"colors\": [\"#081820\", \"#346856\", \"#88c070\", \"#e0f8d0\"], \"name\": \"Game Boy\", \"max_colors\": 4}. With colors every pixel of the tileset (mode='pro' only) is one of them; max_colors (2-64) caps the colours of the tileset (mode='pro' only)."
+    },
+    "style_image": {
+     "anyOf": [
+      {
+       "$ref": "#/components/schemas/Base64Image"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "mode='pro' only. A picture of your game's own art (PNG or JPEG, pixel art at its own size, up to 1024 px a side): the tileset is painted as if it came from that game - its colours, shading, outlines and amount of detail. The terrains take their colours from the picture, so a dirt path in an all-green game comes out green. Not with palette colours (max_colors alone is fine)."
+    },
+    "seed": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Seed",
+     "description": "Seed for reproducible generation"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "lower_description",
+    "upper_description"
+   ],
+   "title": "CreateTilesetRequest",
+   "description": "Request model for tileset generation endpoint",
+   "example": {
+    "lower_description": "deep blue ocean water with gentle waves",
+    "shape_style": "round",
+    "tile_size": {
+     "height": 16,
+     "width": 16
+    },
+    "transition_description": "wet sand with foam",
+    "transition_size": 0.5,
+    "upper_description": "golden sandy beach",
+    "view": "high top-down"
+   }
+  },
+  "TileSize": {
+   "properties": {
+    "width": {
+     "type": "integer",
+     "enum": [
+      16,
+      24,
+      32,
+      64
+     ],
+     "title": "Width",
+     "description": "Individual tile width in pixels. 16, 24 or 32 for standard; 16, 32 or 64 for mode='pro'.",
+     "default": 16,
+     "example": 16
+    },
+    "height": {
+     "type": "integer",
+     "enum": [
+      16,
+      24,
+      32,
+      64
+     ],
+     "title": "Height",
+     "description": "Individual tile height in pixels. 16, 24 or 32 for standard; 16, 32 or 64 for mode='pro'.",
+     "default": 16,
+     "example": 16
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "title": "TileSize",
+   "example": {
+    "height": 16,
+    "width": 16
+   }
+  },
+  "TilesetCameraView": {
+   "type": "string",
+   "enum": [
+    "low top-down",
+    "high top-down"
+   ],
+   "title": "TilesetCameraView",
+   "description": "Camera view options supported for tileset generation"
+  },
+  "ImageToPixelartRequest": {
+   "properties": {
+    "image": {
+     "$ref": "#/components/schemas/Base64Image",
+     "description": "Image to convert to pixel art"
+    },
+    "image_size": {
+     "$ref": "#/components/schemas/app__endpoints__external__v2__image_to_pixelart__ImageSize",
+     "description": "Size of the input image"
+    },
+    "output_size": {
+     "$ref": "#/components/schemas/OutputSize",
+     "description": "Desired output size"
+    },
+    "text_guidance_scale": {
+     "anyOf": [
+      {
+       "type": "number",
+       "maximum": 20.0,
+       "minimum": 1.0
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Text Guidance Scale",
+     "description": "How closely to follow pixel art style",
+     "default": 8.0
+    },
+    "init_image_strength": {
+     "type": "integer",
+     "maximum": 999.0,
+     "minimum": 0.0,
+     "title": "Init Image Strength",
+     "description": "How strongly to start from the source image (img2img). 0 redraws from scratch using the source only as guidance; higher values keep more of the source. 100-300 is the useful range. Beyond that the model barely transforms the input at all — measured on the same mechanism, mean per-pixel change falls from 50 at strength 100 to 14 at 500, so a high value returns your source image rather than pixel art.",
+     "default": 0
+    },
+    "fixer": {
+     "type": "boolean",
+     "title": "Fixer",
+     "description": "Faithful mode. Stays true to the source image instead of re-interpreting it as pixel art. Best combined with a high init_image_strength when converting artwork you want reproduced rather than reimagined.",
+     "default": false
+    },
+    "seed": {
+     "anyOf": [
+      {
+       "type": "integer",
+       "minimum": 0.0
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Seed",
+     "description": "Seed for reproducible generation"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "image",
+    "image_size",
+    "output_size"
+   ],
+   "title": "ImageToPixelartRequest",
+   "description": "Request model for image to pixel art endpoint",
+   "example": {
+    "image": {
+     "base64": "iVBORw0KGgoAAAANS..."
+    },
+    "image_size": {
+     "height": 256,
+     "width": 256
+    },
+    "output_size": {
+     "height": 64,
+     "width": 64
+    }
+   }
+  },
+  "app__endpoints__external__v2__image_to_pixelart__ImageSize": {
+   "properties": {
+    "width": {
+     "type": "integer",
+     "maximum": 2048.0,
+     "minimum": 16.0,
+     "title": "Width",
+     "description": "Width in pixels"
+    },
+    "height": {
+     "type": "integer",
+     "maximum": 2048.0,
+     "minimum": 16.0,
+     "title": "Height",
+     "description": "Height in pixels"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "width",
+    "height"
+   ],
+   "title": "ImageSize",
+   "description": "Image dimensions",
+   "example": {
+    "height": 256,
+    "width": 256
+   }
+  },
+  "OutputSize": {
+   "properties": {
+    "width": {
+     "type": "integer",
+     "maximum": 512.0,
+     "minimum": 16.0,
+     "title": "Width",
+     "description": "Width in pixels"
+    },
+    "height": {
+     "type": "integer",
+     "maximum": 512.0,
+     "minimum": 16.0,
+     "title": "Height",
+     "description": "Height in pixels"
+    }
+   },
+   "additionalProperties": false,
+   "type": "object",
+   "required": [
+    "width",
+    "height"
+   ],
+   "title": "OutputSize",
+   "description": "Output dimensions",
+   "example": {
+    "height": 64,
+    "width": 64
+   }
+  }
+ }
+}
