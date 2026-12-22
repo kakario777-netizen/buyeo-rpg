@@ -380,7 +380,7 @@ var MON_NEW: Dictionary = {}   # 새 몬스터 시트(걷기·공격·쓰러짐 
 const MON_AFTER := {}   # 사람 키를 1로 본 크기
 var WALL_U: Dictionary = {}
 const CORNER_V := {"swall_h": "swall_v", "ewall_h": "ewall_v", "castle4": "cwall_v"}
-const WALL_POST := {"castle4": "wall_castle_post", "cwall_v": "wall_castle_post", "swall_h": "wall_giwa_post", "swall_v": "wall_giwa_post", "ewall_h": "wall_earth_post", "ewall_v": "wall_earth_post"}   # 담 끝·꺾이는 곳에 세우는 기둥(이음새 덮기)   # 가로 담 → 만나는 세로 담
+const WALL_FAM := {"castle4": ["castle", "h"], "cwall_v": ["castle", "v"], "swall_h": ["giwa", "h"], "swall_v": ["giwa", "v"], "ewall_h": ["earth", "h"], "ewall_v": ["earth", "v"]}   # 담 종류 → [한 벌 이름, 방향]
 const NO_SHADOW := ["lily", "lotus", "cloud0", "cloud2", "reeds", "boat", "sailboat", "wreck", "dock", "net", "fence", "fence_h", "fence_h2", "fence_v", "grass", "waterfall", "in_mat", "banner", "banner_b", "banner_r", "laundry", "searock"]
 var _shadow_t: Texture2D
 func _shadow_tex() -> Texture2D:
@@ -490,6 +490,67 @@ func enter_map(id: String, x: int, y: int, dir: int, quiet := false) -> void:
 func _clear(n: Node) -> void:
 	for c in n.get_children(): c.queue_free()
 
+# ───── 담·성벽: 칸을 줄로 묶어 한 번에 그림. 그림은 반 크기(0.5)로 찍고, 땅에 닿는 줄은 칸의 아래쪽 ─────
+# 가로 담 = 지붕+앞면, 세로 담 = 위에서 본 지붕 띠(담 높이만큼 위로 올려 그림).
+# 뒤쪽 모서리 = 지붕이 꺾여 이어지는 조각(성벽은 망루), 앞쪽 모서리·트인 끝 = 기둥
+var WALLS := {}
+func _wall_spr(n: String, x: float, y: float, sort: float, reg := Rect2()) -> void:
+	var t: Texture2D = tex("res://img/wall/%s.png" % n)
+	if t == null: return
+	var s := Sprite2D.new(); s.centered = false; s.texture = t; s.scale = Vector2(0.5, 0.5)
+	if reg.size.x > 0: s.region_enabled = true; s.region_rect = reg; s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	s.position = Vector2(x, sort); s.offset = Vector2(0, (y - sort) * 2.0); ents.add_child(s)
+
+func _build_walls() -> void:
+	if WALLS.is_empty(): WALLS = JSON.parse_string(FileAccess.get_file_as_string("res://data/walls.json"))
+	var hs := {}; var vs := {}   # "종류,x,y" → 칸
+	for o in map.objs:
+		if not WALL_FAM.has(o[0]): continue
+		var f: Array = WALL_FAM[o[0]]
+		for i in int(o[3]): (hs if f[1] == "h" else vs)["%s,%d,%d" % [f[0], int(o[1]) + i, int(o[2])]] = [f[0], int(o[1]) + i, int(o[2])]
+	for k in hs: vs.erase(k)   # 모서리 칸은 가로 담이 맡음
+	for c in hs.values():   # 가로 줄
+		var f: String = c[0]; var x0: int = c[1]; var y: int = c[2]
+		if hs.has("%s,%d,%d" % [f, x0 - 1, y]): continue
+		var x1 := x0
+		while hs.has("%s,%d,%d" % [f, x1 + 1, y]): x1 += 1
+		var w: Dictionary = WALLS[f]; var hh: float = w.h[1] * 0.5; var gy := float((y + 1) * T); var pw: float = w.post[0] * 0.5; var ph: float = w.post[1] * 0.5
+		var lim := [float(x0 * T), float((x1 + 1) * T)]
+		for e in 2:
+			var ex: int = [x0, x1][e]; var cx := ex * T + T / 2.0
+			var down := vs.has("%s,%d,%d" % [f, ex, y + 1]); var up := vs.has("%s,%d,%d" % [f, ex, y - 1])
+			if down and not up and w.has("tl"):   # 뒤쪽 모서리: 지붕이 꺾여 내려옴
+				lim[e] = cx + (11.0 if e == 0 else -11.0)
+				var n: String = f + ["_tl", "_tr"][e]
+				_wall_spr(n, cx - (15.0 if e == 0 else 13.0), gy - hh - 2.0, gy - 0.5)
+			elif down or up:
+				lim[e] = cx; _wall_spr(f + "_post", cx - pw / 2.0, gy - ph, gy - 0.4)
+			elif not _in_bld(Vector2i(ex, y)):   # 트인 끝: 기둥 바깥면이 담 끝
+				var px: float = lim[0] if e == 0 else lim[1] - pw
+				_wall_spr(f + "_post", px, gy - ph, gy - 0.4); lim[e] = px + pw / 2.0
+		_wall_spr(f + "_h", lim[0], gy - hh, gy - 1.0, Rect2(0, 0, (lim[1] - lim[0]) * 2.0, w.h[1]))
+	for c in vs.values():   # 세로 줄
+		var f: String = c[0]; var x: int = c[1]; var y0: int = c[2]
+		if vs.has("%s,%d,%d" % [f, x, y0 - 1]): continue
+		var y1 := y0
+		while vs.has("%s,%d,%d" % [f, x, y1 + 1]): y1 += 1
+		var w: Dictionary = WALLS[f]; var hh: float = w.h[1] * 0.5; var vw: float = w.v[0] * 0.5; var cx := x * T + T / 2.0
+		var pw: float = w.post[0] * 0.5; var ph: float = w.post[1] * 0.5; var rf: float = w.roof * 0.5
+		var top := y0 * T - hh; var bot := (y1 + 1) * T - hh
+		if hs.has("%s,%d,%d" % [f, x, y0 - 1]):
+			top = (y0 * T - hh - 2.0 + w.tl[1] * 0.5) if w.has("tl") else (y0 * T - ph + rf)
+		else:   # 위쪽 트인 끝: 기둥 지붕만 보임
+			_wall_spr(f + "_post", cx - pw / 2.0, top - 4.0, y0 * T + 0.5, Rect2(0, 0, w.post[0], w.roof)); top += rf - 6.0
+		if hs.has("%s,%d,%d" % [f, x, y1 + 1]): bot += T   # 앞 담 기둥 뒤로 들어감
+		else:
+			var g := float((y1 + 1) * T); _wall_spr(f + "_post", cx - pw / 2.0, g - ph, g - 0.4)
+		var yy := top; var cy := y0
+		while yy < bot:   # 칸마다 끊어 그려 사람과 앞뒤가 맞게(무늬는 이어짐)
+			var ny: float = minf(bot, maxf(yy, (cy + 1) * T - hh))
+			if cy > y1: ny = bot
+			if ny > yy: _wall_spr(f + "_v", cx - vw / 2.0, yy, minf(cy, y1) * T + T - 1.0, Rect2(0, (yy - top) * 2.0, w.v[0], (ny - yy) * 2.0))
+			yy = ny; cy += 1
+
 func _in_bld(c: Vector2i) -> bool:
 	for b in map.blds:
 		if c.x >= int(b[1]) and c.x < int(b[1]) + int(b[3]) and c.y >= int(b[2]) and c.y < int(b[2]) + int(b[4]): return true
@@ -506,6 +567,7 @@ func _build_world() -> void:
 			for i in int(o[3]): wall_keys["%s,%d,%d" % [o[0], int(o[1]) + i, o[2]]] = true
 	for o in map.objs:
 		var kind: String = o[0]; var ox: int = o[1]; var oy: int = o[2]; var ow: int = o[3]
+		if WALL_FAM.has(kind): continue   # 담은 _build_walls에서 줄 단위로 그림
 		var d: Dictionary = od.get(kind, {})
 		var frames := []
 		var k := 1.0
@@ -520,7 +582,6 @@ func _build_world() -> void:
 		var dy := (oy + 1) * T - th
 		var s := Sprite2D.new(); s.centered = false; s.texture = t; s.scale = Vector2(k, k)
 		var caps := []   # 담 줄 끝 마감 [원본 영역, 그릴 위치(왼쪽 위)]
-		var posts := []   # 기둥 세울 칸
 		var wu: Dictionary = WALL_U.get(kind, {})
 		if not wu.is_empty() and tex("res://img/obj2/%s_u.png" % kind) != null:
 			# 담: 조각마다 '끝없이 이어지는 띠'에서 세상 좌표에 맞는 부분을 그려 옆 조각과 무늬가 이어짐(이음매·마감선 없음)
@@ -534,9 +595,6 @@ func _build_world() -> void:
 				var lend := not wall_keys.has("%s,%d,%d" % [kind, ox - 1, oy])
 				var rend := not wall_keys.has("%s,%d,%d" % [kind, ox + ow, oy])
 				var tl: int = ox; var tr: int = ox + ow - 1
-				if WALL_POST.has(kind):
-					if lend: posts.append(Vector2i(tl, oy))
-					if rend: posts.append(Vector2i(tr, oy))
 				if vk != "":
 					var hw := 14.0 if vk == "cwall_v" else 9.0
 					if lend and (wall_keys.has("%s,%d,%d" % [vk, tl, oy + 1]) or wall_keys.has("%s,%d,%d" % [vk, tl, oy - 1])): x0 = maxf(0.0, ((tl * T + T / 2.0 - hw) - dx) / k)
@@ -549,11 +607,6 @@ func _build_world() -> void:
 				s.region_rect = Rect2(0, fposmod(dy / k, ut.get_height()), tw0, th0)
 				if not wall_keys.has("%s,%d,%d" % [kind, ox, oy - 1]):
 					caps.append([Rect2(0, 0, tw0, c), Vector2(dx, dy)])
-					if WALL_POST.has(kind):
-						var above := false   # 바로 위에 가로 담이 있으면 그쪽 기둥이 덮으므로 안 세움
-						for wk in WALL_POST.keys():
-							if wall_keys.has("%s,%d,%d" % [wk, ox, oy - 1]): above = true
-						if not above: posts.append(Vector2i(ox, oy))
 				if not wall_keys.has("%s,%d,%d" % [kind, ox, oy + 1]): caps.append([Rect2(0, th0 - c, tw0, c), Vector2(dx, dy + (th0 - c) * k)])
 		if kind in SWAY_KINDS:
 			s.material = _sway_mat()
@@ -578,16 +631,9 @@ func _build_world() -> void:
 				var cs := Sprite2D.new(); cs.centered = false; cs.texture = t; cs.scale = Vector2(k, k)
 				cs.region_enabled = true; cs.region_rect = cp[0]
 				cs.position = Vector2(cp[1].x, sy); cs.offset = Vector2(0, cp[1].y - sy) / k; ents.add_child(cs)
-			for pp: Vector2i in posts:
-				if _in_bld(pp): continue   # 문루 뒤에 숨은 끝은 기둥 안 세움
-				var pt: Texture2D = tex("res://img/obj2/%s.png" % WALL_POST[kind])
-				if pt == null: continue
-				var ps := Sprite2D.new(); ps.centered = false; ps.texture = pt; ps.scale = Vector2(0.5, 0.5)
-				var psy: float = pp.y * T + T + 0.5
-				ps.position = Vector2(pp.x * T + T / 2.0 - pt.get_width() * 0.25, psy)
-				ps.offset = Vector2(0, (pp.y + 1) * T + 2 - pt.get_height() * 0.5 - psy) / 0.5; ents.add_child(ps)
 		if frames.size() > 1: anim_objs.append([s, frames])
 		if kind == "torch": torches.append(Vector2i(ox, oy))
+	_build_walls()
 	chimneys.clear(); flowers.clear()
 	for b in map.blds:
 		if String(b[0]) in SMOKE_BLDS and not map.get("interior", false): chimneys.append(Vector2((b[1] + b[3] * 0.72) * T, (b[2] + b[4]) * T - 118.0))
