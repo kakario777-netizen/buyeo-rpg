@@ -1,1 +1,97 @@
-{"tasks": [{"name": "_schema", "schema": ["/create-image-pixflux", "/generate-image-v2", "/generate-with-style-v2", "/edit-images-v2", "/edit-image", "/inpaint-v3", "/map-objects", "/create-tileset", "/image-to-pixelart"]}]}
+{
+ "tasks": [
+  {
+   "name": "w1_giwa",
+   "path": "/edit-images-v2",
+   "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+     {
+      "image": {
+       "file": "pixellab/ref/giwa.png"
+      },
+      "width": 512,
+      "height": 512
+     }
+    ],
+    "image_size": {
+     "width": 512,
+     "height": 512
+    },
+    "description": "Repaint this wall enclosure as one beautifully built, continuous structure, keeping exactly the same layout, positions, sizes and high top-down view. The gray clay-tile coping must run continuously around the corners: the horizontal coping and the vertical coping join under a neat corner pillar cap with the same tiles. The vertical side walls are the same wall seen from above: a central ridge with rows of rounded tiles sloping down to the left and right, with a thin strip of the wall body visible at both sides. The pillars are slightly wider than the wall and grow out of the same masonry, no visible seams. Wall body: rounded gray-beige river stones in three rows with earth mortar. The background and every empty area must stay one flat solid magenta color (#FF00FF), including inside the enclosure and inside openings. No ground, no grass, no shadow on the ground. Crisp detailed 2D pixel art for a Korean Baekje-era top-down RPG, dark brown 1px outlines, light from the upper left, muted natural colors. ",
+    "seed": 11,
+    "no_background": false
+   }
+  },
+  {
+   "name": "w1_earth",
+   "path": "/edit-images-v2",
+   "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+     {
+      "image": {
+       "file": "pixellab/ref/earth.png"
+      },
+      "width": 512,
+      "height": 512
+     }
+    ],
+    "image_size": {
+     "width": 512,
+     "height": 512
+    },
+    "description": "Repaint this wall enclosure as one beautifully built, continuous structure, keeping exactly the same layout, positions, sizes and high top-down view. The gray clay-tile coping must run continuously around the corners: the horizontal coping and the vertical coping join under a neat corner pillar cap with the same tiles. The vertical side walls are the same wall seen from above: a central ridge with rows of rounded tiles sloping down to the left and right, with a thin strip of the wall body visible at both sides. The pillars are slightly wider than the wall and grow out of the same masonry, no visible seams. Wall body: warm ochre rammed earth with scattered field stones. The background and every empty area must stay one flat solid magenta color (#FF00FF), including inside the enclosure and inside openings. No ground, no grass, no shadow on the ground. Crisp detailed 2D pixel art for a Korean Baekje-era top-down RPG, dark brown 1px outlines, light from the upper left, muted natural colors. ",
+    "seed": 12,
+    "no_background": false
+   }
+  },
+  {
+   "name": "w1_castle",
+   "path": "/edit-images-v2",
+   "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+     {
+      "image": {
+       "file": "pixellab/ref/castle.png"
+      },
+      "width": 512,
+      "height": 512
+     }
+    ],
+    "image_size": {
+     "width": 512,
+     "height": 512
+    },
+    "description": "Repaint this stone fortress enclosure as one continuous, solid castle wall, keeping exactly the same layout, positions, sizes and high top-down view. Large dressed light-gray granite blocks, crenellated parapet. The vertical side walls are the same rampart seen from above: a paved walkway in the middle with evenly spaced merlons along both edges. At each corner a square stone corner tower with a small gray tiled roof, built from the same blocks and bonded into both walls without seams. The background and every empty area must stay one flat solid magenta color (#FF00FF), including inside the enclosure and inside openings. No ground, no grass, no shadow on the ground. Crisp detailed 2D pixel art for a Korean Baekje-era top-down RPG, dark brown 1px outlines, light from the upper left, muted natural colors. ",
+    "seed": 13,
+    "no_background": false
+   }
+  },
+  {
+   "name": "w1_gate",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Front view, slightly from above, of a Korean fortress gate built into a castle wall, same layout as the reference image: the light-gray granite crenellated wall runs straight across the whole width from the left edge to the right edge at constant height, and the gate base in the center is built from exactly the same light-gray granite blocks, bonded into the wall without any seam. Large wide-open arched passage in the center, completely empty: you see straight through it, filled with flat magenta #FF00FF. Two red wooden doors folded open flat against the wall on each side of the arch. On top a red wooden pavilion with gray tiled hip roof and dancheong painting. Bottom edge of wall and gate is one straight horizontal line. The background and every empty area must stay one flat solid magenta color (#FF00FF), including inside the enclosure and inside openings. No ground, no grass, no shadow on the ground. Crisp detailed 2D pixel art for a Korean Baekje-era top-down RPG, dark brown 1px outlines, light from the upper left, muted natural colors. ",
+    "image_size": {
+     "width": 688,
+     "height": 384
+    },
+    "seed": 14,
+    "no_background": false,
+    "reference_images": [
+     {
+      "image": {
+       "file": "pixellab/ref/gate.png"
+      },
+      "size": {
+       "width": 688,
+       "height": 384
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
