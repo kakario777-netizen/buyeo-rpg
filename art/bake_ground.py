@@ -102,6 +102,7 @@ class Map:
         self.id = d['id']; self.w = d['w']; self.h = d['h']; self.g = d['g']
         self.shade = d['shade']; self.bdir = d.get('bdir', {}); self.dark = d.get('fx') == 'dark'
         self.has_mud = any('h' in r for r in self.g); self.tomb = d['id'].startswith('tomb')
+        self.roads = d.get('roads')
         self._fresh(); self.ov = self._overlays(); self.ov.sort(key=lambda o: o[3])
     def _fresh(self):
         """민물 칸: 지도 끝에 안 닿는 연못 + 백마강. (바다 그림의 파도·물거품을 안 씀)"""
@@ -241,6 +242,39 @@ def rings(M, n):
         dout[nxt & ~cur] = d; cur = nxt
     return din, dout
 
+def smax(a, b, k):   # 두 모양을 물 흐르듯 이어 붙임(갈림길 안쪽이 둥글게)
+    h = np.maximum(k - np.abs(a - b), 0) / k
+    return np.maximum(a, b) + h * h * k / 4
+
+def dirt(mp, img, chars, wx, wy, wx0, wy0, mix):
+    """길+마당을 한 덩어리 흙으로: 곡선 길과 마당이 이음매 없이 이어짐. 길 모양 알파를 돌려줌"""
+    F = np.full((R, R), -400., np.float32); near = np.full((R, R), 400., np.float32); wid = np.zeros((R, R), np.float32)
+    vary = value_noise(wx, wy, 170, 201) * 6 + value_noise(wx, wy, 60, 202) * 4
+    for w, p in mp.roads:
+        q = np.asarray(p) * T - (wx0, wy0); pad = w * T + 60
+        if q[:, 0].max() < -pad or q[:, 1].max() < -pad or q[:, 0].min() > R + pad or q[:, 1].min() > R + pad: continue
+        c = np.full((R + 200, R + 200), 255, np.uint8); cv2.polylines(c, [np.round((q + 100) * 16).astype(np.int32)], False, 0, 1, cv2.LINE_8, 4)
+        ds = cv2.distanceTransform(c, cv2.DIST_L2, 5)[100:-100, 100:-100]
+        F = smax(F, w * T / 2 + vary * min(1, w / 2) - ds, 46); s = ds < near; near[s] = ds[s]; wid[s] = w * T
+    ymask = np.isin(chars, ['y', 'Y', 'D']); Y = np.full((R, R), -400., np.float32)
+    if ymask.any():
+        g = blur(up(ymask), 32); M = g + (value_noise(wx, wy, 120, 211) * .16 + value_noise(wx, wy, 40, 212) * .05) > .5
+        Y = cv2.distanceTransform(M.astype(np.uint8), cv2.DIST_L2, 5) - cv2.distanceTransform((~M).astype(np.uint8), cv2.DIST_L2, 5)
+    d = smax(F, Y, 46) + value_noise(wx, wy, 16, 203) * 3.5 + value_noise(wx, wy, 6, 204) * 2.2 + value_noise(wx, wy, 3, 205) * 1.6
+    d = d.astype(np.float32); A = np.clip(.5 + d / 3.5, 0, 1)
+    # 밟혀 드문드문 드러난 흙: 가장자리 바깥 풀밭에 얼룩으로
+    patch = np.clip((value_noise(wx, wy, 13, 206) * .6 + value_noise(wx, wy, 5, 207) * .4 + .12 + d / 26) * 5, 0, 1) * (d < 0)
+    yw = np.clip((Y - F * .0 + 6) / 40, 0, 1).astype(np.float32); yw = yw * yw * (3 - 2 * yw)
+    tex = tex_mix('road', wx0, wy0, R, mix) * (1 - yw[..., None]) + tex_mix('yard', wx0, wy0, R, mix) * yw[..., None]
+    over(img, tex * .93, (patch * .6).astype(np.float32)); over(img, tex, A.astype(np.float32))
+    dk = np.broadcast_to(np.array([74, 52, 26], np.float32) / 255, img.shape[:2] + (3,))
+    over(img, dk, (np.clip(1 - d / 11, 0, 1) * A * .20).astype(np.float32))            # 가장자리로 갈수록 살짝 진하게
+    rut = np.exp(-((near - wid * .24) / 5.5) ** 2) * (wid > 80) * np.clip((F - 8) / 10, 0, 1) * (1 - yw) * np.clip(.65 + value_noise(wx, wy, 70, 208), 0, 1)
+    over(img, dk, (rut * A * .17).astype(np.float32))                                      # 큰길 수레바퀴 자국 두 줄
+    mid = np.exp(-(near / (wid * .10 + 1)) ** 2) * (wid > 80) * (1 - yw) * A
+    img[..., :3] *= (1 + .07 * mid)[..., None]
+    return (np.clip(.5 + F / 3.5, 0, 1)).astype(np.float32)
+
 def bake_chunk(mp, cx, cy):
     tx0, ty0 = cx * CHUNK - PADT, cy * CHUNK - PADT
     n = CHUNK + PADT * 2
@@ -278,8 +312,11 @@ def bake_chunk(mp, cx, cy):
     fr = np.array([[mp.fresh[min(max(ty0 + j, 0), mp.h - 1), min(max(tx0 + i, 0), mp.w - 1)] for i in range(n)] for j in range(n)])
     pw = None
     grassy = up(np.isin(chars, list(GRASSY))) & (not mp.dark)
+    AR = None
+    if mp.roads is not None: AR = dirt(mp, img, chars, wx, wy, wx0, wy0, mix)
     for L in LAYERS:
         k = L['kind']
+        if mp.roads is not None and k in ('yard', 'road'): continue   # 곡선 길 맵은 dirt()가 한 번에 그림
         if mp.tomb: continue   # 무덤은 바닥 벽돌이 바탕
         joint = np.isin(chars, list(L['join']))
         if not joint.any(): continue
@@ -307,6 +344,7 @@ def bake_chunk(mp, cx, cy):
         d = d + rag * L.get('rag', 2.5) + value_noise(wx, wy, 110, sd * 23 + 6) * L.get('meander', 0)   # 길 폭이 자로 잰 듯 일정하지 않게
         A = np.clip(.5 + d / L.get('feather', 2.5), 0, 1).astype(np.float32)
         A *= np.clip((Aal - .2) / .5, 0, 1)
+        if k == 'sand' and AR is not None: A = A * (1 - .8 * AR)   # 모래밭을 지나는 길은 비쳐 보이게
         if 'full' in L: A = np.maximum(A, up(np.isin(chars, list(L['full']))).astype(np.float32))
         tex = tex_mix(k, wx0, wy0, R, mix) if k in ('field', 'sand', 'yard', 'road') else (tex_region('tombfloor', wx0, wy0, R) if k == 'pave' and mp.tomb and 'tombfloor' in GROUND else tex_region(k, wx0, wy0, R))
         if pw is not None and k == 'water' and 'pond' in GROUND:
@@ -438,10 +476,12 @@ def bake(mid):
     out = f'{ROOT}/ground/{mid}'; os.makedirs(out, exist_ok=True)
     for f in os.listdir(out):
         if f.endswith('.webp'): os.remove(os.path.join(out, f))
-    cnt = 0
+    cnt = 0; mini = Image.new('RGB', (mp.w * 4, mp.h * 4))   # 작은 지도용: 진짜 바닥을 한 칸 4px로 줄인 것
     for cy in range((mp.h + CHUNK - 1) // CHUNK):
         for cx in range((mp.w + CHUNK - 1) // CHUNK):
-            bake_chunk(mp, cx, cy).save(f'{out}/{cx}_{cy}.webp', 'WEBP', lossless=True, method=4); cnt += 1
+            im = bake_chunk(mp, cx, cy); im.save(f'{out}/{cx}_{cy}.webp', 'WEBP', lossless=True, method=4); cnt += 1
+            if mp.roads is not None: mini.paste(im.convert('RGB').resize((CHUNK * 4, CHUNK * 4), Image.BOX), (cx * CHUNK * 4, cy * CHUNK * 4))
+    if mp.roads is not None: mini.save(f'{out}/mini.webp', 'WEBP', lossless=True)
     print(mid, cnt, 'chunks')
 
 if __name__ == '__main__':

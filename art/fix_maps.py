@@ -8,6 +8,9 @@ TREES = {'pine', 'pine2', 'oak', 'willow', 'cherry', 'bigtree', 'ytree_c', 'ytre
 SOFT = TREES | {'bush', 'reeds', 'grass', 'rock'}
 N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
+import sys; sys.path.insert(0, os.path.join(ROOT, 'art'))
+from roads import build as bend
+
 class M:
     def __init__(s, k):
         s.k = k; s.d = json.loads(subprocess.check_output(['git', '-C', ROOT, 'show', f'{BASE}:godot/data/map_{k}.json']))
@@ -164,13 +167,24 @@ for o in [o for o in m.o if o[0] == 'fishrack']:
     x = o[1]
     while any(m.g[o[2] + j][x + i] == '~' for i in (-1, 0, 1) for j in (-1, 0, 1)): x += 1
     if x != o[1]: m.mv('fishrack', o[1], o[2], x, o[2])
-roads(m); trees(m)
+for y in range(19, 22):   # 관아 앞 ㄴ자 돌길 → 안뜰과 한 바닥으로
+    for x in range(45, 50):
+        if m.g[y][x] in '.*g': m.set(x, y, 'p'); m.clear((x,), (y,))
+for y in range(24, 31):   # 성문 앞 광장: 계단처럼 깎인 마름모 → 안뜰과 같은 폭의 네모
+    for x in range(44, 70):
+        if m.g[y][x] == 'p': m.set(x, y, '.')
+for y in range(25, 29):
+    for x in range(49, 64):
+        if m.g[y][x] in '.*g': m.set(x, y, 'p'); m.clear((x,), (y,))
+for x in range(53, 60): m.set(x, 24, 'p')
+m.mv('banner', 42, 39, 41, 42); m.mv('banner', 64, 39, 64, 42)
+bend(m); trees(m)
 # ── 부소산
 m = A['busosan']
 for o in [o for o in m.o if o[0] == 'stonewall']: m.rem(o)
-roads(m); trees(m); cave_road(m)
+m.mv('sign', 42, 9, 44, 9); bend(m); trees(m)
 # ── 백마강
-m = A['baekma']; roads(m); trees(m); cave_road(m)
+m = A['baekma']; bend(m); trees(m)
 # ── 갯벌
 m = A['getbeol']
 m.rem(m.at('dock', 26, 14))
@@ -194,9 +208,7 @@ for (x0, y0) in ((63, 7), (69, 23), (68, 45)):   # 네모 흙 방석 → 모서�
     for dy, (l, r) in enumerate(((1, 1), (0, 0), (-1, 0), (0, -1), (0, 0), (1, 0))):
         for x in range(a + l, b + 1 - r):
             if m.inn(x, y0 + dy) : m.set(x, y0 + dy, 'y')
-roads(m); trees(m)
-for s in m.d['spawns']:
-    pass
+bend(m); trees(m)
 for k in ids:
     if A[k].d.get('fx') == 'dark': cave(A[k], A)
 for k in ids: A[k].save()

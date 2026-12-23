@@ -546,19 +546,22 @@ func open_world() -> void:
 		for l in game.G.WORLD_LINKS:   # 길은 칸 가장자리에서 가장자리로, 꺾은 선으로만 (글자를 안 지나감)
 			var col := Color("#8a8478") if W[l[1]].get("locked", false) else Color("#e0b850")
 			var a: Vector2 = pos.call(l[0]); var c: Vector2 = pos.call(l[1]); var dx: int = signi(int(W[l[1]].gx) - int(W[l[0]].gx)); var dy: int = signi(int(W[l[1]].gy) - int(W[l[0]].gy))
+			var h2 := Vector2(NW / 2, NH / 2); var p0 := a + h2; var p3 := c + h2; var p1: Vector2; var p2: Vector2
+			if dy == 0 and absi(int(W[l[1]].gx) - int(W[l[0]].gx)) > 1: p1 = p0 + Vector2(20, -52); p2 = p3 + Vector2(-20, -52)   # 사이의 다른 곳을 위로 돌아가는 산길
+			elif dy == 0: p1 = p0.lerp(p3, .35) + Vector2(0, 9); p2 = p0.lerp(p3, .65) + Vector2(0, -9)
+			elif dx == 0: p1 = p0.lerp(p3, .35) + Vector2(13, 0); p2 = p0.lerp(p3, .65) + Vector2(-13, 0)
+			else: p1 = p0 + Vector2(-8 * dx, dy * 62); p2 = p3 + Vector2(-dx * 74, 14)
 			var pts := PackedVector2Array()
-			if dy == 0 and absi(int(W[l[1]].gx) - int(W[l[0]].gx)) > 1:   # 사이에 다른 칸이 있으면 위로 돌아감
-				pts = [a + Vector2(NW / 2, 0), a + Vector2(NW / 2, -13), c + Vector2(NW / 2, -13), c + Vector2(NW / 2, 0)]
-			elif dy == 0: pts = [a + Vector2(NW if dx > 0 else 0.0, NH / 2), c + Vector2(0.0 if dx > 0 else NW, NH / 2)]
-			elif dx == 0: pts = [a + Vector2(NW / 2, NH if dy > 0 else 0.0), c + Vector2(NW / 2, 0.0 if dy > 0 else NH)]
-			else: pts = [a + Vector2(NW / 2, NH if dy > 0 else 0.0), Vector2(a.x + NW / 2, c.y + NH / 2), c + Vector2(0.0 if dx > 0 else NW, NH / 2)]
-			gmap.draw_polyline(pts, Color(0, 0, 0, .65), 6); gmap.draw_polyline(pts, col, 3))
+			for q in 25:
+				var t := q / 24.0; var pt := p0.bezier_interpolate(p1, p2, p3, t); var nrm := (p3 - p0).normalized().orthogonal()
+				pts.append(pt + nrm * sin(t * 13.0 + float(l[0].hash() % 7)) * 1.6)
+			gmap.draw_polyline(pts, Color(.16, .1, .05, .75), 7, true); gmap.draw_polyline(pts, col.darkened(.25), 4.5, true); gmap.draw_polyline(pts, col.lightened(.18), 1.6, true))
 	for k in W:
 		var w: Dictionary = W[k]
 		var col := Color("#444444") if w.get("locked", false) else (Color("#c0392b") if w.kind == "town" else (Color("#5a4a6a") if w.kind == "dungeon" else Color("#3f8a3a")))
 		var seen: bool = game.pl.visited.has(k) and not w.get("locked", false)
 		if not seen: col = col.darkened(.35)
-		var nb := Button.new(); nb.text = w.name; nb.add_theme_font_size_override("font_size", 12); nb.position = pos.call(k); nb.size = Vector2(NW, NH); nb.custom_minimum_size = Vector2(NW, NH); nb.clip_text = true
+		var nb := Button.new(); nb.text = w.name; nb.add_theme_font_size_override("font_size", 12 if String(w.name).length() < 7 else 11); nb.position = pos.call(k); nb.size = Vector2(NW, NH); nb.custom_minimum_size = Vector2(NW, NH); nb.clip_text = true
 		if not seen: nb.add_theme_color_override("font_color", Color("#c8c0b0"))
 		var here: bool = k == game.pl.map
 		var st := sb(col, GOLD if here else Color("#1a120a"), 2, 5, 1); st.shadow_size = 0
@@ -570,8 +573,40 @@ func open_world() -> void:
 	mini.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; h.add_child(mini)
 	b.add_child(tip)
 
+func _mdot(img: Image, x: float, y: float, r: float, c: Color) -> void:
+	for yy in range(int(y - r), int(y + r) + 1):
+		for xx in range(int(x - r), int(x + r) + 1):
+			if xx >= 0 and yy >= 0 and xx < img.get_width() and yy < img.get_height() and Vector2(xx + .5 - x, yy + .5 - y).length() <= r: img.set_pixel(xx, yy, c)
+
+func _minimap_real(m: Dictionary, gp: String, with_player: bool) -> Texture2D:
+	# 진짜 바닥 그림을 줄인 것(한 칸 4px) 위에 담·나무·지붕을 얹음 → 길이 화면과 똑같이 굽음
+	const K := 4
+	var src := (load(gp) as Texture2D).get_image(); if src.is_compressed(): src.decompress()
+	src.convert(Image.FORMAT_RGBA8); var img := src
+	for y in m.h:   # 성벽
+		for x in m.w:
+			if (m.g[y] as String)[x] == "W": img.fill_rect(Rect2i(x * K, y * K, K, K), Color("#5d5a55"))
+	for o: Array in m.objs:
+		var kd: String = o[0]; var ox: float = (o[1] + o[3] / 2.0) * K; var oy: float = (o[2] + .5) * K
+		if kd.begins_with("cwall") or kd.begins_with("gwall") or kd.begins_with("ewall") or kd.begins_with("fence") or kd.contains("wall"):
+			img.fill_rect(Rect2i(o[1] * K, o[2] * K, maxi(1, int(o[3])) * K, K).intersection(Rect2i(Vector2i.ZERO, img.get_size())), Color("#5d5a55") if not kd.begins_with("fence") else Color("#7a5a34"))
+		elif kd in ["pine", "pine2", "oak", "willow", "bigtree", "cherry", "ytree_c", "ytree_o"]:
+			var big: float = 3.6 if kd == "bigtree" else 2.6
+			_mdot(img, ox + .7, oy - 1.3, big, Color("#22401c")); _mdot(img, ox, oy - 2, big - .5, Color("#e0a9b4") if kd in ["cherry", "ytree_c"] else Color("#3f6b2c"))
+		elif kd == "cave": _mdot(img, ox, oy - 3, 6.5, Color("#6f6a60")); _mdot(img, ox, oy - 1, 3, Color("#15110d"))
+		elif kd.begins_with("stall"): img.fill_rect(Rect2i(o[1] * K, o[2] * K, 7, 4), Color("#9a4a34"))
+	for bd in m.blds:
+		var r := Rect2i(bd[1] * K, bd[2] * K, bd[3] * K, bd[4] * K); var thatch: bool = bd[0] in ["house", "house2", "fisher", "storage", "smith", "hideout"]
+		img.fill_rect(r.grow(1), Color("#2a1d12")); img.fill_rect(r, Color("#c99a4e") if thatch else Color("#5b6672"))
+		img.fill_rect(Rect2i(r.position.x, r.position.y + r.size.y / 2, r.size.x, 1), Color("#8a6630") if thatch else Color("#3b444d"))
+	for e in m.exits: img.fill_rect(Rect2i(e[0] * K, e[1] * K, K, K), Color("#ffd34d"))
+	if with_player: _mdot(img, (game.pl.x + .5) * K, (game.pl.y + .5) * K, 6, Color.BLACK); _mdot(img, (game.pl.x + .5) * K, (game.pl.y + .5) * K, 4.6, Color("#ff3b3b"))
+	return ImageTexture.create_from_image(img)
+
 func _minimap(with_player := true) -> Texture2D:
 	var m: Dictionary = game.map
+	var gp := "res://ground/%s/mini.webp" % m.id
+	if ResourceLoader.exists(gp): return _minimap_real(m, gp, with_player)
 	var img := Image.create(m.w, m.h, false, Image.FORMAT_RGBA8)
 	var col := {"y": "#c4a575", "D": "#8a867c", ".": "#4f8a30", "*": "#5f9a40", "g": "#467d2a", ",": "#c9a46b", "p": "#aaa497", "h": "#7a5636", "r": "#6f8f78", "s": "#dfc994", "~": "#2f6db0", "=": "#9a6b3a", "W": "#777777", "K": "#6e604c", "F": "#8a5a2e", "o": "#888888", "C": "#111111", "Y": "#c4a575", "c": "#9a8d7a", "O": "#ffd34d", "v": "#1d1a17"}
 	for y in m.h:
