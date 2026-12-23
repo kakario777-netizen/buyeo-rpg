@@ -546,15 +546,16 @@ func open_world() -> void:
 		for l in game.G.WORLD_LINKS:   # 길은 칸 가장자리에서 가장자리로, 꺾은 선으로만 (글자를 안 지나감)
 			var col := Color("#8a8478") if W[l[1]].get("locked", false) else Color("#e0b850")
 			var a: Vector2 = pos.call(l[0]); var c: Vector2 = pos.call(l[1]); var dx: int = signi(int(W[l[1]].gx) - int(W[l[0]].gx)); var dy: int = signi(int(W[l[1]].gy) - int(W[l[0]].gy))
-			var h2 := Vector2(NW / 2, NH / 2); var p0 := a + h2; var p3 := c + h2; var p1: Vector2; var p2: Vector2
-			if dy == 0 and absi(int(W[l[1]].gx) - int(W[l[0]].gx)) > 1: p1 = p0 + Vector2(20, -52); p2 = p3 + Vector2(-20, -52)   # 사이의 다른 곳을 위로 돌아가는 산길
-			elif dy == 0: p1 = p0.lerp(p3, .35) + Vector2(0, 9); p2 = p0.lerp(p3, .65) + Vector2(0, -9)
-			elif dx == 0: p1 = p0.lerp(p3, .35) + Vector2(13, 0); p2 = p0.lerp(p3, .65) + Vector2(-13, 0)
-			else: p1 = p0 + Vector2(-8 * dx, dy * 62); p2 = p3 + Vector2(-dx * 74, 14)
-			var pts := PackedVector2Array()
-			for q in 25:
-				var t := q / 24.0; var pt := p0.bezier_interpolate(p1, p2, p3, t); var nrm := (p3 - p0).normalized().orthogonal()
-				pts.append(pt + nrm * sin(t * 13.0 + float(l[0].hash() % 7)) * 1.6)
+			var h2 := Vector2(NW / 2, NH / 2); var p0 := a + h2; var p3 := c + h2; var key := PackedVector2Array([p0])
+			if dy == 0 and absi(int(W[l[1]].gx) - int(W[l[0]].gx)) > 1: key.append(p0 + Vector2(0, -29)); key.append(p3 + Vector2(0, -29))   # 사이의 다른 곳은 위로 돌아감
+			elif dx != 0 and dy != 0: key.append(Vector2(p0.x, p3.y))
+			key.append(p3)
+			var pts := PackedVector2Array([p0])   # 가로·세로로 곧게, 모서리만 둥글게
+			for q in range(1, key.size() - 1):
+				var u := (key[q - 1] - key[q]).normalized(); var v := (key[q + 1] - key[q]).normalized(); var r := 13.0
+				for e in 9:
+					var th := e / 8.0 * PI / 2; pts.append(key[q] + (u + v) * r - v * r * cos(th) - u * r * sin(th))
+			pts.append(p3)
 			gmap.draw_polyline(pts, Color(.16, .1, .05, .75), 7, true); gmap.draw_polyline(pts, col.darkened(.25), 4.5, true); gmap.draw_polyline(pts, col.lightened(.18), 1.6, true))
 	for k in W:
 		var w: Dictionary = W[k]

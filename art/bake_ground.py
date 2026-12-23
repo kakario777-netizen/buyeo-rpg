@@ -249,13 +249,13 @@ def smax(a, b, k):   # 두 모양을 물 흐르듯 이어 붙임(갈림길 안�
 def dirt(mp, img, chars, wx, wy, wx0, wy0, mix):
     """길+마당을 한 덩어리 흙으로: 곡선 길과 마당이 이음매 없이 이어짐. 길 모양 알파를 돌려줌"""
     F = np.full((R, R), -400., np.float32); near = np.full((R, R), 400., np.float32); wid = np.zeros((R, R), np.float32)
-    vary = value_noise(wx, wy, 170, 201) * 6 + value_noise(wx, wy, 60, 202) * 4
+    vary = value_noise(wx, wy, 170, 201) * 2.5 + value_noise(wx, wy, 60, 202) * 2.5
     for w, p in mp.roads:
         q = np.asarray(p) * T - (wx0, wy0); pad = w * T + 60
         if q[:, 0].max() < -pad or q[:, 1].max() < -pad or q[:, 0].min() > R + pad or q[:, 1].min() > R + pad: continue
         c = np.full((R + 200, R + 200), 255, np.uint8); cv2.polylines(c, [np.round((q + 100) * 16).astype(np.int32)], False, 0, 1, cv2.LINE_8, 4)
         ds = cv2.distanceTransform(c, cv2.DIST_L2, 5)[100:-100, 100:-100]
-        F = smax(F, w * T / 2 + vary * min(1, w / 2) - ds, 46); s = ds < near; near[s] = ds[s]; wid[s] = w * T
+        F = smax(F, w * T / 2 + vary * min(1, w / 2) - ds, 64); s = ds < near; near[s] = ds[s]; wid[s] = w * T
     ymask = np.isin(chars, ['y', 'Y', 'D']); Y = np.full((R, R), -400., np.float32)
     if ymask.any():
         g = blur(up(ymask), 32); M = g + (value_noise(wx, wy, 120, 211) * .16 + value_noise(wx, wy, 40, 212) * .05) > .5

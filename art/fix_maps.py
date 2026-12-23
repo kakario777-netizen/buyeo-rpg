@@ -177,7 +177,7 @@ for y in range(25, 29):
     for x in range(49, 64):
         if m.g[y][x] in '.*g': m.set(x, y, 'p'); m.clear((x,), (y,))
 for x in range(53, 60): m.set(x, 24, 'p')
-m.mv('banner', 42, 39, 41, 42); m.mv('banner', 64, 39, 64, 42)
+m.mv('banner', 42, 39, 41, 42); m.mv('mill', 97, 34, 99, 34); m.mv('banner', 64, 39, 64, 42)
 bend(m); trees(m)
 # ── 부소산
 m = A['busosan']
