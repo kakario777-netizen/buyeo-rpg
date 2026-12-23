@@ -707,6 +707,8 @@ func _build_world() -> void:
 	_update_chunks(true)
 
 func _mon_ground_ok(def: Dictionary, x: int, y: int) -> bool:   # 물가 동물은 뻘·모래 위에만
+	for l in map.locks:   # 아직 못 가는 칸엔 몬스터도 안 들어감(거기 떨어진 물건을 못 줍게 되므로)
+		if l[0] == x and l[1] == y: return false
 	var gr: String = def.get("ground", "")
 	return gr == "" or map.get("fx", "") == "dark" or gr.contains((map.g[y] as String)[x])
 

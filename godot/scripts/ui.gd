@@ -1143,14 +1143,13 @@ func _draw_mini() -> void:
 	if game.map.is_empty() or game.map.get("interior", false): return
 	if mini_for != game.map.id: mini_tex = _minimap(false); mini_for = game.map.id
 	var sz := mini_ctrl.size
-	mini_ctrl.draw_rect(Rect2(Vector2(6, 6), sz - Vector2(12, 12)), Color(0, 0, 0, .55))
-	# 지도의 1/4 넓이(가로·세로 절반)만 플레이어 중심으로 잘라서 보여줌
-	var vw: float = max(game.map.w / 2.0, 24.0); var vh: float = max(game.map.h / 2.0, 24.0)
-	vw = min(vw, game.map.w); vh = min(vh, game.map.h)
+	# 금테 안쪽 구멍(그림의 7%~92.5%)을 지도로 꽉 채움. 보여 주는 땅도 정사각형으로 잘라서 위아래 빈 띠가 안 생김
+	var fr := sz + Vector2(12, 12); var o := Vector2(-6, -6) + fr * .066; var side: float = fr.x * .866
+	mini_ctrl.draw_rect(Rect2(o, Vector2(side, side)), Color("#14110e"))
+	var vw: float = clampf(maxf(game.map.w, game.map.h) / 2.0, 24.0, minf(game.map.w, game.map.h)); var vh := vw
 	var cx: float = clamp(game.pl.x + .5 - vw / 2, 0, game.map.w - vw); var cy: float = clamp(game.pl.y + .5 - vh / 2, 0, game.map.h - vh)
-	var k: float = min((sz.x - 8) / vw, (sz.y - 8) / vh)
-	var o := (sz - Vector2(vw, vh) * k) / 2
-	mini_ctrl.draw_texture_rect_region(mini_tex, Rect2(o, Vector2(vw, vh) * k), Rect2(cx, cy, vw, vh), Color(1, 1, 1, .9))
+	var k: float = side / vw
+	mini_ctrl.draw_texture_rect_region(mini_tex, Rect2(o, Vector2(side, side)), Rect2(cx, cy, vw, vh))
 	var pp: Vector2 = o + (Vector2(game.pl.x, game.pl.y) + Vector2(.5, .5) - Vector2(cx, cy)) * k
 	mini_ctrl.draw_circle(pp, 4.5, Color.BLACK); mini_ctrl.draw_circle(pp, 3.2, Color("#ff3b3b") if int(game.now / 400) % 2 == 0 else Color("#ffd166"))
 	var ft := _uitex("f_mini")
