@@ -1,322 +1,133 @@
 {
  "tasks": [
   {
-   "name": "p_barn",
+   "name": "p_hole",
    "path": "/generate-image-v2",
-   "job": "e09e0140-07b1-4f8b-b776-6771d5dca2d2"
-  },
-  {
-   "name": "p_garden",
-   "path": "/generate-image-v2",
-   "job": "d40acc12-e429-40a7-82a6-a52f78acf6b4"
-  },
-  {
-   "name": "p_mill",
-   "path": "/generate-image-v2",
-   "job": "bc2504e5-52f4-4fcd-b150-8628bbafd01d"
-  },
-  {
-   "name": "p_pyeongsang",
-   "path": "/generate-image-v2",
-   "job": "149e45de-35b1-4323-aff5-a6064f3bc355"
-  },
-  {
-   "name": "p_coop",
-   "path": "/generate-image-v2",
-   "job": "3df3b3de-29a2-4f4d-aaaa-0bfa2f2ac443"
-  },
-  {
-   "name": "p_stall_r",
-   "path": "/generate-image-v2",
-   "job": "fb20ea7c-26a6-4448-b663-768eb9ec4b4a"
-  },
-  {
-   "name": "p_stall_b",
-   "path": "/generate-image-v2",
-   "job": "fc3dbedc-37e9-4b34-b6ff-0ae60874a592"
-  },
-  {
-   "name": "p_stall_g",
-   "path": "/generate-image-v2",
-   "job": "1a1da37b-e075-4fce-a4aa-108506feffde"
-  },
-  {
-   "name": "p_injars",
-   "path": "/generate-image-v2",
-   "job": "113dd5ba-bcc7-4416-9482-68acc0f11dc1"
-  },
-  {
-   "name": "p_incandle",
-   "path": "/generate-image-v2",
-   "job": "67c414b3-35b8-43ae-b432-5d4f5efac8e7"
-  },
-  {
-   "name": "p_stalag",
-   "path": "/generate-image-v2",
-   "job": "3ab6c875-65c1-4447-8e35-16c9b99464e6"
-  },
-  {
-   "name": "p_bones",
-   "path": "/generate-image-v2",
-   "job": "0e7af81d-d9e6-42ff-ae31-144e5dd9af3b"
-  },
-  {
-   "name": "p_shroom",
-   "path": "/generate-image-v2",
-   "job": "571be6b7-89d3-48d9-8349-4d6151522fce"
-  },
-  {
-   "name": "p_brazier",
-   "path": "/generate-image-v2",
-   "job": "70907bbb-a93e-4392-9200-2c4d984f5085"
-  },
-  {
-   "name": "t_pond",
-   "path": "/generate-image-v2",
-   "job": "c3ef0e42-40a5-41a0-8dd5-f04e998acd6c"
-  },
-  {
-   "name": "t_tomb",
-   "path": "/generate-image-v2",
-   "job": "8b0a87ea-3d16-4310-b0ba-e27bd613386d"
-  },
-  {
-   "name": "t_tombwall",
-   "path": "/generate-image-v2",
-   "job": "86d82b26-024e-45ec-a34b-77b6bc70ee40"
-  },
-  {
-   "name": "t_salt",
-   "path": "/generate-image-v2",
-   "job": "5ba167d5-bffe-429f-95d6-6a1deb3e66b0"
-  },
-  {
-   "name": "s_bridge",
-   "path": "/generate-image-v2",
-   "job": "819b7258-db2a-473c-959b-ccae4e020b00"
-  },
-  {
-   "name": "s_pier",
-   "path": "/generate-image-v2",
-   "job": "a9262603-e406-4a5e-a936-e32ffdaa1cb9"
-  },
-  {
-   "name": "s_fence",
-   "path": "/edit-images-v2",
-   "job": "36ad6597-bd98-40ba-95df-9e8d2e02705c"
-  },
-  {
-   "name": "b_rat",
-   "path": "/edit-images-v2",
    "body": {
-    "method": "edit_with_text",
-    "edit_images": [
-     {
-      "image": {
-       "file": "pixellab/ref/n_rat_0.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_rat_1.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_rat_2.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_rat_3.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_rat_4.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_rat_5.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_rat_6.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_rat_7.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_rat_8.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_rat_9.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_rat_10.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_rat_11.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_rat_12.png"
-      },
-      "width": 64,
-      "height": 64
-     }
-    ],
+    "description": "Round pit entrance in a cave floor leading down to a lower level, seen from above at about 45 degrees: a wide ring of rough gray-brown stones around a deep black hole. A big sturdy wooden ladder made of two thick round logs with wide rungs tied with rope stands in the hole; the ladder is almost as wide as the hole, its two poles lean firmly against the back rim and stick out above it, and the rungs go down into the darkness. One single object, complete, no ground around it, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
     "image_size": {
-     "width": 64,
-     "height": 64
+     "width": 160,
+     "height": 144
     },
-    "seed": 21,
+    "seed": 31,
     "no_background": true,
-    "description": "This is a field mouse. Redraw every frame so that it is unmistakably a four-legged animal walking on all fours away from the viewer, seen from behind and from above: the round rump, the tail and the two hind legs are big in the lower front; the back recedes upward and is strongly foreshortened; the small head with its ears peeks out just above the shoulders, facing away, no face visible; the front paws are visible on the ground left and right of the body. The body is compact and wide, NOT tall, NOT standing upright on two legs. Same animal, same colors, same outline style, same position of the feet, same pose sequence. "
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   },
   {
-   "name": "b_wolf",
+   "name": "p_stall_w",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Korean traditional market stall: two wooden posts, a sloping undyed cream-white cloth awning, a counter with dried fish, shellfish baskets and salt jars. Seen straight from the front, symmetrical, slightly from above, no isometric angle. No people, no ground, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
+    "image_size": {
+     "width": 208,
+     "height": 184
+    },
+    "seed": 32,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "p_stall_y",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Korean traditional market stall: two wooden posts, a sloping ochre-yellow cloth awning, a counter with rice cakes, steaming iron pot and wooden bowls. Seen straight from the front, symmetrical, slightly from above, no isometric angle. No people, no ground, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
+    "image_size": {
+     "width": 208,
+     "height": 184
+    },
+    "seed": 33,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "t_salt2",
    "path": "/edit-images-v2",
    "body": {
     "method": "edit_with_text",
     "edit_images": [
      {
       "image": {
-       "file": "pixellab/ref/n_wolf_0.png"
+       "file": "pixellab/out/t_salt/job_images_0.png"
       },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_wolf_1.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_wolf_2.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_wolf_3.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_wolf_4.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_wolf_5.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_wolf_6.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_wolf_7.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_wolf_8.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_wolf_9.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_wolf_10.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_wolf_11.png"
-      },
-      "width": 64,
-      "height": 64
-     },
-     {
-      "image": {
-       "file": "pixellab/ref/n_wolf_12.png"
-      },
-      "width": 64,
-      "height": 64
+      "width": 480,
+      "height": 288
      }
     ],
     "image_size": {
-     "width": 64,
-     "height": 64
+     "width": 480,
+     "height": 288
     },
-    "seed": 21,
-    "no_background": true,
-    "description": "This is a dark wolf. Redraw every frame so that it is unmistakably a four-legged animal walking on all fours away from the viewer, seen from behind and from above: the round rump, the tail and the two hind legs are big in the lower front; the back recedes upward and is strongly foreshortened; the small head with its ears peeks out just above the shoulders, facing away, no face visible; the front paws are visible on the ground left and right of the body. The body is compact and wide, NOT tall, NOT standing upright on two legs. Same animal, same colors, same outline style, same position of the feet, same pose sequence. "
+    "seed": 34,
+    "no_background": false,
+    "description": "Keep the mud and wooden dike frame around the pool exactly the same, same size, same position. Only change the inside of the salt evaporation pool: it is now almost completely full of clear calm water, only a thin rim of salt crystals, no salt piles. Detailed pixel art, top-down."
+   }
+  },
+  {
+   "name": "t_salt3",
+   "path": "/edit-images-v2",
+   "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+     {
+      "image": {
+       "file": "pixellab/out/t_salt/job_images_0.png"
+      },
+      "width": 480,
+      "height": 288
+     }
+    ],
+    "image_size": {
+     "width": 480,
+     "height": 288
+    },
+    "seed": 35,
+    "no_background": false,
+    "description": "Keep the mud and wooden dike frame around the pool exactly the same, same size, same position. Only change the inside of the salt evaporation pool: it is now nearly dried out: a thick crust of white salt over the whole pool with rake lines and three small salt heaps. Detailed pixel art, top-down."
    }
   }
  ]
