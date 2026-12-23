@@ -300,11 +300,14 @@ func _draw_amb() -> void:
 		var y0: float = vr.position.y + vr.size.y * (0.18 + fmod(seed_ * 0.37, 0.4))
 		var x0: float = vr.position.x - 80.0 + cyc / 9.0 * (vr.size.x + 160.0)
 		var gull: bool = String(map.get("id", "")) in ["sabi", "getbeol"] and fmod(seed_, 2.0) < 1.0
-		var col := Color(0.95, 0.95, 0.95, 0.9) if gull else Color(0.12, 0.1, 0.1, 0.75)
+		var col := Color(0.97, 0.97, 0.95, 0.95) if gull else Color(0.93, 0.92, 0.87, 0.95)   # 바다는 갈매기, 들은 백로
 		for b in 5:
 			var bp := Vector2(x0 - b * 22.0 - (b % 2) * 6.0, y0 + abs(b - 2) * 12.0 + sin(t * 2.0 + b) * 3.0)
 			var fl: float = sin(t * 9.0 + b * 1.7) * 4.0
-			amb.draw_polyline(PackedVector2Array([bp + Vector2(-7, -fl), bp, bp + Vector2(7, -fl)]), col, 2.0, true)
+			var wl := bp + Vector2(-9, -fl - 2); var wr := bp + Vector2(5, -fl - 4)
+			amb.draw_primitive(PackedVector2Array([bp + Vector2(-3, 0), wl, bp + Vector2(1, -2)]), PackedColorArray([col]), PackedVector2Array())
+			amb.draw_primitive(PackedVector2Array([bp + Vector2(-1, 0), wr, bp + Vector2(4, -1)]), PackedColorArray([col.darkened(.12)]), PackedVector2Array())
+			amb.draw_colored_polygon(PackedVector2Array([bp + Vector2(-6, 1), bp + Vector2(-1, -2), bp + Vector2(5, -1), bp + Vector2(8, 0), bp + Vector2(4, 2), bp + Vector2(-2, 2)]), col)
 
 func _load_json(p: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string(p))
@@ -380,8 +383,8 @@ var MON_NEW: Dictionary = {}   # 새 몬스터 시트(걷기·공격·쓰러짐 
 const MON_AFTER := {}   # 사람 키를 1로 본 크기
 var WALL_U: Dictionary = {}
 const CORNER_V := {"swall_h": "swall_v", "ewall_h": "ewall_v", "castle4": "cwall_v"}
-const WALL_FAM := {"castle4": ["castle", "h"], "cwall_v": ["castle", "v"], "swall_h": ["giwa", "h"], "swall_v": ["giwa", "v"], "ewall_h": ["earth", "h"], "ewall_v": ["earth", "v"]}   # 담 종류 → [한 벌 이름, 방향]
-const NO_SHADOW := ["lily", "lotus", "cloud0", "cloud2", "reeds", "boat", "sailboat", "wreck", "dock", "net", "fence", "fence_h", "fence_h2", "fence_v", "grass", "waterfall", "in_mat", "banner", "banner_b", "banner_r", "laundry", "searock"]
+const WALL_FAM := {"castle4": ["castle", "h"], "cwall_v": ["castle", "v"], "swall_h": ["giwa", "h"], "swall_v": ["giwa", "v"], "ewall_h": ["earth", "h"], "ewall_v": ["earth", "v"], "fence_h": ["fence", "h"], "fence_h2": ["fence", "h"], "fence_v": ["fence", "v"]}   # 담 종류 → [한 벌 이름, 방향]
+const NO_SHADOW := ["lily", "lotus", "cloud0", "cloud2", "reeds", "boat", "sailboat", "wreck", "dock", "net", "fence", "fence_h", "fence_h2", "fence_v", "grass", "waterfall", "in_mat", "searock", "shroom"]
 var _shadow_t: Texture2D
 func _shadow_tex() -> Texture2D:
 	if _shadow_t == null:
@@ -418,6 +421,7 @@ func player_key() -> String:
 # 사람/몬스터 노드: 원점 = 발밑(정렬 기준), 자식 스프라이트와 이름표
 func make_actor(name_text: String, name_col: Color) -> Node2D:
 	var n := Node2D.new()
+	var sh := Sprite2D.new(); sh.name = "Sh"; sh.texture = _shadow_tex(); sh.scale = Vector2(30.0 / 64.0, 11.0 / 64.0); sh.position = Vector2(T / 2.0, -3); sh.self_modulate = Color(1, 1, 1, 1.8); n.add_child(sh)   # 발밑 그림자
 	var s := Sprite2D.new(); s.centered = false; s.name = "S"; n.add_child(s)
 	if name_text != "":
 		var l := Label.new(); l.name = "L"; l.text = name_text
@@ -449,6 +453,17 @@ func set_actor_frame(n: Node2D, t: Texture2D, flip := false, bob := 0.0) -> void
 	var zs: float = cam.zoom.x * get_viewport().get_final_transform().x.x
 	s.position = (Vector2(T / 2.0 - sz.x / 2.0, 1 - sz.y - bob) * zs).round() / zs   # 원점이 칸 아래 끝(-1)
 	if n.has_node("L"): (n.get_node("L") as Label).position = Vector2(-80, 1 - sz.y + _tex_top(t) * k - 18)   # 이름은 머리 바로 위
+
+var _wid_cache := {}
+func _tex_wid(t: Texture2D) -> float:   # 그림 칸 안 실제 몸통 폭(px)
+	var id := t.get_instance_id()
+	if not _wid_cache.has(id):
+		var v := t.get_width() * .6; var at := t as AtlasTexture
+		if at and at.atlas:
+			var full := at.atlas.get_image()
+			if full and not full.is_compressed(): v = full.get_region(Rect2i(at.region)).get_used_rect().size.x
+		_wid_cache[id] = v
+	return _wid_cache[id]
 
 var _top_cache := {}
 # 그림 칸 위쪽 빈 줄 수(머리 위 여백). 칸마다 한 번만 계산
@@ -510,6 +525,7 @@ func _build_walls() -> void:
 		for i in int(o[3]): (hs if f[1] == "h" else vs)["%s,%d,%d" % [f[0], int(o[1]) + i, int(o[2])]] = [f[0], int(o[1]) + i, int(o[2])]
 	for k in hs: vs.erase(k)   # 모서리 칸은 가로 담이 맡음
 	for c in hs.values():   # 가로 줄
+		if not WALLS.has(c[0]): continue
 		var f: String = c[0]; var x0: int = c[1]; var y: int = c[2]
 		if hs.has("%s,%d,%d" % [f, x0 - 1, y]): continue
 		var x1 := x0
@@ -530,6 +546,7 @@ func _build_walls() -> void:
 				_wall_spr(f + "_post", px, gy - ph, gy - 0.4); lim[e] = px + pw / 2.0
 		_wall_spr(f + "_h", lim[0], gy - hh, gy - 1.0, Rect2(0, 0, (lim[1] - lim[0]) * 2.0, w.h[1]))
 	for c in vs.values():   # 세로 줄
+		if not WALLS.has(c[0]): continue
 		var f: String = c[0]; var x: int = c[1]; var y0: int = c[2]
 		if vs.has("%s,%d,%d" % [f, x, y0 - 1]): continue
 		var y1 := y0
@@ -632,7 +649,7 @@ func _build_world() -> void:
 				cs.region_enabled = true; cs.region_rect = cp[0]
 				cs.position = Vector2(cp[1].x, sy); cs.offset = Vector2(0, cp[1].y - sy) / k; ents.add_child(cs)
 		if frames.size() > 1: anim_objs.append([s, frames])
-		if kind == "torch": torches.append(Vector2i(ox, oy))
+		if kind == "torch" or kind == "brazier": torches.append(Vector2i(ox, oy))
 	_build_walls()
 	chimneys.clear(); flowers.clear()
 	for b in map.blds:
@@ -652,12 +669,15 @@ func _build_world() -> void:
 		s.position = Vector2(b[1] * T, sy); s.offset = Vector2(0, by * T - t.get_height() * bk - sy) / bk
 		ents.add_child(s)
 		if b[5] != "":
+			# 지붕에 묻히지 않게 지붕 꼭대기 위에 작은 현판으로
 			var l := Label.new(); l.text = b[5]
 			l.add_theme_font_size_override("font_size", 13)
-			l.add_theme_color_override("font_color", Color("#ffd166"))
-			l.add_theme_color_override("font_outline_color", Color(0, 0, 0, .9)); l.add_theme_constant_override("outline_size", 4)
-			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.size = Vector2(200, 20)
-			l.position = Vector2(b[3] * T / 2.0 - 100, s.offset.y * bk + 14) / bk; l.scale = Vector2(1, 1) / bk
+			l.add_theme_color_override("font_color", Color("#ffe2a0"))
+			var pb := StyleBoxFlat.new(); pb.bg_color = Color("#2b1a10", .92); pb.border_color = Color("#a57a3a"); pb.set_border_width_all(1); pb.set_corner_radius_all(3)
+			pb.content_margin_left = 8; pb.content_margin_right = 8; pb.content_margin_top = 1; pb.content_margin_bottom = 2
+			l.add_theme_stylebox_override("normal", pb); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			var lw: float = l.get_theme_default_font().get_string_size(b[5], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 18.0
+			l.size = Vector2(lw, 22); l.position = Vector2(b[3] * T / 2.0 - lw / 2.0, s.offset.y * bk + _tex_top(t) * bk - 20) / bk; l.scale = Vector2(1, 1) / bk; l.z_index = 1
 			s.add_child(l)
 	for y in map.h:
 		var row: String = map.g[y]
@@ -687,14 +707,23 @@ func _build_world() -> void:
 		clouds.append({"x": randf() * map.w * T, "y": randf() * map.h * T, "rx": 150 + randf() * 150, "ry": 78 + randf() * 60, "v": 12 + randf() * 12, "k": i % 3 + 1})
 	_update_chunks(true)
 
+func _mon_ground_ok(def: Dictionary, x: int, y: int) -> bool:   # 물가 동물은 뻘·모래 위에만
+	var gr: String = def.get("ground", "")
+	return gr == "" or map.get("fx", "") == "dark" or gr.contains((map.g[y] as String)[x])
+
 func _spawn_mon(sp: Dictionary) -> void:
 	for k in 40:
 		var x := int(sp.x) + randi() % int(sp.w)
 		var y := int(sp.y) + randi() % int(sp.h)
-		if not blocked(x, y, null):
+		if not blocked(x, y, null) and _mon_ground_ok(G.MONSTERS[sp.mon], x, y):
 			var def: Dictionary = G.MONSTERS[sp.mon]
 			var node := make_actor(def.name if def.get("boss", false) else "", Color("#ff8a6a")); ents.add_child(node)
 			var mf := mon_frames(def.sprite)
+			var sh: Sprite2D = node.get_node("Sh")   # 그림자 폭 = 몸통 폭
+			var msc := 1.0
+			var bw: float = clampf(_tex_wid(mf[0][0]) * ART_K * msc * 0.8, 16.0, 90.0)
+			sh.scale = Vector2(bw / 64.0, bw * .34 / 64.0)
+			if String(def.sprite) in ["bakjwi", "galmaegi", "yeoubul"]: sh.modulate.a = .6
 			if MON_NEW.has(String(def.sprite)):
 				node.set_meta("up", 2.0); node.set_meta("after", float(MON_AFTER.get(String(def.sprite), 1.0)) * float(def.get("scale", 1.0)))
 			else:
@@ -769,24 +798,34 @@ func _make_interiors() -> void:
 					var rr: String = so[int(o[2])]; so[int(o[2])] = rr.substr(0, xx) + "1" + rr.substr(xx + 1)
 			var nm: String = String(b[5]) if String(b[5]) != "" else "%s의 집" % G.NPCS[n[0]].name
 			maps[iid] = {"id": iid, "name": nm, "w": IN_W, "h": IN_H, "fx": "none", "g": g, "solid": so, "shade": sh,
-				"objs": props, "blds": [], "npcs": [[n[0], IN_W / 2, 3, 0]],
+				"objs": props, "blds": [], "npcs": [[n[0], IN_W / 2, 2 if _has_counter(props) else 3, 0]],
 				"exits": [[IN_W / 2, IN_H - 1, mid, dx, dy + 1, 0]], "locks": [], "bdir": {}, "zones": [], "spawns": [],
 				"start": null, "interior": true}
 		m.npcs = keep
 
+func _has_counter(props: Array) -> bool:
+	for o in props: if o[0] == "in_counter": return true
+	return false
+
 func _room_props(owner: String) -> Array:
 	var c := IN_W / 2
 	match owner:
-		"smith": return [["in_forge", 1, 2, 2], ["in_counter", c - 1, 2, 3], ["jars", IN_W - 2, 2, 1]]
-		"jumo": return [["in_mat", 1, 5, 2], ["in_mat", IN_W - 3, 5, 2], ["jars", 1, 2, 1], ["jars", IN_W - 2, 2, 1]]
-		"shrine", "m_priest": return [["in_altar", c - 1, 2, 2], ["lantern", 1, 2, 1], ["lantern", IN_W - 2, 2, 1]]
-		"storage": return [["in_shelf", 1, 2, 2], ["in_shelf", IN_W - 3, 2, 2], ["jars", 1, 5, 1]]
-		"tailor", "herbalist": return [["in_counter", c - 1, 2, 3], ["in_shelf", 1, 2, 2], ["in_shelf", IN_W - 3, 2, 2]]
-	return [["in_shelf", 1, 2, 2], ["jars", IN_W - 2, 2, 1]]
+		"smith": return [["in_forge", 1, 2, 2], ["in_counter", c - 1, 3, 3], ["in_jars", IN_W - 2, 2, 1]]
+		"jumo": return [["in_mat", 1, 5, 2], ["in_mat", IN_W - 3, 5, 2], ["in_jars", 1, 2, 1], ["in_jars", IN_W - 2, 2, 1]]
+		"shrine", "m_priest": return [["in_altar", c - 1, 2, 2], ["in_candle", 1, 2, 1], ["in_candle", IN_W - 2, 2, 1]]
+		"storage": return [["in_shelf", 1, 2, 2], ["in_shelf", IN_W - 3, 2, 2], ["in_jars", 1, 5, 1]]
+		"tailor", "herbalist": return [["in_counter", c - 1, 3, 3], ["in_shelf", 1, 2, 2], ["in_shelf", IN_W - 3, 2, 2]]
+	return [["in_shelf", 1, 2, 2], ["in_jars", IN_W - 2, 2, 1]]
 
 func _draw_interior_cb() -> void:
 	var n = chunk_nodes.get(Vector2i(-9, -9))
 	if n != null and is_instance_valid(n) and map.get("interior", false): _draw_interior(n)
+
+func _post(n: Node2D, r: Rect2) -> void:   # 나무 기둥·벽 두께(밝은 면·결·어두운 면)
+	n.draw_rect(r, Color("#5f3f26"))
+	n.draw_rect(Rect2(r.position, Vector2(3, r.size.y)), Color("#80573a")); n.draw_rect(Rect2(r.position + Vector2(r.size.x - 3, 0), Vector2(3, r.size.y)), Color("#36220f"))
+	var x := r.position.x + 6
+	while x < r.end.x - 4: n.draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y), Color("#4b301b"), 1); x += 5
 
 func _draw_interior(n: Node2D) -> void:
 	var W: float = map.w * T; var H: float = map.h * T
@@ -797,15 +836,27 @@ func _draw_interior(n: Node2D) -> void:
 	if ft != null and wt != null:
 		for yy in range(2, int(map.h) - 1, 2):
 			for xx in range(1, int(map.w) - 1, 2):
-				n.draw_texture_rect(ft, Rect2(xx * T, yy * T, 2 * T, 2 * T), false)
-		var ww: float = 2 * T * wt.get_width() / wt.get_height()
-		var x := T
-		while x < W - T:
-			n.draw_texture_rect_region(wt, Rect2(x, 0, min(ww, W - T - x), 2 * T), Rect2(0, 0, wt.get_width() * min(1.0, (W - T - x) / ww), wt.get_height()))
-			x += ww
-		n.draw_rect(Rect2(0, 0, T, H), Color("#4e321d")); n.draw_rect(Rect2(W - T, 0, T, H), Color("#4e321d")); n.draw_rect(Rect2(0, H - T, W, T), Color("#4e321d"))
-		var dxp2: float = (IN_W / 2) * T
-		n.draw_rect(Rect2(dxp2, H - T, T, T), Color("#d9c48e"))
+				var fw: float = minf(2 * T, W - T - xx * T); var fh: float = minf(2 * T, H - T - yy * T)
+				n.draw_texture_rect_region(ft, Rect2(xx * T, yy * T, fw, fh), Rect2(0, 0, ft.get_width() * fw / (2 * T), ft.get_height() * fh / (2 * T)))
+		# 뒷벽: 그림을 통째로만 놓고(창이 잘리지 않게) 남는 폭은 양옆 기둥으로
+		var ww: float = 2.0 * T * wt.get_width() / wt.get_height(); var iw: float = W - 2.0 * T
+		var cnt: int = maxi(1, int(iw / ww)); var side: float = (iw - ww * cnt) / 2.0
+		n.draw_rect(Rect2(T, 0, iw, 2 * T), Color("#4a2f1c"))
+		for i in cnt: n.draw_texture_rect(wt, Rect2(T + side + i * ww, 0, ww, 2 * T), false)
+		for px: float in [T + side - 7.0, T + side + cnt * ww - 7.0]: _post(n, Rect2(px, 0, 14, 2 * T))
+		n.draw_rect(Rect2(T, 2 * T, iw, 7), Color(0, 0, 0, .22))
+		# 옆벽·앞벽: 나무 결이 있는 벽 두께
+		for r: Rect2 in [Rect2(T - 22, 0, 22, H - T + 22), Rect2(W - T, 0, 22, H - T + 22)]:
+			_post(n, r)
+		var fy: float = H - T; var mid: float = (IN_W / 2) * T
+		for r: Rect2 in [Rect2(T - 22, fy, mid - T + 22, 26), Rect2(mid + T, fy, W - T + 22 - mid - T, 26)]:
+			n.draw_rect(r, Color("#4e321d")); n.draw_rect(Rect2(r.position, Vector2(r.size.x, 4)), Color("#8a5f38")); n.draw_rect(Rect2(r.position + Vector2(0, 22), Vector2(r.size.x, 4)), Color("#2a190e"))
+		# 문턱: 열린 문으로 바깥 빛이 비침
+		for k in 12:
+			var q: float = k / 12.0
+			n.draw_rect(Rect2(mid - q * 6.0, fy + 26 - (k + 1) * 6.0, T + q * 12.0, 6), Color(1, .93, .7, .42 * (1.0 - q)))
+		n.draw_rect(Rect2(mid, fy + 20, T, 7), Color("#8a5f38")); n.draw_rect(Rect2(mid, fy + 25, T, 3), Color("#3a2414"))
+		for px: float in [mid - 9.0, mid + T - 1.0]: _post(n, Rect2(px, fy - 8, 10, 38))
 		return
 	for y in range(int(2 * T), int(H - T), 12):
 		n.draw_line(Vector2(T, y), Vector2(W - T, y), Color(0, 0, 0, .14), 1)
@@ -903,8 +954,9 @@ func fade_to(cb: Callable) -> void:
 func do_action() -> void:
 	if now < act_cd: return
 	var f: Vector2i = Vector2i(pl.x, pl.y) + DIRS[pl.dir]
+	var over: bool = map.get("interior", false) and solid(f.x, f.y)   # 가게 책상 너머 주인에게도 말 걸기
 	for n in npcs:
-		if n.x == f.x and n.y == f.y: act_cd = now + 380; talk(n); return
+		if (n.x == f.x and n.y == f.y) or (over and n.x == f.x + DIRS[pl.dir].x and n.y == f.y + DIRS[pl.dir].y): act_cd = now + 380; talk(n); return
 	if pl.dead:
 		act_cd = now + 1500
 		ui.log_msg("혼령은 싸울 수 없어요. 사비성 바닷가 수성당 무녀를 찾아가세요.", Color("#aab4ff")); return
@@ -1548,7 +1600,7 @@ func _sync_nodes() -> void:
 		var pm := Color(TINTS[int(pl.get("tint", 0)) % TINTS.size()])
 		if now - hurt_t < 160: pm = Color(1.6, .55, .55, 1)
 		player_node.modulate = pm
-		player_node.get_node("S").visible = not pl.dead
+		player_node.get_node("S").visible = not pl.dead; player_node.get_node("Sh").visible = not pl.dead
 	for n in npcs:
 		var px: float = lerp(n.fx, float(n.x), n.t) * T; var py: float = lerp(n.fy, float(n.y), n.t) * T
 		n.node.position = Vector2(px, py + T - 1)
@@ -1643,7 +1695,7 @@ func _update_mons(dt: float) -> void:
 			for o in opts:
 				if o == Vector2i.ZERO: continue
 				var nx: int = m.x + o.x; var ny: int = m.y + o.y
-				if not blocked(nx, ny, m) and is_exit(nx, ny).size() == 0:
+				if not blocked(nx, ny, m) and is_exit(nx, ny).size() == 0 and _mon_ground_ok(m.def, nx, ny):
 					m.dir = 0 if o.y > 0 else (3 if o.y < 0 else (2 if o.x > 0 else 1))
 					m.fx = float(m.x); m.fy = float(m.y); m.x = nx; m.y = ny; m.t = 0.0
 					m.atk_t = max(m.atk_t, now + 650.0); break
@@ -1656,7 +1708,7 @@ func _update_mons(dt: float) -> void:
 		if abs(nx - m.home.x) > 6 or abs(ny - m.home.y) > 6: continue
 		m.dir = d
 		if is_exit(nx, ny).size() > 0: continue
-		if not blocked(nx, ny, m): m.fx = float(m.x); m.fy = float(m.y); m.x = nx; m.y = ny; m.t = 0.0
+		if not blocked(nx, ny, m) and _mon_ground_ok(m.def, nx, ny): m.fx = float(m.x); m.fy = float(m.y); m.x = nx; m.y = ny; m.t = 0.0
 
 func _update_npcs(dt: float) -> void:
 	for n in npcs:
@@ -1715,14 +1767,15 @@ func _draw_ground_fx() -> void:
 				var o := Vector2([-5, 4, -1][k], [2, 1, -3][k])
 				ground_fx.draw_circle(c + o, 6, Color("#6a4a10")); ground_fx.draw_circle(c + o, 5, Color("#f0c040")); ground_fx.draw_rect(Rect2(c + o - Vector2(1.5, 1.5), Vector2(3, 3)), Color("#6a4a10"))
 		else:
-			_ellipse_on(ground_fx, c + Vector2(0, 8), 13, 5, Color(0, 0, 0, .3))
+			_ellipse_on(ground_fx, c + Vector2(0, 8), 9, 3.5, Color(0, 0, 0, .3))
 			var it := tex("res://img/item/%s.png" % d.id)
-			if it != null: ground_fx.draw_texture_rect(it, Rect2(c + Vector2(-17, -22 + sin(now / 400.0 + d.x) * 1.5), Vector2(34, 34)), false)
+			if it != null: ground_fx.draw_texture_rect(it, Rect2(c + Vector2(-11, -13 + sin(now / 400.0 + d.x) * 1.2), Vector2(22, 22)), false)
 			else:
 				ground_fx.draw_circle(c, 10, Color("#4a2e14")); ground_fx.draw_circle(c, 9, Color("#b07a3e"))
 	# 출구 빛
 	var pt := tex("res://img/tile/portal_%d.png" % (int(now / 150) % 4))
 	for e in map.exits:
+		if map.get("fx", "") != "dark" and (map.g[e[1]] as String)[e[0]] in [".", "*", "g"] and not map.get("interior", false) and not maps[e[2]].get("interior", false) and maps[e[2]].get("fx", "") != "dark": continue   # 길 밖 풀밭 칸엔 고리를 안 그림
 		if r.has_point(Vector2i(e[0], e[1])) and pt: ground_fx.draw_texture(pt, Vector2(e[0] * T, e[1] * T))
 
 func _draw_fx() -> void:
@@ -1731,7 +1784,7 @@ func _draw_fx() -> void:
 	# 횃불 빛
 	for t in torches:
 		if not r.has_point(t): continue
-		var c := Vector2(t.x * T + T / 2.0, (t.y + 1) * T - 62)
+		var c := Vector2(t.x * T + T / 2.0, (t.y + 1) * T - (62 if map.get("fx", "") != "dark" else 40))
 		var rr := 54 + sin(now / 90.0 + t.x) * 5
 		for i in 6:
 			var k := 1.0 - i / 6.0
@@ -1900,7 +1953,7 @@ func start_game(is_new: bool) -> void:
 		var s: Dictionary = maps[HOME].start
 		enter_map(HOME, int(s.x), int(s.y), int(s.dir), true)
 		ui.log_msg("%s님, 사비성에 오신 걸 환영합니다." % pl.name, Color("#ffd166"))
-		ui.log_msg("북쪽 왕궁 안 촌장(머리 위 ! 표시)에게 말을 걸어 보세요.", Color("#cccccc"))
+		ui.log_msg("북쪽 사비궁 앞 좌평(머리 위 ! 표시)에게 말을 걸어 보세요.", Color("#cccccc"))
 		ui.log_msg("방향키로 걷고, 사람 앞에서 행동 버튼을 누르면 말을 겁니다.", Color("#cccccc"))
 		ui.banner(map.name)
 	else:

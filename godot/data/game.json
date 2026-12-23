@@ -1242,7 +1242,8 @@
      "crab_shell",
      0.1
     ]
-   ]
+   ],
+   "ground": "hs"
   },
   "gaetgajae": {
    "name": "갯가재",
@@ -1264,7 +1265,8 @@
      "crab_meat",
      0.3
     ]
-   ]
+   ],
+   "ground": "hs"
   },
   "boar": {
    "name": "큰 멧돼지",
@@ -1966,7 +1968,7 @@
   },
   "v_merchant": {
    "name": "장꾼",
-   "wander": 3,
+   "wander": 0,
    "look": {
     "cloth": "#6a8a4a",
     "cloth2": "#e8d8a0",
@@ -2327,18 +2329,15 @@
   },
   "stall_r": {
    "w": 2,
-   "solid": 1,
-   "scale": 1.2
+   "solid": 1
   },
   "stall_b": {
    "w": 2,
-   "solid": 1,
-   "scale": 1.2
+   "solid": 1
   },
   "stall_g": {
    "w": 2,
-   "solid": 1,
-   "scale": 1.2
+   "solid": 1
   },
   "pagoda": {
    "solid": 1
@@ -2469,8 +2468,7 @@
   },
   "stall": {
    "w": 2,
-   "solid": 1,
-   "scale": 1.2
+   "solid": 1
   },
   "lantern": {
    "solid": 1
@@ -2570,6 +2568,24 @@
    "solid": 1
   },
   "cwall_v": {
+   "solid": 1
+  },
+  "brazier": {
+   "solid": 1
+  },
+  "stalag": {
+   "solid": 1
+  },
+  "bones": {
+   "solid": 0
+  },
+  "shroom": {
+   "solid": 0
+  },
+  "in_jars": {
+   "solid": 1
+  },
+  "in_candle": {
    "solid": 1
   }
  },

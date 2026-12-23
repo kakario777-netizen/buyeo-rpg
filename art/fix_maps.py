@@ -70,10 +70,13 @@ def trees(m):
     for o in list(m.o):
         if o[0] in TREES and any(m.inn(*c) and m.g[c[1]][c[0]] in ',pr=' for c in m.cells(o)): m.rem(o); m.log.append(o)
         elif o[0] in ('bush', 'rock') and any(m.g[c[1]][c[0]] in ',p' for c in m.cells(o)): m.rem(o); m.log.append(o)
+    for o in list(m.o):   # 논·염전을 가리는 나무
+        if o[0] in TREES and any(m.inn(c[0] + a, c[1] - b) and (m.g[c[1] - b][c[0] + a] == 'r' or (m.k == 'getbeol' and c[0] > 48 and m.g[c[1] - b][c[0] + a] in 'hs')) for c in m.cells(o) for a in (-1, 0, 1) for b in (0, 1, 2)): m.rem(o); m.log.append(o)
+        elif o[0] == 'bush' and m.k == 'getbeol' and o[1] > 48 and m.g[o[2]][o[1]] in 'hs': m.rem(o)
     for b in m.d['blds']: m.clear(range(b[1] - 1, b[1] + b[3] + 1), range(b[2], b[2] + b[4] + 2), TREES)
     for n in m.d['npcs']: m.clear(range(n[1] - 1, n[1] + 2), range(n[2] + 1, n[2] + 3), TREES)
     for o in list(m.o):
-        if o[0] in ('sign', 'torch', 'jangseung', 'laundry', 'well', 'pyeongsang', 'garden', 'mill', 'coop', 'barn'): m.clear(range(o[1] - 1, o[1] + o[3] + 1), range(o[2] - 1, o[2] + 3), TREES)
+        if o[0] in ('sign', 'torch', 'jangseung', 'laundry', 'well', 'pyeongsang', 'garden', 'mill', 'coop', 'barn'): m.clear(range(o[1] - 1, o[1] + o[3] + 1), range(o[2] - 1, o[2] + (4 if o[0] in ('sign', 'torch') else 3)), TREES)
         if o[0] == 'cave': m.clear(range(o[1] - 1, o[1] + o[3] + 1), range(o[2], o[2] + 4))
 
 def cave_road(m):
@@ -87,6 +90,8 @@ def cave_road(m):
                 if n in prev or not m.inn(*n) or n[1] <= e[1] or m.g[n[1]][n[0]] in '~r' or m.bld(*n): continue
                 if any(n in m.cells(o) and o[0] not in SOFT for o in m.o): continue
                 prev[n] = c; q.append(n)
+        for y in (e[1], e[1] + 1):   # 굴 문턱까지 길
+            for x in (e[0] - 1, e[0], e[0] + 1): m.set(x, y, ',')
         c = end
         while c:
             for n in (c, (c[0] + 1, c[1])):
@@ -137,8 +142,19 @@ m = A['sabi']
 for y in range(67, 73):
     for x in (55, 56, 57): m.set(x, y, '='); m.so[y][x] = '0'
 for x in range(49, 64): m.set(x, 14, 'p')
+for y in range(36, 39):
+    for x in range(51, 55):
+        if m.g[y][x] == ',': m.set(x, y, 'Y')
+m.set(68, 42, '.')
+for y, w in ((6, 9), (7, 8), (14, 9), (15, 10)):   # 바닷가가 한 번에 서너 칸씩 꺾이던 곳을 비스듬히
+    for x in range(w): m.set(x, y, '~'); m.so[y][x] = '1'
+for y in range(5, 17):
+    x = m.g[y].index('s') if 's' in m.g[y] else m.g[y].index('g')
+    x = max(i for i in range(14) if m.g[y][i] == '~') + 1
+    for i in range(x, x + 4):
+        if m.g[y][i] in '.*g': m.set(i, y, 's'); m.clear((i,), (y,), TREES | {'bush'})
 m.rem(m.at('pagoda', 66, 20)); m.mv('banner', 65, 17, 48, 18); m.mv('banner', 68, 17, 64, 18)
-m.mv('firewood', 79, 61, 77, 60); m.mv('laundry', 79, 62, 78, 63)
+m.mv('firewood', 79, 61, 77, 60); m.mv('laundry', 79, 62, 75, 63); m.rem(m.at('laundry', 42, 56)); m.rem(m.at('laundry', 103, 58)); m.mv('boat', 9, 57, 8, 55); m.mv('boat', 8, 59, 6, 61)
 m.mv('well', 30, 27, 28, 28); m.mv('jars', 30, 28, 37, 27); m.mv('haystack', 30, 26, 30, 25)
 m.mv('jars', 68, 63, 66, 63); m.mv('jars', 68, 65, 66, 62)
 for a, b, c, d in ((44, 40, 45, 41), (57, 40, 58, 41), (61, 43, 61, 41)):
@@ -159,6 +175,11 @@ m = A['getbeol']
 m.rem(m.at('dock', 26, 14))
 for x in range(13, 20): m.set(x, 14, '='); m.so[14][x] = '0'
 m.mv('boat', 22, 15, 14, 16)
+S = {(x, y) for y in range(m.h) for x in range(46, m.w) if m.g[y][x] == 's'}   # 염전 둘레 뻘
+for x, y in S:
+    for a in (-1, 0, 1):
+        for b in (-1, 0, 1):
+            if m.g[y + b][x + a] in '.*g': m.set(x + a, y + b, 'h')
 for (x, y) in ((10, 20), (14, 52)):
     X = x
     while any(m.g[y + j][min(m.w - 1, X + i)] != '~' for i in (-1, 0, 1, 2) for j in (-1, 0, 1)): X -= 1

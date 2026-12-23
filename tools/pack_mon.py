@@ -53,6 +53,18 @@ def shade_gorani(im):
     t = np.digitize(v, [.2, .56, .82])
     for i in range(3): a[..., i] = np.where(m, tones[t][..., i], np.where(dk, (92, 60, 34)[i], a[..., i]))
     return Image.fromarray(a)
+# 뒷모습(위로 갈 때): 등이 세로로 길어 두 발로 선 것처럼 보여서, 머리와 엉덩이 사이 등만 가로줄을 솎아 짧게(위에서 내려다본 듯)
+FORE = {"rat": .45, "gorani": .42, "bear": .38, "heukgom": .38, "wolf": .5, "rabbit": .6, "cheongseolmo": .7, "neoguri": .6, "fox": .6, "dog": .4, "ojeori": .6, "salkwaengi": .6, "boar": .7, "sudal": .6, "bulyeou": .6}
+def fore(im, k):
+    b = im.getbbox()
+    if not b: return im
+    h = b[3] - b[1]; w = b[2] - b[0]
+    if h < w * 1.05: return im      # 이미 납작한 자세(달려들기·쓰러짐)는 그대로
+    y0, y1 = b[1] + round(h * .30), b[1] + round(h * .72); keep = max(1, round((y1 - y0) * k))
+    rows = list(range(b[1], y0)) + [y0 + round(i * (y1 - y0 - 1) / max(1, keep - 1)) for i in range(keep)] + list(range(y1, b[3]))
+    out = Image.new("RGBA", im.size); top = b[3] - len(rows)
+    for i, y in enumerate(rows): out.paste(im.crop((0, y, im.width, y + 1)), (0, top + i))
+    return out
 CROP_LEFT = {"kkwong": ["south"]}   # 앞·뒤 그림에 새가 두 마리 나온 것: 왼쪽 한 마리만 잘라 가운데로
 def crop_left(im):
     import numpy as np
@@ -133,9 +145,17 @@ def build(key):
         else: dead = [idle, idle]
         frames = [idle] + walk + atk + dead
         if key == "gorani": frames = [shade_gorani(f) for f in frames]
+        if d == "north" and key == "wolf":   # 뒷모습을 네발 자세로 다시 그린 것
+            nf = []
+            for i, f in enumerate(frames):
+                e = Image.open(f"{OUT}/b_wolf/job_images_{i}.png").convert("RGBA"); fb = f.getbbox(); eb = e.getbbox(); c = Image.new("RGBA", f.size)
+                if i >= 11: nf.append(f); continue
+                c.paste(e.crop(eb), ((fb[0] + fb[2] - eb[2] + eb[0]) // 2, fb[3] - eb[3] + eb[1])); nf.append(c)
+            frames = nf
+        if d == "north" and key in FORE: frames = [fore(f, FORE[key]) for f in frames]
         if key in SHRINK: frames = [shrink(f, SHRINK[key]) for f in frames]
         if key in NO_RED: frames = [strip_red(f) for f in frames]
-        ax, fy = anchor(frames[0] if key in SHRINK else idle)
+        ax, fy = anchor(frames[0])
         if dd and dsrc != src: dd = dd
         for c, im in enumerate(frames):
             if flip: im = ImageOps.mirror(im)

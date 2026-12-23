@@ -110,7 +110,7 @@ func btn(text: String, cb: Callable, kind := "wood", size := 15) -> Button:
 func _bar(parent: Control, col: Color, title := "") -> Array:
 	# 체력·마력 띠: 틀 그림(f_bar 480×39)을 가로세로 같은 배율로만 줄여 그림(장식이 찌그러지지 않게),
 	# 색 채움과 글자는 틀 안쪽 창(원본 x 20~460, y 7~32)에만 — 밖으로 삐져나오지 않게 잘라 냄
-	const H := 30.0
+	const H := 32.0
 	var k: float = H / 39.0
 	var bg := Control.new(); bg.custom_minimum_size = Vector2(0, H); bg.mouse_filter = Control.MOUSE_FILTER_IGNORE; parent.add_child(bg)
 	var hole := Control.new(); hole.clip_contents = true; hole.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -130,9 +130,9 @@ func _bar(parent: Control, col: Color, title := "") -> Array:
 	# 글자: 왼쪽에 이름(연성·금빛), 오른쪽에 수치(고운바탕) — 진한 밤색 테두리
 	var edge := Color("#2a1408")
 	if title != "":
-		var t := lbl(title, 13, Color("#f6d682"), serif); t.set_anchors_preset(Control.PRESET_FULL_RECT); t.offset_left = 6
+		var t := lbl(title, 15, Color("#ffe39a")); t.set_anchors_preset(Control.PRESET_FULL_RECT); t.offset_left = 6
 		t.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; t.add_theme_color_override("font_outline_color", edge); t.add_theme_constant_override("outline_size", 4); hole.add_child(t)
-	var l := lbl("", 12, Color("#fff3d6")); l.set_anchors_preset(Control.PRESET_FULL_RECT); l.offset_right = -6
+	var l := lbl("", 15, Color("#ffffff")); l.set_anchors_preset(Control.PRESET_FULL_RECT); l.offset_right = -6
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER; hole.add_child(l)
 	l.add_theme_color_override("font_outline_color", edge); l.add_theme_constant_override("outline_size", 4)
 	return [bg, f, l]
@@ -142,7 +142,7 @@ func _build_play_ui() -> void:
 	play_ui = Control.new(); play_ui.set_anchors_preset(Control.PRESET_FULL_RECT); play_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE; root.add_child(play_ui)
 	play_ui.visible = false
 	# 체력창
-	var h := framed(Vector2(240, 0)); h.position = Vector2(8, 6); h.scale = Vector2(.9, .9); h.mouse_filter = Control.MOUSE_FILTER_IGNORE; play_ui.add_child(h)
+	var h := framed(Vector2(232, 0)); h.position = Vector2(8, 6); h.mouse_filter = Control.MOUSE_FILTER_IGNORE; play_ui.add_child(h)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 4); h.add_child(v)
 	var top := HBoxContainer.new(); v.add_child(top)
 	var pad_l := Control.new(); pad_l.custom_minimum_size = Vector2(10, 0); top.add_child(pad_l)   # 왼쪽 위 장식 피하기
@@ -160,7 +160,7 @@ func _build_play_ui() -> void:
 	money_lbl = lbl("", 14, GOLD); mrow.add_child(money_lbl)
 	# 의뢰 알림 (왼쪽 상시 · 머리를 누르면 접기/펴기)
 	quest_box = PanelContainer.new(); var qsb := sb(Color(.07, .05, .03, .62), Color(.79, .62, .3, .55), 1, 6, 6); qsb.content_margin_left = 10; qsb.content_margin_right = 10
-	quest_box.add_theme_stylebox_override("panel", qsb); quest_box.position = Vector2(8, 136); quest_box.custom_minimum_size = Vector2(216, 0); play_ui.add_child(quest_box)
+	quest_box.add_theme_stylebox_override("panel", qsb); quest_box.position = Vector2(8, 152); quest_box.custom_minimum_size = Vector2(216, 0); play_ui.add_child(quest_box)
 	var qv := VBoxContainer.new(); qv.add_theme_constant_override("separation", 2); quest_box.add_child(qv)
 	quest_head = Button.new(); quest_head.flat = true; quest_head.alignment = HORIZONTAL_ALIGNMENT_LEFT; quest_head.add_theme_font_size_override("font_size", 14)
 	quest_head.add_theme_font_override("font", serif); quest_head.add_theme_color_override("font_color", GOLD); quest_head.add_theme_color_override("font_hover_color", GOLD)
@@ -240,12 +240,16 @@ func _draw_skill(c: Control) -> void:
 	var r := c.size.x / 2
 	var spath := "res://img/skill/%s.png" % k
 	if ResourceLoader.exists(spath):
-		_draw_round(c, col, "")
-		c.draw_texture_rect(load(spath), Rect2(Vector2(10, 10), c.size - Vector2(20, 20)), false)
+		# 그림에 둥근 틀이 이미 있음 → 어두운 바탕만 깔고 그림을 단추 크기로. (그림을 잡아 두지 않으면 그리는 도중 풀려 하얀 네모로 나옴 → game.tex)
+		c.draw_circle(Vector2(r, r), r * .86, col.darkened(.6))
+		c.draw_texture_rect(game.tex(spath), Rect2(Vector2.ZERO, c.size), false)
 	else:
 		_draw_round(c, col, sk.short)
 	var cd: float = game.skill_ready(k)
-	if cd > 0: c.draw_arc(Vector2(r, r), (r - 4) / 2, -PI / 2, -PI / 2 + TAU * cd, 32, Color(0, 0, 0, .6), r - 4)
+	if cd > 0:   # 다시 쓰기 대기: 둥근 틀 안쪽만 부채꼴로 어둡게
+		var pts := PackedVector2Array([Vector2(r, r)]); var nn: int = maxi(2, int(40 * cd))
+		for j in nn + 1: pts.append(Vector2(r, r) + Vector2.from_angle(-PI / 2 - TAU * minf(cd, .999) * j / nn) * r * .84)
+		c.draw_colored_polygon(pts, Color(0, 0, 0, .62))
 	if int(game.pl.mp) < int(sk.mp): c.draw_circle(Vector2(r, r), r - 3, Color(0, 0, .2, .45))
 	c.draw_string(root.get_theme_default_font(), Vector2(0, c.size.y - 6), "%d" % int(sk.mp), HORIZONTAL_ALIGNMENT_CENTER, c.size.x, 11, Color("#9fd0ff"))
 
@@ -294,12 +298,20 @@ func _build_panels() -> void:
 	panel = framed(Vector2(700, 0)); panel.set_anchors_preset(Control.PRESET_CENTER); panel.visible = false; root.add_child(panel)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 8); panel.add_child(v)
 	var head := HBoxContainer.new(); v.add_child(head)
+	var hp := Control.new(); hp.custom_minimum_size = Vector2(14, 0); head.add_child(hp)   # 모서리 장식 피하기
 	panel_title = lbl("", 20, GOLD, serif); panel_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL; head.add_child(panel_title)
 	head.add_child(btn("✕", close_panels, "wood", 16))
 	var sc := ScrollContainer.new(); sc.custom_minimum_size = Vector2(680, 330); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; v.add_child(sc)
 	panel_body = VBoxContainer.new(); panel_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL; panel_body.add_theme_constant_override("separation", 6); sc.add_child(panel_body)
 	# 대화창
 	dlg = framed(Vector2(700, 0)); dlg.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); dlg.visible = false; root.add_child(dlg)
+	# 대화·가게 창이 뜬 동안엔 방향키·단추·기록을 숨겨 겹치지 않게
+	for w: Control in [dlg, panel]: w.visibility_changed.connect(func():
+		var op: bool = dlg.visible or panel.visible
+		for c: Control in [pad, act_btn, run_btn, pot_btn, mp_btn, log_box]: c.visible = not op
+		if op:
+			for c in sk_btns: c.visible = false
+		elif game.state == "play": refresh_skill_btns())
 	dlg.add_theme_stylebox_override("panel", tbox("res://img/ui/f_chat.png", Vector4(70, 40, 90, 40), Vector4(26, 18, 34, 18)))
 	var dv := VBoxContainer.new(); dlg.add_child(dv)
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 12); dv.add_child(row)
@@ -419,10 +431,28 @@ func item_tex(id: String) -> Texture2D:
 		_icon_cache[id] = load(path) if ResourceLoader.exists(path) else null
 	return _icon_cache[id]
 
+var _fit_cache := {}
+func _icon_fit(id: String) -> Texture2D:   # 그림 둘레 빈칸을 잘라 어떤 물건이든 칸을 비슷하게 채움
+	if not _fit_cache.has(id):
+		var t := item_tex(id); var out: Texture2D = t
+		if t != null:
+			var im := t.get_image()
+			if im != null and not im.is_compressed():
+				var r := Rect2i(); var lo := Vector2i(9999, 9999); var hi := Vector2i(-1, -1)
+				for yy in im.get_height():
+					for xx in im.get_width():
+						if im.get_pixel(xx, yy).a > .35: lo = Vector2i(mini(lo.x, xx), mini(lo.y, yy)); hi = Vector2i(maxi(hi.x, xx), maxi(hi.y, yy))
+				if hi.x >= 0: r = Rect2i(lo, hi - lo + Vector2i.ONE)
+				if r.size.x > 0:
+					var q: int = maxi(r.size.x, r.size.y) + 4; var a := AtlasTexture.new(); a.atlas = t; a.region = Rect2(r); a.filter_clip = true
+					a.margin = Rect2((q - r.size.x) / 2.0, (q - r.size.y) / 2.0, q - r.size.x, q - r.size.y); out = a
+		_fit_cache[id] = out
+	return _fit_cache[id]
+
 func icon_rect(id: String, sz := 34) -> Control:
 	var t := TextureRect.new(); t.custom_minimum_size = Vector2(sz, sz)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	t.texture = item_tex(id); t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.texture = _icon_fit(id); t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	return t
 
 func _row(parts: Array) -> HBoxContainer:
@@ -474,7 +504,7 @@ func open_storage() -> void:
 			var it: Dictionary = game.G.ITEMS[arr[i].id]
 			var nm := lbl(it.name + ("  ×%d" % arr[i].n if int(arr[i].n) > 1 else ""), 14); nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var bt := btn("맡기기 ▶" if side == "bag" else "◀ 찾기", (func(): game.store_put(i); open_storage()) if side == "bag" else (func(): game.store_take(i); open_storage()))
-			v.add_child(_row([icon_rect(arr[i].id, 28), nm, bt]))
+			v.add_child(_row([icon_rect(arr[i].id, 36), nm, bt]))
 
 const EQ_SLOTS := [["helm", "머리"], ["weapon", "무기"], ["armor", "몸"], ["shield", "방패"], ["boots", "발"], ["acc", "장신구"]]
 func _job_card(k: String) -> PanelContainer:
@@ -507,22 +537,32 @@ func open_world() -> void:
 	var tip := hint("장소를 누르면 설명이 나와요.")
 	var gmap := Control.new(); gmap.custom_minimum_size = Vector2(440, 320)   # 이름이 긴 곳(7글자)도 안 겹치게 넓힘
 	var W: Dictionary = game.G.WORLD
-	var pos := func(k): return Vector2(16 + W[k].gx * 104, 26 + W[k].gy * 74)
+	const NW := 88.0; const NH := 28.0
+	var pos := func(k): return Vector2(10 + W[k].gx * 110, 30 + W[k].gy * 78)
 	gmap.draw.connect(func():
 		gmap.draw_style_box(sb(Color("#26301c"), GOLD2, 1, 8, 0), Rect2(Vector2.ZERO, gmap.custom_minimum_size))
 		if ResourceLoader.exists("res://img/ui/worldmap.png"):
-			gmap.draw_texture_rect(load("res://img/ui/worldmap.png"), Rect2(Vector2(2, 2), gmap.custom_minimum_size - Vector2(4, 4)), false, Color(1, 1, 1, .55))
-		for l in game.G.WORLD_LINKS:
-			var col := Color("#555555") if W[l[1]].get("locked", false) else Color("#c9a44a")
-			gmap.draw_line(pos.call(l[0]) + Vector2(48, 16), pos.call(l[1]) + Vector2(48, 16), col, 3))
+			gmap.draw_texture_rect(game.tex("res://img/ui/worldmap.png"), Rect2(Vector2(2, 2), gmap.custom_minimum_size - Vector2(4, 4)), false, Color(1, 1, 1, .55))
+		for l in game.G.WORLD_LINKS:   # 길은 칸 가장자리에서 가장자리로, 꺾은 선으로만 (글자를 안 지나감)
+			var col := Color("#8a8478") if W[l[1]].get("locked", false) else Color("#e0b850")
+			var a: Vector2 = pos.call(l[0]); var c: Vector2 = pos.call(l[1]); var dx: int = signi(int(W[l[1]].gx) - int(W[l[0]].gx)); var dy: int = signi(int(W[l[1]].gy) - int(W[l[0]].gy))
+			var pts := PackedVector2Array()
+			if dy == 0 and absi(int(W[l[1]].gx) - int(W[l[0]].gx)) > 1:   # 사이에 다른 칸이 있으면 위로 돌아감
+				pts = [a + Vector2(NW / 2, 0), a + Vector2(NW / 2, -13), c + Vector2(NW / 2, -13), c + Vector2(NW / 2, 0)]
+			elif dy == 0: pts = [a + Vector2(NW if dx > 0 else 0.0, NH / 2), c + Vector2(0.0 if dx > 0 else NW, NH / 2)]
+			elif dx == 0: pts = [a + Vector2(NW / 2, NH if dy > 0 else 0.0), c + Vector2(NW / 2, 0.0 if dy > 0 else NH)]
+			else: pts = [a + Vector2(NW / 2, NH if dy > 0 else 0.0), Vector2(a.x + NW / 2, c.y + NH / 2), c + Vector2(0.0 if dx > 0 else NW, NH / 2)]
+			gmap.draw_polyline(pts, Color(0, 0, 0, .65), 6); gmap.draw_polyline(pts, col, 3))
 	for k in W:
 		var w: Dictionary = W[k]
 		var col := Color("#444444") if w.get("locked", false) else (Color("#c0392b") if w.kind == "town" else (Color("#5a4a6a") if w.kind == "dungeon" else Color("#3f8a3a")))
-		var nb := Button.new(); nb.text = w.name; nb.add_theme_font_size_override("font_size", 12); nb.position = pos.call(k); nb.size = Vector2(96, 32); nb.custom_minimum_size = Vector2(96, 32); nb.clip_text = true
+		var seen: bool = game.pl.visited.has(k) and not w.get("locked", false)
+		if not seen: col = col.darkened(.35)
+		var nb := Button.new(); nb.text = w.name; nb.add_theme_font_size_override("font_size", 12); nb.position = pos.call(k); nb.size = Vector2(NW, NH); nb.custom_minimum_size = Vector2(NW, NH); nb.clip_text = true
+		if not seen: nb.add_theme_color_override("font_color", Color("#c8c0b0"))
 		var here: bool = k == game.pl.map
-		var st := sb(col, GOLD if here else Color.BLACK, 3 if here else 1, 6, 2); st.shadow_size = 0
+		var st := sb(col, GOLD if here else Color("#1a120a"), 2, 5, 1); st.shadow_size = 0
 		nb.add_theme_stylebox_override("normal", st); nb.add_theme_stylebox_override("hover", st); nb.add_theme_stylebox_override("pressed", st); nb.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-		if not (game.pl.visited.has(k) or w.get("locked", false)): nb.modulate.a = .6
 		nb.pressed.connect(func(): tip.text = "%s%s\n%s" % [w.name, ("  · 권장 Lv " + w.lv) if w.lv != "" else "", w.desc])
 		gmap.add_child(nb)
 	h.add_child(gmap)
@@ -533,13 +573,13 @@ func open_world() -> void:
 func _minimap(with_player := true) -> Texture2D:
 	var m: Dictionary = game.map
 	var img := Image.create(m.w, m.h, false, Image.FORMAT_RGBA8)
-	var col := {"y": "#c4a575", "D": "#8a867c", ".": "#4f8a30", "*": "#5f9a40", "g": "#467d2a", ",": "#c9a46b", "p": "#aaa497", "h": "#7a5636", "r": "#6f8f78", "s": "#dfc994", "~": "#2f6db0", "=": "#9a6b3a", "W": "#777777", "K": "#6e604c", "F": "#8a5a2e", "o": "#888888", "C": "#111111"}
+	var col := {"y": "#c4a575", "D": "#8a867c", ".": "#4f8a30", "*": "#5f9a40", "g": "#467d2a", ",": "#c9a46b", "p": "#aaa497", "h": "#7a5636", "r": "#6f8f78", "s": "#dfc994", "~": "#2f6db0", "=": "#9a6b3a", "W": "#777777", "K": "#6e604c", "F": "#8a5a2e", "o": "#888888", "C": "#111111", "Y": "#c4a575", "c": "#9a8d7a", "O": "#ffd34d", "v": "#1d1a17"}
 	for y in m.h:
 		var row: String = m.g[y]; var so: String = m.solid[y]
 		for x in m.w:
 			var c: String = row[x]
 			var cc: String = col.get(c, "#000000")
-			if so[x] == "1" and not ("Wr~DKCFo".contains(c)): cc = "#24532a"
+			if so[x] == "1" and not ("Wr~DKCFov".contains(c)): cc = "#24532a" if ".*g".contains(c) else ("#6a5f52" if "cp".contains(c) and m.get("fx", "") == "dark" else "#8f6d44")
 			img.set_pixel(x, y, Color(cc))
 	for bd in m.blds:
 		for yy in range(bd[2], bd[2] + bd[4]):
@@ -595,7 +635,7 @@ func log_msg(s: String, c := Color("#eeeeee")) -> void:
 	var t := lbl(s, 14, c); t.add_theme_color_override("font_outline_color", Color.BLACK); t.add_theme_constant_override("outline_size", 4)
 	# 글자 뒤에 옅은 그늘(땅 무늬 위에서도 읽히게), 글자 폭만큼만
 	var l := PanelContainer.new(); l.mouse_filter = Control.MOUSE_FILTER_IGNORE; l.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	var sb := StyleBoxFlat.new(); sb.bg_color = Color(0.04, 0.03, 0.02, 0.42); sb.set_corner_radius_all(4)
+	var sb := StyleBoxFlat.new(); sb.bg_color = Color(0.06, 0.04, 0.03, 0.80); sb.set_corner_radius_all(4)
 	sb.content_margin_left = 8; sb.content_margin_right = 8; sb.content_margin_top = 0; sb.content_margin_bottom = 1
 	l.add_theme_stylebox_override("panel", sb); l.add_child(t)
 	log_box.add_child(l)
@@ -604,6 +644,9 @@ func log_msg(s: String, c := Color("#eeeeee")) -> void:
 
 func banner(s: String) -> void:
 	banner_lbl.text = s
+	var dg := false
+	for ch in s: if ch.is_valid_int(): dg = true
+	banner_lbl.add_theme_font_override("font", serif if dg else brush)   # 붓글씨체 숫자는 2가 ㄹ처럼 보여서 숫자가 있으면 바탕체
 	var tw := create_tween(); banner_lbl.modulate.a = 0
 	tw.tween_property(banner_lbl, "modulate:a", 1.0, .4); tw.tween_interval(1.4); tw.tween_property(banner_lbl, "modulate:a", 0.0, .4)
 
@@ -661,6 +704,7 @@ func _build_title() -> void:
 		b.pressed.connect(func(): game.pl.color = i; _refresh_create()); cr.add_child(b); color_btns.append(b)
 	cv.add_child(btn("사비성으로", _on_start, "red", 18))
 	var ver := lbl("고도 엔진 빌드 · 사냥과 성장", 12, Color("#998877")); ver.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); ver.position = Vector2(-160, -26); ver.size = Vector2(320, 20); ver.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; title_layer.add_child(ver)
+	create_box.visibility_changed.connect(func(): ver.visible = not create_box.visible)
 
 var upd_lbl: Label; var upd_bar: ProgressBar
 # 처음 화면 업데이트 표시 (busy면 시작 버튼 잠금)
@@ -782,9 +826,15 @@ func _menu_col(title: String, ratio := 1.0) -> VBoxContainer:
 	var p := framed(); p.size_flags_horizontal = Control.SIZE_EXPAND_FILL; p.size_flags_vertical = Control.SIZE_EXPAND_FILL; p.size_flags_stretch_ratio = ratio
 	menu_cols.add_child(p)
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 6); p.add_child(v)
-	if title != "": v.add_child(lbl(title, 18, GOLD, serif))
+	if title != "":   # 모서리 장식을 피해 안쪽으로
+		var tm := MarginContainer.new(); tm.add_theme_constant_override("margin_left", 18); tm.add_theme_constant_override("margin_top", 6); tm.add_child(lbl(title, 18, GOLD, serif)); v.add_child(tm)
 	var sc := ScrollContainer.new(); sc.size_flags_vertical = Control.SIZE_EXPAND_FILL; sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; v.add_child(sc)
-	var body := VBoxContainer.new(); body.size_flags_horizontal = Control.SIZE_EXPAND_FILL; body.add_theme_constant_override("separation", 6); sc.add_child(body)
+	var body := VBoxContainer.new(); body.size_flags_horizontal = Control.SIZE_EXPAND_FILL; body.add_theme_constant_override("separation", 6)
+	if title == "":
+		var bm := MarginContainer.new(); bm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for sd in ["margin_left", "margin_right"]: bm.add_theme_constant_override(sd, 18)
+		bm.add_theme_constant_override("margin_top", 6); bm.add_theme_constant_override("margin_bottom", 10); bm.add_child(body); sc.add_child(bm)
+	else: sc.add_child(body)
 	return body
 
 func open_menu(tab := "", sel := -1) -> void:
@@ -1075,8 +1125,10 @@ func _fill_settings(b: VBoxContainer) -> void:
 		if confirm_btn.get_meta("armed", false): game.reset_save()
 		else: confirm_btn.set_meta("armed", true); confirm_btn.text = "정말 지울까요? 다시 누르면 지워져요")
 	b.add_child(confirm_btn)
-	b.add_child(hint("사비의 바다 — 고도(Godot) 엔진 빌드 · 바람의나라 시스템 구조를 백제·수묵풍으로 새로 만드는 중"))
-	b.add_child(hint("동물 그림 일부 (OpenGameArt, CC BY 3.0 / CC BY-SA 3.0 / CC0)\n여우: patvanmackelberg, bleutailfly · 늑대·들개: Stephen Challener(Redshrike), William.Thompsonj\n토끼: Stephen Challener(Redshrike) · 들쥐: Tuomo Untinen(Reemax) · 독사: Jordan Irwin(AntumDeluge)\n사슴: Calciumtrice · 정리: Jordan Irwin(AntumDeluge) — 사비의 바다에서 크기·색 가공"))
+	var cr := VBoxContainer.new(); cr.visible = false
+	b.add_child(btn("만든 도구 · 그림 출처", func(): cr.visible = not cr.visible)); b.add_child(cr)
+	cr.add_child(hint("사비의 바다 — 고도(Godot) 엔진 빌드 · 바람의나라 시스템 구조를 백제·수묵풍으로 새로 만드는 중"))
+	cr.add_child(hint("동물 그림 일부 (OpenGameArt, CC BY 3.0 / CC BY-SA 3.0 / CC0)\n여우: patvanmackelberg, bleutailfly · 늑대·들개: Stephen Challener(Redshrike), William.Thompsonj\n토끼: Stephen Challener(Redshrike) · 들쥐: Tuomo Untinen(Reemax) · 독사: Jordan Irwin(AntumDeluge)\n사슴: Calciumtrice · 정리: Jordan Irwin(AntumDeluge) — 사비의 바다에서 크기·색 가공"))
 
 # ───────── 미니맵 (오른쪽 위) ─────────
 var mini_ctrl: Control; var mini_tex: Texture2D; var mini_for := ""; var mini_t := 0.0
