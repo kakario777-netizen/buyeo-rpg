@@ -1720,6 +1720,14 @@ func _update_mons(dt: float) -> void:
 		if is_exit(nx, ny).size() > 0: continue
 		if not blocked(nx, ny, m) and _mon_ground_ok(m.def, nx, ny): m.fx = float(m.x); m.fy = float(m.y); m.x = nx; m.y = ny; m.t = 0.0
 
+func _choke(x: int, y: int) -> bool:   # 양옆이 막힌 한 칸짜리 통로
+	return not solid(x, y) and ((solid(x - 1, y) and solid(x + 1, y)) or (solid(x, y - 1) and solid(x, y + 1)))
+
+func _narrow(x: int, y: int) -> bool:   # 성문·울타리 문처럼 한 칸뿐인 길목과 그 바로 앞뒤: 마을 사람이 서면 길이 막힘
+	if _choke(x, y): return true
+	for v: Vector2i in DIRS: if _choke(x + v.x, y + v.y): return true
+	return false
+
 func _update_npcs(dt: float) -> void:
 	for n in npcs:
 		if n.t < 1.0: n.t = min(1.0, n.t + dt / 420.0); continue
@@ -1730,7 +1738,7 @@ func _update_npcs(dt: float) -> void:
 		var d := randi() % 4
 		var nx: int = n.x + DIRS[d].x; var ny: int = n.y + DIRS[d].y; n.dir = d
 		if abs(nx - n.home.x) > w or abs(ny - n.home.y) > w: continue
-		if is_exit(nx, ny).size() > 0 or solid(nx, ny) or (pl.x == nx and pl.y == ny): continue
+		if is_exit(nx, ny).size() > 0 or solid(nx, ny) or _narrow(nx, ny) or (pl.x == nx and pl.y == ny): continue
 		var busy := false
 		for o in npcs:
 			if o != n and o.x == nx and o.y == ny: busy = true

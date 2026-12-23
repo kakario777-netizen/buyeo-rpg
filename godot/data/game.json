@@ -1614,6 +1614,25 @@
     ]
    ]
   },
+  "nalgeun_haegol": {
+   "name": "낡은 해골 병사",
+   "sprite": "haegol_byeongsa",
+   "lv": 17,
+   "hp": 300,
+   "atk": [
+    17,
+    24
+   ],
+   "exp": 195,
+   "aggressive": true,
+   "drops": [
+    [
+     "rusty_scale",
+     0.5
+    ]
+   ],
+   "tint": "#d8c49a"
+  },
   "haegol_gungsu": {
    "name": "해골 궁수",
    "sprite": "haegol_gungsu",
@@ -2200,7 +2219,7 @@
   "tomb": {
    "name": "옛 왕릉 석실",
    "kind": "dungeon",
-   "lv": "20~30",
+   "lv": "17~30",
    "gx": 3,
    "gy": 0,
    "desc": "해골 병사·해골 궁수·도깨비불. 3층에 진묘수"

@@ -211,4 +211,8 @@ for (x0, y0) in ((63, 7), (69, 23), (68, 45)):   # 네모 흙 방석 → 모서�
 bend(m); trees(m)
 for k in ids:
     if A[k].d.get('fx') == 'dark': cave(A[k], A)
+for sp in A['tomb_1'].d['spawns']:   # 1층은 한 단계 약한 '낡은 해골 병사' 위주(안쪽 두 마리만 진짜 해골 병사)
+    if sp['mon'] == 'haegol_byeongsa' and (sp['x'], sp['y']) not in ((10, 12), (5, 25)): sp['mon'] = 'nalgeun_haegol'
+    to = {(12, 16): (24, 10), (16, 18): (28, 19)}.get((sp['x'], sp['y']))   # 가운데 방에 몰려 있던 둘을 빈 오른쪽 방으로
+    if to and sp['mon'] == 'nalgeun_haegol': sp['x'], sp['y'] = to
 for k in ids: A[k].save()
