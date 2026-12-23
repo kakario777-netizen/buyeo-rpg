@@ -1,73 +1,740 @@
 {
  "tasks": [
   {
-   "name": "w2_gate",
+   "name": "p_barn",
    "path": "/generate-image-v2",
    "body": {
-    "description": "Korean fortress gate, front view slightly from above, exactly the layout and proportions of the first reference image. A massive straight gate base of dressed light-gray granite blocks, using exactly the same rough granite stones, colors and block size as the castle wall in the second reference image. A lower crenellated castle wall of the same granite butts into both sides of the base and continues to the left and right image edges, with interlocking blocks at the joint. In the center one very wide, tall, wide-open arched passage with a voussoir stone arch, completely see-through (flat magenta inside). Two red wooden studded gate leaves are folded open inside the passage against its left and right walls, seen edge-on. On top of the base stands a wide red wooden pavilion with green dancheong brackets and a gray clay-tile hip-and-gable roof. The bottom edge is one straight horizontal line. Background and the inside of the archway stay one flat solid magenta #FF00FF with no gradient, no ground, no floor, no shadow. Crisp detailed 2D pixel art, dark brown 1px outlines, light from the upper left, muted natural colors.",
+    "description": "Thatched-roof Korean cattle shed (oeyanggan): wooden posts and plank walls, open stall with a brown ox standing inside, a wooden trough in front. Front view, slightly from above (about 30 degrees), one single object, complete and not cut off, no ground, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
     "image_size": {
-     "width": 688,
-     "height": 384
+     "width": 288,
+     "height": 240
     },
-    "seed": 21,
-    "no_background": false,
-    "reference_images": [
-     {
-      "image": {
-       "file": "pixellab/ref/gate2.png"
-      },
-      "size": {
-       "width": 688,
-       "height": 384
-      },
-      "usage_description": "layout, proportions and position of every part"
+    "seed": 1,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
      },
-     {
-      "image": {
-       "file": "pixellab/ref/stone.png"
-      },
-      "size": {
-       "width": 464,
-       "height": 182
-      },
-      "usage_description": "exact granite stone texture, colors and wall style"
+     "size": {
+      "width": 384,
+      "height": 256
      }
-    ]
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   },
   {
-   "name": "w2b_gate",
+   "name": "p_garden",
    "path": "/generate-image-v2",
    "body": {
-    "description": "Korean fortress gate, front view slightly from above, exactly the layout and proportions of the first reference image. A massive straight gate base of dressed light-gray granite blocks, using exactly the same rough granite stones, colors and block size as the castle wall in the second reference image. A lower crenellated castle wall of the same granite butts into both sides of the base and continues to the left and right image edges, with interlocking blocks at the joint. In the center one very wide, tall, wide-open arched passage with a voussoir stone arch, completely see-through (flat magenta inside). Two red wooden studded gate leaves are folded open inside the passage against its left and right walls, seen edge-on. On top of the base stands a wide red wooden pavilion with green dancheong brackets and a gray clay-tile hip-and-gable roof. The bottom edge is one straight horizontal line. Background and the inside of the archway stay one flat solid magenta #FF00FF with no gradient, no ground, no floor, no shadow. Crisp detailed 2D pixel art, dark brown 1px outlines, light from the upper left, muted natural colors.",
+    "description": "Small Korean kitchen garden patch: three horizontal soil ridges with lettuce, chili peppers and green onions, a very low twig border around it. Front view, slightly from above (about 30 degrees), one single object, complete and not cut off, no ground, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
     "image_size": {
-     "width": 688,
-     "height": 384
+     "width": 288,
+     "height": 120
     },
-    "seed": 22,
+    "seed": 1,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "p_mill",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Korean foot-treadle rice mill (didilbanga): long wooden beam pestle on a pivot, stone mortar at one end, a grain sack beside it. Front view, slightly from above (about 30 degrees), one single object, complete and not cut off, no ground, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
+    "image_size": {
+     "width": 192,
+     "height": 112
+    },
+    "seed": 1,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "p_pyeongsang",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Korean low wooden platform bench (pyeongsang) with four short legs, a woven straw mat on top and a small round table with bowls on it. Front view, slightly from above (about 30 degrees), one single object, complete and not cut off, no ground, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
+    "image_size": {
+     "width": 192,
+     "height": 104
+    },
+    "seed": 1,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "p_coop",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Small Korean chicken coop with a straw thatched roof, woven twig walls, a small dark opening with a hen looking out. Front view, slightly from above (about 30 degrees), one single object, complete and not cut off, no ground, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
+    "image_size": {
+     "width": 104,
+     "height": 128
+    },
+    "seed": 1,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "p_stall_r",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Korean traditional market stall: two wooden posts, a sloping dark-red cloth awning, a counter full of colorful fabric rolls and pottery jars. Seen straight from the front, symmetrical, slightly from above, no isometric angle. No people, no ground, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
+    "image_size": {
+     "width": 208,
+     "height": 184
+    },
+    "seed": 1,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "p_stall_b",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Korean traditional market stall: two wooden posts, a sloping blue cloth awning, a counter full of straw shoes, wooden bowls and brushes. Seen straight from the front, symmetrical, slightly from above, no isometric angle. No people, no ground, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
+    "image_size": {
+     "width": 208,
+     "height": 184
+    },
+    "seed": 2,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "p_stall_g",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Korean traditional market stall: two wooden posts, a sloping green cloth awning, a counter with baskets of cabbage, radish and red peppers. Seen straight from the front, symmetrical, slightly from above, no isometric angle. No people, no ground, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
+    "image_size": {
+     "width": 208,
+     "height": 184
+    },
+    "seed": 3,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "p_injars",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Group of three brown Korean onggi storage jars with lids, one big and two small. Just the jars, nothing under them, no grass, no stones. Front view, slightly from above (about 30 degrees), one single object, complete and not cut off, no ground, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
+    "image_size": {
+     "width": 112,
+     "height": 104
+    },
+    "seed": 1,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "p_incandle",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Korean traditional standing oil lamp (deungjandae): slim wooden stand with a small lit flame bowl on top. Front view, slightly from above (about 30 degrees), one single object, complete and not cut off, no ground, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
+    "image_size": {
+     "width": 64,
+     "height": 120
+    },
+    "seed": 1,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "p_stalag",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Cluster of two gray-brown cave stalagmites, wet and glistening. Front view, slightly from above (about 30 degrees), one single object, complete and not cut off, no ground, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
+    "image_size": {
+     "width": 112,
+     "height": 144
+    },
+    "seed": 1,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "p_bones",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Small pile of animal bones with one skull on a cave floor. Front view, slightly from above (about 30 degrees), one single object, complete and not cut off, no ground, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
+    "image_size": {
+     "width": 112,
+     "height": 80
+    },
+    "seed": 1,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "p_shroom",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Cluster of pale teal softly glowing cave mushrooms. Front view, slightly from above (about 30 degrees), one single object, complete and not cut off, no ground, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
+    "image_size": {
+     "width": 96,
+     "height": 88
+    },
+    "seed": 1,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "p_brazier",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Three-legged black iron brazier with burning firewood and orange flames. Front view, slightly from above (about 30 degrees), one single object, complete and not cut off, no ground, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
+    "image_size": {
+     "width": 88,
+     "height": 120
+    },
+    "seed": 1,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "t_pond",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Calm shallow fresh water of a pond, muted green-blue, very soft small ripples and faint light glints, no waves, no foam, no fish. Top-down flat texture that fills the whole image edge to edge, even lighting, no objects, no border, no vignette. Detailed pixel art for a Korean top-down RPG. ",
+    "image_size": {
+     "width": 512,
+     "height": 512
+    },
+    "seed": 5,
+    "no_background": false
+   }
+  },
+  {
+   "name": "t_tomb",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Ancient royal tomb floor of rectangular dark gray-brown fired bricks laid in a regular herringbone pattern, thin dusty joints, some worn edges, no moss, no grass. Top-down flat texture that fills the whole image edge to edge, even lighting, no objects, no border, no vignette. Detailed pixel art for a Korean top-down RPG. ",
+    "image_size": {
+     "width": 512,
+     "height": 512
+    },
+    "seed": 6,
+    "no_background": false
+   }
+  },
+  {
+   "name": "t_tombwall",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Front view of an ancient Baekje brick tomb wall: rows of dark gray-brown bricks with embossed lotus patterns, darker toward the bottom, fills the image edge to edge, tileable horizontally, no floor, no ceiling. Detailed pixel art. ",
+    "image_size": {
+     "width": 512,
+     "height": 256
+    },
+    "seed": 7,
+    "no_background": false
+   }
+  },
+  {
+   "name": "t_salt",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "One salt evaporation pond unit seen from high top-down view: a rectangular shallow pool of pale clear water over dark clay with patches of white salt crystals, completely surrounded by a low straight dike of packed mud and wooden planks along all four edges of the image. Fills the whole image. Detailed pixel art for a Korean top-down RPG. ",
+    "image_size": {
+     "width": 480,
+     "height": 288
+    },
+    "seed": 8,
+    "no_background": false
+   }
+  },
+  {
+   "name": "s_bridge",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Wide wooden plank bridge seen from a high top-down view, running straight vertically from the top edge to the bottom edge of the image, same width everywhere. Horizontal weathered planks, a sturdy wooden handrail with evenly spaced round posts along the left side and along the right side. No water, no land. Background is one flat solid magenta #FF00FF. Detailed pixel art for a Korean top-down RPG, light from the upper left. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
+    "image_size": {
+     "width": 448,
+     "height": 512
+    },
+    "seed": 9,
     "no_background": false,
-    "reference_images": [
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "s_pier",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Wooden fishing pier seen from a high top-down view, running straight horizontally: vertical weathered planks on the deck, the left end finished, the right end cut off at the image edge. Along the front (bottom) side you see thick round pilings going down below the deck, evenly spaced, with rope tied around them. Deck height about 100 pixels. No water, no land. Background is one flat solid magenta #FF00FF. Detailed pixel art for a Korean top-down RPG, light from the upper left. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
+    "image_size": {
+     "width": 512,
+     "height": 240
+    },
+    "seed": 10,
+    "no_background": false,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "s_fence",
+   "path": "/edit-images-v2",
+   "body": {
+    "method": "edit_with_text",
+    "edit_images": [
      {
       "image": {
-       "file": "pixellab/ref/gate2.png"
+       "file": "pixellab/ref/fence.png"
       },
-      "size": {
-       "width": 688,
-       "height": 384
+      "width": 512,
+      "height": 512
+     }
+    ],
+    "image_size": {
+     "width": 512,
+     "height": 512
+    },
+    "seed": 11,
+    "no_background": false,
+    "description": "Repaint this low woven brushwood fence enclosure as one continuous structure, same layout, positions and sizes, high top-down view. Horizontal parts: low wattle fence of woven twigs between wooden stakes, seen from the front. Vertical side parts: the very same fence seen from above end-on: a narrow line of woven twigs with evenly spaced round stake tops, clearly the same fence turning the corner. At each corner and at both sides of the opening one thicker wooden post that joins both directions. Background and all empty areas stay flat magenta #FF00FF, no ground, no shadow. Crisp detailed pixel art, dark brown outlines."
+   }
+  },
+  {
+   "name": "b_rat",
+   "path": "/edit-images-v2",
+   "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+     {
+      "image": {
+       "file": "pixellab/ref/n_rat_0.png"
       },
-      "usage_description": "layout, proportions and position of every part"
+      "width": 64,
+      "height": 64
      },
      {
       "image": {
-       "file": "pixellab/ref/stone.png"
+       "file": "pixellab/ref/n_rat_1.png"
       },
-      "size": {
-       "width": 464,
-       "height": 182
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_rat_2.png"
       },
-      "usage_description": "exact granite stone texture, colors and wall style"
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_rat_3.png"
+      },
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_rat_4.png"
+      },
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_rat_5.png"
+      },
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_rat_6.png"
+      },
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_rat_7.png"
+      },
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_rat_8.png"
+      },
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_rat_9.png"
+      },
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_rat_10.png"
+      },
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_rat_11.png"
+      },
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_rat_12.png"
+      },
+      "width": 64,
+      "height": 64
      }
-    ]
+    ],
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "seed": 21,
+    "no_background": true,
+    "description": "This is a field mouse. Redraw every frame so that it is unmistakably a four-legged animal walking on all fours away from the viewer, seen from behind and from above: the round rump, the tail and the two hind legs are big in the lower front; the back recedes upward and is strongly foreshortened; the small head with its ears peeks out just above the shoulders, facing away, no face visible; the front paws are visible on the ground left and right of the body. The body is compact and wide, NOT tall, NOT standing upright on two legs. Same animal, same colors, same outline style, same position of the feet, same pose sequence. "
+   }
+  },
+  {
+   "name": "b_wolf",
+   "path": "/edit-images-v2",
+   "body": {
+    "method": "edit_with_text",
+    "edit_images": [
+     {
+      "image": {
+       "file": "pixellab/ref/n_wolf_0.png"
+      },
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_wolf_1.png"
+      },
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_wolf_2.png"
+      },
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_wolf_3.png"
+      },
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_wolf_4.png"
+      },
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_wolf_5.png"
+      },
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_wolf_6.png"
+      },
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_wolf_7.png"
+      },
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_wolf_8.png"
+      },
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_wolf_9.png"
+      },
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_wolf_10.png"
+      },
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_wolf_11.png"
+      },
+      "width": 64,
+      "height": 64
+     },
+     {
+      "image": {
+       "file": "pixellab/ref/n_wolf_12.png"
+      },
+      "width": 64,
+      "height": 64
+     }
+    ],
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "seed": 21,
+    "no_background": true,
+    "description": "This is a dark wolf. Redraw every frame so that it is unmistakably a four-legged animal walking on all fours away from the viewer, seen from behind and from above: the round rump, the tail and the two hind legs are big in the lower front; the back recedes upward and is strongly foreshortened; the small head with its ears peeks out just above the shoulders, facing away, no face visible; the front paws are visible on the ground left and right of the body. The body is compact and wide, NOT tall, NOT standing upright on two legs. Same animal, same colors, same outline style, same position of the feet, same pose sequence. "
    }
   }
  ]
