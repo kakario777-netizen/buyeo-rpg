@@ -21,6 +21,38 @@ def strip_red(im):
         for i, v in enumerate(sz, 1):
             if v < 0.05 * sz.max(): a[lab == i, 3] = 0
     return Image.fromarray(a)
+SHRINK = {"rat": .74}   # 토끼·두꺼비보다 작게
+def shrink(im, k):
+    import numpy as np
+    w, h = round(im.width * k), round(im.height * k); pal = [c[1] for c in sorted(im.getcolors(9999), reverse=True) if c[1][3] > 200][:20]
+    a = np.array(im).astype(float); a[..., :3] *= a[..., 3:] / 255
+    b = np.array(Image.merge("RGBA", [Image.fromarray(a[..., i].astype("uint8")).resize((w, h), Image.BOX) for i in range(4)])).astype(float)
+    al = b[..., 3]; rgb = b[..., :3] / np.maximum(al[..., None], 1) * 255
+    P = np.array(pal, float)[:, :3]; d = ((rgb[:, :, None] - P[None, None]) ** 2).sum(-1).argmin(-1)   # 원래 쓰던 색으로만
+    o = np.zeros((h, w, 4), "uint8"); o[..., :3] = P[d]; o[..., 3] = (al > 110) * 255
+    c = Image.new("RGBA", im.size); c.paste(Image.fromarray(o), ((im.width - w) // 2, im.height - h - 4)); return c
+def shade_gorani(im):
+    """단색 주황 몸통 → 고라니 갈색 4단 명암(위·왼쪽 밝게, 배·다리 쪽 어둡게, 털 결 조금)"""
+    import numpy as np
+    from scipy import ndimage
+    a = np.array(im); r, g, b = (a[..., i].astype(int) for i in range(3)); on = a[..., 3] > 100
+    m = on & (r > 150) & (r - b > 70)          # 밝은 주황
+    dk = on & ~m & (r - b > 50) & (r > 90)     # 어두운 주황(먼 다리)
+    if not m.any(): return im
+    H, W = on.shape; yy, xx = np.mgrid[0:H, 0:W]
+    top = np.zeros((H, W)); bot = np.zeros((H, W)); run = np.zeros(W)
+    for y in range(H): run = np.where(on[y], run + 1, 0); top[y] = run
+    run = np.zeros(W)
+    for y in range(H - 1, -1, -1): run = np.where(on[y], run + 1, 0); bot[y] = run
+    lef = np.zeros((H, W)); rig = np.zeros((H, W)); run = np.zeros(H)
+    for x in range(W): run = np.where(on[:, x], run + 1, 0); lef[:, x] = run
+    run = np.zeros(H)
+    for x in range(W - 1, -1, -1): run = np.where(on[:, x], run + 1, 0); rig[:, x] = run
+    v = top / (top + bot) * .75 + lef / (lef + rig) * .25 + (((xx * 7 + yy * 13) % 5) - 2) * .02 + ((xx * 3 + yy * 5) % 11 == 0) * .12
+    tones = np.array([[196, 146, 88], [168, 118, 68], [140, 95, 54], [112, 74, 42]])
+    t = np.digitize(v, [.2, .56, .82])
+    for i in range(3): a[..., i] = np.where(m, tones[t][..., i], np.where(dk, (92, 60, 34)[i], a[..., i]))
+    return Image.fromarray(a)
 CROP_LEFT = {"kkwong": ["south"]}   # 앞·뒤 그림에 새가 두 마리 나온 것: 왼쪽 한 마리만 잘라 가운데로
 def crop_left(im):
     import numpy as np
@@ -100,8 +132,10 @@ def build(key):
             dead = [dd[max(0, lo // 2)], dd[lo]]
         else: dead = [idle, idle]
         frames = [idle] + walk + atk + dead
+        if key == "gorani": frames = [shade_gorani(f) for f in frames]
+        if key in SHRINK: frames = [shrink(f, SHRINK[key]) for f in frames]
         if key in NO_RED: frames = [strip_red(f) for f in frames]
-        ax, fy = anchor(idle)
+        ax, fy = anchor(frames[0] if key in SHRINK else idle)
         if dd and dsrc != src: dd = dd
         for c, im in enumerate(frames):
             if flip: im = ImageOps.mirror(im)
