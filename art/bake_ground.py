@@ -171,7 +171,7 @@ def tex_region(name, wx0, wy0, n):
     ys = (wy0 + np.arange(n)) % th; xs = (wx0 + np.arange(n)) % tw
     return t[ys][:, xs]
 
-PIER_DY = -32
+PIER_DY = -20
 def tex_mix(name, wx0, wy0, n, m):
     # 같은 무늬가 384px마다 줄지어 보이지 않게 엇갈린 자리의 같은 그림을 얼룩으로 섞음
     a = tex_region(name, wx0, wy0, n)

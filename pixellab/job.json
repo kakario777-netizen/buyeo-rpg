@@ -1,133 +1,49 @@
 {
  "tasks": [
   {
-   "name": "p_hole",
-   "path": "/generate-image-v2",
+   "name": "p_hole41",
+   "path": "/edit-images-v2",
    "body": {
-    "description": "Round pit entrance in a cave floor leading down to a lower level, seen from above at about 45 degrees: a wide ring of rough gray-brown stones around a deep black hole. A big sturdy wooden ladder made of two thick round logs with wide rungs tied with rope stands in the hole; the ladder is almost as wide as the hole, its two poles lean firmly against the back rim and stick out above it, and the rungs go down into the darkness. One single object, complete, no ground around it, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
+    "method": "edit_with_text",
+    "edit_images": [
+     {
+      "image": {
+       "file": "pixellab/ref/hole.png"
+      },
+      "width": 160,
+      "height": 160
+     }
+    ],
     "image_size": {
      "width": 160,
-     "height": 144
+     "height": 160
     },
-    "seed": 31,
-    "no_background": true,
-    "style_image": {
-     "image": {
-      "file": "pixellab/ref/style.png"
-     },
-     "size": {
-      "width": 384,
-      "height": 256
-     }
-    },
-    "style_options": {
-     "color_palette": false,
-     "outline": true,
-     "detail": true,
-     "shading": true
-    }
+    "seed": 41,
+    "no_background": false,
+    "description": "Repaint as finished detailed pixel art, keeping exactly the same layout, sizes and proportions: a pit in a cave floor going down to a lower level, seen from above. The pit is flush with the ground: a low, irregular rim of flat broken gray-brown rocks lying around a deep black hole (not a built wall, not a well). A big sturdy wooden ladder of two thick round logs with wide rungs lashed with rope fills almost the whole width of the hole, leans on the back rim, sticks out at the top and disappears into the darkness at the bottom. Background stays flat magenta #FF00FF. Dark brown outlines, light from the upper left, no shadow, no text."
    }
   },
   {
-   "name": "p_stall_w",
-   "path": "/generate-image-v2",
-   "body": {
-    "description": "Korean traditional market stall: two wooden posts, a sloping undyed cream-white cloth awning, a counter with dried fish, shellfish baskets and salt jars. Seen straight from the front, symmetrical, slightly from above, no isometric angle. No people, no ground, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
-    "image_size": {
-     "width": 208,
-     "height": 184
-    },
-    "seed": 32,
-    "no_background": true,
-    "style_image": {
-     "image": {
-      "file": "pixellab/ref/style.png"
-     },
-     "size": {
-      "width": 384,
-      "height": 256
-     }
-    },
-    "style_options": {
-     "color_palette": false,
-     "outline": true,
-     "detail": true,
-     "shading": true
-    }
-   }
-  },
-  {
-   "name": "p_stall_y",
-   "path": "/generate-image-v2",
-   "body": {
-    "description": "Korean traditional market stall: two wooden posts, a sloping ochre-yellow cloth awning, a counter with rice cakes, steaming iron pot and wooden bowls. Seen straight from the front, symmetrical, slightly from above, no isometric angle. No people, no ground, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left. ",
-    "image_size": {
-     "width": 208,
-     "height": 184
-    },
-    "seed": 33,
-    "no_background": true,
-    "style_image": {
-     "image": {
-      "file": "pixellab/ref/style.png"
-     },
-     "size": {
-      "width": 384,
-      "height": 256
-     }
-    },
-    "style_options": {
-     "color_palette": false,
-     "outline": true,
-     "detail": true,
-     "shading": true
-    }
-   }
-  },
-  {
-   "name": "t_salt2",
+   "name": "p_hole42",
    "path": "/edit-images-v2",
    "body": {
     "method": "edit_with_text",
     "edit_images": [
      {
       "image": {
-       "file": "pixellab/out/t_salt/job_images_0.png"
+       "file": "pixellab/ref/hole.png"
       },
-      "width": 480,
-      "height": 288
+      "width": 160,
+      "height": 160
      }
     ],
     "image_size": {
-     "width": 480,
-     "height": 288
+     "width": 160,
+     "height": 160
     },
-    "seed": 34,
+    "seed": 42,
     "no_background": false,
-    "description": "Keep the mud and wooden dike frame around the pool exactly the same, same size, same position. Only change the inside of the salt evaporation pool: it is now almost completely full of clear calm water, only a thin rim of salt crystals, no salt piles. Detailed pixel art, top-down."
-   }
-  },
-  {
-   "name": "t_salt3",
-   "path": "/edit-images-v2",
-   "body": {
-    "method": "edit_with_text",
-    "edit_images": [
-     {
-      "image": {
-       "file": "pixellab/out/t_salt/job_images_0.png"
-      },
-      "width": 480,
-      "height": 288
-     }
-    ],
-    "image_size": {
-     "width": 480,
-     "height": 288
-    },
-    "seed": 35,
-    "no_background": false,
-    "description": "Keep the mud and wooden dike frame around the pool exactly the same, same size, same position. Only change the inside of the salt evaporation pool: it is now nearly dried out: a thick crust of white salt over the whole pool with rake lines and three small salt heaps. Detailed pixel art, top-down."
+    "description": "Repaint as finished detailed pixel art, keeping exactly the same layout, sizes and proportions: a pit in a cave floor going down to a lower level, seen from above. The pit is flush with the ground: a low, irregular rim of flat broken gray-brown rocks lying around a deep black hole (not a built wall, not a well). A big sturdy wooden ladder of two thick round logs with wide rungs lashed with rope fills almost the whole width of the hole, leans on the back rim, sticks out at the top and disappears into the darkness at the bottom. Background stays flat magenta #FF00FF. Dark brown outlines, light from the upper left, no shadow, no text."
    }
   }
  ]

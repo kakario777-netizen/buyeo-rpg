@@ -142,6 +142,7 @@ m = A['sabi']
 for y in range(67, 73):
     for x in (55, 56, 57): m.set(x, y, '='); m.so[y][x] = '0'
 for x in range(49, 64): m.set(x, 14, 'p')
+for x in range(7, 13): m.set(x, 57, '='); m.so[57][x] = '0'   # 선착장 두 칸 폭
 for y in range(36, 39):
     for x in range(51, 55):
         if m.g[y][x] == ',': m.set(x, y, 'Y')
@@ -154,7 +155,7 @@ for y in range(5, 17):
     for i in range(x, x + 4):
         if m.g[y][i] in '.*g': m.set(i, y, 's'); m.clear((i,), (y,), TREES | {'bush'})
 m.rem(m.at('pagoda', 66, 20)); m.mv('banner', 65, 17, 48, 18); m.mv('banner', 68, 17, 64, 18)
-m.mv('firewood', 79, 61, 77, 60); m.mv('laundry', 79, 62, 75, 63); m.rem(m.at('laundry', 42, 56)); m.rem(m.at('laundry', 103, 58)); m.mv('boat', 9, 57, 8, 55); m.mv('boat', 8, 59, 6, 61)
+m.mv('firewood', 79, 61, 77, 60); m.mv('laundry', 79, 62, 75, 63); m.rem(m.at('laundry', 42, 56)); m.rem(m.at('laundry', 103, 58)); m.mv('boat', 9, 57, 8, 55); m.mv('boat', 8, 59, 6, 61); m.o[:] = [['stall_w' if o[0] == 'stall' else ('stall_y' if o[:3] in (['stall_r', 59, 41], ['stall_b', 57, 44]) else o[0])] + o[1:] for o in m.o]
 m.mv('well', 30, 27, 28, 28); m.mv('jars', 30, 28, 37, 27); m.mv('haystack', 30, 26, 30, 25)
 m.mv('jars', 68, 63, 66, 63); m.mv('jars', 68, 65, 66, 62)
 for a, b, c, d in ((44, 40, 45, 41), (57, 40, 58, 41), (61, 43, 61, 41)):
@@ -173,7 +174,8 @@ m = A['baekma']; roads(m); trees(m); cave_road(m)
 # ── 갯벌
 m = A['getbeol']
 m.rem(m.at('dock', 26, 14))
-for x in range(13, 20): m.set(x, 14, '='); m.so[14][x] = '0'
+for y in (13, 14):
+    for x in range(13, 20): m.set(x, y, '='); m.so[y][x] = '0'
 m.mv('boat', 22, 15, 14, 16)
 S = {(x, y) for y in range(m.h) for x in range(46, m.w) if m.g[y][x] == 's'}   # 염전 둘레 뻘
 for x, y in S:

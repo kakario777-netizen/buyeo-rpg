@@ -55,11 +55,12 @@ def shade_gorani(im):
     return Image.fromarray(a)
 # 뒷모습(위로 갈 때): 등이 세로로 길어 두 발로 선 것처럼 보여서, 머리와 엉덩이 사이 등만 가로줄을 솎아 짧게(위에서 내려다본 듯)
 FORE = {"rat": .45, "gorani": .42, "bear": .38, "heukgom": .38, "wolf": .5, "rabbit": .6, "cheongseolmo": .7, "neoguri": .6, "fox": .6, "dog": .4, "ojeori": .6, "salkwaengi": .6, "boar": .7, "sudal": .6, "bulyeou": .6}
-def fore(im, k):
+LUNGE = {"rat", "gorani", "bear", "heukgom", "wolf", "dog", "ojeori"}
+def fore(im, k, force=False):
     b = im.getbbox()
     if not b: return im
     h = b[3] - b[1]; w = b[2] - b[0]
-    if h < w * 1.05: return im      # 이미 납작한 자세(달려들기·쓰러짐)는 그대로
+    if h < w * 1.05 and not force: return im      # 이미 납작한 자세(달려들기·쓰러짐)는 그대로
     y0, y1 = b[1] + round(h * .30), b[1] + round(h * .72); keep = max(1, round((y1 - y0) * k))
     rows = list(range(b[1], y0)) + [y0 + round(i * (y1 - y0 - 1) / max(1, keep - 1)) for i in range(keep)] + list(range(y1, b[3]))
     out = Image.new("RGBA", im.size); top = b[3] - len(rows)
@@ -153,6 +154,11 @@ def build(key):
                 c.paste(e.crop(eb), ((fb[0] + fb[2] - eb[2] + eb[0]) // 2, fb[3] - eb[3] + eb[1])); nf.append(c)
             frames = nf
         if d == "north" and key in FORE: frames = [fore(f, FORE[key]) for f in frames]
+        if d == "north" and key in LUNGE:   # 뒤에서 본 공격: 두 발로 서지 않고 웅크렸다 앞으로(위로) 덮침
+            def mv(im, dy):
+                o = Image.new("RGBA", im.size); o.paste(im, (0, -dy)); return o
+            crouch = fore(frames[0], .55, True); w1, w3 = frames[1], frames[3]
+            frames[5:11] = [crouch, crouch, mv(w1, 7), mv(w3, 11), mv(w1, 6), frames[0]]
         if key in SHRINK: frames = [shrink(f, SHRINK[key]) for f in frames]
         if key in NO_RED: frames = [strip_red(f) for f in frames]
         ax, fy = anchor(frames[0])
