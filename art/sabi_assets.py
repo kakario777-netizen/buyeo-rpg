@@ -62,7 +62,9 @@ def ui(k, w, name, thr=120):
 ui('ui_slot', 200, 'f_panel'); ui('ui_tab', 300, 'f_tab'); ui('ui_button', 300, 'f_btn'); ui('ui_chat', 600, 'f_chat')
 ui('ui_profile', 160, 'f_profile'); ui('ui_round', 160, 'f_round'); ui('ui_attack', 200, 'f_attack')
 # 미니맵 틀: 빈 칸 그림 가운데를 비움
-m = np.array(fit_w(clean(L('ui_slot'), 120, 0), 200)); h, w = m.shape[:2]; m[14:h - 14, 14:w - 14, 3] = 0; save(Image.fromarray(m), f'{G}/ui/f_mini.png')
+m = np.array(fit_w(clean(L('ui_slot'), 120, 0), 200)); h, w = m.shape[:2]   # 작은 지도 틀: 금테만 남기고 안쪽 어두운 판은 둥근 모양 그대로 뚫음
+dark = m[..., :3].max(-1) < 78; lab, _ = ndimage.label(dark); hole = ndimage.binary_fill_holes(lab == lab[h // 2, w // 2])
+hole = ndimage.binary_erosion(ndimage.binary_opening(hole, iterations=2), iterations=1); m[hole, 3] = 0; save(Image.fromarray(m), f'{G}/ui/f_mini.png')
 save(Image.open(f'{S}/title_bg.png').convert('RGB'), f'{G}/ui/title.png')
 save(fit_w(clean(L('title_logo'), 160, 0), 900), f'{G}/ui/logo.png')
 save(Image.open(f'{S}/worldmap.png').convert('RGB').resize((836, 470), Image.LANCZOS), f'{G}/ui/worldmap.png')

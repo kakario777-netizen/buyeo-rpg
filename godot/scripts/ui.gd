@@ -1143,14 +1143,20 @@ func _draw_mini() -> void:
 	if game.map.is_empty() or game.map.get("interior", false): return
 	if mini_for != game.map.id: mini_tex = _minimap(false); mini_for = game.map.id
 	var sz := mini_ctrl.size
-	# 금테 안쪽 구멍(그림의 7%~92.5%)을 지도로 꽉 채움. 보여 주는 땅도 정사각형으로 잘라서 위아래 빈 띠가 안 생김
-	var fr := sz + Vector2(12, 12); var o := Vector2(-6, -6) + fr * .066; var side: float = fr.x * .866
-	mini_ctrl.draw_rect(Rect2(o, Vector2(side, side)), Color("#14110e"))
+	# 금테 안을 둥근 모서리까지 꽉 채움: 지도도 금테와 같은 둥근 네모로 오림(테두리는 금테 굵기 가운데에 숨음)
+	var fr := sz + Vector2(12, 12); var mid := Vector2(-6, -6) + fr / 2; var half: Vector2 = fr * .475; var rad: float = fr.x * .195
 	var vw: float = clampf(maxf(game.map.w, game.map.h) / 2.0, 24.0, minf(game.map.w, game.map.h)); var vh := vw
 	var cx: float = clamp(game.pl.x + .5 - vw / 2, 0, game.map.w - vw); var cy: float = clamp(game.pl.y + .5 - vh / 2, 0, game.map.h - vh)
-	var k: float = side / vw
-	mini_ctrl.draw_texture_rect_region(mini_tex, Rect2(o, Vector2(side, side)), Rect2(cx, cy, vw, vh))
+	var k: float = half.x * 2 / vw; var o := mid - half
+	var pts := PackedVector2Array(); var uvs := PackedVector2Array(); var ms := Vector2(game.map.w, game.map.h)
+	for q in 4:
+		var cc: Vector2 = mid + (half - Vector2(rad, rad)) * [Vector2(1, 1), Vector2(-1, 1), Vector2(-1, -1), Vector2(1, -1)][q]
+		for a in 9:
+			var v := cc + Vector2.from_angle((q + a / 8.0) * PI / 2) * rad
+			pts.append(v); uvs.append((Vector2(cx, cy) + (v - o) / (half * 2) * vw) / ms)
+	mini_ctrl.draw_polygon(pts, PackedColorArray([Color.WHITE]), uvs, mini_tex)
 	var pp: Vector2 = o + (Vector2(game.pl.x, game.pl.y) + Vector2(.5, .5) - Vector2(cx, cy)) * k
+	var box := half - Vector2(rad, rad); var near := (pp - mid).clamp(-box, box); pp = mid + near + (pp - mid - near).limit_length(rad - 9)   # 지도 구석에 서도 점이 금테에 안 가려지게
 	mini_ctrl.draw_circle(pp, 4.5, Color.BLACK); mini_ctrl.draw_circle(pp, 3.2, Color("#ff3b3b") if int(game.now / 400) % 2 == 0 else Color("#ffd166"))
 	var ft := _uitex("f_mini")
 	if ft != null: mini_ctrl.draw_texture_rect(ft, Rect2(Vector2(-6, -6), sz + Vector2(12, 12)), false)
