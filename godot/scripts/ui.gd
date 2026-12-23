@@ -642,6 +642,13 @@ func log_msg(s: String, c := Color("#eeeeee")) -> void:
 	while log_box.get_child_count() > 5: log_box.get_child(0).free()
 	var tw := create_tween(); tw.tween_interval(6.0); tw.tween_property(l, "modulate:a", 0.0, 1.5); tw.tween_callback(func(): if is_instance_valid(l): l.queue_free())
 
+func log_rect() -> Rect2:   # 지금 보이는 알림 글이 차지한 화면 자리
+	var r := Rect2()
+	if log_box == null or not log_box.is_visible_in_tree(): return r
+	for c: Control in log_box.get_children():
+		if c.modulate.a > .2: r = c.get_global_rect() if r.size.y == 0 else r.merge(c.get_global_rect())
+	return r
+
 func banner(s: String) -> void:
 	banner_lbl.text = s
 	var dg := false

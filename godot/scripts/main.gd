@@ -380,7 +380,6 @@ func char_frames(key: String) -> Array:
 
 var MON_ART: Dictionary = {}
 var MON_NEW: Dictionary = {}   # 새 몬스터 시트(걷기·공격·쓰러짐 따로)
-const MON_AFTER := {}   # 사람 키를 1로 본 크기
 var WALL_U: Dictionary = {}
 const CORNER_V := {"swall_h": "swall_v", "ewall_h": "ewall_v", "castle4": "cwall_v"}
 const WALL_FAM := {"castle4": ["castle", "h"], "cwall_v": ["castle", "v"], "swall_h": ["giwa", "h"], "swall_v": ["giwa", "v"], "ewall_h": ["earth", "h"], "ewall_v": ["earth", "v"], "fence_h": ["fence", "h"], "fence_h2": ["fence", "h"], "fence_v": ["fence", "v"]}   # 담 종류 → [한 벌 이름, 방향]
@@ -452,7 +451,7 @@ func set_actor_frame(n: Node2D, t: Texture2D, flip := false, bob := 0.0) -> void
 	var sz := t.get_size() * k
 	var zs: float = cam.zoom.x * get_viewport().get_final_transform().x.x
 	s.position = (Vector2(T / 2.0 - sz.x / 2.0, 1 - sz.y - bob) * zs).round() / zs   # 원점이 칸 아래 끝(-1)
-	if n.has_node("L"): (n.get_node("L") as Label).position = Vector2(-80, 1 - sz.y + _tex_top(t) * k - 18)   # 이름은 머리 바로 위
+	if n.has_node("L"): (n.get_node("L") as Label).position = Vector2(T / 2.0 - 80, 1 - sz.y + _tex_top(t) * k - 18)   # 이름은 머리 바로 위
 
 var _wid_cache := {}
 func _tex_wid(t: Texture2D) -> float:   # 그림 칸 안 실제 몸통 폭(px)
@@ -720,12 +719,12 @@ func _spawn_mon(sp: Dictionary) -> void:
 			var node := make_actor(def.name if def.get("boss", false) else "", Color("#ff8a6a")); ents.add_child(node)
 			var mf := mon_frames(def.sprite)
 			var sh: Sprite2D = node.get_node("Sh")   # 그림자 폭 = 몸통 폭
-			var msc := 1.0
-			var bw: float = clampf(_tex_wid(mf[0][0]) * ART_K * msc * 0.8, 16.0, 90.0)
+			var msc: float = float(def.get("scale", 1.0))
+			var bw: float = clampf(_tex_wid(mf[0][0]) * ART_K * msc * 0.8, 16.0, 130.0)
 			sh.scale = Vector2(bw / 64.0, bw * .34 / 64.0)
 			if String(def.sprite) in ["bakjwi", "galmaegi", "yeoubul"]: sh.modulate.a = .6
 			if MON_NEW.has(String(def.sprite)):
-				node.set_meta("up", 2.0); node.set_meta("after", float(MON_AFTER.get(String(def.sprite), 1.0)) * float(def.get("scale", 1.0)))
+				node.set_meta("up", 2.0); node.set_meta("k", ART_K * msc)   # 우두머리는 크게, 새끼는 작게
 			else:
 				node.set_meta("k", ART_K * float(MON_SIZE.get(String(def.sprite), 1.0)) * float(def.get("scale", 1.0)))
 			mons.append({"id": sp.mon, "def": def, "x": x, "y": y, "fx": float(x), "fy": float(y), "t": 1.0,
@@ -1498,7 +1497,13 @@ func talk(n: Dictionary) -> void:
 	if n.id == "shrine" and pl.dead: revive()
 	ui.open_dialog(n)
 
+var _floats_at := []   # 방금 띄운 글자들 [자리, 시각]
 func add_float_px(p: Vector2, s: String, c: Color, size := 16) -> void:
+	# 연달아 뜨는 숫자가 겹치지 않게 오른쪽·왼쪽으로 번갈아 비켜 띄움
+	_floats_at = _floats_at.filter(func(e): return now - float(e[1]) < 650.0)
+	var near := 0
+	for e: Array in _floats_at: if (e[0] as Vector2).distance_to(p) < 40.0: near += 1
+	_floats_at.append([p, now]); p += [Vector2.ZERO, Vector2(34, 5), Vector2(-34, 5), Vector2(20, 26), Vector2(-20, 26)][near % 5]
 	var l := Label.new(); l.text = s; l.add_theme_font_size_override("font_size", size)
 	if s.strip_edges().trim_prefix("+").trim_prefix("-").trim_suffix("!").is_valid_int():   # 피해·회복 숫자는 도트 숫자 글꼴
 		l.add_theme_font_override("font", ui.num_font); l.add_theme_font_size_override("font_size", 22 if size >= 16 else 11)
@@ -1601,12 +1606,15 @@ func _sync_nodes() -> void:
 		if now - hurt_t < 160: pm = Color(1.6, .55, .55, 1)
 		player_node.modulate = pm
 		player_node.get_node("S").visible = not pl.dead; player_node.get_node("Sh").visible = not pl.dead
+	var logr: Rect2 = ui.log_rect()
 	for n in npcs:
 		var px: float = lerp(n.fx, float(n.x), n.t) * T; var py: float = lerp(n.fy, float(n.y), n.t) * T
 		n.node.position = Vector2(px, py + T - 1)
 		var fr: int = [1, 0, 2, 0][int(now / 140) % 4] if n.t < 1.0 else 0
 		var nb: float = abs(sin(n.t * PI * 2.0)) * 3.0 if n.t < 1.0 else 0.0   # 걸을 때 통통
 		set_actor_frame(n.node, n.frames[n.dir][fr], false, nb)
+		var nl_: Label = n.node.get_node_or_null("L")   # 알림 글이 떠 있는 자리의 이름표는 잠깐 숨김
+		if nl_: nl_.visible = not (ui.visible and logr.size.y > 0 and logr.intersects(Rect2(get_viewport().get_canvas_transform() * (n.node.position + Vector2(T / 2.0 - 34, nl_.position.y)), Vector2(68, 20) * cam.zoom)))
 	for i in range(mons.size() - 1, -1, -1):
 		var m: Dictionary = mons[i]
 		if m.dying >= 0:
@@ -1775,6 +1783,7 @@ func _draw_ground_fx() -> void:
 	# 출구 빛
 	var pt := tex("res://img/tile/portal_%d.png" % (int(now / 150) % 4))
 	for e in map.exits:
+		if (map.g[e[1]] as String)[e[0]] == "O": continue   # 사다리 구멍은 그림이 곧 표시
 		if map.get("fx", "") != "dark" and (map.g[e[1]] as String)[e[0]] in [".", "*", "g"] and not map.get("interior", false) and not maps[e[2]].get("interior", false) and maps[e[2]].get("fx", "") != "dark": continue   # 길 밖 풀밭 칸엔 고리를 안 그림
 		if r.has_point(Vector2i(e[0], e[1])) and pt: ground_fx.draw_texture(pt, Vector2(e[0] * T, e[1] * T))
 
@@ -1852,7 +1861,7 @@ func _draw_fx() -> void:
 			# 이름표 바로 위에 띄움 (이름표와 겹치지 않게)
 			if n.has("node") and n.node and n.node.has_node("L"):
 				var L: Label = n.node.get_node("L")
-				p = Vector2(n.node.position.x, n.node.position.y + L.position.y - 14 + sin(now / 250.0) * 3)
+				p = Vector2(n.node.position.x + T / 2.0, n.node.position.y + L.position.y - 14 + sin(now / 250.0) * 3)
 			fx.draw_circle(p, 13, Color(0, 0, 0, .7)); fx.draw_circle(p, 11, Color("#ffd23f") if qs == "offer" else Color("#7dff8a"))
 			fx.draw_string(ThemeDB.fallback_font, p + Vector2(-10, 7), "!" if qs == "offer" else "?", HORIZONTAL_ALIGNMENT_CENTER, 20, 20, Color("#3a2a00"))
 	# 기술·공격 효과 (그림 띠 4칸)

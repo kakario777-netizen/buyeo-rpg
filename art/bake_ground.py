@@ -131,10 +131,14 @@ class Map:
                 for dx, dy in ((10, 40), (38, 40), (10, 14), (38, 14)):
                     if self.kind_at((px + dx) // T, (py + dy) // T) != 'grass': px = x * T; py = y * T; break
                 out.append((px, py, a, py + T))
-        for f in ('bridge', 'pier', 'saltpan'):
+        for f in ('bridge', 'pier', 'saltpan', 'hole'):
             p = f'{ROOT}/img/ground/o_{f}.png'
             if os.path.exists(p): getattr(self, '_' + f)(out, Image.open(p).convert('RGBA'))
         return out
+    def _hole(self, out, im):
+        for y in range(self.h):
+            for x in range(self.w):
+                if self.g[y][x] == 'O': self._put(out, im, x * T + T // 2 - im.width // 2, y * T + T // 2 + 24 - im.height, 1)
     def _put(self, out, im, px, py, z=0): out.append((int(px), int(py), np.asarray(im).astype(np.float32) / 255, z))
     def _comps(self, ch):
         lb, n = ndimage.label(np.array([[c == ch for c in r] for r in self.g]))
@@ -159,7 +163,9 @@ class Map:
         lb, n = ndimage.label(np.array([[c == 's' and x > 45 for x, c in enumerate(r)] for r in self.g]))
         for s in ndimage.find_objects(lb):
             for y in range(s[0].start * T, s[0].stop * T, im.height):
-                for x in range(s[1].start * T, s[1].stop * T, im.width): self._put(out, im, x, y, -3)
+                for x in range(s[1].start * T, s[1].stop * T, im.width):
+                    k = ((x - s[1].start * T) // im.width + (y - s[0].start * T) // im.height * 2 + s[0].start) % 4   # 물 찬 칸·말라 가는 칸·소금 앉은 칸을 섞음
+                    self._put(out, Image.open(f'{ROOT}/img/ground/o_saltpan{("", "2", "3", "2")[k]}.png').convert('RGBA'), x, y, -3)
     def inside(self, x, y): return 0 <= x < self.w and 0 <= y < self.h
     def ch(self, x, y):   # 맵 밖은 가장 가까운 가장자리 칸을 이어 씀 (출구 길이 끊기지 않게)
         return self.g[min(max(y, 0), self.h - 1)][min(max(x, 0), self.w - 1)]
@@ -392,7 +398,7 @@ def bake_chunk(mp, cx, cy):
         ao = ndimage.gaussian_filter(wall.astype(np.float32), 9) * (~wall)
         over(img, np.zeros(img.shape[:2] + (3,), np.float32), np.clip(ao * 1.6, 0, .75).astype(np.float32))
     # 아래층 구멍 (O): 둥근 구덩이 + 사다리
-    om = np.argwhere(chars == 'O')
+    om = [] if os.path.exists(f'{ROOT}/img/ground/o_hole.png') else np.argwhere(chars == 'O')
     for (j, i) in om:
         cy_, cx_ = j * T + T * .55, i * T + T * .5
         yy, xx = np.mgrid[0:R, 0:R]

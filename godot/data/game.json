@@ -1388,7 +1388,7 @@
   },
   "old_squirrel": {
    "name": "늙은 청설모",
-   "sprite": "cheongseolmo",
+   "sprite": "neulgeun_cheongseolmo",
    "lv": 7,
    "hp": 400,
    "atk": [
@@ -1409,8 +1409,7 @@
    ],
    "boss": true,
    "money": true,
-   "scale": 1.8,
-   "tint": "#e8e4dc"
+   "scale": 1.8
   },
   "watersnake": {
    "name": "물뱀",
@@ -1461,7 +1460,7 @@
   },
   "baeksa": {
    "name": "백사",
-   "sprite": "snake",
+   "sprite": "baeksa",
    "lv": 12,
    "hp": 700,
    "atk": [
@@ -1483,8 +1482,7 @@
    "boss": true,
    "money": true,
    "poison": 1,
-   "scale": 1.9,
-   "tint": "#f4f2ea"
+   "scale": 1.9
   },
   "bulyeou": {
    "name": "불여우",
@@ -2586,6 +2584,14 @@
    "solid": 1
   },
   "in_candle": {
+   "solid": 1
+  },
+  "stall_w": {
+   "w": 2,
+   "solid": 1
+  },
+  "stall_y": {
+   "w": 2,
    "solid": 1
   }
  },

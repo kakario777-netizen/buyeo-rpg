@@ -138,5 +138,15 @@
   "walk": 4,
   "atk": 6,
   "dead": 2
+ },
+ "baeksa": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "neulgeun_cheongseolmo": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
  }
 }
