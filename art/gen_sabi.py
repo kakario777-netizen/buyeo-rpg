@@ -242,15 +242,16 @@ def home(x, y, noble=False, kind=None, size=None):
 AX = 55
 PX0, PY0, PX1, PY1 = 41, 8, 72, 24
 rect(PX0 + 1, PY0 + 1, PX1 - 1, PY1 - 1, '.')
-rect(49, 15, 63, 23, 'p')
-for x in range(PX0, PX1 + 1): piece('swall_h', x, PY0)
+rect(49, 15, 63, 23, 'p'); rect(53, 24, 59, 24, 'p')
+m.objs.append(['castle4', PX0, PY0, PX1 - PX0 + 1])
+for x in range(PX0, PX1 + 1): m.sol[PY0][x] = 1
 for y in range(PY0 + 1, PY1): piece('cwall_v', PX0, y); piece('cwall_v', PX1, y)   # 궁성 옆 성벽(위에서 본 띠)
-for x in (PX0, PX0 + 4, PX0 + 8, 52, 57, 61, 65, 69): m.objs.append(['castle4', x, PY1, 4])   # 52·57은 문루 뒤에 숨어 담이 문루까지 붙게
+m.objs += [['castle4', PX0, PY1, 13], ['castle4', 59, PY1, PX1 - 58]]   # 문루 몸체 안쪽에서 끝남(문 안은 뚫려 있음)
 for x in range(PX0, PX1 + 1):
     if not (53 <= x <= 59): m.sol[PY1][x] = 1
 m.bld('gate', 53, PY1 - 2, 7, 3)
 for y in range(PY1 - 2, PY1 + 1):
-    for x in range(AX, AX + 3): m.sol[y][x] = 0
+    for x in range(AX, AX + 3): m.sol[y][x] = 0 if x == AX + 1 else 1   # 보이는 문 폭만큼만 지나감
 busy(PX0, PY0, PX1, PY1)
 dp = m.bld('palace', 51, 11, 11, 3, '사비궁')
 dh = m.bld('hall', 42, 16, 9, 3, '관아 무사청')

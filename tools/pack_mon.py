@@ -21,6 +21,51 @@ def strip_red(im):
         for i, v in enumerate(sz, 1):
             if v < 0.05 * sz.max(): a[lab == i, 3] = 0
     return Image.fromarray(a)
+SHRINK = {"rat": .74}   # 토끼·두꺼비보다 작게
+def shrink(im, k):
+    import numpy as np
+    w, h = round(im.width * k), round(im.height * k); pal = [c[1] for c in sorted(im.getcolors(9999), reverse=True) if c[1][3] > 200][:20]
+    a = np.array(im).astype(float); a[..., :3] *= a[..., 3:] / 255
+    b = np.array(Image.merge("RGBA", [Image.fromarray(a[..., i].astype("uint8")).resize((w, h), Image.BOX) for i in range(4)])).astype(float)
+    al = b[..., 3]; rgb = b[..., :3] / np.maximum(al[..., None], 1) * 255
+    P = np.array(pal, float)[:, :3]; d = ((rgb[:, :, None] - P[None, None]) ** 2).sum(-1).argmin(-1)   # 원래 쓰던 색으로만
+    o = np.zeros((h, w, 4), "uint8"); o[..., :3] = P[d]; o[..., 3] = (al > 110) * 255
+    c = Image.new("RGBA", im.size); c.paste(Image.fromarray(o), ((im.width - w) // 2, im.height - h - 4)); return c
+def shade_gorani(im):
+    """단색 주황 몸통 → 고라니 갈색 4단 명암(위·왼쪽 밝게, 배·다리 쪽 어둡게, 털 결 조금)"""
+    import numpy as np
+    from scipy import ndimage
+    a = np.array(im); r, g, b = (a[..., i].astype(int) for i in range(3)); on = a[..., 3] > 100
+    m = on & (r > 150) & (r - b > 70)          # 밝은 주황
+    dk = on & ~m & (r - b > 50) & (r > 90)     # 어두운 주황(먼 다리)
+    if not m.any(): return im
+    H, W = on.shape; yy, xx = np.mgrid[0:H, 0:W]
+    top = np.zeros((H, W)); bot = np.zeros((H, W)); run = np.zeros(W)
+    for y in range(H): run = np.where(on[y], run + 1, 0); top[y] = run
+    run = np.zeros(W)
+    for y in range(H - 1, -1, -1): run = np.where(on[y], run + 1, 0); bot[y] = run
+    lef = np.zeros((H, W)); rig = np.zeros((H, W)); run = np.zeros(H)
+    for x in range(W): run = np.where(on[:, x], run + 1, 0); lef[:, x] = run
+    run = np.zeros(H)
+    for x in range(W - 1, -1, -1): run = np.where(on[:, x], run + 1, 0); rig[:, x] = run
+    v = top / (top + bot) * .75 + lef / (lef + rig) * .25 + (((xx * 7 + yy * 13) % 5) - 2) * .02 + ((xx * 3 + yy * 5) % 11 == 0) * .12
+    tones = np.array([[196, 146, 88], [168, 118, 68], [140, 95, 54], [112, 74, 42]])
+    t = np.digitize(v, [.2, .56, .82])
+    for i in range(3): a[..., i] = np.where(m, tones[t][..., i], np.where(dk, (92, 60, 34)[i], a[..., i]))
+    return Image.fromarray(a)
+# 뒷모습(위로 갈 때): 등이 세로로 길어 두 발로 선 것처럼 보여서, 머리와 엉덩이 사이 등만 가로줄을 솎아 짧게(위에서 내려다본 듯)
+FORE = {"rat": .45, "gorani": .42, "bear": .38, "heukgom": .38, "wolf": .5, "rabbit": .6, "cheongseolmo": .7, "neoguri": .6, "fox": .6, "dog": .4, "ojeori": .6, "salkwaengi": .6, "boar": .7, "sudal": .6, "bulyeou": .6}
+LUNGE = {"rat", "gorani", "bear", "heukgom", "wolf", "dog", "ojeori"}
+def fore(im, k, force=False):
+    b = im.getbbox()
+    if not b: return im
+    h = b[3] - b[1]; w = b[2] - b[0]
+    if h < w * 1.05 and not force: return im      # 이미 납작한 자세(달려들기·쓰러짐)는 그대로
+    y0, y1 = b[1] + round(h * .30), b[1] + round(h * .72); keep = max(1, round((y1 - y0) * k))
+    rows = list(range(b[1], y0)) + [y0 + round(i * (y1 - y0 - 1) / max(1, keep - 1)) for i in range(keep)] + list(range(y1, b[3]))
+    out = Image.new("RGBA", im.size); top = b[3] - len(rows)
+    for i, y in enumerate(rows): out.paste(im.crop((0, y, im.width, y + 1)), (0, top + i))
+    return out
 CROP_LEFT = {"kkwong": ["south"]}   # 앞·뒤 그림에 새가 두 마리 나온 것: 왼쪽 한 마리만 잘라 가운데로
 def crop_left(im):
     import numpy as np
@@ -100,8 +145,23 @@ def build(key):
             dead = [dd[max(0, lo // 2)], dd[lo]]
         else: dead = [idle, idle]
         frames = [idle] + walk + atk + dead
+        if key == "gorani": frames = [shade_gorani(f) for f in frames]
+        if d == "north" and key == "wolf":   # 뒷모습을 네발 자세로 다시 그린 것
+            nf = []
+            for i, f in enumerate(frames):
+                e = Image.open(f"{OUT}/b_wolf/job_images_{i}.png").convert("RGBA"); fb = f.getbbox(); eb = e.getbbox(); c = Image.new("RGBA", f.size)
+                if i >= 11: nf.append(f); continue
+                c.paste(e.crop(eb), ((fb[0] + fb[2] - eb[2] + eb[0]) // 2, fb[3] - eb[3] + eb[1])); nf.append(c)
+            frames = nf
+        if d == "north" and key in FORE: frames = [fore(f, FORE[key]) for f in frames]
+        if d == "north" and key in LUNGE:   # 뒤에서 본 공격: 두 발로 서지 않고 웅크렸다 앞으로(위로) 덮침
+            def mv(im, dy):
+                o = Image.new("RGBA", im.size); o.paste(im, (0, -dy)); return o
+            crouch = fore(frames[0], .55, True); w1, w3 = frames[1], frames[3]
+            frames[5:11] = [crouch, crouch, mv(w1, 7), mv(w3, 11), mv(w1, 6), frames[0]]
+        if key in SHRINK: frames = [shrink(f, SHRINK[key]) for f in frames]
         if key in NO_RED: frames = [strip_red(f) for f in frames]
-        ax, fy = anchor(idle)
+        ax, fy = anchor(frames[0])
         if dd and dsrc != src: dd = dd
         for c, im in enumerate(frames):
             if flip: im = ImageOps.mirror(im)

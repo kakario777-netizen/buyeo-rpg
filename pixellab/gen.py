@@ -45,22 +45,42 @@ for d in os.listdir(root) if os.path.isdir(root) else []:   # 예전에 만든 �
     f = f"{root}/{d}/info.json"
     if os.path.exists(f): made[d] = json.load(open(f)).get("id")
 print("잔액:", json.dumps(req("GET", "/balance")))
-for t in job["tasks"]:
+def run(t):
     out = f"{root}/{t['name']}"; os.makedirs(out, exist_ok=True)
     print("==", t["name"], t.get("path", "fetch"))
     if t.get("reference_file"):   # 지금 게임 그림(정면)을 기준 그림으로
         t["body"]["reference_image"] = {"type": "base64", "base64": base64.b64encode(open(t["reference_file"], "rb").read()).decode()}
+    if t.get("schema"):   # API 설명에서 필요한 항목만 뽑아 저장(어떤 값을 넣을 수 있는지 확인용)
+        sp = req("GET", "/openapi.json", auth=False); keep = {}
+        def walk(o):
+            if isinstance(o, dict):
+                r = o.get("$ref")
+                if r and r.split("/")[-1] not in keep:
+                    n = r.split("/")[-1]; keep[n] = sp["components"]["schemas"].get(n); walk(keep[n])
+                for v in o.values(): walk(v)
+            elif isinstance(o, list):
+                for v in o: walk(v)
+        res = {"all": list(sp["paths"].keys())}
+        for q in t["schema"]:
+            b = sp["paths"].get(q, {}).get("post", {}); res[q] = {"desc": b.get("description"), "body": b.get("requestBody")}; walk(b.get("requestBody"))
+        res["schemas"] = keep; json.dump(res, open(f"{out}/schema.json", "w"), ensure_ascii=False, indent=1); return
+    def fill(o):   # {"file": "경로"} → base64 그림
+        if isinstance(o, dict):
+            if set(o) == {"file"}: return {"type": "base64", "base64": base64.b64encode(open(o["file"], "rb").read()).decode(), "format": "png"}
+            return {k: fill(v) for k, v in o.items()}
+        return [fill(v) for v in o] if isinstance(o, list) else o
+    if t.get("body"): t["body"] = fill(t["body"])
     if t.get("character_ref"):
         t.setdefault("body", {})["character_id"] = made.get(t["character_ref"])
-        if not t["body"]["character_id"]: print("캐릭터 없음:", t["character_ref"]); continue
-    r = {"character_id": t["fetch"]} if t.get("fetch") else req("POST", t["path"], t["body"])
+        if not t["body"]["character_id"]: print("캐릭터 없음:", t["character_ref"]); return
+    r = {"character_id": t["fetch"]} if t.get("fetch") else ({"background_job_id": t["job"]} if t.get("job") else req("POST", t["path"], t["body"]))
     for _ in range(30):   # 동시 작업 칸이 모자라면(429) 기다렸다 다시
         if r or t.get("fetch"): break
         time.sleep(20); r = req("POST", t["path"], t["body"])
     if not r and t.get("fallback"):   # 크기 등이 안 맞으면 대체 값으로 한 번 더
         t["body"].update(t["fallback"]); r = req("POST", t["path"], t["body"])
-    if not r: continue
-    if not t.get("fetch"): print("응답:", {k: v for k, v in r.items() if k != "usage"}, "사용:", r.get("usage"))
+    if not r: return
+    if not t.get("fetch"): print("응답:", str({k: v for k, v in r.items() if k != "usage"})[:300], "사용:", r.get("usage")); save({k: v for k, v in r.items() if k in ("image", "images")}, out)
     jobs = r.get("background_job_ids") or ([r["background_job_id"]] if r.get("background_job_id") else [])
     for jb in jobs:
         j = wait(jb); print("작업", jb, (j or {}).get("status"))
@@ -72,4 +92,6 @@ for t in job["tasks"]:
         if c:
             json.dump({k: v for k, v in c.items()}, open(f"{out}/info.json", "w"), ensure_ascii=False, indent=1)
             print("캐릭터:", c.get("id"), c.get("width"), c.get("height"), c.get("status"), "저장", save(c, out, "c"))
+from concurrent.futures import ThreadPoolExecutor   # 서로 안 기대는 작업은 한꺼번에(순서가 필요하면 job.json에 "serial": true)
+with ThreadPoolExecutor(1 if job.get("serial") or any("character_ref" in t for t in job["tasks"]) else 5) as ex: list(ex.map(run, job["tasks"]))
 print("잔액:", json.dumps(req("GET", "/balance")))
