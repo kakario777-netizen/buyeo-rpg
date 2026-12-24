@@ -1,959 +1,479 @@
 {
- "note": "몬스터: 작은 셋·여우불·갯가재 다시 + 전부 공격·쓰러짐",
  "tasks": [
   {
-   "name": "r2_rat",
-   "path": "/create-character-with-4-directions",
+   "name": "i_weapons",
+   "path": "/generate-image-v2",
    "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). small brown field mouse, round ears, long thin pink tail, beady black eyes. Standing straight, body exactly aligned with the viewing direction.",
+    "description": "Wooden weapon rack holding spears, swords, a bow and a round shield. Indoor furniture of a Korean Baekje-era building, seen straight from the front, slightly from above. One single object, complete, no wall, no floor, no shadow, no people, no text. Detailed 2D pixel art, same style as the style image.",
     "image_size": {
-     "width": 72,
-     "height": 72
+     "width": 192,
+     "height": 160
     },
-    "template_id": "cat",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
+    "seed": 51,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   },
   {
-   "name": "r2_rat_walk",
-   "path": "/animate-character",
-   "character_ref": "r2_rat",
+   "name": "i_herbs",
+   "path": "/generate-image-v2",
    "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r2_rabbit",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). small wild grey-brown hare, long upright ears, fluffy white tail. Standing straight, body exactly aligned with the viewing direction.",
+    "description": "Tall wooden medicine cabinet with many tiny drawers, dried herbs hanging from its top, a small mortar on it. Indoor furniture of a Korean Baekje-era building, seen straight from the front, slightly from above. One single object, complete, no wall, no floor, no shadow, no people, no text. Detailed 2D pixel art, same style as the style image.",
     "image_size": {
-     "width": 72,
-     "height": 72
+     "width": 192,
+     "height": 176
     },
-    "template_id": "cat",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
+    "seed": 52,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   },
   {
-   "name": "r2_rabbit_walk",
-   "path": "/animate-character",
-   "character_ref": "r2_rabbit",
+   "name": "i_silk",
+   "path": "/generate-image-v2",
    "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r2_cheongseolmo",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). Korean grey-brown squirrel with tall ear tufts and a big bushy tail held up behind its back. Standing straight, body exactly aligned with the viewing direction.",
+    "description": "Wooden shelf full of rolled silk bolts in soft red, blue, yellow and jade colors, with a pair of embroidered shoes on top. Indoor furniture of a Korean Baekje-era building, seen straight from the front, slightly from above. One single object, complete, no wall, no floor, no shadow, no people, no text. Detailed 2D pixel art, same style as the style image.",
     "image_size": {
-     "width": 72,
-     "height": 72
+     "width": 192,
+     "height": 160
     },
-    "template_id": "cat",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
+    "seed": 53,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   },
   {
-   "name": "r2_cheongseolmo_walk",
-   "path": "/animate-character",
-   "character_ref": "r2_cheongseolmo",
+   "name": "i_forge",
+   "path": "/generate-image-v2",
    "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
+    "description": "Clay blacksmith furnace with glowing embers, next to it an iron anvil on a log with a hammer. Indoor furniture of a Korean Baekje-era building, seen straight from the front, slightly from above. One single object, complete, no wall, no floor, no shadow, no people, no text. Detailed 2D pixel art, same style as the style image.",
+    "image_size": {
+     "width": 192,
+     "height": 160
+    },
+    "seed": 54,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   },
   {
-   "name": "r2_yeoubul",
-   "path": "/create-character-with-4-directions",
+   "name": "i_star",
+   "path": "/generate-image-v2",
    "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). ghostly fox made entirely of glowing pale blue fire: translucent blue body, blue flames rising from its back, ears and a big tail made of flickering blue flames, no white fur. Standing straight, body exactly aligned with the viewing direction.",
+    "description": "Bronze armillary sphere on a wooden desk with an unrolled star chart and brush. Indoor furniture of a Korean Baekje-era building, seen straight from the front, slightly from above. One single object, complete, no wall, no floor, no shadow, no people, no text. Detailed 2D pixel art, same style as the style image.",
+    "image_size": {
+     "width": 160,
+     "height": 144
+    },
+    "seed": 55,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "i_table",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Low round Korean tea table with a teapot, two cups, a plate of rice cakes, and two colorful floor cushions beside it. Indoor furniture of a Korean Baekje-era building, seen straight from the front, slightly from above. One single object, complete, no wall, no floor, no shadow, no people, no text. Detailed 2D pixel art, same style as the style image.",
+    "image_size": {
+     "width": 160,
+     "height": 96
+    },
+    "seed": 56,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "i_crates",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Stack of wooden crates, rice straw sacks and a coil of rope. Indoor furniture of a Korean Baekje-era building, seen straight from the front, slightly from above. One single object, complete, no wall, no floor, no shadow, no people, no text. Detailed 2D pixel art, same style as the style image.",
+    "image_size": {
+     "width": 176,
+     "height": 144
+    },
+    "seed": 57,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "i_screen",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Korean folding screen with six panels painted with blue mountains, pine trees and cranes. Indoor furniture of a Korean Baekje-era building, seen straight from the front, slightly from above. One single object, complete, no wall, no floor, no shadow, no people, no text. Detailed 2D pixel art, same style as the style image.",
+    "image_size": {
+     "width": 240,
+     "height": 144
+    },
+    "seed": 58,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "d_flower",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Small clump of colorful Korean wildflowers with green leaves: pink, yellow, white or violet blossoms. Tiny top-down RPG ground decoration, one single small object centered, no ground, no shadow, no text. Detailed 2D pixel art, same style as the style image.",
     "image_size": {
      "width": 64,
-     "height": 64
+     "height": 56
     },
-    "template_id": "dog",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
+    "seed": 61,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   },
   {
-   "name": "r2_yeoubul_walk",
-   "path": "/animate-character",
-   "character_ref": "r2_yeoubul",
+   "name": "d_bush",
+   "path": "/generate-image-v2",
    "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r2_gaetgajae",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). mantis shrimp: long segmented green-orange body, big folded raptorial claws, eye stalks, many small legs, fan-shaped tail. Exactly one creature. In the front view its head, eye stalks and both claws face the viewer and the long body goes straight back away from the viewer; in side views the body lies horizontally. Front view faces the viewer straight on and is symmetrical; side views are a clean profile; back view shows only its back.",
+    "description": "Small leafy fern or low plant with a few red berries or little brown mushrooms. Tiny top-down RPG ground decoration, one single small object centered, no ground, no shadow, no text. Detailed 2D pixel art, same style as the style image.",
     "image_size": {
      "width": 64,
-     "height": 64
+     "height": 56
     },
-    "n_directions": 8,
-    "view": "low top-down",
-    "outline": "single color outline",
-    "detail": "medium detail"
+    "seed": 62,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   },
   {
-   "name": "r2_gaetgajae_walk",
-   "path": "/animate-character",
-   "character_ref": "r2_gaetgajae",
+   "name": "d_pot",
+   "path": "/generate-image-v2",
    "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
+    "description": "Small brown Korean clay pot with bright blooming flowers planted in it. Tiny top-down RPG ground decoration, one single small object centered, no ground, no shadow, no text. Detailed 2D pixel art, same style as the style image.",
+    "image_size": {
+     "width": 64,
+     "height": 72
+    },
+    "seed": 63,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   },
   {
-   "name": "r2_rat_attack",
-   "path": "/animate-character",
-   "character_ref": "r2_rat",
+   "name": "d_cairn",
+   "path": "/generate-image-v2",
    "body": {
-    "action_description": "attack: lunges forward and bites with its front teeth, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
+    "description": "Small Korean wishing stone pile: a few flat stones balanced on top of each other. Tiny top-down RPG ground decoration, one single small object centered, no ground, no shadow, no text. Detailed 2D pixel art, same style as the style image.",
+    "image_size": {
+     "width": 80,
+     "height": 80
+    },
+    "seed": 64,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   },
   {
-   "name": "r2_rat_death",
-   "path": "/animate-character",
-   "character_ref": "r2_rat",
+   "name": "c_cat",
+   "path": "/generate-image-v2",
    "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
+    "description": "Small orange tabby cat standing on four legs, tail up. Exact side view facing left, whole body visible, cute but natural proportions, no ground, no shadow. Simple clean low-resolution pixel art sprite with dark outline, same style and pixel size as the animals in the style image.",
+    "image_size": {
+     "width": 48,
+     "height": 48
+    },
+    "seed": 71,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style_ani.png"
+     },
+     "size": {
+      "width": 256,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   },
   {
-   "name": "r2_rabbit_attack",
-   "path": "/animate-character",
-   "character_ref": "r2_rabbit",
+   "name": "c_catsit",
+   "path": "/generate-image-v2",
    "body": {
-    "action_description": "attack: crouches, then hops forward and head-butts, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
+    "description": "Small orange tabby cat sitting, tail curled around its feet. Exact side view facing left, whole body visible, cute but natural proportions, no ground, no shadow. Simple clean low-resolution pixel art sprite with dark outline, same style and pixel size as the animals in the style image.",
+    "image_size": {
+     "width": 48,
+     "height": 48
+    },
+    "seed": 72,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style_ani.png"
+     },
+     "size": {
+      "width": 256,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   },
   {
-   "name": "r2_rabbit_death",
-   "path": "/animate-character",
-   "character_ref": "r2_rabbit",
+   "name": "c_pup",
+   "path": "/generate-image-v2",
    "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
+    "description": "Small cream-white Korean Jindo puppy standing on four legs, curled tail. Exact side view facing left, whole body visible, cute but natural proportions, no ground, no shadow. Simple clean low-resolution pixel art sprite with dark outline, same style and pixel size as the animals in the style image.",
+    "image_size": {
+     "width": 48,
+     "height": 48
+    },
+    "seed": 73,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style_ani.png"
+     },
+     "size": {
+      "width": 256,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   },
   {
-   "name": "r2_cheongseolmo_attack",
-   "path": "/animate-character",
-   "character_ref": "r2_cheongseolmo",
+   "name": "c_hen",
+   "path": "/generate-image-v2",
    "body": {
-    "action_description": "attack: crouches, then leaps forward and scratches, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
+    "description": "Small plump brown hen with a red comb, standing. Exact side view facing left, whole body visible, cute but natural proportions, no ground, no shadow. Simple clean low-resolution pixel art sprite with dark outline, same style and pixel size as the animals in the style image.",
+    "image_size": {
+     "width": 48,
+     "height": 48
+    },
+    "seed": 74,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style_ani.png"
+     },
+     "size": {
+      "width": 256,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   },
   {
-   "name": "r2_cheongseolmo_death",
-   "path": "/animate-character",
-   "character_ref": "r2_cheongseolmo",
+   "name": "c_chick",
+   "path": "/generate-image-v2",
    "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r_kkwong_attack",
-   "path": "/animate-character",
-   "character_ref": "r_kkwong",
-   "body": {
-    "action_description": "attack: flaps its wings and pecks forward hard with its beak, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_kkwong_death",
-   "path": "/animate-character",
-   "character_ref": "r_kkwong",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r_neoguri_attack",
-   "path": "/animate-character",
-   "character_ref": "r_neoguri",
-   "body": {
-    "action_description": "attack: lunges forward and bites, fur bristling, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_neoguri_death",
-   "path": "/animate-character",
-   "character_ref": "r_neoguri",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r_dukkeobi_attack",
-   "path": "/animate-character",
-   "character_ref": "r_dukkeobi",
-   "body": {
-    "action_description": "attack: puffs up, then pounces forward and lashes out with its tongue, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_dukkeobi_death",
-   "path": "/animate-character",
-   "character_ref": "r_dukkeobi",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r_dog_attack",
-   "path": "/animate-character",
-   "character_ref": "r_dog",
-   "body": {
-    "action_description": "attack: crouches low, then lunges forward and snaps its jaws, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_dog_death",
-   "path": "/animate-character",
-   "character_ref": "r_dog",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r_sudal_attack",
-   "path": "/animate-character",
-   "character_ref": "r_sudal",
-   "body": {
-    "action_description": "attack: rears up, then lunges forward and bites, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_sudal_death",
-   "path": "/animate-character",
-   "character_ref": "r_sudal",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r_fox_attack",
-   "path": "/animate-character",
-   "character_ref": "r_fox",
-   "body": {
-    "action_description": "attack: crouches, then pounces forward and bites, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_fox_death",
-   "path": "/animate-character",
-   "character_ref": "r_fox",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r_gorani_attack",
-   "path": "/animate-character",
-   "character_ref": "r_gorani",
-   "body": {
-    "action_description": "attack: lowers its head and charges forward, jabbing with its fang tusks, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_gorani_death",
-   "path": "/animate-character",
-   "character_ref": "r_gorani",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r_ojeori_attack",
-   "path": "/animate-character",
-   "character_ref": "r_ojeori",
-   "body": {
-    "action_description": "attack: rears up and swipes forward with big front claws, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_ojeori_death",
-   "path": "/animate-character",
-   "character_ref": "r_ojeori",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r_bakjwi_attack",
-   "path": "/animate-character",
-   "character_ref": "r_bakjwi",
-   "body": {
-    "action_description": "attack: swoops forward and down, biting, wings beating, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_bakjwi_death",
-   "path": "/animate-character",
-   "character_ref": "r_bakjwi",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r_salkwaengi_attack",
-   "path": "/animate-character",
-   "character_ref": "r_salkwaengi",
-   "body": {
-    "action_description": "attack: crouches, then pounces forward slashing with its claws, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_salkwaengi_death",
-   "path": "/animate-character",
-   "character_ref": "r_salkwaengi",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r_galmaegi_attack",
-   "path": "/animate-character",
-   "character_ref": "r_galmaegi",
-   "body": {
-    "action_description": "attack: spreads its wings and pecks forward sharply, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_galmaegi_death",
-   "path": "/animate-character",
-   "character_ref": "r_galmaegi",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "q2_wolf_attack",
-   "path": "/animate-character",
-   "character_ref": "q2_wolf",
-   "body": {
-    "action_description": "attack: crouches, then lunges forward with a vicious bite, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "q2_wolf_death",
-   "path": "/animate-character",
-   "character_ref": "q2_wolf",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r2_yeoubul_attack",
-   "path": "/animate-character",
-   "character_ref": "r2_yeoubul",
-   "body": {
-    "action_description": "attack: flares up brightly, then bursts forward spitting a puff of blue fire, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r2_yeoubul_death",
-   "path": "/animate-character",
-   "character_ref": "r2_yeoubul",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r_bulyeou_attack",
-   "path": "/animate-character",
-   "character_ref": "r_bulyeou",
-   "body": {
-    "action_description": "attack: lunges forward and bites while its flaming tail flares, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_bulyeou_death",
-   "path": "/animate-character",
-   "character_ref": "r_bulyeou",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r_kkotge_attack",
-   "path": "/animate-character",
-   "character_ref": "r_kkotge",
-   "body": {
-    "action_description": "attack: raises both claws high, then snaps them forward pinching, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_kkotge_death",
-   "path": "/animate-character",
-   "character_ref": "r_kkotge",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r_bear_attack",
-   "path": "/animate-character",
-   "character_ref": "r_bear",
-   "body": {
-    "action_description": "attack: rears up on its hind legs and swipes down with a front paw, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_bear_death",
-   "path": "/animate-character",
-   "character_ref": "r_bear",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r2_gaetgajae_attack",
-   "path": "/animate-character",
-   "character_ref": "r2_gaetgajae",
-   "body": {
-    "action_description": "attack: punches forward fast with its folded raptorial claws, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r2_gaetgajae_death",
-   "path": "/animate-character",
-   "character_ref": "r2_gaetgajae",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r_boar_attack",
-   "path": "/animate-character",
-   "character_ref": "r_boar",
-   "body": {
-    "action_description": "attack: lowers its head and charges forward, goring with its tusks, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_boar_death",
-   "path": "/animate-character",
-   "character_ref": "r_boar",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r_sekkori_yeou_attack",
-   "path": "/animate-character",
-   "character_ref": "r_sekkori_yeou",
-   "body": {
-    "action_description": "attack: its three tails flare with blue fire, then it lunges forward and bites, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_sekkori_yeou_death",
-   "path": "/animate-character",
-   "character_ref": "r_sekkori_yeou",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r_keun_muneo_attack",
-   "path": "/animate-character",
-   "character_ref": "r_keun_muneo",
-   "body": {
-    "action_description": "attack: raises two thick tentacles and slams them down forward, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_keun_muneo_death",
-   "path": "/animate-character",
-   "character_ref": "r_keun_muneo",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r_heukgom_attack",
-   "path": "/animate-character",
-   "character_ref": "r_heukgom",
-   "body": {
-    "action_description": "attack: roars and slashes down with both clawed paws, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_heukgom_death",
-   "path": "/animate-character",
-   "character_ref": "r_heukgom",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r_jinmyosu_attack",
-   "path": "/animate-character",
-   "character_ref": "r_jinmyosu",
-   "body": {
-    "action_description": "attack: rears up, then charges forward ramming with its head, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_jinmyosu_death",
-   "path": "/animate-character",
-   "character_ref": "r_jinmyosu",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "r_snake_attack",
-   "path": "/animate-character",
-   "character_ref": "r_snake",
-   "body": {
-    "action_description": "attack: pulls its head back, then lunges forward fast with mouth wide open, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "r_snake_death",
-   "path": "/animate-character",
-   "character_ref": "r_snake",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
+    "description": "Tiny round yellow baby chick, standing. Exact side view facing left, whole body visible, cute but natural proportions, no ground, no shadow. Simple clean low-resolution pixel art sprite with dark outline, same style and pixel size as the animals in the style image.",
+    "image_size": {
+     "width": 32,
+     "height": 32
+    },
+    "seed": 75,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style_ani.png"
+     },
+     "size": {
+      "width": 256,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   }
  ]
