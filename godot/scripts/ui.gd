@@ -291,7 +291,9 @@ func _draw_quick(c: Control, kind: String) -> void:
 	var n: int = game.item_count(id)
 	c.draw_circle(Vector2(c.size.x - 7, 9), 12, Color.BLACK); c.draw_circle(Vector2(c.size.x - 7, 9), 10, Color("#7a1e14") if n == 0 else Color("#2c5a2a"))
 	c.draw_string(root.get_theme_default_font(), Vector2(c.size.x - 19, 14), str(n), HORIZONTAL_ALIGNMENT_CENTER, 24, 12, Color.WHITE)
-	c.draw_string(root.get_theme_default_font(), Vector2(0, c.size.y + 12), "체력" if kind == "hp" else "마력", HORIZONTAL_ALIGNMENT_CENTER, c.size.x, 11, Color("#f0e0c0"))
+	var qf := root.get_theme_default_font(); var qs := "체력" if kind == "hp" else "마력"
+	c.draw_string_outline(qf, Vector2(0, c.size.y + 13), qs, HORIZONTAL_ALIGNMENT_CENTER, c.size.x, 13, 5, Color(0, 0, 0, .9))
+	c.draw_string(qf, Vector2(0, c.size.y + 13), qs, HORIZONTAL_ALIGNMENT_CENTER, c.size.x, 13, Color("#ffe4dc") if kind == "hp" else Color("#dcecff"))
 
 # ───────── 창 ─────────
 func _build_panels() -> void:
@@ -379,32 +381,35 @@ func open_dialog(n: Dictionary) -> void:
 	dlg_face.texture = face
 	# 초상 그림이 있으면 (godot/img/portrait/<npc>.png) 그걸로, 크게
 	dlg_face.texture = n.frames[0][0]; dlg_face.custom_minimum_size = Vector2(110, 120)
-	if n.id == "chief":
-		var qs: String = game.quest_state()
+	var qs: String = game.quest_state()
+	if qs in ["offer", "active", "ready"] and game.quest_is(n) and not game.pl.dead:
 		var q: Dictionary = game.cur_quest()
-		if qs == "offer" or qs == "active" or qs == "ready":
-			dlg_name.text = d.name
-			for c in dlg_btns.get_children(): c.queue_free()
-			if qs == "offer":
-				dlg_text.text = "〈%s〉\n%s" % [q.title, q.start]
-				dlg_btns.add_child(btn("맡겠습니다", func(): game.quest_accept(); close_panels(), "green"))
-				dlg_btns.add_child(btn("다음에", close_panels))
-			elif qs == "active":
-				dlg_text.text = "〈%s〉 %d/%d\n%s" % [q.title, game.quest_progress(), int(q.n), q.wait]
-				dlg_btns.add_child(btn("닫기", close_panels))
-			else:
-				dlg_text.text = "〈%s〉 다 했군!\n%s" % [q.title, q.done]
-				dlg_btns.add_child(btn("보고하기", func(): game.quest_complete(); close_panels(), "green"))
-			for c in dlg_btns.get_children(): if c is Button: c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			dlg.visible = true; dlg.size = Vector2.ZERO; _center(dlg)
-			focus_first.call_deferred(dlg)
-			return
-	var i := [0]
+		dlg_name.text = d.name
+		for c in dlg_btns.get_children(): c.queue_free()
+		if qs == "offer":
+			dlg_text.text = "〈%s〉  권장 Lv %d\n%s" % [q.title, int(q.lv), q.start]
+			dlg_btns.add_child(btn("맡겠습니다", func(): game.quest_accept(); close_panels(), "green"))
+			dlg_btns.add_child(btn("다음에", close_panels))
+		elif qs == "active":
+			dlg_text.text = "〈%s〉 %d/%d\n%s" % [q.title, game.quest_progress(), int(q.n), q.wait]
+			dlg_btns.add_child(btn("닫기", close_panels))
+		else:
+			dlg_text.text = "〈%s〉\n%s" % [q.title, q.done]
+			dlg_btns.add_child(btn("선물 받기", func(): close_panels(); game.quest_complete(), "green"))
+		if d.has("shop"): dlg_btns.add_child(btn("가게", func(): open_shop(d.shop, "buy")))
+		if d.has("job"): dlg_btns.add_child(btn("수련 안내", func(): open_job(d.job)))
+		if d.get("storage", false): dlg_btns.add_child(btn("창고", open_storage))
+		for c in dlg_btns.get_children(): if c is Button: c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		dlg.visible = true; dlg.size = Vector2.ZERO; _center(dlg)
+		focus_first.call_deferred(dlg)
+		return
+	n.li = (int(n.get("li", 0)) + 1) % d.lines.size()   # 말 걸 때마다 다른 이야기
+	var i := [int(n.li)]
 	var show := func(): pass
 	show = func():
 		dlg_name.text = d.name; dlg_text.text = d.lines[i[0]]
 		for c in dlg_btns.get_children(): c.queue_free()
-		if i[0] < d.lines.size() - 1: dlg_btns.add_child(btn("다음 ▶", func(): i[0] += 1; show.call()))
+		if d.lines.size() > 1: dlg_btns.add_child(btn("더 듣기", func(): i[0] = (i[0] + 1) % d.lines.size(); n.li = i[0]; show.call()))
 		if d.has("shop"):
 			dlg_btns.add_child(btn("사기", func(): open_shop(d.shop, "buy")))
 			dlg_btns.add_child(btn("팔기", func(): open_shop(d.shop, "sell")))
@@ -658,16 +663,35 @@ func _quest_track() -> Array:
 	var q: Dictionary = game.cur_quest()
 	var st: String = game.quest_state()
 	match st:
-		"offer": return ["새 의뢰", "사비궁 앞 좌평에게 말 걸기"]
+		"offer": return ["새 의뢰 · " + String(q.title), "%s에게 말 걸기" % game.quest_place(q.giver, q.get("at"))]
 		"locked": return ["수련", "사비성 수련처에서 직업 고르기" if int(pl.lv) >= 5 else "5레벨까지 사냥하기 (지금 %d레벨)" % int(pl.lv)]
-		"active": return [q.title, "%s  %d / %d\n%s" % [game.G.MONSTERS[q.target].name if q.kind == "kill" else game.G.ITEMS[q.target].name, game.quest_progress(), int(q.n), q.get("wait", "")]]
-		"ready": return [q.title + " ✓", "좌평에게 돌아가 보고하기"]
+		"active": return [q.title, "%s  %d / %d\n%s" % [_q_target(q), game.quest_progress(), int(q.n), q.get("wait", "")]]
+		"ready":
+			var w: Array = game.quest_who()
+			return [q.title + ("" if q.kind == "talk" else " ✓"), "%s에게 가기" % game.quest_place(w[0], w[1])]
 	return ["", ""]
+
+func _q_target(q: Dictionary) -> String:
+	match q.kind:
+		"kill": return game.G.MONSTERS[q.target].name
+		"collect": return game.G.ITEMS[q.target].name
+		"talk": return game.G.NPCS[q.target].name
+	return String(q.get("find", ""))
 
 func set_zone(s: String) -> void:
 	zone_lbl.text = s
 
+# 받침에 맞춰 을/를·이/가·은/는·과/와 고르기
+func josa(s: String) -> String:
+	for j: Array in [["을(를)", "을", "를"], ["이(가)", "이", "가"], ["은(는)", "은", "는"], ["과(와)", "과", "와"]]:
+		var i := s.find(j[0])
+		while i > 0:
+			var u := s.unicode_at(i - 1); var jong: bool = u >= 0xAC00 and u <= 0xD7A3 and (u - 0xAC00) % 28 != 0
+			s = s.substr(0, i) + (j[1] if jong else j[2]) + s.substr(i + 4); i = s.find(j[0])
+	return s
+
 func log_msg(s: String, c := Color("#eeeeee")) -> void:
+	s = josa(s)
 	var t := lbl(s, 14, c); t.add_theme_color_override("font_outline_color", Color.BLACK); t.add_theme_constant_override("outline_size", 4)
 	# 글자 뒤에 옅은 그늘(땅 무늬 위에서도 읽히게), 글자 폭만큼만
 	var l := PanelContainer.new(); l.mouse_filter = Control.MOUSE_FILTER_IGNORE; l.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -676,7 +700,7 @@ func log_msg(s: String, c := Color("#eeeeee")) -> void:
 	l.add_theme_stylebox_override("panel", sb); l.add_child(t)
 	log_box.add_child(l)
 	while log_box.get_child_count() > 5: log_box.get_child(0).free()
-	var tw := create_tween(); tw.tween_interval(6.0); tw.tween_property(l, "modulate:a", 0.0, 1.5); tw.tween_callback(func(): if is_instance_valid(l): l.queue_free())
+	var tw := l.create_tween(); tw.tween_interval(6.0); tw.tween_property(l, "modulate:a", 0.0, 1.5); tw.tween_callback(l.queue_free)
 
 func log_rect() -> Rect2:   # 지금 보이는 알림 글이 차지한 화면 자리
 	var r := Rect2()
@@ -692,6 +716,22 @@ func banner(s: String) -> void:
 	banner_lbl.add_theme_font_override("font", serif if dg else brush)   # 붓글씨체 숫자는 2가 ㄹ처럼 보여서 숫자가 있으면 바탕체
 	var tw := create_tween(); banner_lbl.modulate.a = 0
 	tw.tween_property(banner_lbl, "modulate:a", 1.0, .4); tw.tween_interval(1.4); tw.tween_property(banner_lbl, "modulate:a", 0.0, .4)
+
+# 큰 알림(레벨 오름·의뢰 완료): 금빛 글씨 + 아래 한 줄
+var _big: Control
+func big(title: String, sub: String, c := Color("#ffd75e")) -> void:
+	if _big != null and is_instance_valid(_big): _big.queue_free()
+	var box := VBoxContainer.new(); _big = box; box.mouse_filter = Control.MOUSE_FILTER_IGNORE; box.add_theme_constant_override("separation", -2)
+	box.set_anchors_preset(Control.PRESET_CENTER_TOP); box.position = Vector2(-300, 84); box.size = Vector2(600, 90); box.pivot_offset = Vector2(300, 45); root.add_child(box)
+	for q: Array in [[title, 40, c, 12], [sub, 16, Color("#fff3d0"), 7]]:
+		if q[0] == "": continue
+		var l := lbl(q[0], q[1], q[2], serif if q[1] > 20 else null); l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.add_theme_color_override("font_outline_color", Color("#3a1606")); l.add_theme_constant_override("outline_size", q[3]); box.add_child(l)
+	box.scale = Vector2(.5, .5); box.modulate.a = 0.0
+	var tw := create_tween(); tw.tween_property(box, "scale", Vector2.ONE, .35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(box, "modulate:a", 1.0, .15); tw.tween_interval(1.9); tw.tween_property(box, "modulate:a", 0.0, .5); tw.tween_callback(box.queue_free)
+func level_up(lv: int, sub: String) -> void: big("레벨 %d!" % lv, sub)
+func quest_done(q: Dictionary) -> void: big("의뢰 완료", String(q.title), Color("#ffb3cf"))
 
 func fade(on: bool) -> void:
 	var tw := create_tween(); tw.tween_property(fade_rect, "color:a", 1.0 if on else 0.0, .25)
@@ -845,7 +885,7 @@ func _input(ev: InputEvent) -> void:
 
 # ───────── 전체 화면 메뉴 (게임 멈춤 · 위쪽 탭) ─────────
 var menu_layer: Control; var menu_tabs: HBoxContainer; var menu_cols: HBoxContainer; var menu_tab := "stat"
-const MENU_TABS := [["stat", "능력 · 기술"], ["gear", "장비 · 가방"], ["quest", "의뢰"], ["av", "소리 · 화면"], ["set", "저장 · 설정"]]
+const MENU_TABS := [["stat", "능력 · 기술"], ["gear", "장비 · 가방"], ["quest", "의뢰"], ["dex", "도감"], ["av", "소리 · 화면"], ["set", "저장 · 설정"]]
 
 func _build_menu() -> void:
 	menu_layer = Control.new(); menu_layer.set_anchors_preset(Control.PRESET_FULL_RECT); menu_layer.visible = false; root.add_child(menu_layer)
@@ -887,7 +927,7 @@ func open_menu(tab := "", sel := -1) -> void:
 	for c in menu_tabs.get_children(): c.queue_free()
 	for t in MENU_TABS:
 		var on: bool = t[0] == menu_tab
-		var b := btn(t[1], func(): open_menu(t[0]), "wood", 16); b.custom_minimum_size = Vector2(160, 46); menu_tabs.add_child(b)
+		var b := btn(t[1], func(): open_menu(t[0]), "wood", 16); b.custom_minimum_size = Vector2(136, 46); menu_tabs.add_child(b)
 		# 탭: 같은 그림, 고른 탭은 밝게·나머지는 어둡게
 		var ts := tbox("res://img/ui/f_tab.png", Vector4(24, 20, 24, 6), Vector4(16, 10, 16, 6), Color(1.15, 1.1, 1.0) if on else Color(.55, .5, .47))
 		for st in ["normal", "hover", "pressed"]: b.add_theme_stylebox_override(st, ts)
@@ -897,10 +937,72 @@ func open_menu(tab := "", sel := -1) -> void:
 		"stat": _fill_stats(_menu_col("능력치", 1.0)); _fill_skills(_menu_col("기술", 1.1))
 		"gear": _fill_equip(_menu_col("장비", 1.0)); _fill_bag(_menu_col("가방", 1.15), sel)
 		"quest": _fill_quests(_menu_col("의뢰", 1.0))
+		"dex": _fill_dex(_menu_col("짐승 도감", 1.25), _menu_col("", 1.0))
 		"av": _fill_av(_menu_col("", 1.0))
 		"set": _fill_settings(_menu_col("", 1.0))
 	_pass_all.call_deferred(menu_cols)
 	focus_first.call_deferred(menu_cols)
+
+# 도감: 만난 짐승은 그림으로, 아직 못 만난 짐승은 그림자로
+var dex_sel := ""
+func _fill_dex(v: VBoxContainer, d: VBoxContainer) -> void:
+	var K: Dictionary = game.pl.get("dexk", {}); var M: Dictionary = game.G.MONSTERS
+	var ids: Array = M.keys().filter(func(i): return _dex_lives(i)); ids.sort_custom(func(a, b): return int(M[a].lv) < int(M[b].lv))
+	var got: int = ids.filter(func(i): return K.has(i)).size()
+	v.add_child(lbl("%d / %d 마리를 만났어요" % [got, ids.size()], 14, Color("#ffc2dd")))
+	var g := GridContainer.new(); g.columns = 6; g.add_theme_constant_override("h_separation", 6); g.add_theme_constant_override("v_separation", 6); v.add_child(g)
+	if dex_sel == "" or not K.has(dex_sel): dex_sel = ""; for i in ids: if K.has(i): dex_sel = i
+	var show := func(id: String): pass
+	show = func(id: String):
+		for c in d.get_children(): c.queue_free()
+		_dex_info(d, id)
+	for id: String in ids:
+		var known: bool = K.has(id)
+		var b := Button.new(); b.custom_minimum_size = Vector2(82, 82); b.mouse_filter = Control.MOUSE_FILTER_PASS
+		var done: bool = int(K.get(id, 0)) >= _dex_goal(id)
+		for st: Array in [["normal", Color("#3a2c1a") if known else Color("#4d4030")], ["hover", Color("#4a3822")], ["pressed", Color("#5a4428")], ["focus", Color("#5a4428")]]:
+			var bx := sb(st[1], Color("#ffd75e") if done else (GOLD2 if known else Color("#3a2e20")), 2, 6, 2); bx.shadow_size = 0; b.add_theme_stylebox_override(st[0], bx)
+		var pic := _dex_pic(id, 74, known); pic.set_anchors_preset(Control.PRESET_FULL_RECT); pic.offset_left = 5; pic.offset_top = 5; pic.offset_right = -5; pic.offset_bottom = -5; b.add_child(pic)
+		b.pressed.connect(func(): dex_sel = id; game.sfx("click", 0.0); show.call(id)); b.focus_entered.connect(func(): show.call(id)); g.add_child(b)
+	show.call(dex_sel)
+
+func _dex_lives(id: String) -> bool:
+	for mid in game.maps: for sp in game.maps[mid].spawns: if sp.mon == id: return true
+	return false
+func _dex_goal(id: String) -> int: return 3 if game.G.MONSTERS[id].get("boss", false) else game.DEX_FRIEND
+func _dex_pic(id: String, sz: float, known: bool) -> TextureRect:
+	var f: AtlasTexture = game.mon_frames(game.G.MONSTERS[id].sprite)[0][0]
+	var im: Image = f.atlas.get_image(); if im.is_compressed(): im.decompress()
+	var sub := im.get_region(Rect2i(f.region)); var ur := sub.get_used_rect(); var a := AtlasTexture.new(); a.atlas = f.atlas; a.region = Rect2(f.region.position + Vector2(ur.position), ur.size)
+	var t := TextureRect.new(); t.texture = a; t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; t.custom_minimum_size = Vector2(sz, sz); t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.modulate = Color(game.G.MONSTERS[id].get("tint", "#ffffff")) if known else Color(.06, .04, .03, .8)
+	return t
+
+func _dex_info(d: VBoxContainer, id: String) -> void:
+	var K: Dictionary = game.pl.get("dexk", {})
+	if id == "" or not K.has(id):
+		d.add_child(lbl("???", 24, GOLD, serif))
+		var h := lbl("아직 만나지 못했어요." if id != "" else "짐승을 처음 쓰러뜨리면 그림과 이야기가 채워져요.", 15); h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.add_child(h)
+		if id != "": d.add_child(lbl("사는 곳 · " + _dex_where(id), 14, Color("#9fe0ff")))
+	else:
+		var m: Dictionary = game.G.MONSTERS[id]; var c: int = int(K[id]); var goal := _dex_goal(id)
+		d.add_child(lbl("%s   Lv %d" % [m.name, int(m.lv)], 22, GOLD, serif))
+		var cc := CenterContainer.new(); cc.add_child(_dex_pic(id, 130, true)); d.add_child(cc)
+		var t := lbl(String(game.S.dex.get(id, "")), 15, Color("#fff3d8")); t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.add_child(t)
+		d.add_child(lbl("사는 곳 · " + _dex_where(id), 14, Color("#9fe0ff")))
+		var nm := []; for dr in m.get("drops", []):
+			var did: String = dr[0] if dr is Array else String(dr)
+			nm.append(game.G.ITEMS[did].name if game.pl.get("dexi", {}).has(did) else "???")
+		if nm.size() > 0:
+			var dl := lbl("남기는 물건 · " + ", ".join(nm), 14, Color("#c8f0a0")); dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.add_child(dl)
+		d.add_child(lbl("만난 횟수 %d / %d%s" % [c, goal, "  · 완성!" if c >= goal else "  (채우면 선물)"], 14, Color("#ffc2dd")))
+	d.add_child(lbl("쓰다듬은 마을 동물 %d번 · 모아 본 물건 %d가지" % [int(game.pl.get("pets", 0)), (game.pl.get("dexi", {}) as Dictionary).size()], 13, Color("#b8a080")))
+
+func _dex_where(id: String) -> String:
+	var out := []
+	for mid in game.G.MAPS: for sp in game.maps[mid].spawns: if sp.mon == id and not out.has(game.maps[mid].name): out.append(game.maps[mid].name)
+	return ", ".join(out.slice(0, 2)) + (" 등" if out.size() > 2 else "")
 
 func _fill_av(b: VBoxContainer) -> void:
 	b.add_child(lbl("소리", 18, GOLD, serif))
@@ -932,27 +1034,35 @@ func _cfg_slider(b: VBoxContainer, name: String, key: String, mn := 0.0) -> void
 
 # 의뢰 화면: 마친 것 · 진행 중 · 앞으로
 func _fill_quests(v: VBoxContainer) -> void:
-	var qi: int = int(game.pl.get("qi", 0))
-	var Q: Array = game.G.QUESTS
-	for i in Q.size():
-		var q: Dictionary = Q[i]
-		var c := _card(Color("#2a2014") if i == qi else Color("#1c150d"), GOLD2 if i == qi else Color("#4a3a26")); v.add_child(c)
-		var cv := VBoxContainer.new(); cv.add_theme_constant_override("separation", 4); c.add_child(cv)
+	var qi: int = int(game.pl.get("qi", 0)); var Q: Array = game.G.QUESTS
+	v.add_child(lbl("사비성 이야기 %d / %d" % [mini(qi, Q.size()), Q.size()], 14, Color("#ffc2dd")))
+	if qi >= Q.size(): v.add_child(lbl("마을 사람들의 부탁을 모두 들어주었어요. 사비성이 활짝 웃습니다!", 16, Color("#c8f0a0")))
+	var order := []   # 지금 것 → 다음 하나(제목만) → 지난 이야기(최근부터)
+	if qi < Q.size(): order.append(qi)
+	if qi + 1 < Q.size(): order.append(qi + 1)
+	for i in range(mini(qi, Q.size()) - 1, -1, -1): order.append(i)
+	for i: int in order:
+		var q: Dictionary = Q[i]; var cur := i == qi
+		var c := _card(Color("#2a2014") if cur else Color("#1c150d"), GOLD2 if cur else Color("#4a3a26")); v.add_child(c)
+		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); c.add_child(h)
+		if i <= qi:
+			var fc := TextureRect.new(); fc.texture = game.char_frames(String(game.G.NPCS[q.giver].get("sprite", "npc_" + q.giver)))[0][0]; fc.custom_minimum_size = Vector2(64, 72) if cur else Vector2(44, 50)
+			fc.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; fc.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; fc.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; h.add_child(fc)
+		var cv := VBoxContainer.new(); cv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; cv.add_theme_constant_override("separation", 4); h.add_child(cv)
 		var head := HBoxContainer.new(); cv.add_child(head)
-		var tag := "완료" if i < qi else ("진행 중" if i == qi and game.pl.get("qon", false) else ("받을 수 있음" if i == qi else "잠김"))
-		head.add_child(lbl(q.title if i <= qi else "???", 17, GOLD if i == qi else (Color("#a0b890") if i < qi else Color("#7a6a50")), serif))
+		var tag := "완료" if i < qi else (("진행 중" if game.pl.get("qon", false) else "받을 수 있음") if cur else "다음 이야기")
+		head.add_child(lbl(String(q.title) if i <= qi else "???", 17, GOLD if cur else (Color("#a0b890") if i < qi else Color("#7a6a50")), serif))
 		var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; head.add_child(sp)
-		head.add_child(lbl(tag, 13, Color("#e8d8b0") if i == qi else Color("#8a7a60")))
+		head.add_child(lbl(tag, 13, Color("#e8d8b0") if cur else Color("#8a7a60")))
 		if i > qi: continue
-		var body := lbl(String(q.start), 13, Color("#d8c8a8") if i == qi else Color("#8a7a60")); body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; cv.add_child(body)
-		if i == qi:
-			var tgt: String = game.G.MONSTERS[q.target].name if q.kind == "kill" else game.G.ITEMS[q.target].name
-			if game.pl.get("qon", false): cv.add_child(lbl("%s %s  %d / %d" % [tgt, "잡기" if q.kind == "kill" else "모으기", game.quest_progress(), int(q.n)], 15, Color("#9fe0ff")))
-			var r: Dictionary = q.reward
-			var rw := "보상 · 엽전 %d전 · 경험치 %d" % [int(r.get("money", 0)), int(r.get("exp", 0))]
-			for it in r.get("items", []): rw += " · %s ×%d" % [game.G.ITEMS[it[0]].name, int(it[1])]
+		var tx := "%s — %s" % [game.G.NPCS[q.giver if cur else q.get("to", q.giver)].name, String(q.start if cur else q.done).replace("\n", " ")]
+		var body := lbl(tx, 14 if cur else 13, Color("#e8dcc0") if cur else Color("#a89878")); body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; cv.add_child(body)
+		if cur:
+			if game.pl.get("qon", false): cv.add_child(lbl("%s  %d / %d" % [_q_target(q), game.quest_progress(), int(q.n)], 15, Color("#9fe0ff")))
+			else: cv.add_child(lbl("%s에게 말을 걸어 보세요 · 권장 Lv %d" % [game.quest_place(q.giver, q.get("at")), int(q.lv)], 14, Color("#9fe0ff")))
+			var rw := "보상 · 엽전 %d전 · 경험치 %d" % [int(q.reward.money), int(q.reward.exp)]
+			for it in q.reward.items: rw += " · %s ×%d" % [game.G.ITEMS[it[0]].name, int(it[1])]
 			cv.add_child(lbl(rw, 13, GOLD))
-	if qi >= Q.size(): v.add_child(lbl("좌평의 의뢰를 모두 마쳤어요.", 15, Color("#c8f0a0")))
 
 # 스크롤 안의 칸·글자가 터치를 붙잡지 않게 → 어디를 잡고 끌어도 스크롤
 func _pass_all(n: Node) -> void:
@@ -1192,6 +1302,13 @@ func _draw_mini() -> void:
 			pts.append(v); uvs.append((Vector2(cx, cy) + (v - o) / (half * 2) * vw) / ms)
 	mini_ctrl.draw_polygon(pts, PackedColorArray([Color.WHITE]), uvs, mini_tex)
 	var pp: Vector2 = o + (Vector2(game.pl.x, game.pl.y) + Vector2(.5, .5) - Vector2(cx, cy)) * k
+	var qp = game.quest_spot()
+	if qp != null:   # 갈 곳: 노란 느낌표(지도 밖이면 가장자리에)
+		var qv: Vector2 = o + (Vector2(qp) + Vector2(.5, .5) - Vector2(cx, cy)) * k
+		var qb := half - Vector2(rad, rad); var qn := (qv - mid).clamp(-qb, qb); qv = mid + qn + (qv - mid - qn).limit_length(rad - 12)
+		var qc := Color("#7dff8a") if game.quest_state() == "ready" else Color("#ffd23f")
+		mini_ctrl.draw_circle(qv, 7.5, Color("#2a1606")); mini_ctrl.draw_circle(qv, 6.2, qc)
+		mini_ctrl.draw_rect(Rect2(qv + Vector2(-1, -4), Vector2(2, 5)), Color("#3a2a00")); mini_ctrl.draw_rect(Rect2(qv + Vector2(-1, 2), Vector2(2, 2)), Color("#3a2a00"))
 	var box := half - Vector2(rad, rad); var near := (pp - mid).clamp(-box, box); pp = mid + near + (pp - mid - near).limit_length(rad - 9)   # 지도 구석에 서도 점이 금테에 안 가려지게
 	mini_ctrl.draw_circle(pp, 4.5, Color.BLACK); mini_ctrl.draw_circle(pp, 3.2, Color("#ff3b3b") if int(game.now / 400) % 2 == 0 else Color("#ffd166"))
 	var ft := _uitex("f_mini")

@@ -215,4 +215,44 @@ for sp in A['tomb_1'].d['spawns']:   # 1층은 한 단계 약한 '낡은 해골 
     if sp['mon'] == 'haegol_byeongsa' and (sp['x'], sp['y']) not in ((10, 12), (5, 25)): sp['mon'] = 'nalgeun_haegol'
     to = {(12, 16): (24, 10), (16, 18): (28, 19)}.get((sp['x'], sp['y']))   # 가운데 방에 몰려 있던 둘을 빈 오른쪽 방으로
     if to and sp['mon'] == 'nalgeun_haegol': sp['x'], sp['y'] = to
+import random
+def deco(m, nf, nb, nc):
+    """들꽃 무더기(길가·집 둘레), 산기슭 풀·버섯, 문 옆 화분, 길가 돌탑"""
+    R = random.Random(m.k)
+    road = set()
+    for w, p in m.d['roads']:
+        for x, y in p:
+            for a in range(-2, 3):
+                for b in range(-2, 3):
+                    if (int(x) + .5 + a - x) ** 2 + (int(y) + .5 + b - y) ** 2 < (w / 2 + .45) ** 2: road.add((int(x) + a, int(y) + b))
+    used = {c for o in m.o for c in m.cells(o)} | {(n[1], n[2]) for n in m.d['npcs']} | {(e[0] + a, e[1] + b) for e in m.d['exits'] for a in (-1, 0, 1) for b in (-1, 0, 1)}
+    free = lambda x, y: m.inn(x, y) and m.g[y][x] in '.*g' and m.so[y][x] == '0' and (x, y) not in road and (x, y) not in used
+    def dist(x, y, S, r=3): return any((x + a, y + b) in S for a in range(-r, r + 1) for b in range(-r, r + 1))
+    home = {(x, y) for b in m.d['blds'] for x in range(b[1], b[1] + b[3]) for y in range(b[2] + 1, b[2] + b[4] + 1)}
+    tree = {c for o in m.o if o[0] in TREES for c in m.cells(o)}
+    allc = [(x, y) for y in range(1, m.h - 1) for x in range(1, m.w - 1) if free(x, y)]; R.shuffle(allc)
+    FAM = [[0, 3, 8, 13], [1, 5, 11, 12], [2, 9, 15], [4, 14, 2], [6, 0, 9], [7, 12, 1]]
+    cen = []
+    for x, y in allc:   # 들꽃: 길가와 집 둘레에 서너 포기씩 모여 핌
+        if len(cen) >= nf: break
+        if not (dist(x, y, road, 2) or dist(x, y, home, 2)) or any(abs(x - a) + abs(y - b) < 6 for a, b in cen): continue
+        cen.append((x, y)); fam = R.choice(FAM); around = [(0, 0), (1, 0), (0, 1), (-1, 0), (1, 1), (-1, 1), (0, -1)]
+        for a, b in around[:R.randint(2, 5)]:
+            if free(x + a, y + b): m.add(f'flw{R.choice(fam)}', x + a, y + b); used.add((x + a, y + b))
+    n = 0; cen = []
+    for x, y in allc:   # 고사리·산딸기·버섯: 나무 곁
+        if n >= nb: break
+        if not free(x, y) or not dist(x, y, tree, 1) or any(abs(x - a) + abs(y - b) < 4 for a, b in cen): continue
+        m.add(f'fern{R.randrange(16)}', x, y); used.add((x, y)); cen.append((x, y)); n += 1
+    for b in m.d['blds']:   # 집 앞 문 양옆 화분
+        if b[0] in ('gate', 'palace'): continue
+        y = b[2] + b[4]; mid = b[1] + b[3] // 2
+        for x in (mid - 2, mid + 2):
+            if b[1] <= x < b[1] + b[3] and m.inn(x, y) and m.so[y][x] == '0' and m.g[y][x] not in '~v' and (x, y) not in used and R.random() < .8: m.add(f'pot{R.randrange(9)}', x, y); used.add((x, y))
+    n = 0; cen = []
+    for x, y in allc:   # 소원 돌탑: 길가(지나갈 자리는 남기고)
+        if n >= nc: break
+        if not dist(x, y, road, 2) or any(abs(x - a) + abs(y - b) < 12 for a, b in cen) or not all(m.inn(x + a, y + b) and m.so[y + b][x + a] == '0' and m.g[y + b][x + a] != '~' for a in (-1, 0, 1) for b in (-1, 0, 1)) or not free(x, y): continue
+        m.add(f'cairn{R.randrange(9)}', x, y); used.add((x, y)); cen.append((x, y)); n += 1
+deco(A['sabi'], 95, 40, 5); deco(A['baekma'], 55, 45, 5); deco(A['busosan'], 50, 60, 9); deco(A['getbeol'], 26, 16, 4)
 for k in ids: A[k].save()

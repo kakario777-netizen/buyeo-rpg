@@ -69,10 +69,14 @@ func buff(k: String) -> float:
 	var b = buffs.get(k)
 	return float(b.amt) if b != null and now < float(b.until) else 0.0
 
+var S: Dictionary = {}          # 마을 사람 말·도감 글 (tools/story.py)
+var pets: Array = []            # 마을 동물·찾는 동물
+var _chat_t := 3000.0
+
 # ───────── 시작 ─────────
 func _ready() -> void:
 	randomize()
-	G = _load_json("res://data/game.json")
+	G = _load_json("res://data/game.json"); S = _load_json("res://data/story.json")
 	for id in G.MAPS:
 		maps[id] = _load_json("res://data/map_%s.json" % id)
 	_make_interiors()
@@ -284,15 +288,18 @@ func _draw_amb() -> void:
 			var ph: float = fmod(t * 0.42 + k / 6.0 + sd, 1.0)
 			var p: Vector2 = c + Vector2(sin(t * 0.9 + k + sd) * 5.0 + ph * 14.0, -ph * 70.0)
 			amb.draw_circle(p, 5.0 + ph * 11.0, Color(0.93, 0.92, 0.9, 0.30 * (1.0 - ph) * min(1.0, ph * 6.0)))
-	# 나비 (꽃밭 위)
+	# 나비: 날개 두 쌍을 팔랑이며 꽃 위를 맴돎
 	for f in flowers:
 		if not vr.has_point(f): continue
 		var sd2: float = fmod(f.x * 0.11 + f.y * 0.07, 6.28)
-		var p2: Vector2 = f + Vector2(sin(t * 0.7 + sd2) * 26.0, cos(t * 0.5 + sd2 * 1.3) * 14.0 - 18.0)
-		var wing: float = abs(sin(t * 14.0 + sd2)) * 4.0 + 1.0
-		var bc := Color(1, 0.97, 0.75) if int(sd2 * 10) % 3 else Color(1, 0.85, 0.9)
-		amb.draw_circle(p2 + Vector2(-wing * 0.7, 0), wing * 0.8, bc); amb.draw_circle(p2 + Vector2(wing * 0.7, 0), wing * 0.8, bc)
-		amb.draw_circle(p2, 1.0, Color(0.2, 0.15, 0.1))
+		var p2: Vector2 = f + Vector2(sin(t * 0.7 + sd2) * 30.0 + sin(t * 1.9 + sd2) * 6.0, cos(t * 0.5 + sd2 * 1.3) * 16.0 - 24.0 + sin(t * 3.1 + sd2) * 3.0)
+		var fl: float = 0.25 + 0.75 * absf(sin(t * 8.0 + sd2))
+		var bc: Color = [Color("#fff3a8"), Color("#ffb3cf"), Color("#a9d8ff"), Color("#ffffff"), Color("#ffc07a")][int(sd2 * 10) % 5]
+		amb.draw_circle(f + Vector2(p2.x - f.x, 2), 2.0, Color(0, 0, 0, .15))
+		for sg: float in [-1.0, 1.0]:
+			amb.draw_colored_polygon(PackedVector2Array([p2, p2 + Vector2(sg * 3.0 * fl, -6), p2 + Vector2(sg * 7.0 * fl, -5), p2 + Vector2(sg * 6.5 * fl, -1)]), bc)
+			amb.draw_colored_polygon(PackedVector2Array([p2, p2 + Vector2(sg * 5.5 * fl, 0), p2 + Vector2(sg * 4.5 * fl, 4), p2 + Vector2(sg * 1.5 * fl, 4)]), bc.darkened(.14))
+		amb.draw_line(p2 + Vector2(0, -4), p2 + Vector2(0, 3), Color("#4a3322"), 1.5)
 	# 새 떼 (가끔 하늘을 가로지름)
 	var cyc: float = fmod(t, 26.0)
 	if cyc < 9.0 and not map.get("interior", false) and map.get("fx", "") != "dark":   # 집 안·굴에는 새 떼 없음
@@ -328,7 +335,7 @@ func new_player() -> Dictionary:
 		"hp": 50, "maxHp": 50, "mp": 20, "maxMp": 20, "str": 5, "dex": 5, "int": 5, "con": 5, "money": 100,
 		"inv": [{"id": "jumeokbap", "n": 3}, {"id": "herb", "n": 5}, {"id": "return_bell", "n": 1}],
 		"eq": {"weapon": "wood_sword", "helm": null, "armor": "hemp_cloth", "shield": null, "boots": "straw_shoes", "acc": null},
-		"map": HOME, "x": 0, "y": 0, "dir": 0, "visited": [HOME], "dead": false, "skills": [], "qi": 0, "qon": false, "qcnt": 0, "store": []}
+		"map": HOME, "x": 0, "y": 0, "dir": 0, "visited": [HOME], "dead": false, "skills": [], "qi": 0, "qon": false, "qcnt": 0, "store": [], "qv": 2, "qf": [], "dexk": {}, "dexi": {}, "pets": 0}
 
 func exp_need(lv: int) -> int:
 	# 뒤로 갈수록 확 느려짐 (Lv5 약 1.5배, Lv15 약 5배, Lv25 약 13배)
@@ -574,7 +581,8 @@ func _in_bld(c: Vector2i) -> bool:
 
 func _build_world() -> void:
 	_clear(ground_layer); _clear(flat_layer); _clear(ents)
-	chunk_nodes.clear(); anim_objs.clear(); torches.clear(); water_tiles.clear(); floats.clear(); parts.clear(); drops.clear(); respawns.clear()
+	ground_layer.modulate = Color(1.75, 1.65, 1.5) if map.get("fx", "") == "dark" else Color.WHITE   # 굴 바닥 그림이 원래 어두워서 밝힘
+	chunk_nodes.clear(); anim_objs.clear(); torches.clear(); flowers.clear(); water_tiles.clear(); floats.clear(); parts.clear(); drops.clear(); respawns.clear()
 	var od: Dictionary = G.OBJ_DEF
 	if WALL_U.is_empty(): WALL_U = JSON.parse_string(FileAccess.get_file_as_string("res://data/wall_units.json"))
 	var wall_keys := {}
@@ -639,6 +647,8 @@ func _build_world() -> void:
 			sh.position = Vector2(dx + tw / 2.0, (oy + 1) * T - 5); flat_layer.add_child(sh)
 		elif kind in ["boat", "sailboat", "wreck"]: s.material = _bob_mat()
 		if d.get("flat", 0):
+			if kind.begins_with("flw") or kind.begins_with("fern"):   # 칸에 맞춰 줄 서지 않게 자리마다 조금씩 비켜 심음
+				var h := absi((ox * 73856093) ^ (oy * 19349663)); dx += float(h % 33) - 16.0; dy += float((h / 37) % 29) - 16.0; s.flip_h = h % 2 == 0
 			s.position = Vector2(dx, dy); flat_layer.add_child(s)
 		else:
 			var sy := oy * T + T - 1 + float(d.get("dy", 0))
@@ -648,16 +658,17 @@ func _build_world() -> void:
 				cs.region_enabled = true; cs.region_rect = cp[0]
 				cs.position = Vector2(cp[1].x, sy); cs.offset = Vector2(0, cp[1].y - sy) / k; ents.add_child(cs)
 		if frames.size() > 1: anim_objs.append([s, frames])
-		if kind == "torch" or kind == "brazier": torches.append(Vector2i(ox, oy))
+		if kind.begins_with("flw") and (ox * 7 + oy * 13) % 5 == 0: flowers.append(Vector2((ox + .5) * T, (oy + .5) * T))
+		if kind == "torch" or kind == "brazier" or kind == "in_candle": torches.append(Vector2i(ox, oy))
 	_build_walls()
-	chimneys.clear(); flowers.clear()
+	chimneys.clear()
 	for b in map.blds:
 		if String(b[0]) in SMOKE_BLDS and not map.get("interior", false): chimneys.append(Vector2((b[1] + b[3] * 0.72) * T, (b[2] + b[4]) * T - 118.0))
 	if map.get("fx", "") != "dark" and not map.get("interior", false):
 		for y in map.h:
 			var rw: String = map.g[y]
 			for x in map.w:
-				if rw[x] == "*" and int(x * 7 + y * 13) % 9 == 0: flowers.append(Vector2(x * T + T / 2.0, y * T + T / 2.0))
+				if rw[x] == "*" and int(x * 7 + y * 13) % 31 == 0: flowers.append(Vector2(x * T + T / 2.0, y * T + T / 2.0))
 	for b in map.blds:
 		var bt: Array = obj_tex("bld", b[0])
 		var t: Texture2D = bt[0]; var bk: float = bt[1]
@@ -691,8 +702,9 @@ func _build_world() -> void:
 		if def.has("up"): node.set_meta("up", float(def.up))
 		if def.has("scale"): node.set_meta("k", ART_K * float(def.scale))
 		var e := {"id": n[0], "def": def, "x": int(n[1]), "y": int(n[2]), "fx": float(n[1]), "fy": float(n[2]), "t": 1.0, "dir": int(n[3]),
-			"home": Vector2i(n[1], n[2]), "next": now + randf() * 3000, "talking": 0.0, "node": node, "frames": char_frames(String(def.get("sprite", "npc_" + n[0])))}
+			"home": Vector2i(n[1], n[2]), "say": "", "say_t": -1.0, "li": randi() % def.lines.size(), "next": now + randf() * 3000, "talking": 0.0, "node": node, "frames": char_frames(String(def.get("sprite", "npc_" + n[0])))}
 		npcs.append(e)
+	pets.clear(); _spawn_pets()
 	# 몬스터
 	mons.clear()
 	for sp in map.spawns:
@@ -763,7 +775,7 @@ func _update_chunks(force := false) -> void:
 # 가게·길드 주인이 앞에 서 있는 건물은 가운데 아래 칸을 문으로 열고, 안에 작은 방을 만들어 주인을 들여보냄
 const OWNERS := ["m_warrior", "m_mage", "m_rogue", "m_priest", "shrine", "smith", "jumo", "storage", "tailor", "herbalist"]
 const IN_W := 11
-const IN_H := 9
+const IN_H := 8
 
 func _bld_for(m: Dictionary, n: Array) -> Array:
 	var best := []
@@ -799,7 +811,7 @@ func _make_interiors() -> void:
 					var rr: String = so[int(o[2])]; so[int(o[2])] = rr.substr(0, xx) + "1" + rr.substr(xx + 1)
 			var nm: String = String(b[5]) if String(b[5]) != "" else "%s의 집" % G.NPCS[n[0]].name
 			maps[iid] = {"id": iid, "name": nm, "w": IN_W, "h": IN_H, "fx": "none", "g": g, "solid": so, "shade": sh,
-				"objs": props, "blds": [], "npcs": [[n[0], IN_W / 2, 2 if _has_counter(props) else 3, 0]],
+				"objs": props, "blds": [], "npcs": [[n[0], IN_W / 2 + (2 if String(n[0]) in ["shrine", "m_priest"] else 0), 2 if _has_counter(props) else 3, 0]],
 				"exits": [[IN_W / 2, IN_H - 1, mid, dx, dy + 1, 0]], "locks": [], "bdir": {}, "zones": [], "spawns": [],
 				"start": null, "interior": true}
 		m.npcs = keep
@@ -809,14 +821,19 @@ func _has_counter(props: Array) -> bool:
 	return false
 
 func _room_props(owner: String) -> Array:
-	var c := IN_W / 2
-	match owner:
-		"smith": return [["in_forge", 1, 2, 2], ["in_counter", c - 1, 3, 3], ["in_jars", IN_W - 2, 2, 1]]
-		"jumo": return [["in_mat", 1, 5, 2], ["in_mat", IN_W - 3, 5, 2], ["in_jars", 1, 2, 1], ["in_jars", IN_W - 2, 2, 1]]
-		"shrine", "m_priest": return [["in_altar", c - 1, 2, 2], ["in_candle", 1, 2, 1], ["in_candle", IN_W - 2, 2, 1]]
-		"storage": return [["in_shelf", 1, 2, 2], ["in_shelf", IN_W - 3, 2, 2], ["in_jars", 1, 5, 1]]
-		"tailor", "herbalist": return [["in_counter", c - 1, 3, 3], ["in_shelf", 1, 2, 2], ["in_shelf", IN_W - 3, 2, 2]]
-	return [["in_shelf", 1, 2, 2], ["in_jars", IN_W - 2, 2, 1]]
+	var c := IN_W / 2; var R := IN_W - 3
+	match owner:   # 주인마다 방이 다르게 보이게
+		"smith": return [["in_forge2", 1, 2, 2], ["in_counter", c - 1, 3, 3], ["in_weapons", R, 2, 2], ["in_crates", 1, 6, 2], ["in_jars", IN_W - 2, 5, 1]]
+		"jumo": return [["in_counter", c - 1, 3, 3], ["in_jars", 1, 2, 1], ["in_jars", 2, 2, 1], ["in_shelf", R, 2, 2], ["in_mat", 1, 5, 2], ["in_table", 1, 5, 2], ["in_mat", R, 5, 2], ["in_table", R, 5, 2]]
+		"shrine": return [["in_altar", c - 1, 2, 3], ["in_candle", 3, 2, 1], ["in_silk", 1, 2, 2], ["in_jars", IN_W - 2, 2, 1], ["in_candle", 1, 5, 1], ["in_candle", IN_W - 2, 5, 1]]
+		"m_priest": return [["in_altar", c - 1, 2, 3], ["in_candle", 1, 2, 1], ["in_candle", IN_W - 2, 2, 1], ["in_mat", 2, 5, 2], ["in_mat", IN_W - 4, 5, 2], ["in_candle", 1, 6, 1], ["in_candle", IN_W - 2, 6, 1]]
+		"storage": return [["in_crates", 1, 2, 2], ["in_crates", R, 2, 2], ["in_shelf", 3, 2, 2], ["in_shelf", 6, 2, 2], ["in_crates", 1, 5, 2], ["in_jars", IN_W - 2, 5, 1], ["in_jars", IN_W - 2, 6, 1]]
+		"tailor": return [["in_counter", c - 1, 3, 3], ["in_silk", 1, 2, 2], ["in_silk", R, 2, 2], ["in_mat", 1, 5, 2], ["in_crates", R, 6, 2]]
+		"herbalist": return [["in_counter", c - 1, 3, 3], ["in_herbs", 1, 2, 2], ["in_herbs", R, 2, 2], ["in_jars", 1, 5, 1], ["in_jars", 1, 6, 1], ["in_table", R, 6, 2]]
+		"m_mage": return [["in_screen", c - 1, 2, 3], ["in_star", 1, 3, 2], ["in_shelf", R, 2, 2], ["in_candle", 1, 6, 1], ["in_mat", R, 5, 2]]
+		"m_rogue": return [["in_screen", c - 1, 2, 3], ["in_crates", 1, 2, 2], ["in_weapons", R, 2, 2], ["in_candle", IN_W - 2, 6, 1], ["in_table", 1, 6, 2]]
+		"m_warrior": return [["in_weapons", 1, 2, 2], ["in_weapons", R, 2, 2], ["in_screen", c - 1, 2, 3], ["in_candle", 1, 6, 1], ["in_candle", IN_W - 2, 6, 1]]
+	return [["in_shelf", 1, 2, 2], ["in_jars", IN_W - 2, 2, 1], ["in_mat", 1, 5, 2], ["in_table", 1, 5, 2]]
 
 func _draw_interior_cb() -> void:
 	var n = chunk_nodes.get(Vector2i(-9, -9))
@@ -963,6 +980,8 @@ func do_action() -> void:
 		ui.log_msg("혼령은 싸울 수 없어요. 사비성 바닷가 수성당 무녀를 찾아가세요.", Color("#aab4ff")); return
 	var target = _mon_at(f)
 	if target == null:
+		for pt in pets:
+			if (pt.x == f.x and pt.y == f.y) or (pt.x == int(pl.x) and pt.y == int(pl.y)): act_cd = now + 500; pet_touch(pt); return
 		# 바로 옆에 있는 몬스터 쪽으로 돌아서 때림 (터치 조작 편하게)
 		for d in 4:
 			var m = _mon_at(Vector2i(pl.x, pl.y) + DIRS[d])
@@ -1046,7 +1065,7 @@ func kill_mon(m: Dictionary) -> void:
 	if bot: bot.kills += 1
 	ui.log_msg("%s을(를) 쓰러뜨렸습니다. 경험치 +%d" % [m.def.name, int(m.def.exp)], Color("#ffe08a"))
 	gain_exp(int(m.def.exp))
-	quest_on_kill(m.id)
+	quest_on_kill(m.id); dex_kill(m)
 	# 전리품: 바람의나라처럼 짐승마다 고유 물건 (엽전은 일부 큰 짐승만)
 	var lv: int = int(m.def.lv)
 	if m.def.get("money", false): drops.append({"x": m.x, "y": m.y, "id": "money", "n": lv * (8 + randi() % 8)})
@@ -1094,7 +1113,10 @@ func gain_exp(n: int) -> void:
 		pl.maxHp += int(gr.hp) + int(pl.con / 3); pl.maxMp += int(gr.mp) + int(pl.int / 3)
 		pl.hp = pl.maxHp; pl.mp = pl.maxMp
 		lvl_fx = now; sfx("levelup", 0.0)
-		ui.banner("레벨 %d!" % pl.lv)
+		var names := {"str": "힘", "dex": "민첩", "int": "지력", "con": "기골"}; var up := []
+		for st in gr.stat: if int(gr.stat[st]) > 0 and names.has(st): up.append("%s +%d" % [names[st], int(gr.stat[st])])
+		ui.level_up(int(pl.lv), "체력 +%d · 마력 +%d%s" % [int(gr.hp) + int(pl.con / 3), int(gr.mp) + int(pl.int / 3), "" if up.is_empty() else " · " + " · ".join(up)])
+		_cheer()
 		ui.log_msg("레벨이 올랐습니다! (Lv %d) 체력·마력이 가득 찼어요." % pl.lv, Color("#ffe066"))
 		if pl.lv == 5 and pl.job == "peasant":
 			ui.log_msg("이제 사비성 수련처에서 직업을 고를 수 있어요.", Color("#9fe0ff"))
@@ -1257,6 +1279,7 @@ func quest_progress() -> int:
 	var q := cur_quest()
 	if q.is_empty(): return 0
 	if q.kind == "collect": return mini(int(q.n), item_count(q.target))
+	if q.kind == "talk": return int(q.n) if pl.get("qon", false) else 0
 	return mini(int(q.n), int(pl.get("qcnt", 0)))
 
 func quest_state() -> String:
@@ -1269,9 +1292,75 @@ func quest_state() -> String:
 	return "ready" if quest_progress() >= int(q.n) else "active"
 
 func quest_accept() -> void:
-	pl.qon = true; pl.qcnt = 0; sfx("quest", 0.0)
+	pl.qon = true; pl.qcnt = 0; pl.qf = []; sfx("quest", 0.0)
 	ui.log_msg("의뢰를 맡았습니다: %s" % cur_quest().title, Color("#9fe0ff"))
-	ui.hud_key = ""
+	ui.hud_key = ""; _spawn_pets()
+
+# 지금 말을 걸어야 할 사람 [id, 서 있는 자리] (없으면 빈 배열)
+func quest_who(st := "") -> Array:
+	var q := cur_quest()
+	if st == "": st = quest_state()
+	if st == "ready" and q.has("to"): return [q.to, q.get("to_at")]
+	if st in ["offer", "ready"] or (st == "active"): return [q.giver, q.get("at")]
+	return []
+
+func quest_is(n: Dictionary) -> bool:
+	var w := quest_who()
+	if w.is_empty() or String(n.id) != String(w[0]): return false
+	return w[1] == null or OWNERS.has(String(n.id)) or n.home == Vector2i(int(w[1][0]), int(w[1][1]))
+
+func npc_spot(id: String, at) -> Array:   # 사람이 있는 곳 [맵, 칸]
+	for mid in [HOME] + maps.keys():
+		if mid != HOME and not (maps[mid].get("interior", false) and String(mid).begins_with("in_" + HOME)): continue
+		for n in maps[mid].npcs:
+			if n[0] != id or (at != null and not maps[mid].get("interior", false) and (int(n[1]) != int(at[0]) or int(n[2]) != int(at[1]))): continue
+			return [mid, Vector2i(int(n[1]), int(n[2]))]
+	return []
+
+func quest_place(id: String, at) -> String:
+	var sp := npc_spot(id, at)
+	var nm: String = G.NPCS[id].name
+	if sp.is_empty(): return nm
+	if maps[sp[0]].get("interior", false) and not String(maps[sp[0]].name).begins_with(nm): return "%s의 %s" % [maps[sp[0]].name, nm]
+	for z in maps[sp[0]].zones: if sp[1].y >= z.y0 and sp[1].y <= z.y1 and z.name != maps[HOME].name: return "%s 앞 %s" % [z.name, nm] if z.name == "사비궁" else "%s %s" % [z.name, nm]
+	return nm
+
+# 작은 지도에 찍을 의뢰 자리: 이 맵 안이면 그 칸, 아니면 그쪽으로 가는 출구 칸
+var _qs_key := ""; var _qs_val = null
+func quest_spot():
+	var st := quest_state(); var q := cur_quest()
+	var key := "%s/%s/%d/%s" % [map.id, st, int(pl.qi), pl.dead]
+	if key == _qs_key: return _qs_val
+	_qs_key = key; _qs_val = null
+	var goal := []
+	if pl.dead: goal = npc_spot("shrine", null)
+	elif st in ["offer", "ready"]:
+		var w := quest_who(st); goal = npc_spot(w[0], w[1])
+	elif st == "active" and q.kind in ["kill", "collect"]:
+		var best := 1e9
+		for mid in maps:
+			for sp in maps[mid].spawns:
+				var d: Dictionary = G.MONSTERS[sp.mon]; var ok: bool = q.kind == "kill" and sp.mon == q.target
+				if q.kind == "collect": for dr in d.get("drops", []): ok = ok or (dr[0] if dr is Array else String(dr)) == q.target
+				var hop := 0 if mid == map.id else _route(map.id, mid).size()
+				if ok and hop < best: best = hop; goal = [mid, Vector2i(int(sp.x) + int(sp.w) / 2, int(sp.y) + int(sp.h) / 2)]
+	if goal.is_empty(): return null
+	if goal[0] == map.id: _qs_val = goal[1]
+	else:
+		var rt := _route(map.id, goal[0])
+		if rt.size() > 0: _qs_val = rt[0]
+	return _qs_val
+
+func _route(from: String, to: String) -> Array:   # 맵 사이 길찾기 → 지나갈 출구 칸들
+	var q := [from]; var prev := {from: null}
+	while q.size() > 0:
+		var m: String = q.pop_front()
+		if m == to: break
+		for e in maps[m].exits:
+			if maps.has(e[2]) and not prev.has(e[2]): prev[e[2]] = [m, Vector2i(int(e[0]), int(e[1]))]; q.append(e[2])
+	var out := []; var c := to
+	while prev.get(c) != null: out.push_front(prev[c][1]); c = prev[c][0]
+	return out
 
 func quest_complete() -> void:
 	var q := cur_quest()
@@ -1285,9 +1374,10 @@ func quest_complete() -> void:
 	sfx("quest", 0.0)
 	pl.money += int(r.get("money", 0))
 	for it in r.get("items", []): add_item(it[0], int(it[1]))
+	ui.quest_done(q)
 	ui.log_msg("의뢰 완료: %s — 엽전 %d전, 경험치 %d" % [q.title, int(r.get("money", 0)), int(r.get("exp", 0))], Color("#ffe066"))
 	for it in r.get("items", []): ui.log_msg("받은 물건: %s ×%d" % [G.ITEMS[it[0]].name, int(it[1])], Color("#c8f0a0"))
-	pl.qi = int(pl.get("qi", 0)) + 1; pl.qon = false; pl.qcnt = 0
+	pl.qi = int(pl.get("qi", 0)) + 1; pl.qon = false; pl.qcnt = 0; pl.qf = []; _qs_key = ""
 	gain_exp(int(r.get("exp", 0)))
 	ui.hud_key = ""
 	save_game()
@@ -1298,16 +1388,16 @@ func quest_on_kill(mid: String) -> void:
 	pl.qcnt = int(pl.get("qcnt", 0)) + 1
 	if int(pl.qcnt) <= int(q.n):
 		ui.log_msg("%s %d/%d" % [q.title, int(pl.qcnt), int(q.n)], Color("#9fe0ff"))
-		if int(pl.qcnt) == int(q.n): ui.log_msg("다 잡았습니다! 좌평에게 돌아가 보고하세요.", Color("#ffe066"))
+		if int(pl.qcnt) == int(q.n): ui.log_msg("다 잡았습니다! %s에게 돌아가 알려 주세요." % G.NPCS[q.giver].name, Color("#ffe066"))
 	ui.hud_key = ""
 
 func quest_hint() -> String:
 	var q := cur_quest()
 	match quest_state():
-		"offer": return "할 일 · 사비궁 앞 좌평에게 말 걸기"
+		"offer": return "할 일 · %s에게 말 걸기" % G.NPCS[q.giver].name
 		"locked": return "할 일 · 5레벨에 사비성 수련처에서 직업 고르기" if int(pl.lv) >= 5 else "할 일 · 5레벨까지 사냥하기 (지금 %d레벨)" % int(pl.lv)
 		"active": return "할 일 · %s %d/%d" % [q.title, quest_progress(), int(q.n)]
-		"ready": return "할 일 · 좌평에게 돌아가 보고하기"
+		"ready": return "할 일 · %s에게 가기" % G.NPCS[quest_who()[0]].name
 	return ""
 
 # ───────── 창고 ─────────
@@ -1333,6 +1423,8 @@ func is_stack(id: String) -> bool:
 	return ["use", "etc"].has(str(G.ITEMS[id].type))
 
 func add_item(id: String, n := 1) -> bool:
+	if not pl.has("dexi"): pl.dexi = {}
+	pl.dexi[id] = 1
 	if is_stack(id):
 		for s in pl.inv:
 			if s.id == id: s.n += n; return true
@@ -1342,6 +1434,17 @@ func add_item(id: String, n := 1) -> bool:
 		if pl.inv.size() >= bag_max(): return false
 		pl.inv.append({"id": id, "n": 1})
 	return true
+
+# ───────── 도감 ─────────
+const DEX_FRIEND := 30
+func dex_kill(m: Dictionary) -> void:
+	if not pl.has("dexk"): pl.dexk = {}
+	var c: int = int(pl.dexk.get(m.id, 0)) + 1; pl.dexk[m.id] = c
+	if c == 1: ui.log_msg("도감에 새 그림이 생겼어요: %s" % m.def.name, Color("#ffc2dd"))
+	var boss: bool = m.def.get("boss", false); var goal: int = 3 if boss else DEX_FRIEND
+	if c == goal:
+		var gift: int = int(m.def.lv) * (400 if boss else 60); pl.money += gift
+		ui.log_msg("도감 완성: %s! 선물로 엽전 %d전" % [m.def.name, gift], Color("#ffc2dd")); sfx("quest", 0.0); ui.hud_key = ""
 
 func bag_max() -> int: return int(pl.get("bag", 24))
 
@@ -1495,7 +1598,7 @@ func drop_item(idx: int) -> void:
 	pl.inv.remove_at(idx)
 
 func talk(n: Dictionary) -> void:
-	n.dir = [3, 2, 1, 0][pl.dir]; n.talking = now + 8000
+	n.dir = [3, 2, 1, 0][pl.dir]; n.talking = now + 8000; n.say_t = -1.0
 	if n.id == "shrine" and pl.dead: revive()
 	ui.open_dialog(n)
 
@@ -1555,7 +1658,7 @@ func _process(delta: float) -> void:
 		title_pan += dt * 0.012
 		var c := Vector2(map.w * T / 2.0 + sin(title_pan / 40.0) * 180, map.h * T / 2.0 + cos(title_pan / 55.0) * 240)
 		cam.position = _clamp_cam(c)
-	_update_mons(dt); _update_npcs(dt); _update_atmos(dt)
+	_update_mons(dt); _update_npcs(dt); _update_pets(dt); _update_chat(dt); _update_atmos(dt)
 	_update_chunks()
 	_sync_nodes()
 	ground_fx.queue_redraw(); fx.queue_redraw()
@@ -1643,7 +1746,7 @@ func _sync_nodes() -> void:
 			m.node.position -= Vector2(DIRS[m.dir]) * 7.0 * wk   # 뒤로 젖힘
 			m.node.modulate = m.node.modulate.lerp(Color(1.6, .75, .55), wk * (.6 + .4 * sin(now / 40.0)))
 		if map.get("fx", "") == "dark":   # 굴: 불빛 밖 몬스터는 안 보임
-			var lr: float = (230.0 if buff("light") > 0 else 150.0) * .85
+			var lr: float = (330.0 if buff("light") > 0 else 230.0) * .85
 			m.node.modulate.a = clampf((lr - m.node.position.distance_to(_player_px())) / 50.0 + 1.0, 0.0, 1.0)
 		var row: Array = m.frames[m.dir]
 		var at: float = now - float(m.get("atk_anim", -99999.0))
@@ -1747,6 +1850,104 @@ func _update_npcs(dt: float) -> void:
 		if busy: continue
 		n.fx = float(n.x); n.fy = float(n.y); n.x = nx; n.y = ny; n.t = 0.0
 
+# ───────── 마을 동물 ─────────
+const PET_SAY := {"cat": ["야옹~", "고롱고롱…", "냐아?"], "pup": ["멍!", "헥헥헥!", "왈왈!"], "hen": ["꼬꼬댁!", "꼬꼬꼬…"], "chick": ["삐약!", "삐약삐약!"]}
+func _pet_kind(k: String) -> String:
+	for t in PET_SAY: if k.begins_with(t): return t
+	return "cat"
+
+func _add_pet(img: String, x: int, y: int, quest_i := -1) -> void:
+	var node := Node2D.new(); ents.add_child(node)
+	var sh := Sprite2D.new(); sh.texture = _shadow_tex(); sh.scale = Vector2(22.0 / 64.0, 8.0 / 64.0); sh.position = Vector2(T / 2.0, -4); node.add_child(sh)
+	var s := Sprite2D.new(); s.texture = tex("res://img/pet/%s.png" % img); s.name = "S"; s.centered = false; node.add_child(s)
+	s.scale = Vector2.ONE * _pix_k(.75 if _pet_kind(img) != "chick" else .9, 1.0)
+	s.position = Vector2(T / 2.0 - s.texture.get_width() * s.scale.x / 2.0, -4.0 - s.texture.get_height() * s.scale.y)
+	pets.append({"id": img, "k": _pet_kind(img), "x": x, "y": y, "fx": float(x), "fy": float(y), "t": 1.0, "node": node, "home": Vector2i(x, y),
+		"next": now + randf() * 3000.0, "q": quest_i, "say": "", "say_t": -1.0, "jump": -9999.0})
+
+func _spawn_pets() -> void:
+	for p in pets: if is_instance_valid(p.node): p.node.queue_free()
+	pets.clear()
+	for p in S.pets: if p[0] == map.id: _add_pet(p[1], int(p[2]), int(p[3]))
+	var q := cur_quest()
+	if state == "play" and not q.is_empty() and q.kind == "find" and pl.get("qon", false):
+		for i in q.spots.size():
+			if q.spots[i][0] == map.id and not (pl.get("qf", []) as Array).any(func(v): return int(v) == i): _add_pet(q.img, int(q.spots[i][1]), int(q.spots[i][2]), i)
+
+func pet_touch(p: Dictionary) -> void:
+	p.say = PET_SAY[p.k][randi() % PET_SAY[p.k].size()]; p.say_t = now + 1800; p.jump = now; sfx("pickup")
+	for i in 3: skill_fx.append({"kind": "heart", "t0": now + i * 140.0, "p": _actor_px(p) + Vector2(-10 + i * 10, -34)})
+	if int(p.q) < 0:
+		pl.pets = int(pl.get("pets", 0)) + 1; return
+	var q := cur_quest(); var hw: Array = pl.get("qf", []); hw.append(int(p.q)); pl.qf = hw; pl.qcnt = hw.size()
+	ui.log_msg("%s을(를) 찾았다! (%d/%d)" % [q.find, int(pl.qcnt), int(q.n)], Color("#ffc2dd")); sfx("quest", 0.0)
+	if int(pl.qcnt) >= int(q.n): ui.log_msg("꼭 안고 %s에게 데려다주세요." % G.NPCS[q.giver].name, Color("#ffe066"))
+	ui.hud_key = ""; pets.erase(p)
+	var tw := create_tween(); tw.tween_interval(.7); tw.tween_property(p.node, "modulate:a", 0.0, .4); tw.tween_callback(p.node.queue_free)
+
+func _update_pets(dt: float) -> void:
+	for p in pets:
+		if p.t < 1.0: p.t = minf(1.0, p.t + dt / 520.0)
+		elif String(p.id).contains("sit"): pass
+		elif now >= p.next or (p.x == int(pl.x) and p.y == int(pl.y)):
+			p.next = now + 900 + randf() * 3600
+			var d := randi() % 4; var nx: int = p.x + DIRS[d].x; var ny: int = p.y + DIRS[d].y; var rg := 1 if int(p.q) >= 0 else 4
+			if absi(nx - p.home.x) <= rg and absi(ny - p.home.y) <= rg and not blocked(nx, ny, null) and is_exit(nx, ny).is_empty() and not pets.any(func(o): return o.x == nx and o.y == ny):
+				p.fx = float(p.x); p.fy = float(p.y); p.x = nx; p.y = ny; p.t = 0.0
+				if DIRS[d].x != 0: p.node.get_node("S").flip_h = DIRS[d].x > 0
+		var hop: float = absf(sin(p.t * PI * 2.0)) * 5.0 if p.t < 1.0 else 0.0
+		var jk: float = (now - float(p.jump)) / 420.0
+		if jk >= 0.0 and jk < 1.0: hop = sin(jk * PI) * 14.0
+		p.node.position = Vector2(lerpf(p.fx, float(p.x), p.t) * T, lerpf(p.fy, float(p.y), p.t) * T + T - 2.0)
+		var s: Sprite2D = p.node.get_node("S")
+		s.position.y = -4.0 - s.texture.get_height() * s.scale.y - hop
+
+# 말풍선: 화면 안 사람 하나가 가끔 혼잣말. 주인공 형편에 따라 다르게 말함
+func say(e: Dictionary, text: String, ms := 3000.0) -> void:
+	e.say = text; e.say_t = now + ms
+func _cheer() -> void:
+	for n in npcs: if absi(n.x - int(pl.x)) + absi(n.y - int(pl.y)) < 8: say(n, ["축하하오!", "우와, 대단해요!", "짝짝짝!"][randi() % 3])
+func _update_chat(dt: float) -> void:
+	_chat_t -= dt
+	if _chat_t > 0 or state != "play" or ui.panel_open(): return
+	_chat_t = 2600 + randf() * 2600
+	var r := _view_rect_tiles().grow(-3); var c := []
+	for n in npcs: if r.has_point(Vector2i(n.x, n.y)) and n.talking < now and n.say_t < now and not (quest_state() in ["offer", "ready"] and quest_is(n)): c.append(n)
+	for p in pets: if r.has_point(Vector2i(p.x, p.y)) and (int(p.q) >= 0 or randf() < .25): c.append(p)
+	if c.is_empty(): return
+	var e: Dictionary = c[randi() % c.size()]
+	if e.has("k"): say(e, PET_SAY[e.k][randi() % PET_SAY[e.k].size()], 1800); return
+	var L: Array = S.chat.get(String(e.id), [])
+	var near: bool = absi(e.x - int(pl.x)) + absi(e.y - int(pl.y)) <= 5
+	if near and pl.dead and e.id != "shrine": L = S.react.ghost
+	elif near and float(pl.hp) < float(pl.maxHp) * .35: L = S.react.hurt
+	elif int(pl.qi) >= G.QUESTS.size() and randf() < .5: L = S.react.feast
+	if L.is_empty(): return
+	var t: String = L[randi() % L.size()]
+	if t != e.say or L.size() == 1: say(e, t)
+
+func _draw_bubble(e: Dictionary, up: float) -> void:
+	var left: float = float(e.say_t) - now
+	if left <= 0.0 or not is_instance_valid(e.node): return
+	var f: Font = ui.root.get_theme_default_font(); var fs := 13
+	var w: float = f.get_string_size(e.say, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 16.0
+	var a: float = clampf(left / 250.0, 0.0, 1.0)
+	var p := Vector2(e.node.position.x + T / 2.0, e.node.position.y - up).round()
+	var bx := Rect2(p + Vector2(-w / 2.0, -23), Vector2(w, 22))
+	_bub.border_color = Color("#5a3d22", a); _bub.bg_color = Color("#fff8e6", .96 * a)
+	fx.draw_style_box(_bub, bx)
+	fx.draw_colored_polygon(PackedVector2Array([p + Vector2(-5, -2.5), p + Vector2(5, -2.5), p + Vector2(0, 5)]), Color("#fff8e6", a))
+	fx.draw_polyline(PackedVector2Array([p + Vector2(-5, -1.5), p + Vector2(0, 5), p + Vector2(5, -1.5)]), Color("#5a3d22", a), 1.5)
+	fx.draw_string(f, bx.position + Vector2(8, 16), e.say, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#3a2614", a))
+var _bub := _make_bub()
+func _make_bub() -> StyleBoxFlat:
+	var b := StyleBoxFlat.new(); b.set_border_width_all(1); b.border_width_bottom = 2; b.set_corner_radius_all(7); return b
+
+func _heart(p: Vector2, r: float, c: Color) -> void:
+	if r < 1.0: return
+	fx.draw_circle(p + Vector2(-r * .5, 0), r * .56, c); fx.draw_circle(p + Vector2(r * .5, 0), r * .56, c)
+	fx.draw_colored_polygon(PackedVector2Array([p + Vector2(-r * 1.02, r * .15), p + Vector2(r * 1.02, r * .15), p + Vector2(0, r * 1.35)]), c)
+
 # ───────── 분위기 ─────────
 func _update_atmos(dt: float) -> void:
 	for c in (clouds if cfg.fx and map.get("fx", "") != "dark" else []):
@@ -1804,7 +2005,7 @@ func _draw_fx() -> void:
 	for t in torches:
 		if not r.has_point(t): continue
 		var c := Vector2(t.x * T + T / 2.0, (t.y + 1) * T - (62 if map.get("fx", "") != "dark" else 40))
-		var rr := 54 + sin(now / 90.0 + t.x) * 5
+		var rr := (38.0 if map.get("interior", false) else 54.0) + sin(now / 90.0 + t.x) * 5
 		for i in 6:
 			var k := 1.0 - i / 6.0
 			fx.draw_circle(c, rr * k, Color(1, .75, .35, .06))
@@ -1815,8 +2016,7 @@ func _draw_fx() -> void:
 			_ellipse(Vector2(c.x, c.y), c.rx, c.ry, Color(.04, .08, .12, .10)); continue
 		var cw: float = c.rx * 2.6; var csz := Vector2(cw, cw * ct.get_height() / ct.get_width())
 		# 땅에 지는 구름 그림자 + 하늘의 반투명 구름
-		fx.draw_texture_rect(ct, Rect2(Vector2(c.x, c.y) - csz / 2, csz), false, Color(0, .02, .06, .14))
-		fx.draw_texture_rect(ct, Rect2(Vector2(c.x - 140, c.y - 260) - csz / 2, csz), false, Color(1, 1, 1, .38))
+		fx.draw_texture_rect(ct, Rect2(Vector2(c.x, c.y) - csz / 2, csz), false, Color(0, .06, .12, .08))   # 하늘 구름은 주인공을 가려서 그림자만
 	# 낙엽·꽃잎
 	for p in parts:
 		var w := 6.0 if sin(now / 200.0 + p.ph) > 0 else 3.0
@@ -1866,7 +2066,7 @@ func _draw_fx() -> void:
 	var qs := quest_state() if state == "play" else "none"
 	if qs == "offer" or qs == "ready":
 		for n in npcs:
-			if n.id != "chief": continue
+			if not quest_is(n): continue
 			var p := _actor_px(n) + Vector2(0, -96 + sin(now / 250.0) * 4)
 			# 이름표 바로 위에 띄움 (이름표와 겹치지 않게)
 			if n.has("node") and n.node and n.node.has_node("L"):
@@ -1874,11 +2074,14 @@ func _draw_fx() -> void:
 				p = Vector2(n.node.position.x + T / 2.0, n.node.position.y + L.position.y - 14 + sin(now / 250.0) * 3)
 			fx.draw_circle(p, 13, Color(0, 0, 0, .7)); fx.draw_circle(p, 11, Color("#ffd23f") if qs == "offer" else Color("#7dff8a"))
 			fx.draw_string(ThemeDB.fallback_font, p + Vector2(-10, 7), "!" if qs == "offer" else "?", HORIZONTAL_ALIGNMENT_CENTER, 20, 20, Color("#3a2a00"))
+	# 말풍선
+	for n in npcs: _draw_bubble(n, (-(n.node.get_node("L") as Label).position.y + 3.0) if n.node.has_node("L") else 60.0)
+	for p in pets: _draw_bubble(p, 40.0)
 	# 기술·공격 효과 (그림 띠 4칸)
 	for i in range(skill_fx.size() - 1, -1, -1):
 		var e: Dictionary = skill_fx[i]
 		if not e.has("snd"): e.snd = 1; _fx_snd(e)
-		var dur: float = {"bolt": 260.0, "arrow": 220.0, "slash": 260.0, "punch": 220.0, "hit": 260.0, "spark": 200.0}.get(e.kind, 450.0)
+		var dur: float = {"bolt": 260.0, "arrow": 220.0, "slash": 260.0, "punch": 220.0, "hit": 260.0, "spark": 200.0, "heart": 900.0}.get(e.kind, 450.0)
 		var k: float = (now - e.t0) / dur
 		if k >= 1.0: skill_fx.remove_at(i); continue
 		if k < 0.0: continue
@@ -1889,6 +2092,9 @@ func _draw_fx() -> void:
 				if not _fx_frame(nm, p, min(k, .74), .55, ang):
 					fx.draw_circle(p, 6, e.get("col", Color.WHITE))
 			"slash": _fx_frame("fx_slash", e.p, k, float(e.get("sc", .46)), [PI / 2, PI, 0.0, -PI / 2][int(e.get("d", 0))] + PI * .75)
+			"heart":
+				var hp: Vector2 = e.p + Vector2(sin(k * 6.0 + float(e.t0)) * 5.0, -k * 26.0); var ha: float = minf(1.0, (1.0 - k) * 2.0); var hr := 6.0 * minf(1.0, k * 5.0)
+				_heart(hp, hr + 1.6, Color("#7a1f3a", ha)); _heart(hp, hr, Color("#ff6f9c", ha))
 			"spark":   # 맞은 자리 반짝임
 				var sc: float = sin(k * PI) * (1.6 if e.get("big", false) else 1.0); var sp: Vector2 = e.p
 				for ri in 8:
@@ -1925,15 +2131,15 @@ func _draw_fx() -> void:
 			fx.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	# 굴 안: 둘레가 어둡고 주인공 둘레만 밝음 (횃불을 들면 넓게)
 	if map.get("fx", "") == "dark":
-		var rad: float = (230.0 if buff("light") > 0 else 150.0) + sin(now / 300.0) * 4
+		var rad: float = (330.0 if buff("light") > 0 else 230.0) + sin(now / 300.0) * 4
 		var c := _player_px() + Vector2(0, -24)
 		if _dark_tex == null:
-			var gr := Gradient.new(); gr.set_color(0, Color(0, 0, 0, 0)); gr.set_color(1, Color(0.02, 0.015, 0.01, .5)); gr.add_point(.55, Color(0, 0, 0, .12))
+			var gr := Gradient.new(); gr.set_color(0, Color(0, 0, 0, 0)); gr.set_color(0, Color(1, .78, .42, .13)); gr.set_color(1, Color(0.03, 0.03, 0.07, .42)); gr.add_point(.55, Color(.35, .22, .1, .06))
 			_dark_tex = GradientTexture2D.new(); _dark_tex.gradient = gr; _dark_tex.fill = GradientTexture2D.FILL_RADIAL
 			_dark_tex.fill_from = Vector2(.5, .5); _dark_tex.fill_to = Vector2(1, .5); _dark_tex.width = 256; _dark_tex.height = 256
 		var R2 := Rect2(c - Vector2(rad, rad), Vector2(rad, rad) * 2)
 		fx.draw_texture_rect(_dark_tex, R2, false)
-		var big := 4000.0; var dc := Color(0.02, 0.015, 0.01, .5)
+		var big := 4000.0; var dc := Color(0.03, 0.03, 0.07, .42)
 		fx.draw_rect(Rect2(R2.position.x - big, R2.position.y - big, big * 2 + R2.size.x, big), dc)
 		fx.draw_rect(Rect2(R2.position.x - big, R2.end.y, big * 2 + R2.size.x, big), dc)
 		fx.draw_rect(Rect2(R2.position.x - big, R2.position.y, big, R2.size.y), dc)
@@ -1994,8 +2200,13 @@ func save_game() -> void:
 func load_save() -> Variant:
 	if not FileAccess.file_exists(SAVE_PATH): return null
 	var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
-	if d is Dictionary and d.has("name"): return d
+	if d is Dictionary and d.has("name"): return _migrate(d)
 	return null
+
+func _migrate(d: Dictionary) -> Dictionary:   # 의뢰가 4개이던 때의 저장 → 새 의뢰 순서로
+	if not d.has("qv"):
+		d["qi"] = [0, 2, 4, 6, 7][clampi(int(d.get("qi", 0)), 0, 4)]; d["qv"] = 2
+	return d
 
 const SLOTS := 3
 func slot_path(i: int) -> String: return "user://sabi_slot%d.json" % i
@@ -2003,7 +2214,7 @@ func slot_path(i: int) -> String: return "user://sabi_slot%d.json" % i
 func slot_info(i: int) -> Variant:
 	if not FileAccess.file_exists(slot_path(i)): return null
 	var d = JSON.parse_string(FileAccess.get_file_as_string(slot_path(i)))
-	return d if d is Dictionary and d.has("name") else null
+	return _migrate(d) if d is Dictionary and d.has("name") else null
 
 func save_slot(i: int) -> void:
 	if state != "play": return
@@ -2137,10 +2348,20 @@ func _shots() -> void:
 	enter_map("sabi", 56, 27, 0, true); await get_tree().create_timer(1.0).timeout
 	await _frames(dir, "village", 36, 110)
 	for k in maps.keys():
-		if String(k).begins_with("in_sabi"):
-			var ex: Array = maps[k].exits[0]
-			enter_map("sabi", int(ex[3]), int(ex[4]) + 1, 3, true); await _snap(dir, "10b_door_" + String(k))
-			enter_map(k, 5, 7, 3, true); await _snap(dir, "10c_in_" + String(k)); break
+		if String(k).begins_with("in_sabi"): enter_map(k, 5, 5, 3, true); await _snap(dir, "10c_in_" + String(maps[k].npcs[0][0]))
+	# 새 이야기·동물·도감 확인
+	enter_map("sabi", 68, 59, 3, true)
+	for n in npcs: if absi(n.x - 68) < 6 and absi(n.y - 59) < 6: say(n, S.chat[n.id][0], 9000); break
+	for p in pets: if absi(p.x - 68) < 4: pet_touch(p); break
+	await get_tree().create_timer(.4).timeout; await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(dir + "/30_pets.png")
+	pl.qi = 1; pl.qon = false; enter_map("sabi", 63, 30, 3, true); await _snap(dir, "31_mark")
+	for n in npcs: if quest_is(n): talk(n)
+	await _snap(dir, "32_nabi"); quest_accept(); ui.close_panels(); enter_map("sabi", 15, 49, 3, true); await _snap(dir, "33_find")
+	for id in ["rabbit", "squirrel", "fox", "gorani", "snake", "kkwong", "old_squirrel"]: pl.dexk[id] = 7
+	pl.dexk.rabbit = 31; pl.dexi.herb = 1; pl.qi = 4; pl.qon = true; ui.dex_sel = "fox"
+	ui.open_menu("dex"); await _snap(dir, "34_dex"); ui.open_menu("quest"); await _snap(dir, "35_story"); ui.close_menu()
+	pl.qi = 0; pl.qon = false; pl.dexk = {}
 	enter_map("sabi", 56, 27, 0, true)
 	for n in npcs:
 		if n.id == "chief": talk(n)
