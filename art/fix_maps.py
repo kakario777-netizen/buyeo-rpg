@@ -254,5 +254,27 @@ def deco(m, nf, nb, nc):
         if n >= nc: break
         if not dist(x, y, road, 2) or any(abs(x - a) + abs(y - b) < 12 for a, b in cen) or not all(m.inn(x + a, y + b) and m.so[y + b][x + a] == '0' and m.g[y + b][x + a] != '~' for a in (-1, 0, 1) for b in (-1, 0, 1)) or not free(x, y): continue
         m.add(f'cairn{R.randrange(9)}', x, y); used.add((x, y)); cen.append((x, y)); n += 1
+def herd(m, sizes):
+    """들판 짐승: 넓게 흩뿌리지 않고 종류별로 떼 지어 모음. sizes = {짐승: (떼 수, 떼마다 마리)}"""
+    R = random.Random('떼' + m.k); cen = []; out = []; ex = [(e[0], e[1]) for e in m.d['exits']]
+    hs = lambda k: {'kkotge': 'hs', 'gaetgajae': 'hs'}.get(k)
+    for sp in m.d['spawns']:
+        k = sp['mon']
+        if k not in sizes: out.append(sp); continue
+        n, per = sizes[k]; got = 0; w = 7 if per > 3 else 5; h = 5 if per > 3 else 4; gap = 9
+        for t in range(6000):
+            if got >= n: break
+            if t % 1500 == 1499: gap -= 2
+            x = R.randint(sp['x'], max(sp['x'], sp['x'] + sp['w'] - w)); y = R.randint(sp['y'], max(sp['y'], sp['y'] + sp['h'] - h))
+            cs = [(a, b) for a in range(x, x + w) for b in range(y, y + h) if m.inn(a, b)]
+            ok = [c for c in cs if m.so[c[1]][c[0]] == '0' and (not hs(k) or m.g[c[1]][c[0]] in hs(k))]
+            if len(ok) < w * h * .7 or any(abs(x + w / 2 - a) + abs(y + h / 2 - b) < 9 for a, b in ex): continue
+            if any(max(abs(x - a), abs(y - b) * 1.4) < gap for a, b in cen): continue
+            cen.append((x, y)); out.append(dict(mon=k, n=per, x=x, y=y, w=w, h=h)); got += 1
+        if got < n: print(' 떼 모자람', m.k, k, got, '/', n)
+    m.d['spawns'] = out; print('짐승', m.k, sum(s['n'] for s in out))
+herd(A['baekma'], dict(rabbit=(4, 6), squirrel=(3, 6), kkwong=(3, 4), rat=(3, 6), dukkeobi=(3, 5), snake=(3, 3), sudal=(2, 4), neoguri=(3, 5), fox=(4, 3), wild_dog=(3, 3)))
+herd(A['busosan'], dict(gorani=(5, 5), ojeori=(4, 5), salkwaengi=(7, 3), wolf=(7, 3), fox=(4, 3)))
+herd(A['getbeol'], dict(galmaegi=(5, 5), kkotge=(6, 5), gaetgajae=(5, 3)))
 deco(A['sabi'], 95, 40, 5); deco(A['baekma'], 55, 45, 5); deco(A['busosan'], 50, 60, 9); deco(A['getbeol'], 26, 16, 4)
 for k in ids: A[k].save()

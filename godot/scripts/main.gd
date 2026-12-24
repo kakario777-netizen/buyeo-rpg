@@ -709,6 +709,7 @@ func _build_world() -> void:
 	mons.clear()
 	for sp in map.spawns:
 		for i in int(sp.n): _spawn_mon(sp)
+	if state == "play": _spawn_mates()
 	# 플레이어
 	player_node = make_actor("", Color.WHITE); player_node.set_meta("up", 2.0); ents.add_child(player_node)
 	player_node.visible = state == "play"
@@ -730,7 +731,10 @@ func _spawn_mon(sp: Dictionary) -> void:
 		var y := int(sp.y) + randi() % int(sp.h)
 		if not blocked(x, y, null) and _mon_ground_ok(G.MONSTERS[sp.mon], x, y):
 			var def: Dictionary = G.MONSTERS[sp.mon]
-			var node := make_actor(def.name if def.get("boss", false) else "", Color("#ff8a6a")); ents.add_child(node)
+			var gold: bool = not def.get("boss", false) and (gold_next or randf() < GOLD_RATE)
+			if gold:   # 금빛 짐승: 드물게 나오는 센 놈. 꼭 좋은 걸 떨어뜨림
+				gold_next = false; def = def.duplicate(); def.name = "금빛 " + String(def.name); def.hp = int(def.hp) * 3; def.exp = int(def.exp) * 5; def["gold"] = true; def.erase("tint"); def["money"] = true
+			var node := make_actor(def.name if gold or def.get("boss", false) else "", Color("#ffe27a") if gold else Color("#ff8a6a")); ents.add_child(node)
 			var mf := mon_frames(def.sprite)
 			var sh: Sprite2D = node.get_node("Sh")   # 그림자 폭 = 몸통 폭
 			var msc: float = float(def.get("scale", 1.0))
@@ -1031,7 +1035,7 @@ func player_attack(m: Dictionary, mult := 1.0) -> void:
 	var lvdiff: int = int(m.def.lv) - int(pl.lv)
 	var hit: float = clamp(0.92 - lvdiff * 0.03 + pl.dex * 0.004, 0.55, 0.98)
 	if not m.aggro: m.atk_t = now + 450   # 처음 맞을 때만 잠깐 멈칫, 그 뒤엔 바로 반격
-	m.aggro = true; m.hpshow = now
+	m.aggro = true; m.hpshow = now; m.mine = true   # 내가 건드린 놈은 다른 수련자가 안 뺏음
 	if randf() > hit:
 		add_float_px(_actor_px(m) + Vector2(0, -50), "빗나감", Color("#cccccc"), 15); return
 	var r := atk_range()
@@ -1060,6 +1064,34 @@ func shake(amp: float, ms: float) -> void:
 	if not cfg.get("shake", true): return
 	shake_amp = max(shake_amp if now < shake_until else 0.0, amp); shake_until = now + ms
 
+const Q_COL := [Color("#c79e4e"), Color("#c79e4e"), Color("#7fc8ff"), Color("#ffb84a")]   # 물건 등급 색: 보통·정교한·신령한
+const GOLD_RATE := 0.01
+var gold_next := false
+func mon_tint(m: Dictionary) -> Color:
+	if m.def.get("gold", false): var g := 1.0 + .12 * sin(now / 260.0); return Color(1.75 * g, 1.4 * g, .55)
+	return Color(m.def.get("tint", "#ffffff"))
+
+# 장비 득템: 보통 짐승 0.8%, 우두머리 60%, 금빛 짐승은 꼭. 짐승 레벨에 맞는 장비 가운데 하나
+func gear_drop(m: Dictionary) -> void:
+	var gold: bool = m.def.get("gold", false); var boss: bool = m.def.get("boss", false)
+	if randf() > (1.0 if gold else (.6 if boss else .008)): return
+	var lv: int = int(m.def.lv); var pool := []
+	for id: String in G.ITEMS:
+		var it: Dictionary = G.ITEMS[id]
+		if not it.has("price") or not it.type in ["weapon", "armor", "helm", "shield", "acc"] or it.has("q"): continue
+		if int(it.get("lv", 0)) <= lv + 3 and int(it.get("lv", 0)) >= lv - 7: pool.append(id)
+	if pool.is_empty(): return
+	var id: String = pool[randi() % pool.size()]; var r := randf() * (.55 if gold or boss else 1.0)
+	var q := 3 if r < .06 else (2 if r < .32 else 1)
+	if q > 1 and G.ITEMS.has("%s__%d" % [id, q]): id = "%s__%d" % [id, q]
+	else: q = 1
+	if bot: bot.ev("득템 %s ← %s Lv%d" % [G.ITEMS[id].name, m.def.name, int(pl.lv)])
+	var spot := Vector2i(m.x, m.y)
+	if _drop_at(spot.x, spot.y): spot = _free_drop_spot(spot)
+	drops.append({"x": spot.x, "y": spot.y, "id": id, "n": 1, "q": q, "t0": now})
+	sfx("levelup" if q == 3 else "quest"); ui.log_msg("무언가 번쩍입니다! %s" % G.ITEMS[id].name, Q_COL[q].lightened(.3))
+	for n in npcs: if n.has("mate") and absi(n.x - m.x) + absi(n.y - m.y) < 10: say(n, S.mates.drop[randi() % S.mates.drop.size()]); break
+
 func kill_mon(m: Dictionary) -> void:
 	m.dying = now; m.aggro = false; sfx("mon_die")
 	if bot: bot.kills += 1
@@ -1076,6 +1108,7 @@ func kill_mon(m: Dictionary) -> void:
 			var spot := Vector2i(m.x, m.y)
 			if _drop_at(spot.x, spot.y): spot = _free_drop_spot(spot)
 			drops.append({"x": spot.x, "y": spot.y, "id": did, "n": 1})
+	gear_drop(m)
 	respawns.append({"t": now + (60000.0 if m.def.get("boss", false) else 12000.0 + randf() * 10000.0), "sp": m.sp})
 
 func _free_drop_spot(c: Vector2i) -> Vector2i:
@@ -1099,6 +1132,7 @@ func pick_up() -> void:
 			add_float_px(_player_px() + Vector2(0, -60), "+%d전" % int(d.n), Color("#ffd166"), 15)
 		elif add_item(d.id, int(d.n)):
 			sfx("pickup"); ui.log_msg("%s을(를) 주웠습니다." % G.ITEMS[d.id].name, Color("#c8f0a0"))
+			if d.has("q"): ui.big(G.ITEMS[d.id].name, "가방에서 눌러 갖춰 보세요", Q_COL[int(d.q)].lightened(.25))
 		else:
 			ui.log_msg("가방이 가득 찼어요.", Color("#ff9a7a")); continue
 		drops.remove_at(i)
@@ -1239,7 +1273,7 @@ func use_skill(i: int) -> void:
 
 func _skill_hit(m: Dictionary, dmg: int, crit: bool) -> void:
 	if crit: dmg = int(dmg * 1.6)
-	m.aggro = true; m.hpshow = now; m.flash = now
+	m.aggro = true; m.hpshow = now; m.flash = now; m.mine = true
 	if m.atk_t < now + 400: m.atk_t = now + 400
 	m.hp -= dmg
 	add_float_px(_actor_px(m) + Vector2(0, -50), str(dmg), Color("#ffd23f") if crit else Color("#ffe6a0"), 22 if crit else 19)
@@ -1598,7 +1632,9 @@ func drop_item(idx: int) -> void:
 	pl.inv.remove_at(idx)
 
 func talk(n: Dictionary) -> void:
-	n.dir = [3, 2, 1, 0][pl.dir]; n.talking = now + 8000; n.say_t = -1.0
+	n.dir = [3, 2, 1, 0][pl.dir]
+	if n.has("mate"): mate_talk(n); return
+	n.talking = now + 8000; n.say_t = -1.0
 	if n.id == "shrine" and pl.dead: revive()
 	ui.open_dialog(n)
 
@@ -1658,7 +1694,7 @@ func _process(delta: float) -> void:
 		title_pan += dt * 0.012
 		var c := Vector2(map.w * T / 2.0 + sin(title_pan / 40.0) * 180, map.h * T / 2.0 + cos(title_pan / 55.0) * 240)
 		cam.position = _clamp_cam(c)
-	_update_mons(dt); _update_npcs(dt); _update_pets(dt); _update_chat(dt); _update_atmos(dt)
+	_update_mons(dt); _update_npcs(dt); _update_mates(); _update_pets(dt); _update_chat(dt); _update_atmos(dt)
 	_update_chunks()
 	_sync_nodes()
 	ground_fx.queue_redraw(); fx.queue_redraw()
@@ -1717,7 +1753,11 @@ func _sync_nodes() -> void:
 		n.node.position = Vector2(px, py + T - 1)
 		var fr: int = [1, 0, 2, 0][int(now / 140) % 4] if n.t < 1.0 else 0
 		var nb: float = abs(sin(n.t * PI * 2.0)) * 3.0 if n.t < 1.0 else 0.0   # 걸을 때 통통
-		set_actor_frame(n.node, n.frames[n.dir][fr], false, nb)
+		if n.has("mate"):
+			var ma := act_frames(n.key); var ms: float = now - float(n.sw)
+			if not ma.is_empty() and ms < 320.0: set_actor_frame(n.node, ma[n.dir][mini(7, int(ms / 40.0))])
+			else: set_actor_frame(n.node, n.frames[n.dir][fr])
+		else: set_actor_frame(n.node, n.frames[n.dir][fr], false, nb)
 		var nl_: Label = n.node.get_node_or_null("L")   # 알림 글이 떠 있는 자리의 이름표는 잠깐 숨김
 		if nl_: nl_.visible = not (ui.visible and logr.size.y > 0 and logr.intersects(Rect2(get_viewport().get_canvas_transform() * (n.node.position + Vector2(T / 2.0 - 34, nl_.position.y)), Vector2(68, 20) * cam.zoom)))
 	for i in range(mons.size() - 1, -1, -1):
@@ -1730,14 +1770,14 @@ func _sync_nodes() -> void:
 				if e >= 1500.0: m.node.queue_free(); mons.remove_at(i); continue
 				var d0: int = 1 + int(lay.walk) + int(lay.atk)
 				set_actor_frame(m.node, m.frames[m.dir][d0 + (0 if e < 180.0 else 1)])
-				var tint := Color(m.def.get("tint", "#ffffff"))
+				var tint := mon_tint(m)
 				m.node.modulate = Color(tint.r, tint.g, tint.b, clampf((1500.0 - e) / 600.0, 0.0, 1.0))
 				continue
 			var k: float = (now - m.dying) / 450.0
 			if k >= 1.0: m.node.queue_free(); mons.remove_at(i); continue
 			m.node.modulate = Color(1.5, 1.5, 1.5, 1.0 - k)
 			continue
-		m.node.modulate = Color(1.7, .6, .6, 1) if now - m.flash < 140 else Color(m.def.get("tint", "#ffffff"))
+		m.node.modulate = Color(1.7, .6, .6, 1) if now - m.flash < 140 else mon_tint(m)
 		var px: float = lerp(m.fx, float(m.x), m.t) * T; var py: float = lerp(m.fy, float(m.y), m.t) * T
 		m.node.position = Vector2(px, py + T - 1)
 		var wd: float = float(m.get("wind", -1.0))
@@ -1850,6 +1890,63 @@ func _update_npcs(dt: float) -> void:
 		if busy: continue
 		n.fx = float(n.x); n.fy = float(n.y); n.x = nx; n.y = ny; n.t = 0.0
 
+# ───────── 같이 사냥하는 다른 수련자 ─────────
+func _spawn_mates() -> void:
+	var c: int = int(S.mates.maps.get(map.id, 0)); var N: Array = S.mates.names; var off := randi() % N.size()
+	var packs: Array = map.spawns.filter(func(s): return not G.MONSTERS[s.mon].get("boss", false)); packs.shuffle()
+	for i in mini(c, packs.size()):
+		var d: Array = N[(off + i) % N.size()]; var sp: Dictionary = packs[i]; var at := Vector2i(-1, -1)
+		for k in 40:
+			var x := int(sp.x) + randi() % int(sp.w); var y := int(sp.y) + randi() % int(sp.h)
+			if not blocked(x, y, null) and not _narrow(x, y) and is_exit(x, y).is_empty(): at = Vector2i(x, y); break
+		if at.x < 0: continue
+		var key := "player_%s_%d_iron" % [d[1], int(d[2])]
+		var node := make_actor(d[0], Color("#ffffff")); ents.add_child(node)
+		npcs.append({"id": "mate", "def": {"name": d[0], "lines": [""], "wander": 0}, "x": at.x, "y": at.y, "fx": float(at.x), "fy": float(at.y), "t": 1.0, "dir": randi() % 4, "home": at, "say": "", "say_t": -1.0, "li": 0,
+			"next": now + randf() * 2000.0, "talking": 0.0, "node": node, "frames": char_frames(key), "key": key, "mate": int(d[2]), "sw": -9999.0, "tgt": null, "stuck": 0, "bless": -99999.0})
+
+func _update_mates() -> void:
+	for n in npcs:
+		if not n.has("mate") or n.t < 1.0 or now < n.next or n.talking > now: continue
+		if absi(n.x - int(pl.x)) > 16 or absi(n.y - int(pl.y)) > 12: n.next = now + 900; continue
+		var g = n.tgt
+		if g == null or g.dying >= 0 or g.get("mine", false) or not is_instance_valid(g.node):
+			g = null; var bd := 10
+			for m in mons:
+				if m.dying >= 0 or m.aggro or m.get("mine", false) or m.def.get("gold", false) or m.def.get("boss", false) or absi(m.x - n.home.x) + absi(m.y - n.home.y) > 13: continue
+				if npcs.any(func(o): return o != n and o.has("mate") and o.tgt != null and is_same(o.tgt, m)): continue
+				var dd: int = absi(m.x - n.x) + absi(m.y - n.y)
+				if dd < bd: bd = dd; g = m
+			n.tgt = g; n.stuck = 0; n.next = now + 500 + randf() * 1500; continue
+		var dx: int = g.x - n.x; var dy: int = g.y - n.y
+		if absi(dx) + absi(dy) == 1:
+			n.dir = 0 if dy > 0 else (3 if dy < 0 else (2 if dx > 0 else 1)); n.sw = now; n.next = now + 950 + randf() * 250
+			g.next = now + 1300; g.dir = 3 - n.dir; g.flash = now + 120; g.hpshow = now; g.hp -= int(ceil(float(g.def.hp) * randf_range(.16, .3)))
+			if randf() < .5: g.atk_anim = now + 350
+			if g.hp <= 0:
+				g.dying = now; n.tgt = null; n.next = now + 1500 + randf() * 2500
+				respawns.append({"t": now + 12000.0 + randf() * 8000.0, "sp": g.sp})
+				if randf() < .35: say(n, S.mates.kill[randi() % S.mates.kill.size()], 1800)
+			continue
+		var opts := [Vector2i(signi(dx), 0), Vector2i(0, signi(dy))]
+		if absi(dy) > absi(dx): opts.reverse()
+		var moved := false
+		for o: Vector2i in opts:
+			var nx: int = n.x + o.x; var ny: int = n.y + o.y
+			if o == Vector2i.ZERO or blocked(nx, ny, null) or _narrow(nx, ny) or not is_exit(nx, ny).is_empty(): continue
+			n.dir = 0 if o.y > 0 else (3 if o.y < 0 else (2 if o.x > 0 else 1)); n.fx = float(n.x); n.fy = float(n.y); n.x = nx; n.y = ny; n.t = 0.0; moved = true; break
+		if not moved:
+			n.stuck += 1; n.next = now + 500
+			if n.stuck > 3: n.tgt = null; n.next = now + 2500
+
+func mate_talk(n: Dictionary) -> void:
+	n.talking = now + 2600
+	if float(pl.hp) < float(pl.maxHp) * .7 and now - float(n.bless) > 60000.0 and not pl.dead:   # 다친 사람 보면 기원해 주던 그 맛
+		n.bless = now; var h: int = int(float(pl.maxHp) * .4); pl.hp = mini(int(pl.maxHp), int(pl.hp) + h); sfx("heal")
+		add_float_px(_player_px() + Vector2(0, -60), "+%d" % h, Color("#9dff9d"), 18); say(n, S.mates.bless[randi() % 2], 3200); ui.hud_key = ""
+		for i in 3: skill_fx.append({"kind": "heart", "t0": now + i * 140.0, "p": _player_px() + Vector2(-10 + i * 10, -44)})
+	else: say(n, S.mates.tip[randi() % S.mates.tip.size()], 4500)
+
 # ───────── 마을 동물 ─────────
 const PET_SAY := {"cat": ["야옹~", "고롱고롱…", "냐아?"], "pup": ["멍!", "헥헥헥!", "왈왈!"], "hen": ["꼬꼬댁!", "꼬꼬꼬…"], "chick": ["삐약!", "삐약삐약!"]}
 func _pet_kind(k: String) -> String:
@@ -1917,7 +2014,7 @@ func _update_chat(dt: float) -> void:
 	if c.is_empty(): return
 	var e: Dictionary = c[randi() % c.size()]
 	if e.has("k"): say(e, PET_SAY[e.k][randi() % PET_SAY[e.k].size()], 1800); return
-	var L: Array = S.chat.get(String(e.id), [])
+	var L: Array = S.mates.chat if e.has("mate") else S.chat.get(String(e.id), [])
 	var near: bool = absi(e.x - int(pl.x)) + absi(e.y - int(pl.y)) <= 5
 	if near and pl.dead and e.id != "shrine": L = S.react.ghost
 	elif near and float(pl.hp) < float(pl.maxHp) * .35: L = S.react.hurt
@@ -1942,6 +2039,10 @@ func _draw_bubble(e: Dictionary, up: float) -> void:
 var _bub := _make_bub()
 func _make_bub() -> StyleBoxFlat:
 	var b := StyleBoxFlat.new(); b.set_border_width_all(1); b.border_width_bottom = 2; b.set_corner_radius_all(7); return b
+
+func _twinkle(p: Vector2, r: float, c: Color) -> void:   # 네 갈래 반짝이
+	if r < .8: return
+	fx.draw_colored_polygon(PackedVector2Array([p + Vector2(0, -r * 1.5), p + Vector2(r * .3, -r * .3), p + Vector2(r * 1.5, 0), p + Vector2(r * .3, r * .3), p + Vector2(0, r * 1.5), p + Vector2(-r * .3, r * .3), p + Vector2(-r * 1.5, 0), p + Vector2(-r * .3, -r * .3)]), c)
 
 func _heart(p: Vector2, r: float, c: Color) -> void:
 	if r < 1.0: return
@@ -1987,7 +2088,7 @@ func _draw_ground_fx() -> void:
 				ground_fx.draw_circle(c + o, 6, Color("#6a4a10")); ground_fx.draw_circle(c + o, 5, Color("#f0c040")); ground_fx.draw_rect(Rect2(c + o - Vector2(1.5, 1.5), Vector2(3, 3)), Color("#6a4a10"))
 		else:
 			_ellipse_on(ground_fx, c + Vector2(0, 8), 9, 3.5, Color(0, 0, 0, .3))
-			var it := tex("res://img/item/%s.png" % d.id)
+			var it := tex("res://img/item/%s.png" % String(d.id).get_slice("__", 0))
 			if it != null: ground_fx.draw_texture_rect(it, Rect2(c + Vector2(-11, -13 + sin(now / 400.0 + d.x) * 1.2), Vector2(22, 22)), false)
 			else:
 				ground_fx.draw_circle(c, 10, Color("#4a2e14")); ground_fx.draw_circle(c, 9, Color("#b07a3e"))
@@ -2001,6 +2102,24 @@ func _draw_ground_fx() -> void:
 func _draw_fx() -> void:
 	if map.is_empty(): return
 	var r := _view_rect_tiles()
+	# 득템 빛기둥
+	for d in drops:
+		if not d.has("q") or not r.has_point(Vector2i(d.x, d.y)): continue
+		var bc: Color = Q_COL[int(d.q)] if int(d.q) > 1 else Color("#fff0c0"); var bp := Vector2((d.x + .5) * T, (d.y + .5) * T + 12); var up := clampf((now - float(d.t0)) / 300.0, 0.0, 1.0)
+		var hh: float = (90.0 + 30.0 * int(d.q)) * up; var pu := .75 + .25 * sin(now / 220.0)
+		for i in 3:
+			var hw: float = [13.0, 8.0, 3.5][i]; var aa: float = [.16, .24, .5][i] * pu
+			fx.draw_polygon(PackedVector2Array([bp + Vector2(-hw, 0), bp + Vector2(hw, 0), bp + Vector2(hw * .7, -hh), bp + Vector2(-hw * .7, -hh)]), PackedColorArray([Color(bc, aa), Color(bc, aa), Color(bc, 0), Color(bc, 0)]))
+		for i in 5:
+			var ph := fmod(now / 1100.0 + i * .2, 1.0); _twinkle(bp + Vector2(sin(i * 2.4) * 15.0, -ph * hh * .8), 3.2 * sin(ph * PI), bc.lightened(.5))
+	# 금빛 짐승 반짝임
+	for m in mons:
+		if not m.def.get("gold", false) or m.dying >= 0 or not r.has_point(Vector2i(m.x, m.y)): continue
+		if not m.get("seen", false) and r.grow(-3).has_point(Vector2i(m.x, m.y)):
+			m.seen = true; sfx("quest"); ui.log_msg("%s이(가) 나타났습니다!" % m.def.name, Color("#ffe27a"))
+			for n in npcs: if n.has("mate") and absi(n.x - m.x) + absi(n.y - m.y) < 12: say(n, S.mates.gold[randi() % 2]); break
+		for i in 6:
+			var ph := fmod(now / 900.0 + i / 6.0, 1.0); _twinkle(_actor_px(m) + Vector2(cos(i * 2.1) * 26.0, -10.0 - fmod(i * 17.0, 40.0)), 4.5 * sin(ph * PI), Color("#fff6b0"))
 	# 횃불 빛
 	for t in torches:
 		if not r.has_point(t): continue
@@ -2349,6 +2468,19 @@ func _shots() -> void:
 	await _frames(dir, "village", 36, 110)
 	for k in maps.keys():
 		if String(k).begins_with("in_sabi"): enter_map(k, 5, 5, 3, true); await _snap(dir, "10c_in_" + String(maps[k].npcs[0][0]))
+	# 사냥터 확인
+	for hh in [["baekma", "40_herd_a"], ["busosan", "41_herd_b"], ["getbeol", "42_herd_c"], ["fox_1", "43_cave"]]:
+		enter_map(hh[0], 35 if hh[0] != "fox_1" else 19, 25, 0, true)
+		for n in npcs:
+			if n.has("mate"): pl.x = n.x + 2; pl.y = n.y + 1; pe.fx = float(pl.x); pe.fy = float(pl.y); break
+		await get_tree().create_timer(5.0).timeout; await _snap(dir, hh[1])
+	enter_map("baekma", 20, 10, 0, true); gold_next = true
+	var gs: Dictionary = map.spawns[0]; _spawn_mon(gs); var gm: Dictionary = mons[-1]
+	pl.x = gm.x + 2; pl.y = gm.y; pe.fx = float(pl.x); pe.fy = float(pl.y); gm.next = now + 99999
+	drops.append({"x": gm.x + 4, "y": gm.y, "id": "iron_sword__2", "n": 1, "q": 2, "t0": now}); drops.append({"x": gm.x + 6, "y": gm.y + 1, "id": "leather__3", "n": 1, "q": 3, "t0": now}); drops.append({"x": gm.x + 2, "y": gm.y + 2, "id": "wood_shield", "n": 1, "q": 1, "t0": now})
+	await _snap(dir, "44_gold")
+	pl.x = gm.x + 4; pl.y = gm.y; pe.fx = float(pl.x); pick_up(); await _snap(dir, "45_get")
+	pl.inv = pl.inv.filter(func(v): return v.id != "iron_sword__2")
 	# 새 이야기·동물·도감 확인
 	enter_map("sabi", 68, 59, 3, true)
 	for n in npcs: if absi(n.x - 68) < 6 and absi(n.y - 59) < 6: say(n, S.chat[n.id][0], 9000); break

@@ -866,6 +866,374 @@
    "def": 5,
    "lv": 20,
    "price": 12000
+  },
+  "bronze_sword__2": {
+   "name": "정교한 청동검",
+   "type": "weapon",
+   "icon": "⚔️",
+   "atk": [
+    6,
+    11
+   ],
+   "lv": 3,
+   "price": 540,
+   "held": "w_woodsword_held",
+   "q": 2,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다."
+  },
+  "bronze_sword__3": {
+   "name": "신령한 청동검",
+   "type": "weapon",
+   "icon": "⚔️",
+   "atk": [
+    7,
+    13
+   ],
+   "lv": 3,
+   "price": 1200,
+   "held": "w_woodsword_held",
+   "q": 3,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다."
+  },
+  "iron_sword__2": {
+   "name": "정교한 철검",
+   "type": "weapon",
+   "icon": "⚔️",
+   "atk": [
+    11,
+    18
+   ],
+   "lv": 7,
+   "price": 2160,
+   "held": "w_hwandu_held",
+   "q": 2,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다."
+  },
+  "iron_sword__3": {
+   "name": "신령한 철검",
+   "type": "weapon",
+   "icon": "⚔️",
+   "atk": [
+    13,
+    22
+   ],
+   "lv": 7,
+   "price": 4800,
+   "held": "w_hwandu_held",
+   "q": 3,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다."
+  },
+  "ring_sword__2": {
+   "name": "정교한 환두대도",
+   "type": "weapon",
+   "icon": "⚔️",
+   "atk": [
+    17,
+    26
+   ],
+   "lv": 12,
+   "price": 7200,
+   "held": "w_hwandu_held",
+   "q": 2,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다."
+  },
+  "ring_sword__3": {
+   "name": "신령한 환두대도",
+   "type": "weapon",
+   "icon": "⚔️",
+   "atk": [
+    20,
+    32
+   ],
+   "lv": 12,
+   "price": 16000,
+   "held": "w_hwandu_held",
+   "q": 3,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다."
+  },
+  "leather__2": {
+   "name": "정교한 가죽갑옷",
+   "type": "armor",
+   "icon": "🦺",
+   "def": 3,
+   "lv": 3,
+   "price": 450,
+   "q": 2,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다."
+  },
+  "leather__3": {
+   "name": "신령한 가죽갑옷",
+   "type": "armor",
+   "icon": "🦺",
+   "def": 4,
+   "lv": 3,
+   "price": 1000,
+   "q": 3,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다."
+  },
+  "lamellar__2": {
+   "name": "정교한 찰갑",
+   "type": "armor",
+   "icon": "🛡️",
+   "def": 6,
+   "lv": 8,
+   "price": 2700,
+   "q": 2,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다."
+  },
+  "lamellar__3": {
+   "name": "신령한 찰갑",
+   "type": "armor",
+   "icon": "🛡️",
+   "def": 7,
+   "lv": 8,
+   "price": 6000,
+   "q": 3,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다."
+  },
+  "jeolpung__2": {
+   "name": "정교한 절풍",
+   "type": "helm",
+   "icon": "🎩",
+   "def": 2,
+   "lv": 2,
+   "price": 216,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다.",
+   "q": 2
+  },
+  "jeolpung__3": {
+   "name": "신령한 절풍",
+   "type": "helm",
+   "icon": "🎩",
+   "def": 3,
+   "lv": 2,
+   "price": 480,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다.",
+   "q": 3
+  },
+  "wood_shield__2": {
+   "name": "정교한 나무방패",
+   "type": "shield",
+   "icon": "🛡️",
+   "def": 2,
+   "lv": 2,
+   "price": 180,
+   "q": 2,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다."
+  },
+  "wood_shield__3": {
+   "name": "신령한 나무방패",
+   "type": "shield",
+   "icon": "🛡️",
+   "def": 3,
+   "lv": 2,
+   "price": 400,
+   "q": 3,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다."
+  },
+  "chil_sword__2": {
+   "name": "정교한 칠지도",
+   "type": "weapon",
+   "icon": "⚔️",
+   "atk": [
+    24,
+    36
+   ],
+   "lv": 16,
+   "price": 16200,
+   "held": "w_hwandu_held",
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다.",
+   "q": 2
+  },
+  "chil_sword__3": {
+   "name": "신령한 칠지도",
+   "type": "weapon",
+   "icon": "⚔️",
+   "atk": [
+    29,
+    44
+   ],
+   "lv": 16,
+   "price": 36000,
+   "held": "w_hwandu_held",
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다.",
+   "q": 3
+  },
+  "yongbong_sword__2": {
+   "name": "정교한 용봉환두대도",
+   "type": "weapon",
+   "icon": "⚔️",
+   "atk": [
+    32,
+    48
+   ],
+   "lv": 21,
+   "price": 36000,
+   "held": "w_hwandu_held",
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다.",
+   "q": 2
+  },
+  "yongbong_sword__3": {
+   "name": "신령한 용봉환두대도",
+   "type": "weapon",
+   "icon": "⚔️",
+   "atk": [
+    39,
+    58
+   ],
+   "lv": 21,
+   "price": 80000,
+   "held": "w_hwandu_held",
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다.",
+   "q": 3
+  },
+  "geumdong_sword__2": {
+   "name": "정교한 금동장식 대도",
+   "type": "weapon",
+   "icon": "⚔️",
+   "atk": [
+    42,
+    62
+   ],
+   "lv": 25,
+   "price": 72000,
+   "held": "w_hwandu_held",
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다.",
+   "q": 2
+  },
+  "geumdong_sword__3": {
+   "name": "신령한 금동장식 대도",
+   "type": "weapon",
+   "icon": "⚔️",
+   "atk": [
+    51,
+    75
+   ],
+   "lv": 25,
+   "price": 160000,
+   "held": "w_hwandu_held",
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다.",
+   "q": 3
+  },
+  "iron_lamellar__2": {
+   "name": "정교한 철찰갑",
+   "type": "armor",
+   "icon": "🛡️",
+   "def": 10,
+   "lv": 14,
+   "price": 12600,
+   "q": 2,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다."
+  },
+  "iron_lamellar__3": {
+   "name": "신령한 철찰갑",
+   "type": "armor",
+   "icon": "🛡️",
+   "def": 12,
+   "lv": 14,
+   "price": 28000,
+   "q": 3,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다."
+  },
+  "gold_lamellar__2": {
+   "name": "정교한 금동찰갑",
+   "type": "armor",
+   "icon": "🛡️",
+   "def": 14,
+   "lv": 20,
+   "price": 32400,
+   "q": 2,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다."
+  },
+  "gold_lamellar__3": {
+   "name": "신령한 금동찰갑",
+   "type": "armor",
+   "icon": "🛡️",
+   "def": 17,
+   "lv": 20,
+   "price": 72000,
+   "q": 3,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다."
+  },
+  "royal_armor__2": {
+   "name": "정교한 왕실 호위갑",
+   "type": "armor",
+   "icon": "🛡️",
+   "def": 19,
+   "lv": 25,
+   "price": 68400,
+   "q": 2,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다."
+  },
+  "royal_armor__3": {
+   "name": "신령한 왕실 호위갑",
+   "type": "armor",
+   "icon": "🛡️",
+   "def": 23,
+   "lv": 25,
+   "price": 152000,
+   "q": 3,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다."
+  },
+  "iron_helm__2": {
+   "name": "정교한 철투구",
+   "type": "helm",
+   "icon": "🎩",
+   "def": 4,
+   "lv": 12,
+   "price": 6300,
+   "q": 2,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다."
+  },
+  "iron_helm__3": {
+   "name": "신령한 철투구",
+   "type": "helm",
+   "icon": "🎩",
+   "def": 5,
+   "lv": 12,
+   "price": 14000,
+   "q": 3,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다."
+  },
+  "iron_shield__2": {
+   "name": "정교한 철방패",
+   "type": "shield",
+   "icon": "🛡️",
+   "def": 4,
+   "lv": 12,
+   "price": 5400,
+   "q": 2,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다."
+  },
+  "iron_shield__3": {
+   "name": "신령한 철방패",
+   "type": "shield",
+   "icon": "🛡️",
+   "def": 5,
+   "lv": 12,
+   "price": 12000,
+   "q": 3,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다."
+  },
+  "gold_shield__2": {
+   "name": "정교한 금동방패",
+   "type": "shield",
+   "icon": "🛡️",
+   "def": 6,
+   "lv": 20,
+   "price": 21600,
+   "q": 2,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다."
+  },
+  "gold_shield__3": {
+   "name": "신령한 금동방패",
+   "type": "shield",
+   "icon": "🛡️",
+   "def": 7,
+   "lv": 20,
+   "price": 48000,
+   "q": 3,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다."
   }
  },
  "MONSTERS": {

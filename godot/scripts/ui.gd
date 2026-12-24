@@ -432,7 +432,7 @@ var _icon_cache: Dictionary = {}
 func item_tex(id: String) -> Texture2D:
 	# 물건 그림 (godot/img/item/<id>.png) — 없으면 null 이고 이름 글자로 보여 줌
 	if not _icon_cache.has(id):
-		var path := "res://img/item/%s.png" % id
+		var path := "res://img/item/%s.png" % id.get_slice("__", 0)
 		_icon_cache[id] = load(path) if ResourceLoader.exists(path) else null
 	return _icon_cache[id]
 
@@ -1225,7 +1225,7 @@ func show_item_pop(idx: int, eslot := "") -> void:
 	var icp := _card(Color("#1c140c"), GOLD2); head.add_child(icp)
 	icp.add_child(icon_rect(id, 72))
 	var hv := VBoxContainer.new(); hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; hv.alignment = BoxContainer.ALIGNMENT_CENTER; head.add_child(hv)
-	hv.add_child(lbl(it.name + ("  ×%d" % n if n > 1 else ""), 22, GOLD, serif))
+	hv.add_child(lbl(it.name + ("  ×%d" % n if n > 1 else ""), 22, game.Q_COL[int(it.get("q", 1))], serif))
 	var kind: String = {"weapon": "무기", "armor": "옷", "helm": "머리", "shield": "방패", "boots": "신발", "acc": "장신구", "use": "쓰는 물건"}.get(it.type, "전리품")
 	hv.add_child(lbl(kind + ("  ·  갖춤" if eslot != "" else "") + ("  ·  %d레벨부터" % int(it.lv) if it.has("lv") else ""), 13, Color("#c9b88a")))
 	var line := ColorRect.new(); line.color = Color(.79, .62, .3, .4); line.custom_minimum_size = Vector2(0, 1); v.add_child(line)
@@ -1234,7 +1234,7 @@ func show_item_pop(idx: int, eslot := "") -> void:
 	var desc: String = it.get("desc", "잡동사니 — 상인에게 팔 수 있어요." if it.type == "loot" or not game.pl.eq.has(it.type) and it.type != "use" else "")
 	if desc != "":
 		var d := lbl(desc, 14, Color("#e8dcc0")); d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.custom_minimum_size = Vector2(380, 0); v.add_child(d)
-	var sell: int = int(it.get("sell", int(it.get("price", 0)) / 2))
+	var sell: int = game.sell_price(String(game.G.ITEMS.find_key(it)))
 	if sell > 0: v.add_child(lbl("팔면 %d전" % sell, 13, GOLD))
 	var acts := HFlowContainer.new(); acts.add_theme_constant_override("h_separation", 6); acts.add_theme_constant_override("v_separation", 6); v.add_child(acts)
 	var shut := func():

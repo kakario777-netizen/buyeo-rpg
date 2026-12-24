@@ -88,7 +88,15 @@ DEX = {'rabbit': "귀가 밝고 겁이 많다. 풀을 뜯다가도 세 번에 �
  'haegol_byeongsa': "백 년째 순찰 중. 교대가 오지 않았다.", 'nalgeun_haegol': "갑옷도 뼈도 낡았지만 자세만은 반듯하다.", 'haegol_gungsu': "눈이 없는데도 백발백중. 본인도 신기해한다.", 'dokkaebibul': "씨름 한판 하자고 조르다 길을 잃은 넋.", 'jinmyosu': "무덤을 지키는 돌짐승. 사실은 배를 긁어 주면 좋아한다.", 'boar': "앞만 보고 달린다. 멈추는 법은 아직 배우는 중."}
 PETS = [['sabi', 'cat1', 49, 44], ['sabi', 'catsit0', 64, 29], ['sabi', 'cat2', 86, 38], ['sabi', 'pup0', 62, 45], ['sabi', 'pup1', 28, 45], ['sabi', 'hen0', 66, 56], ['sabi', 'hen1', 70, 57], ['sabi', 'chick1', 67, 57],
         ['sabi', 'chick2', 69, 57], ['sabi', 'hen0', 35, 47], ['sabi', 'catsit1', 14, 53], ['sabi', 'chick1', 34, 48]]
-json.dump(dict(pets=PETS, chat=CHAT, react=REACT, talk=TALK, dex=DEX), open('godot/data/story.json', 'w'), ensure_ascii=False, indent=1)
+MATES = dict(   # 들판에서 같이 사냥하는 다른 수련자들 [이름, 직업 그림, 하는 일]
+  names=[['돌쇠', 'm', 1], ['연화', 'f', 2], ['덕구', 'm', 0], ['달래', 'f', 3], ['바우', 'm', 1], ['초롱', 'f', 0], ['막동', 'm', 2], ['은비', 'f', 1], ['한솔', 'm', 3], ['별이', 'f', 2]],
+  maps=dict(baekma=4, busosan=3, getbeol=3, jat_1=1, snake_1=1, fox_1=1, sea_1=1, bear_1=1),
+  chat=["여우 꼬리 삽니다~", "여기 자리 있어요!", "같이 하실 분~", "이 녀석 도망가네!", "약초 남는 거 있으세요?", "주막 가서 좀 쉴까…", "오늘 좋은 거 하나만 뜨자!", "렙업까지 조금 남았다!", "저쪽에 떼로 있어요~", "아이고, 짚신 다 닳았네."],
+  kill=["잡았다!", "휴, 다음!", "영차!", "아싸!", "이번에도 꽝이네…"], drop=["와, 득템 축하해요!", "부럽다…!", "그거 진짜예요?!", "우와, 구경 좀 해요!"],
+  gold=["저기 금빛 짐승이다!", "우와, 저거 봐요!"],
+  tip=["금빛 짐승은 백 마리에 한 마리쯤 나와요. 보면 꼭 잡으세요!", "짐승이 아주 가끔 장비를 떨어뜨려요. 빛기둥이 서면 얼른 주우세요.", "굴은 아래로 내려갈수록 떼로 있어요. 약초 넉넉히 챙기세요.", "해 질 때까지만 하고 주막 갈 건데, 같이 가실래요?", "여우는 먼저 덤벼요. 하나씩 끌어내서 잡으세요."],
+  bless=["기원 해 드릴게요. 힘내세요!", "어디 다치셨네. 가만히 계세요~"])
+json.dump(dict(mates=MATES, pets=PETS, chat=CHAT, react=REACT, talk=TALK, dex=DEX), open('godot/data/story.json', 'w'), ensure_ascii=False, indent=1)
 p = 'godot/data/game.json'; g = json.load(open(p)); g['QUESTS'] = Q
 for k, v in TALK.items(): g['NPCS'][k]['lines'] = v
 g['NPCS']['gate2']['lines'] = ["동문 밖 큰길은 웅진성으로 이어지오. 아직 길을 닦는 중이라오."]
@@ -102,4 +110,14 @@ D = g['OBJ_DEF']
 for k, w, s in (('in_weapons', 2, 1), ('in_herbs', 2, 1), ('in_silk', 2, 1), ('in_forge2', 2, 1), ('in_star', 2, 1), ('in_table', 2, 1), ('in_crates', 2, 1), ('in_screen', 3, 1)): D[k] = dict(w=w, solid=s)
 for i in range(16): D[f'flw{i}'] = dict(flat=1); D[f'fern{i}'] = dict(flat=1); D[f'pot{i}'] = dict(solid=0) if i < 9 else {}
 for i in range(9): D[f'cairn{i}'] = dict(solid=1)
+# 좋은 장비: 같은 장비의 정교한(+20%)·신령한(+45%) 것 — 짐승이 아주 드물게 떨어뜨림
+for i in [i for i in g['ITEMS'] if '__' in i]: del g['ITEMS'][i]
+for i, it in list(g['ITEMS'].items()):
+    if not it.get('price') or it.get('type') not in ('weapon', 'armor', 'helm', 'shield') : continue
+    for q, nm, up, pr in ((2, '정교한', 1.2, 1.8), (3, '신령한', 1.45, 4)):
+        n = dict(it); n['name'] = f"{nm} {it['name']}"; n['q'] = q; n['price'] = int(it['price'] * pr)
+        if 'atk' in it: n['atk'] = [max(it['atk'][0] + q - 1, round(it['atk'][0] * up)), max(it['atk'][1] + q - 1, round(it['atk'][1] * up))]
+        if 'def' in it: n['def'] = max(it['def'] + q - 1, round(it['def'] * up))
+        n['desc'] = '솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다.' if q == 2 else '은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다.'
+        g['ITEMS'][f'{i}__{q}'] = n
 json.dump(g, open(p, 'w'), ensure_ascii=False, indent=1); print(len(Q), [(x['title'], x['lv'], x['reward']['exp']) for x in Q])
