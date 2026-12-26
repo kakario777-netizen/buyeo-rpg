@@ -122,7 +122,9 @@ func think() -> void:
 		if String(pl.map) != "sabi" and not String(pl.map).begins_with("in_sabi") and _has("return_bell") and g.now > _bell_t:
 			_bell_t = g.now + 20000; _use("return_bell"); return
 		var id: String = errand[0]
-		go_npc(id, func(n): do_errand(id, n)); return
+		var who: Array = g.quest_who()
+		if id == "quest" and who.is_empty(): errand.pop_front(); return
+		go_npc(who[0] if id == "quest" else id, func(n): do_errand(id, n)); return
 	hunt()
 
 var _dead_noted := false
@@ -156,7 +158,7 @@ func plan_town() -> void:
 	last_town = g.now
 	errand = []
 	var qs: String = g.quest_state()
-	if qs == "ready" or qs == "offer": errand.append("chief")
+	if qs == "ready" or qs == "offer": errand.append("quest")
 	errand.append("jumo")
 	if best_buy() != "": errand.append("smith")
 	if not _has("return_bell"): errand.append("shrine")
@@ -170,10 +172,13 @@ func do_errand(id: String, _n) -> void:
 	var m0: int = int(pl.money)
 	var q0: int = int(pl.get("qi", 0))
 	match id:
-		"chief":
-			var qs: String = g.quest_state()
-			if qs == "ready": g.quest_complete()
-			if g.quest_state() == "offer": g.quest_accept()
+		"quest":   # 의뢰 준 사람을 찾아가 보고·새로 받기(찾기 의뢰는 바로 찾은 것으로)
+			for k in 6:
+				var qs: String = g.quest_state()
+				if qs == "ready": g.quest_complete()
+				elif qs == "offer": g.quest_accept()
+				elif qs == "active" and g.cur_quest().kind == "find": g.pl.qcnt = int(g.cur_quest().n)
+				else: break
 		"jumo":
 			# 쓸모없는 전리품 팔기 (의뢰 물건은 남김)
 			var keep: String = String(g.cur_quest().get("target", ""))
