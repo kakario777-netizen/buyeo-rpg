@@ -607,7 +607,7 @@ func _in_bld(c: Vector2i) -> bool:
 func _build_world() -> void:
 	_clear(ground_layer); _clear(flat_layer); _clear(ents)
 	ground_layer.modulate = Color(1.75, 1.65, 1.5) if map.get("fx", "") == "dark" else Color.WHITE   # 굴 바닥 그림이 원래 어두워서 밝힘
-	chunk_nodes.clear(); anim_objs.clear(); torches.clear(); flowers.clear(); water_tiles.clear(); floats.clear(); parts.clear(); drops.clear(); respawns.clear()
+	doors.clear(); chunk_nodes.clear(); anim_objs.clear(); torches.clear(); flowers.clear(); water_tiles.clear(); floats.clear(); parts.clear(); drops.clear(); respawns.clear()
 	var od: Dictionary = G.OBJ_DEF
 	if WALL_U.is_empty(): WALL_U = JSON.parse_string(FileAccess.get_file_as_string("res://data/wall_units.json"))
 	var wall_keys := {}
@@ -702,7 +702,7 @@ func _build_world() -> void:
 		var s := Sprite2D.new(); s.centered = false; s.texture = t; s.scale = Vector2(bk, bk)
 		var sy := by * T - 1.0
 		s.position = Vector2(b[1] * T, sy); s.offset = Vector2(0, by * T - t.get_height() * bk - sy) / bk
-		ents.add_child(s)
+		ents.add_child(s); _door_add(b, s)
 		if b[5] != "":
 			# 지붕에 묻히지 않게 지붕 꼭대기 위에 작은 현판으로
 			var l := Label.new(); l.text = b[5]
@@ -995,17 +995,113 @@ func try_step(d: int) -> void:
 	if pl.dead:
 		if solid(nx, ny): return
 	elif blocked(nx, ny, "pl"): return
+	if bot == null and d == 3 and not doors.is_empty():
+		var dr := _door_at(nx, ny); var dx := is_exit(nx, ny)
+		if not dr.is_empty() and dx.size() > 0: door_enter(dr, dx); return
 	pe.fx = float(pl.x); pe.fy = float(pl.y); pl.x = nx; pl.y = ny; pe.t = 0.0
 
 func arrive() -> void:
 	pick_up()
 	var ex := is_exit(pl.x, pl.y)
 	if ex.size() > 0:
+		if bot == null and map.get("interior", false): door_leave(ex); return
 		fade_to(func(): enter_map(ex[2], int(ex[3]), int(ex[4]), int(ex[5])))
 		return
 	var z := zone_name(); ui.set_zone(place_name())
 	if z != last_zone:
 		last_zone = z; ui.banner(z)
+
+# ───────── 문 여닫기 (시험: 수성당) ─────────
+# 건물 그림 좌표(0.5배로 그려짐): rect = 문 칸 자리, open = 문 안쪽 네모, sill = 문지방 높이
+const DOOR := {"shrine": {"rect": [140, 236, 200, 156], "open": [195, 250, 90, 126], "sill": 377, "n": 9}}
+var doors := []          # {b, s(건물), p(문짝 그림), f(칸), clip(문 안에 있을 때 주인공을 담는 틀)}
+var cut = null           # 연출 중 주인공 자리 {"pos", "k"(크기), "c"(밝기)}
+
+func _door_add(b: Array, s: Sprite2D) -> void:
+	if not DOOR.has(b[0]) or not ResourceLoader.exists("res://img/door/%s.png" % b[0]): return
+	var D: Dictionary = DOOR[b[0]]
+	s.texture = tex("res://img/bld2/%s_open.png" % b[0])
+	var a := AtlasTexture.new(); a.atlas = tex("res://img/door/%s.png" % b[0])
+	var o := s.offset + Vector2(D.open[0], D.open[1]) ; var cl := Control.new(); cl.clip_contents = true; cl.position = o; cl.size = Vector2(D.open[2], D.open[3]); cl.mouse_filter = Control.MOUSE_FILTER_IGNORE; s.add_child(cl)
+	var p := Sprite2D.new(); p.centered = false; p.texture = a; p.position = s.offset + Vector2(D.rect[0], D.rect[1]); s.add_child(p)
+	doors.append({"b": b, "s": s, "p": p, "a": a, "D": D, "clip": cl, "f": -1}); _door_set(doors[-1], 0)
+
+func _door_set(d: Dictionary, f: int) -> void:
+	if d.f == f: return
+	d.f = f; d.a.region = Rect2(f * float(d.D.rect[2]), 0, d.D.rect[2], d.D.rect[3])
+
+func _door_at(x: int, y: int) -> Dictionary:   # 이 칸이 여닫는 문의 문지방인가
+	for d in doors: if x == int(d.b[1]) + int(d.b[3]) / 2 and y == int(d.b[2]) + int(d.b[4]) - 1: return d
+	return {}
+
+func _door_swing(d: Dictionary, open: bool, ms: float) -> void:
+	var tw := create_tween(); var n: int = int(d.D.n) - 1
+	tw.tween_method(func(v: float): _door_set(d, int(round(v))), 0.0 if open else float(n), float(n) if open else 0.0, ms / 1000.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT if open else Tween.EASE_IN)
+	await tw.finished
+
+# 문지방(sill)과 방 안쪽(in) 발 자리
+func _door_pts(d: Dictionary) -> Array:
+	var bk: float = d.s.scale.x; var base: Vector2 = d.s.position + (d.s.offset + Vector2(float(d.D.open[0]) + float(d.D.open[2]) / 2.0, d.D.sill)) * bk
+	return [base - Vector2(T / 2.0, 0), base - Vector2(T / 2.0, 11)]
+
+func _cut_walk(a: Dictionary, b: Dictionary, ms: float) -> void:
+	var tw := create_tween()
+	tw.tween_method(func(v: float): cut = {"pos": (a.pos as Vector2).lerp(b.pos, v), "k": lerpf(a.k, b.k, v), "c": lerpf(a.c, b.c, v)}, 0.0, 1.0, ms / 1000.0)
+	await tw.finished
+
+func _cut_apply() -> void:   # 문 드나드는 연출
+	var cp: Vector2 = cut.pos; var ck: float = cut.k
+	set_actor_frame(player_node, walk_tex(pe, player_key(), int(pl.dir), cp)); player_node.modulate = Color(cut.c, cut.c, cut.c)
+	var off := Vector2(T / 2.0 * (1.0 - ck), 0)
+	var par: Node = player_node.get_parent()
+	if par is Control:
+		var bs: Sprite2D = par.get_parent(); player_node.scale = Vector2(ck, ck) / bs.scale; player_node.position = (cp + off - bs.position) / bs.scale - par.position
+	else: player_node.scale = Vector2(ck, ck); player_node.position = cp + off
+	player_node.z_index = 0 if par is Control else 1   # 계단 위에서는 건물보다 앞
+
+func _to_clip(d: Dictionary, on: bool) -> void:   # 문 안으로 들어간 뒤엔 문틀·문짝 뒤에 그려지게 건물 안 틀로 옮김
+	var par: Node = d.clip if on else ents
+	if player_node.get_parent() == par: return
+	player_node.get_parent().remove_child(player_node); par.add_child(player_node)
+	if not on: player_node.scale = Vector2.ONE
+	if cut != null: _cut_apply()   # 옮긴 그 순간에도 자리가 맞게
+
+func door_enter(d: Dictionary, ex: Array) -> void:
+	fading = true; input_dir = -1
+	var pt := _door_pts(d); var from := {"pos": player_node.position, "k": 1.0, "c": 1.0}; cut = from
+	sfx("door", 0.0); await _door_swing(d, true, 420.0)
+	var sill := {"pos": pt[0], "k": .9, "c": 1.0}; var ins := {"pos": pt[1], "k": .84, "c": .55}
+	await _cut_walk(from, sill, 520.0)
+	_to_clip(d, true); await _cut_walk(sill, ins, 260.0)
+	await _door_swing(d, false, 340.0)
+	sfx("door", 0.0); await get_tree().create_timer(.12).timeout
+	ui.fade(true); await get_tree().create_timer(.26).timeout
+	cut = null; _to_clip(d, false)
+	enter_map(ex[2], int(ex[3]), int(ex[4]), int(ex[5]))
+	ui.fade(false); await get_tree().create_timer(.25).timeout
+	fading = false
+
+func doors_named(ex: Array) -> Array:   # 나가는 쪽 건물이 여닫는 문이면(그땐 큰 글씨·소리 생략)
+	for b in maps[ex[2]].blds: if DOOR.has(b[0]) and int(ex[3]) == int(b[1]) + int(b[3]) / 2 and int(ex[4]) == int(b[2]) + int(b[4]): return b
+	return []
+
+func door_leave(ex: Array) -> void:
+	fading = true; input_dir = -1
+	ui.fade(true); await get_tree().create_timer(.26).timeout
+	enter_map(ex[2], int(ex[3]), int(ex[4]), int(ex[5]), not doors_named(ex).is_empty())
+	var d := _door_at(int(pl.x), int(pl.y) - 1)
+	if d.is_empty():
+		ui.fade(false); await get_tree().create_timer(.25).timeout; fading = false; return
+	var pt := _door_pts(d); var to := {"pos": Vector2(pl.x * T, pl.y * T + T - .5), "k": 1.0, "c": 1.0}
+	var sill := {"pos": pt[0], "k": .9, "c": 1.0}; var ins := {"pos": pt[1], "k": .84, "c": .55}
+	cut = ins; _to_clip(d, true)
+	ui.fade(false); await get_tree().create_timer(.22).timeout
+	sfx("door", 0.0); await _door_swing(d, true, 420.0)
+	await _cut_walk(ins, sill, 260.0)
+	_to_clip(d, false); await _cut_walk(sill, to, 520.0)
+	cut = null; fading = false
+	await _door_swing(d, false, 340.0)
+	if not doors.is_empty(): sfx("door", 0.0)
 
 func fade_to(cb: Callable) -> void:
 	fading = true
@@ -1789,6 +1885,8 @@ func _sync_nodes() -> void:
 		var pm := Color(TINTS[int(pl.get("tint", 0)) % TINTS.size()])
 		if now - hurt_t < 160: pm = Color(1.6, .55, .55, 1)
 		player_node.modulate = pm
+		if cut != null: _cut_apply()
+		elif player_node.z_index != 0: player_node.z_index = 0
 		player_node.get_node("S").visible = not pl.dead; player_node.get_node("Sh").visible = not pl.dead
 	var logr: Rect2 = ui.log_rect()
 	for n in npcs:
@@ -2507,6 +2605,17 @@ func _shots() -> void:
 	ui.name_edit.text = "주몽"
 	await _snap(dir, "02_create")
 	ui._on_start()
+	# 문 드나들기 확인 (BUYEO_DOOR 면 이것만)
+	if OS.has_environment("BUYEO_DOOR"):
+		pl.dead = false; pl.hp = pl.maxHp; enter_map("sabi", 21, 12, 3, true); await get_tree().create_timer(3.5).timeout
+		var i := [0]; var grab := func(n: int):
+			for k in n:
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().get_region(Rect2i(820, 100, 700, 700)).save_jpg(dir + "/d%03d.jpg" % i[0], .9); i[0] += 1
+		try_step(3); await grab.call(75)
+		await get_tree().create_timer(3.0).timeout
+		pl.dir = 0; pl.x = IN_W / 2; pl.y = IN_H - 1; pe.fx = float(pl.x); pe.fy = float(pl.y); pe.t = 1.0; arrive(); await grab.call(75)
+		get_tree().quit(); return
 	for s in [["03_start", "sabi", 56, 27], ["05_market", "sabi", 53, 43], ["09_beach", "sabi", 15, 58], ["11_homes", "sabi", 52, 62], ["12_temple", "sabi", 75, 54], ["13_palace", "sabi", 56, 19], ["14_noble", "sabi", 80, 37], ["10_field", "baekma", 58, 12], ["06_buso", "busosan", 40, 10], ["07_getbeol", "getbeol", 30, 20], ["08_jat", "jat_1", 19, 27], ["04_tomb", "tomb_2", 24, 24]]:
 		enter_map(s[1], s[2], s[3], 0, true)
 		await _snap(dir, s[0])
