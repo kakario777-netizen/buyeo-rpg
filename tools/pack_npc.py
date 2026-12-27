@@ -40,3 +40,12 @@ for sp, n in MAP.items():
         for x, im in enumerate([R[d], Wk[d][2], Wk[d][6]]): place(sheet, im, x, y)
     sheet.save(f"godot/img/chr/{sp}.png")
 print("ok", len(MAP))
+# 걷기 8칸(npc_*_walk.png): 동작 전체를 한 번에 맞춰서 걸을 때 몸이 좌우로 안 출렁임
+for sp, n in MAP.items():
+    Wk = walk(n); sheet = Image.new("RGBA", (CW * 8, CH * 4))
+    for y, d in enumerate(ORDER):
+        A = [anchor(f) for f in Wk[d][:8]]; ax = sum(a[0] for a in A) / 8; fy = max(a[1] for a in A)
+        for x, im in enumerate(Wk[d][:8]):
+            big = im.resize((im.width * K, im.height * K), Image.NEAREST); tmp = Image.new("RGBA", (CW, CH))
+            tmp.paste(big, (round(CW / 2 - ax * K - K / 2), CH - 2 - (fy + 1) * K), big); sheet.alpha_composite(tmp, (x * CW, y * CH))
+    sheet.save(f"godot/img/chr/{sp}_walk.png")

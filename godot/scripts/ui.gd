@@ -29,6 +29,7 @@ var pad: Control; var act_btn: Control; var pot_btn: Control; var run_btn: Contr
 var sk_btns: Array = []
 var mp_btn: Control
 var panel: PanelContainer; var panel_title: Label; var panel_body: VBoxContainer
+var panel_head: HBoxContainer; var panel_sc: ScrollContainer
 var dlg: PanelContainer; var dlg_face: TextureRect; var dlg_name: Label; var dlg_text: Label; var dlg_btns: HBoxContainer
 var title_layer: Control; var title_menu: VBoxContainer; var create_box: PanelContainer
 var name_edit: LineEdit; var preview: TextureRect; var gender_btns := []; var color_btns := []
@@ -89,6 +90,7 @@ func lbl(text: String, size := 16, col := INK, font: Font = null) -> Label:
 	if font: l.add_theme_font_override("font", font)
 	return l
 
+const BTN := Vector2(92, 38)
 func btn(text: String, cb: Callable, kind := "wood", size := 15) -> Button:
 	var b := Button.new(); b.text = text; b.add_theme_font_size_override("font_size", size)
 	var path := "res://img/ui/f_btn_red.png" if kind == "red" or kind == "green" else "res://img/ui/f_btn.png"
@@ -104,6 +106,7 @@ func btn(text: String, cb: Callable, kind := "wood", size := 15) -> Button:
 	b.add_theme_color_override("font_hover_color", Color("#ffffff")); b.add_theme_color_override("font_focus_color", Color("#ffffff"))
 	b.add_theme_color_override("font_outline_color", Color(0, 0, 0, .55)); b.add_theme_constant_override("outline_size", 3)
 	var fo := tbox(path, mg, pad, Color(1.25, 1.15, .9)); b.add_theme_stylebox_override("focus", fo)   # 컨트롤러로 고른 버튼은 밝게
+	b.custom_minimum_size = BTN   # 모든 창의 버튼은 같은 크기(글이 길면 그만큼만 옆으로)
 	b.pressed.connect(func(): game.sfx("click", 0.0)); b.pressed.connect(cb); b.mouse_filter = Control.MOUSE_FILTER_PASS   # 창 안에서 끌어 스크롤되게
 	return b
 
@@ -292,8 +295,9 @@ func _draw_quick(c: Control, kind: String) -> void:
 	c.draw_circle(Vector2(c.size.x - 7, 9), 12, Color.BLACK); c.draw_circle(Vector2(c.size.x - 7, 9), 10, Color("#7a1e14") if n == 0 else Color("#2c5a2a"))
 	c.draw_string(root.get_theme_default_font(), Vector2(c.size.x - 19, 14), str(n), HORIZONTAL_ALIGNMENT_CENTER, 24, 12, Color.WHITE)
 	var qf := root.get_theme_default_font(); var qs := "체력" if kind == "hp" else "마력"
-	c.draw_string_outline(qf, Vector2(0, c.size.y + 13), qs, HORIZONTAL_ALIGNMENT_CENTER, c.size.x, 13, 5, Color(0, 0, 0, .9))
-	c.draw_string(qf, Vector2(0, c.size.y + 13), qs, HORIZONTAL_ALIGNMENT_CENTER, c.size.x, 13, Color("#ffe4dc") if kind == "hp" else Color("#dcecff"))
+	_pill.bg_color = Color("#1c120a"); _pill.set_corner_radius_all(6); c.draw_style_box(_pill, Rect2(c.size.x / 2 - 20, c.size.y + 1, 40, 17))
+	c.draw_string(qf, Vector2(0, c.size.y + 13), qs, HORIZONTAL_ALIGNMENT_CENTER, c.size.x, 13, Color("#ffd0c4") if kind == "hp" else Color("#c4e0ff"))
+var _pill := StyleBoxFlat.new()
 
 # ───────── 창 ─────────
 func _build_panels() -> void:
@@ -302,8 +306,9 @@ func _build_panels() -> void:
 	var head := HBoxContainer.new(); v.add_child(head)
 	var hp := Control.new(); hp.custom_minimum_size = Vector2(14, 0); head.add_child(hp)   # 모서리 장식 피하기
 	panel_title = lbl("", 20, GOLD, serif); panel_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL; head.add_child(panel_title)
-	head.add_child(btn("✕", close_panels, "wood", 16))
-	var sc := ScrollContainer.new(); sc.custom_minimum_size = Vector2(680, 330); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; v.add_child(sc)
+	var xb := btn("✕", close_panels); xb.custom_minimum_size = Vector2(44, 38); head.add_child(xb)
+	panel_head = HBoxContainer.new(); panel_head.add_theme_constant_override("separation", 8); v.add_child(panel_head)   # 탭·소지금: 스크롤에 안 딸려 감
+	var sc := ScrollContainer.new(); panel_sc = sc; slim_bar(sc); sc.custom_minimum_size = Vector2(680, 330); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; v.add_child(sc)
 	panel_body = VBoxContainer.new(); panel_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL; panel_body.add_theme_constant_override("separation", 6); sc.add_child(panel_body)
 	# 대화창
 	dlg = framed(Vector2(700, 0)); dlg.set_anchors_preset(Control.PRESET_CENTER_BOTTOM); dlg.visible = false; root.add_child(dlg)
@@ -322,7 +327,13 @@ func _build_panels() -> void:
 	var tv := VBoxContainer.new(); tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; row.add_child(tv)
 	dlg_name = lbl("", 18, GOLD, serif); tv.add_child(dlg_name)
 	dlg_text = lbl("", 16); dlg_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; dlg_text.custom_minimum_size = Vector2(560, 0); tv.add_child(dlg_text)
-	dlg_btns = HBoxContainer.new(); dlg_btns.add_theme_constant_override("separation", 6); dv.add_child(dlg_btns)
+	dlg_btns = HBoxContainer.new(); dlg_btns.alignment = BoxContainer.ALIGNMENT_CENTER; dlg_btns.add_theme_constant_override("separation", 6); dv.add_child(dlg_btns)
+
+# 가는 금빛 스크롤 막대(기본 회색 막대가 모서리 장식을 덮던 것)
+func slim_bar(sc: ScrollContainer) -> void:
+	var vb := sc.get_v_scroll_bar(); vb.custom_minimum_size = Vector2(8, 0)
+	for q: Array in [["scroll", Color(0, 0, 0, .35)], ["grabber", Color("#8a6a34")], ["grabber_highlight", Color("#c79e4e")], ["grabber_pressed", Color("#e0b85e")]]:
+		var x := StyleBoxFlat.new(); x.bg_color = q[1]; x.set_corner_radius_all(4); x.content_margin_left = 4; x.content_margin_right = 4; vb.add_theme_stylebox_override(q[0], x)
 
 func _center(c: Control) -> void:
 	await get_tree().process_frame
@@ -341,7 +352,9 @@ func close_panels() -> void:
 
 func open_panel(title: String) -> VBoxContainer:
 	dlg.visible = false
+	if panel_title.text != title or not panel.visible: panel_sc.scroll_vertical = 0
 	panel_title.text = title
+	for c in panel_head.get_children(): c.queue_free()
 	for c in panel_body.get_children(): c.queue_free()
 	panel.visible = true; panel.size = Vector2.ZERO; _center(panel); _pass_all.call_deferred(panel_body)
 	focus_first.call_deferred(panel)
@@ -387,19 +400,18 @@ func open_dialog(n: Dictionary) -> void:
 		dlg_name.text = d.name
 		for c in dlg_btns.get_children(): c.queue_free()
 		if qs == "offer":
-			dlg_text.text = "〈%s〉  권장 Lv %d\n%s" % [q.title, int(q.lv), q.start]
+			dlg_text.text = keep("〈%s〉  권장 Lv %d\n%s" % [q.title, int(q.lv), q.start])
 			dlg_btns.add_child(btn("맡겠습니다", func(): game.quest_accept(); close_panels(), "green"))
 			dlg_btns.add_child(btn("다음에", close_panels))
 		elif qs == "active":
-			dlg_text.text = "〈%s〉 %d/%d\n%s" % [q.title, game.quest_progress(), int(q.n), q.wait]
+			dlg_text.text = keep("〈%s〉 %d/%d\n%s" % [q.title, game.quest_progress(), int(q.n), q.wait])
 			dlg_btns.add_child(btn("닫기", close_panels))
 		else:
-			dlg_text.text = "〈%s〉\n%s" % [q.title, q.done]
+			dlg_text.text = keep("〈%s〉\n%s" % [q.title, q.done])
 			dlg_btns.add_child(btn("선물 받기", func(): close_panels(); game.quest_complete(), "green"))
 		if d.has("shop"): dlg_btns.add_child(btn("가게", func(): open_shop(d.shop, "buy")))
 		if d.has("job"): dlg_btns.add_child(btn("수련 안내", func(): open_job(d.job)))
 		if d.get("storage", false): dlg_btns.add_child(btn("창고", open_storage))
-		for c in dlg_btns.get_children(): if c is Button: c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		dlg.visible = true; dlg.size = Vector2.ZERO; _center(dlg)
 		focus_first.call_deferred(dlg)
 		return
@@ -407,7 +419,7 @@ func open_dialog(n: Dictionary) -> void:
 	var i := [int(n.li)]
 	var show := func(): pass
 	show = func():
-		dlg_name.text = d.name; dlg_text.text = d.lines[i[0]]
+		dlg_name.text = d.name; dlg_text.text = keep(d.lines[i[0]])
 		for c in dlg_btns.get_children(): c.queue_free()
 		if d.lines.size() > 1: dlg_btns.add_child(btn("더 듣기", func(): i[0] = (i[0] + 1) % d.lines.size(); n.li = i[0]; show.call()))
 		if d.has("shop"):
@@ -416,7 +428,6 @@ func open_dialog(n: Dictionary) -> void:
 		if d.has("job"): dlg_btns.add_child(btn("수련 안내", func(): open_job(d.job)))
 		if d.get("storage", false): dlg_btns.add_child(btn("창고", open_storage, "green"))
 		dlg_btns.add_child(btn("닫기", close_panels))
-		for c in dlg_btns.get_children(): if c is Button: c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	show.call()
 	dlg.visible = true; dlg.size = Vector2.ZERO; _center(dlg)
 	focus_first.call_deferred(dlg)
@@ -468,11 +479,10 @@ func _row(parts: Array) -> HBoxContainer:
 func open_shop(id: String, mode: String) -> void:
 	var sh: Dictionary = game.G.SHOPS[id]
 	var b := open_panel(sh.title)
-	var tabs := HBoxContainer.new()
-	var tb := btn("사기", func(): open_shop(id, "buy"), "red" if mode == "buy" else "wood"); tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL; tabs.add_child(tb)
-	var ts := btn("팔기", func(): open_shop(id, "sell"), "red" if mode == "sell" else "wood"); ts.size_flags_horizontal = Control.SIZE_EXPAND_FILL; tabs.add_child(ts)
-	b.add_child(tabs)
-	b.add_child(lbl("소지금 %s 전" % _comma(game.pl.money), 15, GOLD))
+	var tabs := panel_head
+	var tb := btn("사기", func(): open_shop(id, "buy"), "red" if mode == "buy" else "wood"); tabs.add_child(tb)
+	var ts := btn("팔기", func(): open_shop(id, "sell"), "red" if mode == "sell" else "wood"); tabs.add_child(ts)
+	var ml := lbl("소지금 %s 전" % _comma(game.pl.money), 15, GOLD); ml.size_flags_horizontal = Control.SIZE_EXPAND_FILL; ml.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT; tabs.add_child(ml)
 	if mode == "buy":
 		for k in sh.sells:
 			var it: Dictionary = game.G.ITEMS[k]
@@ -494,6 +504,8 @@ func open_shop(id: String, mode: String) -> void:
 			var pr := lbl("개당 %d 전" % price, 14, GOLD); pr.custom_minimum_size = Vector2(110, 0)
 			var row := _row([icon_rect(s.id), nm, pr, btn("1개 팔기", func(): game.sell(i); open_shop(id, "sell"))])
 			if int(s.n) > 1: row.add_child(btn("모두", func(): game.sell(i, true); open_shop(id, "sell")))
+			else:
+				var gap := Control.new(); gap.custom_minimum_size = BTN; row.add_child(gap)   # 가격 줄 맞춤
 			b.add_child(row)
 		if not any: b.add_child(hint("팔 물건이 없어요."))
 
@@ -652,7 +664,7 @@ func update_hud() -> void:
 	var qt := _quest_track()
 	quest_box.visible = qt[0] != ""
 	quest_head.text = ("▾ " if quest_open else "▸ ") + String(qt[0])
-	quest_lbl.text = qt[1]; quest_lbl.visible = quest_open and qt[1] != ""
+	quest_lbl.text = keep(qt[1]); quest_lbl.visible = quest_open and qt[1] != ""
 	quest_box.reset_size()
 	exp_fill.size.x = exp_fill.get_parent().size.x * float(pl.exp) / game.exp_need(pl.lv)
 
@@ -682,6 +694,14 @@ func set_zone(s: String) -> void:
 	zone_lbl.text = s
 
 # 받침에 맞춰 을/를·이/가·은/는·과/와 고르기
+# 한글 낱말이 줄 끝에서 "가세/요"처럼 잘리지 않게: 글자 사이에 안 보이는 '붙임' 글자를 넣음
+func keep(s: String) -> String:
+	var o := ""
+	for i in s.length():
+		o += s[i]
+		if i + 1 < s.length() and s.unicode_at(i) > 32 and s.unicode_at(i + 1) > 32 and (s.unicode_at(i) >= 0xAC00 or s.unicode_at(i + 1) >= 0xAC00): o += String.chr(0x2060)
+	return o
+
 func josa(s: String) -> String:
 	for j: Array in [["을(를)", "을", "를"], ["이(가)", "이", "가"], ["은(는)", "은", "는"], ["과(와)", "과", "와"]]:
 		var i := s.find(j[0])
@@ -911,7 +931,7 @@ func _menu_col(title: String, ratio := 1.0) -> VBoxContainer:
 	var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 6); p.add_child(v)
 	if title != "":   # 모서리 장식을 피해 안쪽으로
 		var tm := MarginContainer.new(); tm.add_theme_constant_override("margin_left", 18); tm.add_theme_constant_override("margin_top", 6); tm.add_child(lbl(title, 18, GOLD, serif)); v.add_child(tm)
-	var sc := ScrollContainer.new(); sc.size_flags_vertical = Control.SIZE_EXPAND_FILL; sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; v.add_child(sc)
+	var sc := ScrollContainer.new(); slim_bar(sc); sc.size_flags_vertical = Control.SIZE_EXPAND_FILL; sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; v.add_child(sc)
 	var body := VBoxContainer.new(); body.size_flags_horizontal = Control.SIZE_EXPAND_FILL; body.add_theme_constant_override("separation", 6)
 	if title == "":
 		var bm := MarginContainer.new(); bm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -989,7 +1009,7 @@ func _dex_info(d: VBoxContainer, id: String) -> void:
 		var m: Dictionary = game.G.MONSTERS[id]; var c: int = int(K[id]); var goal := _dex_goal(id)
 		d.add_child(lbl("%s   Lv %d" % [m.name, int(m.lv)], 22, GOLD, serif))
 		var cc := CenterContainer.new(); cc.add_child(_dex_pic(id, 130, true)); d.add_child(cc)
-		var t := lbl(String(game.S.dex.get(id, "")), 15, Color("#fff3d8")); t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.add_child(t)
+		var t := lbl(keep(String(game.S.dex.get(id, ""))), 15, Color("#fff3d8")); t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; d.add_child(t)
 		d.add_child(lbl("사는 곳 · " + _dex_where(id), 14, Color("#9fe0ff")))
 		var nm := []; for dr in m.get("drops", []):
 			var did: String = dr[0] if dr is Array else String(dr)
@@ -1056,7 +1076,7 @@ func _fill_quests(v: VBoxContainer) -> void:
 		head.add_child(lbl(tag, 13, Color("#e8d8b0") if cur else Color("#8a7a60")))
 		if i > qi: continue
 		var tx := "%s — %s" % [game.G.NPCS[q.giver if cur else q.get("to", q.giver)].name, String(q.start if cur else q.done).replace("\n", " ")]
-		var body := lbl(tx, 14 if cur else 13, Color("#e8dcc0") if cur else Color("#a89878")); body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; cv.add_child(body)
+		var body := lbl(keep(tx), 14 if cur else 13, Color("#e8dcc0") if cur else Color("#a89878")); body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; cv.add_child(body)
 		if cur:
 			if game.pl.get("qon", false): cv.add_child(lbl("%s  %d / %d" % [_q_target(q), game.quest_progress(), int(q.n)], 15, Color("#9fe0ff")))
 			else: cv.add_child(lbl("%s에게 말을 걸어 보세요 · 권장 Lv %d" % [game.quest_place(q.giver, q.get("at")), int(q.lv)], 14, Color("#9fe0ff")))
@@ -1269,8 +1289,8 @@ func _fill_settings(b: VBoxContainer) -> void:
 		var info := "비어 있음"
 		if d != null: info = "%s · %s Lv %d · %s\n%s" % [d.name, game.G.JOBS.get(d.get("job", "peasant"), {}).get("name", ""), int(d.get("lv", 1)), game.G.WORLD.get(d.get("map", "sabi"), {}).get("name", ""), str(d.get("saved_at", ""))]
 		var il := lbl(info, 13, INK if d != null else DIM); il.size_flags_horizontal = Control.SIZE_EXPAND_FILL; r.add_child(il)
-		var sv := btn("저장", func(): game.save_slot(i); open_menu("set"), "green"); sv.custom_minimum_size = Vector2(80, 40); r.add_child(sv)
-		var ld := btn("불러오기", func(): game.load_slot(i)); ld.custom_minimum_size = Vector2(100, 40); ld.disabled = d == null; r.add_child(ld)
+		var sv := btn("저장", func(): game.save_slot(i); open_menu("set"), "green"); r.add_child(sv)
+		var ld := btn("불러오기", func(): game.load_slot(i)); ld.disabled = d == null; r.add_child(ld)
 	b.add_child(lbl("기타", 18, GOLD, serif))
 	b.add_child(btn("저장하고 처음 화면으로", func(): game.save_and_title(), "green"))
 	var confirm_btn: Button

@@ -354,6 +354,31 @@ func view_size() -> Vector2:
 
 # ───────── 캐릭터 그림 ─────────
 # 주인공 동작 시트(<key>_act.png): 4줄 × 16칸 (공격 8칸 + 기술 8칸). 없으면 빈 배열
+# 걷기 8칸 시트(있으면). 움직인 거리로 칸을 넘겨서 발이 미끄러지지 않음
+func walk_frames(key: String) -> Array:
+	var ck := "walk:" + key
+	if tex_cache.has(ck): return tex_cache[ck]
+	var out := []; var path := "res://img/chr/%s_walk.png" % key
+	if ResourceLoader.exists(path):
+		var t: Texture2D = load(path); var fw := t.get_width() / 8.0; var fh := t.get_height() / 4.0
+		for d in 4:
+			var row := []
+			for f in 8:
+				var a := AtlasTexture.new(); a.atlas = t; a.region = Rect2(f * fw, d * fh, fw, fh); row.append(a)
+			out.append(row)
+	tex_cache[ck] = out
+	return out
+
+const STRIDE := 84.0   # 두 걸음(걷기 8칸)에 가는 거리
+func walk_tex(e: Dictionary, key: String, dir: int, pos: Vector2) -> Texture2D:
+	var lp: Vector2 = e.get("wp", pos); var d := lp.distance_to(pos); e.wp = pos
+	if d > 0.0 and d < T * 2: e.wd = fmod(float(e.get("wd", 0.0)) + d, STRIDE); e.wt = now
+	var w := walk_frames(key)
+	if w.is_empty(): return char_frames(key)[dir][0]
+	if now - float(e.get("wt", -999.0)) > 70.0:
+		e.wd = STRIDE * .25; return char_frames(key)[dir][0]   # 멈추면 서기, 다시 걸을 때는 발을 내딛는 칸부터
+	return w[dir][int(float(e.wd) / STRIDE * 8.0) % 8]
+
 func act_frames(key: String) -> Array:
 	var ck := "act:" + key
 	if tex_cache.has(ck): return tex_cache[ck]
@@ -501,7 +526,7 @@ func enter_map(id: String, x: int, y: int, dir: int, quiet := false) -> void:
 	if state == "play" and not quiet and (map.get("interior", false) or map.get("fx", "") == "dark" or _was_in): sfx("door", 0.0)
 	_map_music()
 	last_zone = zone_name()
-	ui.set_zone(last_zone)
+	ui.set_zone(place_name())
 	var c := Vector2(x * T + T / 2.0, y * T + T / 2.0)
 	cam.position = _clamp_cam(c)
 	if state == "play" and not quiet:
@@ -725,6 +750,12 @@ func _mon_ground_ok(def: Dictionary, x: int, y: int) -> bool:   # 물가 동물�
 	var gr: String = def.get("ground", "")
 	return gr == "" or map.get("fx", "") == "dark" or gr.contains((map.g[y] as String)[x])
 
+func _zoo(id: String, i: int) -> void:   # 크기 비교 그림용
+	var def: Dictionary = G.MONSTERS[id]; var node := make_actor("", Color.WHITE); ents.add_child(node); node.set_meta("up", 2.0); node.set_meta("k", ART_K * float(def.get("scale", 1.0)))
+	var px: float = pl.x - 8.2 + (i % 8) * 2.25; var py: float = pl.y - 3 + (i / 8) * 2.2
+	if i >= 24: px = pl.x - 8.0 + (i - 24) * 2.7
+	node.position = Vector2(px * T, py * T); set_actor_frame(node, mon_frames(def.sprite)[1][0])
+
 func _spawn_mon(sp: Dictionary) -> void:
 	for k in 40:
 		var x := int(sp.x) + randi() % int(sp.w)
@@ -933,6 +964,18 @@ func zone_name() -> String:
 		if pl.y >= z.y0 and pl.y <= z.y1: return z.name
 	return map.name
 
+# 왼쪽 위 이름표: 집 가까이 서면 그 집 이름(예전엔 수성당 앞에서도 '사비궁'이라고 떴음)
+var _doors := {}
+func place_name() -> String:
+	if not _doors.has(map.id):
+		var L := []
+		for mid in maps:
+			if String(mid).begins_with("in_" + String(map.id)): L.append([Vector2i(int(maps[mid].exits[0][3]), int(maps[mid].exits[0][4])), maps[mid].name])
+		_doors[map.id] = L
+	for d: Array in _doors[map.id]:
+		if absi(int(pl.x) - d[0].x) <= 5 and int(pl.y) - d[0].y >= -5 and int(pl.y) - d[0].y <= 5: return d[1]
+	return zone_name()
+
 # ───────── 이동 ─────────
 func step_ms() -> float:
 	return (RUN_MS if pl.get("run", false) else WALK_MS) / (1.0 + buff("spd"))
@@ -960,9 +1003,9 @@ func arrive() -> void:
 	if ex.size() > 0:
 		fade_to(func(): enter_map(ex[2], int(ex[3]), int(ex[4]), int(ex[5])))
 		return
-	var z := zone_name()
+	var z := zone_name(); ui.set_zone(place_name())
 	if z != last_zone:
-		last_zone = z; ui.set_zone(z); ui.banner(z)
+		last_zone = z; ui.banner(z)
 
 func fade_to(cb: Callable) -> void:
 	fading = true
@@ -1730,7 +1773,7 @@ func _sync_nodes() -> void:
 		player_node.position = Vector2(lerp(pe.fx, float(pl.x), pe.t) * T, lerp(pe.fy, float(pl.y), pe.t) * T + T - 0.5)
 		var sw_t: float = now - pe.swing
 		var ct: float = now - float(pe.get("cast", -9999.0))
-		var act := act_frames(player_key())
+		var act := act_frames(player_key()); var wtx := walk_tex(pe, player_key(), int(pl.dir), player_node.position)
 		if not act.is_empty() and sw_t >= 0 and sw_t < 320:
 			set_actor_frame(player_node, act[pl.dir][mini(7, int(sw_t / 40.0))])   # 공격 8칸
 		elif not act.is_empty() and ct >= 0 and ct < 400:
@@ -1742,7 +1785,7 @@ func _sync_nodes() -> void:
 			var sp: Sprite2D = player_node.get_node("S")
 			sp.position += (Vector2(DIRS[pl.dir]) * lunge).round()
 		else:
-			set_actor_frame(player_node, char_frames(player_key())[pl.dir][fr])
+			set_actor_frame(player_node, wtx)
 		var pm := Color(TINTS[int(pl.get("tint", 0)) % TINTS.size()])
 		if now - hurt_t < 160: pm = Color(1.6, .55, .55, 1)
 		player_node.modulate = pm
@@ -1756,7 +1799,8 @@ func _sync_nodes() -> void:
 		if n.has("mate"):
 			var ma := act_frames(n.key); var ms: float = now - float(n.sw)
 			if not ma.is_empty() and ms < 320.0: set_actor_frame(n.node, ma[n.dir][mini(7, int(ms / 40.0))])
-			else: set_actor_frame(n.node, n.frames[n.dir][fr])
+			else: set_actor_frame(n.node, walk_tex(n, n.key, int(n.dir), n.node.position))
+		elif not walk_frames(String(n.def.get("sprite", ""))).is_empty(): set_actor_frame(n.node, walk_tex(n, String(n.def.sprite), int(n.dir), n.node.position))
 		else: set_actor_frame(n.node, n.frames[n.dir][fr], false, nb)
 		var nl_: Label = n.node.get_node_or_null("L")   # 알림 글이 떠 있는 자리의 이름표는 잠깐 숨김
 		if nl_: nl_.visible = not (ui.visible and logr.size.y > 0 and logr.intersects(Rect2(get_viewport().get_canvas_transform() * (n.node.position + Vector2(T / 2.0 - 34, nl_.position.y)), Vector2(68, 20) * cam.zoom)))
@@ -2138,8 +2182,10 @@ func _draw_fx() -> void:
 		fx.draw_texture_rect(ct, Rect2(Vector2(c.x, c.y) - csz / 2, csz), false, Color(0, .06, .12, .08))   # 하늘 구름은 주인공을 가려서 그림자만
 	# 낙엽·꽃잎
 	for p in parts:
-		var w := 6.0 if sin(now / 200.0 + p.ph) > 0 else 3.0
-		fx.draw_rect(Rect2(round(p.x), round(p.y), w, 3), p.c)
+		# 네모 조각 대신 팔랑이는 잎 모양
+		var pa: float = now / 420.0 + p.ph; var ax := Vector2.from_angle(sin(pa) * 1.1 + p.ph) * 4.2; var ay := ax.orthogonal() * (.18 + .3 * absf(sin(pa * 1.7))); var pp := Vector2(p.x, p.y)
+		fx.draw_colored_polygon(PackedVector2Array([pp - ax, pp - ax * .2 + ay, pp + ax, pp - ax * .2 - ay]), p.c)
+		fx.draw_line(pp - ax * .8, pp + ax * .6, Color(p.c.darkened(.25), .7), .7)
 	# 몬스터 체력 띠 (맞은 뒤 4초)
 	for m in mons:
 		if m.dying >= 0 or now - m.hpshow > 4000 or m.node.modulate.a < .5: continue
@@ -2481,6 +2527,29 @@ func _shots() -> void:
 	await _snap(dir, "44_gold")
 	pl.x = gm.x + 4; pl.y = gm.y; pe.fx = float(pl.x); pick_up(); await _snap(dir, "45_get")
 	pl.inv = pl.inv.filter(func(v): return v.id != "iron_sword__2")
+	# 걷기·창·짐승 크기 확인
+	pl.dead = false; pl.hp = pl.maxHp
+	enter_map("sabi", 68, 60, 0, true); pl.inv.append({"id": "makgeolli", "n": 3})
+	for nm in ["jumo", "v_child"]:
+		talk({"id": nm, "def": G.NPCS[nm], "li": 0, "dir": 0, "talking": 0.0, "say_t": 0.0, "home": Vector2i(0, 0), "x": 0, "y": 0}); await _snap(dir, "50_dlg_" + nm)
+	ui.open_shop("jumo", "buy") if G.SHOPS.has("jumo") else ui.open_shop(G.SHOPS.keys()[0], "buy"); await _snap(dir, "51_shop"); ui.open_shop(G.SHOPS.keys()[0], "sell"); await _snap(dir, "52_sell"); ui.close_panels()
+	enter_map("baekma", 24, 14, 0, true)
+	for m in mons: m.node.queue_free()
+	mons.clear(); for n in npcs: n.node.visible = false
+	var Z0 := ["rat", "squirrel", "rabbit", "kkwong", "dukkeobi", "snake", "neoguri", "sudal", "salkwaengi", "fox", "wild_dog", "ojeori", "bakjwi", "galmaegi", "kkotge", "gaetgajae", "gorani", "wolf", "bulyeou", "seasnake", "big_squirrel", "old_squirrel", "baeksa", "sekkori", "boar", "bear_m", "bear", "heukgom", "muneo", "jinmyosu", "haegol_byeongsa"]
+	for i in Z0.size():
+		_spawn_mon({"mon": Z0[i], "n": 1, "x": pl.x, "y": pl.y - 1, "w": 1, "h": 1}) if false else _zoo(Z0[i], i)
+	ui.play_ui.visible = false; await _snap(dir, "53_size"); ui.play_ui.visible = true
+	enter_map("sabi", 60, 60, 3, true); pl.gender = "m"
+	pl.dead = false; pl.hp = pl.maxHp
+	for d in 4:
+		pl.dir = d; await _snap(dir, "54_dir%d" % d)
+	place_name()
+	for q in _doors.sabi: if q[1] == "수성당": enter_map("sabi", q[0].x, q[0].y + 2, 0, true); await _snap(dir, "56_place")
+	enter_map("sabi", 60, 60, 3, true)
+	for i in 8:
+		pl.dir = 2; pe.fx = float(pl.x); pl.x += 1; pe.t = 0.0; await get_tree().create_timer(.1).timeout; await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(dir + "/55_walk%d.png" % i); pe.t = 1.0
 	# 새 이야기·동물·도감 확인
 	enter_map("sabi", 68, 59, 3, true)
 	for n in npcs: if absi(n.x - 68) < 6 and absi(n.y - 59) < 6: say(n, S.chat[n.id][0], 9000); break

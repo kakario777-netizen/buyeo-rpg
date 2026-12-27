@@ -1257,7 +1257,8 @@
      "rabbit_foot",
      0.04
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "rat": {
    "name": "들쥐",
@@ -1279,7 +1280,8 @@
      "rat_whisker",
      0.1
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "squirrel": {
    "name": "청설모",
@@ -1301,7 +1303,8 @@
      "squirrel_tail",
      0.05
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "kkwong": {
    "name": "장끼",
@@ -1323,7 +1326,8 @@
      "pheasant_feather",
      0.06
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "dukkeobi": {
    "name": "두꺼비",
@@ -1345,7 +1349,8 @@
      "gold_toad",
      0.04
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "neoguri": {
    "name": "너구리",
@@ -1367,7 +1372,8 @@
      "coin_pouch",
      0.06
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "snake": {
    "name": "독사",
@@ -1390,7 +1396,8 @@
      0.06
     ]
    ],
-   "poison": 1
+   "poison": 1,
+   "scale": 0.7
   },
   "wild_dog": {
    "name": "들개",
@@ -1412,7 +1419,8 @@
      "bell_collar",
      0.05
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "sudal": {
    "name": "수달",
@@ -1434,7 +1442,8 @@
      "river_pearl",
      0.03
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "fox": {
    "name": "여우",
@@ -1456,7 +1465,8 @@
      "fox_bead",
      0.04
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "gorani": {
    "name": "고라니",
@@ -1478,7 +1488,8 @@
      "gorani_hide",
      0.08
     ]
-   ]
+   ],
+   "scale": 1
   },
   "ojeori": {
    "name": "오소리",
@@ -1500,7 +1511,8 @@
      "mud_bead",
      0.1
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "salkwaengi": {
    "name": "삵",
@@ -1522,7 +1534,8 @@
      "spotted_pelt",
      0.06
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "wolf": {
    "name": "늑대",
@@ -1544,7 +1557,8 @@
      "wolf_pelt",
      0.06
     ]
-   ]
+   ],
+   "scale": 1
   },
   "bakjwi": {
    "name": "박쥐",
@@ -1566,7 +1580,8 @@
      "yamyeongsa",
      0.05
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "galmaegi": {
    "name": "갈매기",
@@ -1588,7 +1603,8 @@
      "silver_pin",
      0.03
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "kkotge": {
    "name": "꽃게",
@@ -1611,7 +1627,8 @@
      0.1
     ]
    ],
-   "ground": "hs"
+   "ground": "hs",
+   "scale": 0.7
   },
   "gaetgajae": {
    "name": "갯가재",
@@ -1634,7 +1651,8 @@
      0.3
     ]
    ],
-   "ground": "hs"
+   "ground": "hs",
+   "scale": 0.7
   },
   "boar": {
    "name": "큰 멧돼지",
@@ -1658,7 +1676,8 @@
     ]
    ],
    "boss": true,
-   "money": true
+   "money": true,
+   "scale": 1.33
   },
   "bear": {
    "name": "반달곰",
@@ -1682,7 +1701,8 @@
     ]
    ],
    "boss": true,
-   "money": true
+   "money": true,
+   "scale": 1.33
   },
   "bear_m": {
    "name": "새끼곰",
@@ -1729,7 +1749,8 @@
     ]
    ],
    "boss": true,
-   "money": true
+   "money": true,
+   "scale": 1.33
   },
   "big_squirrel": {
    "name": "큰 청설모",
@@ -1752,7 +1773,7 @@
      0.08
     ]
    ],
-   "scale": 1.3
+   "scale": 1.33
   },
   "old_squirrel": {
    "name": "늙은 청설모",
@@ -1777,7 +1798,7 @@
    ],
    "boss": true,
    "money": true,
-   "scale": 1.8
+   "scale": 1.7
   },
   "watersnake": {
    "name": "물뱀",
@@ -1800,7 +1821,8 @@
      0.06
     ]
    ],
-   "tint": "#7aa6c8"
+   "tint": "#7aa6c8",
+   "scale": 0.7
   },
   "salmosa": {
    "name": "살모사",
@@ -1824,7 +1846,8 @@
     ]
    ],
    "poison": 1,
-   "tint": "#8a7050"
+   "tint": "#8a7050",
+   "scale": 0.7
   },
   "baeksa": {
    "name": "백사",
@@ -1850,7 +1873,7 @@
    "boss": true,
    "money": true,
    "poison": 1,
-   "scale": 1.9
+   "scale": 1.7
   },
   "bulyeou": {
    "name": "불여우",
@@ -1872,7 +1895,8 @@
      "fox_bead",
      0.06
     ]
-   ]
+   ],
+   "scale": 1
   },
   "yeoubul": {
    "name": "여우불",
@@ -1890,7 +1914,8 @@
      "foxfire",
      0.5
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "sekkori": {
    "name": "꼬리 셋 여우",
@@ -1914,7 +1939,8 @@
     ]
    ],
    "boss": true,
-   "money": true
+   "money": true,
+   "scale": 1.33
   },
   "seasnake": {
    "name": "바다뱀",
@@ -1938,7 +1964,8 @@
     ]
    ],
    "poison": 1,
-   "tint": "#4a8ab0"
+   "tint": "#4a8ab0",
+   "scale": 1
   },
   "muneo": {
    "name": "큰 문어",
@@ -1962,7 +1989,8 @@
     ]
    ],
    "boss": true,
-   "money": true
+   "money": true,
+   "scale": 1.33
   },
   "haegol_byeongsa": {
    "name": "해골 병사",
@@ -2045,7 +2073,8 @@
      0.02
     ]
    ],
-   "tint": "#7ab4ff"
+   "tint": "#7ab4ff",
+   "scale": 1
   },
   "jinmyosu": {
    "name": "진묘수",
@@ -2069,7 +2098,8 @@
     ]
    ],
    "boss": true,
-   "money": true
+   "money": true,
+   "scale": 1.33
   }
  },
  "NPCS": {
