@@ -76,7 +76,7 @@ var _chat_t := 3000.0
 # ───────── 시작 ─────────
 func _ready() -> void:
 	randomize()
-	G = _load_json("res://data/game.json"); S = _load_json("res://data/story.json")
+	G = _load_json("res://data/game.json"); S = _load_json("res://data/story.json"); DOOR = _load_json("res://data/doors.json")
 	for id in G.MAPS:
 		maps[id] = _load_json("res://data/map_%s.json" % id)
 	_make_interiors()
@@ -995,6 +995,7 @@ func try_step(d: int) -> void:
 	if pl.dead:
 		if solid(nx, ny): return
 	elif blocked(nx, ny, "pl"): return
+	if not pl.dead and not doors.is_empty() and _gate_stop(nx, ny): return
 	if bot == null and d == 3 and not doors.is_empty():
 		var dr := _door_at(nx, ny); var dx := is_exit(nx, ny)
 		if not dr.is_empty() and dx.size() > 0: door_enter(dr, dx); return
@@ -1011,20 +1012,21 @@ func arrive() -> void:
 	if z != last_zone:
 		last_zone = z; ui.banner(z)
 
-# ───────── 문 여닫기 (시험: 수성당) ─────────
+# ───────── 문 여닫기 ─────────
 # 건물 그림 좌표(0.5배로 그려짐): rect = 문 칸 자리, open = 문 안쪽 네모, sill = 문지방 높이
-const DOOR := {"shrine": {"rect": [140, 236, 200, 156], "open": [195, 250, 90, 126], "sill": 377, "n": 15}}
+var DOOR: Dictionary = {}   # godot/data/doors.json (tools/doors.py): open=문 안쪽, sill=문지방, k=문지방에서의 키, spd=걸리는 시간 배수
 var doors := []          # {b, s(건물), p(문짝 그림), f(칸), clip(문 안에 있을 때 주인공을 담는 틀)}
 var cut = null           # 연출 중 주인공 자리 {"pos", "k"(크기), "c"(밝기)}
 
 func _door_add(b: Array, s: Sprite2D) -> void:
+	if b[0] != "gate" and not maps.has("in_%s_%d_%d" % [map.id, int(b[1]) + int(b[3]) / 2, int(b[2]) + int(b[4]) - 1]): return
 	if not DOOR.has(b[0]) or not ResourceLoader.exists("res://img/door/%s.png" % b[0]): return
 	var D: Dictionary = DOOR[b[0]]
-	s.texture = tex("res://img/bld2/%s_open.png" % b[0])
+	if int(D.n) > 1: s.texture = tex("res://img/bld2/%s_open.png" % b[0])
 	var a := AtlasTexture.new(); a.atlas = tex("res://img/door/%s.png" % b[0])
 	var o := s.offset + Vector2(D.open[0], D.open[1]) ; var cl := Control.new(); cl.clip_contents = true; cl.position = o; cl.size = Vector2(D.open[2], D.open[3]); cl.mouse_filter = Control.MOUSE_FILTER_IGNORE; s.add_child(cl)
 	var p := Sprite2D.new(); p.centered = false; p.texture = a; p.position = s.offset + Vector2(D.rect[0], D.rect[1]); s.add_child(p)
-	doors.append({"b": b, "s": s, "p": p, "a": a, "D": D, "clip": cl, "f": -1}); _door_set(doors[-1], 0)
+	doors.append({"b": b, "s": s, "p": p, "a": a, "D": D, "clip": cl, "f": -1, "v": 0.0, "want": false, "hold": 0.0}); _door_set(doors[-1], 0)
 
 func _door_set(d: Dictionary, f: int) -> void:
 	if d.f == f: return
@@ -1035,9 +1037,36 @@ func _door_at(x: int, y: int) -> Dictionary:   # 이 칸이 여닫는 문의 문
 	return {}
 
 func _door_swing(d: Dictionary, open: bool, ms: float) -> void:
-	var tw := create_tween(); var n: int = int(d.D.n) - 1
+	var tw: Tween = d.s.create_tween(); var n: int = int(d.D.n) - 1   # 건물에 묶음: 맵이 바뀌면 같이 사라짐
 	tw.tween_method(func(v: float): _door_set(d, int(round(v))), 0.0 if open else float(n), float(n) if open else 0.0, ms / 1000.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT if open else Tween.EASE_IN)
 	await tw.finished
+
+# 성문: 닫힌 문에 부딪히면 '쿵' 하고 살짝 튕기고, 그사이 문이 열림. 다 지나가면 닫힘
+const GATE_OPEN := 520.0; const GATE_SHUT := 620.0; const BUMP := 260.0
+func _gate_in(d: Dictionary, x: int, y: int) -> bool:
+	return x >= int(d.b[1]) and x < int(d.b[1]) + int(d.b[3]) and y >= int(d.b[2]) and y < int(d.b[2]) + int(d.b[4])
+
+func _gate_stop(nx: int, ny: int) -> bool:   # 이 걸음이 닫힌 성문에 막히는가
+	for d in doors:
+		if d.b[0] != "gate" or not _gate_in(d, nx, ny) or _gate_in(d, int(pl.x), int(pl.y)): continue
+		if d.v >= .72: return false
+		if not d.want: d.want = true; sfx("door", 0.0)
+		d.hold = now + 1600.0
+		if now - float(pe.get("bump", -9999.0)) > 900.0 and d.v < .3: pe["bump"] = now; sfx("punch", 0.0)
+		return true
+	return false
+
+func _gate_tick(dt: float) -> void:
+	for d in doors:
+		if d.b[0] != "gate": continue
+		var used: bool = _gate_in(d, int(pl.x), int(pl.y)) or (pe.t < 1.0 and _gate_in(d, roundi(pe.fx), roundi(pe.fy)))
+		for n in npcs: if _gate_in(d, int(n.x), int(n.y)) or (n.t < 1.0 and _gate_in(d, roundi(n.fx), roundi(n.fy))): used = true
+		if used:
+			if not d.want: d.want = true; d.v = 1.0   # 문 안에서 시작한 경우
+			d.hold = maxf(d.hold, now + 120.0)
+		elif d.want and now > d.hold: d.want = false; sfx("door", 0.0)
+		d.v = clampf(d.v + (dt / GATE_OPEN if d.want else -dt / GATE_SHUT), 0.0, 1.0)
+		_door_set(d, int(round(smoothstep(0.0, 1.0, d.v) * (int(d.D.n) - 1))))
 
 # 문지방(sill)과 방 안쪽(in) 발 자리
 func _door_pts(d: Dictionary) -> Array:
@@ -1047,10 +1076,10 @@ func _door_pts(d: Dictionary) -> Array:
 # 밖(발 자리 a) ↔ 문지방 ↔ 방 안. v=0 밖, 1 방 안. 다가갈수록 조금씩 작아지고, 문지방을 넘으면 어두워짐
 func _cut_path(d: Dictionary, a: Vector2, v: float) -> void:
 	var pt := _door_pts(d); var l1: float = a.distance_to(pt[0]); var l2: float = (pt[0] as Vector2).distance_to(pt[1]) * 1.6
-	var m := v * (l1 + l2); var sm: float = l1 / (l1 + l2)
-	if m <= l1: cut = {"pos": a.lerp(pt[0], m / l1), "k": lerpf(1.0, .74, v / sm), "c": 1.0}
+	var m := v * (l1 + l2); var sm: float = l1 / (l1 + l2); var ks: float = d.D.k; var ki: float = ks * .87
+	if m <= l1: cut = {"pos": a.lerp(pt[0], m / l1), "k": lerpf(1.0, ks, v / sm), "c": 1.0}
 	else:
-		var q := (m - l1) / l2; cut = {"pos": (pt[0] as Vector2).lerp(pt[1], q), "k": lerpf(.74, .64, q), "c": lerpf(1.0, .5, q)}
+		var q := (m - l1) / l2; cut = {"pos": (pt[0] as Vector2).lerp(pt[1], q), "k": lerpf(ks, ki, q), "c": lerpf(1.0, .5, q)}
 	_to_clip(d, m > l1); _cut_apply()
 
 func _cut_walk(d: Dictionary, a: Vector2, into: bool, ms: float) -> void:   # 들어갈 땐 점점 느려지고, 나올 땐 천천히 걸음을 뗌
@@ -1077,12 +1106,11 @@ func _to_clip(d: Dictionary, on: bool) -> void:   # 문 안으로 들어간 뒤�
 	if cut != null: _cut_apply()   # 옮긴 그 순간에도 자리가 맞게
 
 func door_enter(d: Dictionary, ex: Array) -> void:
-	fading = true; input_dir = -1
+	fading = true; input_dir = -1; var sp: float = d.D.spd; var mv: bool = int(d.D.n) > 1
 	var from: Vector2 = player_node.position; cut = {"pos": from, "k": 1.0, "c": 1.0}
-	sfx("door", 0.0); _door_swing(d, true, 620.0); await get_tree().create_timer(.38).timeout   # 문이 반쯤 열리면 걷기 시작
-	await _cut_walk(d, from, true, 1250.0)
-	await _door_swing(d, false, 420.0)
-	sfx("door", 0.0); await get_tree().create_timer(.12).timeout
+	if mv: sfx("door", 0.0); _door_swing(d, true, 620.0 * sp); await get_tree().create_timer(.38 * sp).timeout   # 문이 반쯤 열리면 걷기 시작
+	await _cut_walk(d, from, true, 1250.0 * sp)
+	if mv: await _door_swing(d, false, 420.0 * sp); sfx("door", 0.0); await get_tree().create_timer(.1).timeout
 	ui.fade(true); await get_tree().create_timer(.26).timeout
 	cut = null; _to_clip(d, false)
 	enter_map(ex[2], int(ex[3]), int(ex[4]), int(ex[5]))
@@ -1100,14 +1128,15 @@ func door_leave(ex: Array) -> void:
 	var d := _door_at(int(pl.x), int(pl.y) - 1)
 	if d.is_empty():
 		ui.fade(false); await get_tree().create_timer(.25).timeout; fading = false; return
-	var to := Vector2(pl.x * T, pl.y * T + T - .5)
+	var to := Vector2(pl.x * T, pl.y * T + T - .5); var sp: float = d.D.spd; var mv: bool = int(d.D.n) > 1
 	_cut_path(d, to, 1.0)
 	ui.fade(false); await get_tree().create_timer(.22).timeout
-	sfx("door", 0.0); await _door_swing(d, true, 560.0)
-	await _cut_walk(d, to, false, 1050.0)
+	if mv: sfx("door", 0.0); await _door_swing(d, true, 560.0 * sp)
+	await _cut_walk(d, to, false, 1050.0 * sp)
 	cut = null; fading = false
-	await _door_swing(d, false, 420.0)
-	if not doors.is_empty(): sfx("door", 0.0)
+	if not mv: return
+	var mid: String = map.id; await _door_swing(d, false, 420.0)
+	if map.id == mid: sfx("door", 0.0)
 
 func fade_to(cb: Callable) -> void:
 	fading = true
@@ -1825,7 +1854,7 @@ func _process(delta: float) -> void:
 		if pe.t < 1.0:
 			pe.t = min(1.0, pe.t + dt / step_ms())
 			if pe.t >= 1.0: arrive()
-		_poll_pad()
+		_poll_pad(); _gate_tick(dt)
 		if pe.t >= 1.0 and input_dir >= 0 and not fading and not ui.panel_open(): try_step(input_dir)
 		if input_act and not ui.panel_open(): do_action()
 		_update_regen(dt)
@@ -1888,6 +1917,10 @@ func _sync_nodes() -> void:
 			sp.position += (Vector2(DIRS[pl.dir]) * lunge).round()
 		else:
 			set_actor_frame(player_node, wtx)
+		var bt: float = now - float(pe.get("bump", -9999.0))
+		if bt < BUMP:   # 문에 부딪힘: 앞으로 툭 → 뒤로 살짝 밀림 → 제자리
+			var bo: float = sin(bt / 90.0 * PI) * 5.0 if bt < 90.0 else -sin((bt - 90.0) / (BUMP - 90.0) * PI) * 4.0
+			(player_node.get_node("S") as Sprite2D).position += (Vector2(DIRS[pl.dir]) * bo).round()
 		var pm := Color(TINTS[int(pl.get("tint", 0)) % TINTS.size()])
 		if now - hurt_t < 160: pm = Color(1.6, .55, .55, 1)
 		player_node.modulate = pm
@@ -2613,14 +2646,32 @@ func _shots() -> void:
 	ui._on_start()
 	# 문 드나들기 확인 (BUYEO_DOOR 면 이것만)
 	if OS.has_environment("BUYEO_DOOR"):
-		pl.dead = false; pl.hp = pl.maxHp; enter_map("sabi", 21, 12, 3, true); await get_tree().create_timer(3.5).timeout
-		var i := [0]; var grab := func(n: int):
-			for k in n:
+		pl.dead = false; pl.hp = pl.maxHp
+		var gi := [0]; var ggrab := func(lim: int, dd: int, stop: int):
+			for k in lim:
+				if int(pl.y) != stop and pe.t >= 1.0: input_dir = dd; try_step(dd)
+				elif int(pl.y) == stop: input_dir = -1
 				await RenderingServer.frame_post_draw
-				get_viewport().get_texture().get_image().get_region(Rect2i(820, 100, 700, 700)).save_jpg(dir + "/d%03d.jpg" % i[0], .9); i[0] += 1
-		try_step(3); await grab.call(100)
-		await get_tree().create_timer(3.0).timeout
-		pl.dir = 0; pl.x = IN_W / 2; pl.y = IN_H - 1; pe.fx = float(pl.x); pe.fy = float(pl.y); pe.t = 1.0; arrive(); await grab.call(100)
+				get_viewport().get_texture().get_image().get_region(Rect2i(720, 60, 900, 900)).save_jpg(dir + "/gate_%03d.jpg" % gi[0], .88); gi[0] += 1
+		for go in [[26, 3, 19], [19, 0, 27]]:
+			enter_map("sabi", 56, go[0], go[1], true); await get_tree().create_timer(.8).timeout
+			await ggrab.call(110, go[1], go[2]); input_dir = -1; print("성문 끝 ", pl.x, ",", pl.y, " v=", doors.filter(func(q): return q.b[0] == "gate")[0].v)
+		if OS.get_environment("BUYEO_DOOR") == "gate": get_tree().quit(); return
+		for bd in maps.sabi.blds:
+			if bd[0] == "gate": continue
+			if not DOOR.has(bd[0]) or (bd[0] == "shop" and int(bd[1]) > 50): continue
+			var ddx := int(bd[1]) + int(bd[3]) / 2; var ddy := int(bd[2]) + int(bd[4])
+			enter_map("sabi", ddx, ddy, 3, true); await get_tree().create_timer(.8).timeout
+			if doors.is_empty(): print("문 없음 ", bd); continue
+			var i := [0]; var grab := func(lim: int):
+				for k in lim:
+					await RenderingServer.frame_post_draw
+					get_viewport().get_texture().get_image().get_region(Rect2i(820, 60, 700, 760)).save_jpg(dir + "/%s_%03d.jpg" % [bd[0], i[0]], .88); i[0] += 1
+			try_step(3); await grab.call(66 if DOOR[bd[0]].spd < .8 else 88)
+			await get_tree().create_timer(2.2).timeout
+			if not map.get("interior", false): print("못 들어감 ", bd)
+			pl.dir = 0; pl.x = IN_W / 2; pl.y = IN_H - 1; pe.fx = float(pl.x); pe.fy = float(pl.y); pe.t = 1.0; arrive(); await grab.call(66 if DOOR[bd[0]].spd < .8 else 88)
+			await get_tree().create_timer(.8).timeout; print(bd[0], " 끝 ", map.id, " ", pl.x, ",", pl.y, " fading=", fading, " par=", player_node.get_parent() == ents)
 		get_tree().quit(); return
 	for s in [["03_start", "sabi", 56, 27], ["05_market", "sabi", 53, 43], ["09_beach", "sabi", 15, 58], ["11_homes", "sabi", 52, 62], ["12_temple", "sabi", 75, 54], ["13_palace", "sabi", 56, 19], ["14_noble", "sabi", 80, 37], ["10_field", "baekma", 58, 12], ["06_buso", "busosan", 40, 10], ["07_getbeol", "getbeol", 30, 20], ["08_jat", "jat_1", 19, 27], ["04_tomb", "tomb_2", 24, 24]]:
 		enter_map(s[1], s[2], s[3], 0, true)
