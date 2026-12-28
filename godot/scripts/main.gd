@@ -2653,12 +2653,13 @@ func _shots() -> void:
 				elif int(pl.y) == stop: input_dir = -1
 				await RenderingServer.frame_post_draw
 				get_viewport().get_texture().get_image().get_region(Rect2i(720, 60, 900, 900)).save_jpg(dir + "/gate_%03d.jpg" % gi[0], .88); gi[0] += 1
-		for go in [[26, 3, 19], [19, 0, 27]]:
+		var only := OS.get_environment("BUYEO_DOOR")   # 1=전부, gate=성문만, 건물 이름=그 건물만
+		for go in [] if DOOR.has(only) and only != "gate" else [[26, 3, 19], [19, 0, 27]]:
 			enter_map("sabi", 56, go[0], go[1], true); await get_tree().create_timer(.8).timeout
 			await ggrab.call(110, go[1], go[2]); input_dir = -1; print("성문 끝 ", pl.x, ",", pl.y, " v=", doors.filter(func(q): return q.b[0] == "gate")[0].v)
 		if OS.get_environment("BUYEO_DOOR") == "gate": get_tree().quit(); return
 		for bd in maps.sabi.blds:
-			if bd[0] == "gate": continue
+			if bd[0] == "gate" or (DOOR.has(only) and bd[0] != only): continue
 			if not DOOR.has(bd[0]) or (bd[0] == "shop" and int(bd[1]) > 50): continue
 			var ddx := int(bd[1]) + int(bd[3]) / 2; var ddy := int(bd[2]) + int(bd[4])
 			enter_map("sabi", ddx, ddy, 3, true); await get_tree().create_timer(.8).timeout

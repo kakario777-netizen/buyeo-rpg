@@ -129,41 +129,25 @@ for n in range(N):
     for y in range(sh + 3): t = 178 + y - 150; f[t, 183 - 176:304 - 176] = slat[y % 18]
     rr = cv2.resize(roll, (x1 - x0, h), interpolation=cv2.INTER_NEAREST); t = r0 + sh - 150; f[t:t + h, x0 - 176:x1 - 176] = over(f[t:t + h, x0 - 176:x1 - 176], rr); fr.append(f)
 save('shop', B, fr, rect); META['shop'] = dict(rect=list(rect), open=[190, 180, 107, 106], sill=284, n=N, k=.64, spd=.66)
-# ── 은신처: 천막이 양옆으로 걷힘 ──
+# ── 은신처: 천막은 그대로 걸려 있고, 그 안쪽 나무문이 안으로 열림 ──
 A = load('hideout'); a = A.astype(int); Y, X = np.mgrid[0:A.shape[0], 0:A.shape[1]]; lum = a[..., :3].mean(-1)
 def poly(P): m = np.zeros(A.shape[:2], 'uint8'); cv2.fillPoly(m, [np.int32(P)], 1); return m.astype(bool)
-cl = poly([(173, 175), (255, 175), (253, 186), (250, 197), (240, 218), (226, 235), (209, 248), (196, 259), (184, 267), (175, 274), (172, 262)])
-rt = poly([(256, 175), (299, 175), (299, 268), (292, 266), (283, 250), (274, 236), (264, 236), (256, 228)]) & (lum > 37) & ((a[..., 0] - a[..., 2]) < 26)
-rt = cv2.morphologyEx(rt.astype('uint8'), cv2.MORPH_OPEN, np.ones((2, 2))).astype(bool); cl |= rt
-B = A.copy().astype(float); src = lambda x: x
-# 바탕: 천이 닿던 곳을 통째로 다시 채움(왼쪽 판자·어두운 안쪽·오른쪽 판자)
-for y in range(176, 292):
-    for x in range(173, 300):
-        sh = 1 - .4 * max(0, 1 - (y - 176) / 18)
-        if x < 219 and y < 277: B[y, x, :3] = A[277 + abs((277 - y) % 24 - 12), x, :3] * sh
-        elif 219 <= x <= 270 and y < 262: t = min(1, max(0, (y - 226) / 36)); B[y, x, :3] = np.array([26, 21, 21.]) * (1 - t) + A[262, 222:268, :3].mean(0) * t
-        elif x > 270 and y < 280: B[y, x, :3] = A[280 + abs((280 - y) % 24 - 12), x, :3] * sh
-        else: continue
-        B[y, x, 3] = 255
-# 천: 주름이 겹치며 걷힘. 천을 따라 훑으며 앞뒤로 물결치게 놓고 앞에 나온 쪽을 위에 그림
-rect = (166, 170, 140, 112); fr = []; cf = cv2.dilate(cl.astype('uint8'), np.ones((2, 2))).astype(bool) & cl
+cl = poly([(173, 174), (256, 174), (255, 188), (252, 200), (242, 219), (227, 235), (209, 248), (196, 258), (185, 267), (175, 275), (172, 262)])
+rt = poly([(256, 174), (299, 174), (299, 268), (292, 266), (283, 256), (274, 244), (264, 238), (256, 232)]) & (lum > 37) & (((a[..., 0] - a[..., 2]) < 34) | (Y < 205))
+rt = cv2.morphologyEx(rt.astype('uint8'), cv2.MORPH_CLOSE, np.ones((2, 2))).astype(bool); cl |= rt; cl &= ~((lum < 34) & (X > 200))
+_, lb, st, _ = cv2.connectedComponentsWithStats(cl.astype('uint8'), connectivity=4); cl &= (st[:, 4] > 300)[lb]
+x0, x1, y0, y1 = 196, 288, 172, 297; B = A.copy().astype(float); rect = (190, 170, 104, 130); fr = []
+for y in range(176, 298):                                    # 원래 반쯤 열려 그려진 문짝을 떼고 어두운 안쪽·마루로
+    for x in list(range(x0, 220)) + list(range(266, x1)):
+        if cl[y, x] or A[y, x, 3] < 10: continue
+        B[y, x] = A[min(y, 296), 440 - x if x < 220 else 531 - x]
+        if y < 262: t = min(1, max(0, (y - 226) / 36)); B[y, x, :3] = np.array([26, 21, 21.]) * (1 - t) + A[262, 222:268, :3].mean(0) * t
+IFh = panel((x1 - x0) / 2, y1 - y0, (158, 100, 62), False, n=4); cut_ = lambda m: m[rect[1]:rect[1] + rect[3], rect[0]:rect[0] + rect[2]]
 for n in range(N):
-    t = n / (N - 1); f = np.zeros((112, 140, 4), 'uint8')
-    for lo, hi, hinge, w, fold in ((173, 256, 173, 1 - .64 * t, 4.5), (256, 299, 298, 1 - .58 * t, 3)):
-        L = hi - lo; amp = L / fold / 2 * .46 * t ** .8
-        for y in range(175, 276):
-            q = min(1, (y - 175) / 46); s_ = 1 - (1 - w) * (.8 + .2 * q); sway = 2.4 * np.sin(np.pi * t) * q * (1 if lo == 173 else -1); zb = np.full(140, -9.)
-            for u in np.arange(lo, hi - .01, .2):
-                ui = int(u)
-                if not cf[y, ui]: continue
-                ph = 2 * np.pi * fold * (u - lo) / L + .25 * np.sin(y * .05); x = hinge + (u - hinge) * s_ + amp * np.sin(ph) * (.55 + .45 * q) - sway * abs(u - hinge) / L; xi = int(round(x)) - 166; z = np.cos(ph)
-                if 0 <= xi < 140 and z > zb[xi]:
-                    zb[xi] = z; v = A[y, ui].astype(float); v[:3] *= 1 - .42 * t * (1 - z) / 2 + .10 * t * max(0, z); f[y - 170, xi] = v.clip(0, 255)
-    m = cv2.morphologyEx((f[..., 3] > 0).astype('uint8'), cv2.MORPH_CLOSE, np.ones((3, 2)))   # 떨어진 조각은 지우고 한 줄짜리 틈은 메움
-    for y, x in zip(*np.where((m > 0) & (f[..., 3] == 0))): f[y, x] = f[y - 1, x] if y and f[y - 1, x, 3] else f[y, x]
-    _, lb, st, _ = cv2.connectedComponentsWithStats((f[..., 3] > 0).astype('uint8'), connectivity=4); f[(st[:, 4] < 260)[lb]] = 0
-    fr.append(f)
-save('hideout', B, fr, rect); META['hideout'] = dict(rect=list(rect), open=[219, 178, 52, 118], sill=295, n=N, k=.7, spd=.9)
+    L = leaf(-70 * n / (N - 1), IFh, IFh, x0, y0, y1, (x1 - x0) / 2, ((x0 + x1) / 2, 250), rect); f = over(L, mirror(L, x0 + x1, rect[0]))
+    yy = cut_(Y); f[..., :3] = (f[..., :3] * np.clip(.62 + (yy - 176) / 150, .62, 1)[..., None]).astype('uint8'); f[(yy < 176) | (cut_(A[..., 3]) < 10)] = 0   # 천막 그늘
+    f = np.where(cut_(cl)[..., None], cut_(A), f); f[..., 3][cut_(cl)] = 255; fr.append(f)
+save('hideout', B, fr, rect); META['hideout'] = dict(rect=list(rect), open=[x0, 176, x1 - x0, 121], sill=295, n=N, k=.62, spd=.9)
 # ── 대장간: 문이 없어 그냥 걸어 들어감 ──
 save('smith', load('smith').astype(float), [np.zeros((4, 4, 4), 'uint8')], (178, 200, 4, 4)); META['smith'] = dict(rect=[178, 200, 4, 4], open=[178, 197, 127, 118], sill=312, n=1, k=.68, spd=.66)
 # ── 성문: 부딪히면 안쪽으로 열리고 지나가면 닫힘 ──
