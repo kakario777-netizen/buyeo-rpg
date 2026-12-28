@@ -1,82 +1,32 @@
 {
- "note": "기술 효과 6",
+ "note": "방 붙이는 판",
  "tasks": [
   {
-   "name": "x_thunder",
+   "name": "o_board",
    "path": "/generate-image-v2",
    "body": {
-    "description": "one thick jagged bright yellow-white lightning bolt striking straight down from the top edge to the bottom edge, with a few small side branches and a burst of sparks at the bottom, hand-painted pixel art game spell effect sprite, crisp bright pixels, bold clean shape, isolated on a transparent background, no characters, no ground, no text",
+    "description": "ancient Korean village notice board seen from the front in a top-down RPG: two sturdy dark wooden posts holding a wide wooden plank board under a small dark grey tiled roof, several cream paper notices pinned on it with unreadable brush strokes and one red seal, small stones at the feet of the posts, transparent background, no people, no ground",
     "image_size": {
-     "width": 128,
-     "height": 256
+     "width": 176,
+     "height": 176
     },
-    "seed": 5,
-    "no_background": true
-   }
-  },
-  {
-   "name": "x_heaven",
-   "path": "/generate-image-v2",
-   "body": {
-    "description": "a tall vertical pillar of golden-white holy light coming straight down from the top edge, soft edges, floating golden petals and sparkles, a bright round flash with a ring at the bottom, hand-painted pixel art game spell effect sprite, crisp bright pixels, bold clean shape, isolated on a transparent background, no characters, no ground, no text",
-    "image_size": {
-     "width": 128,
-     "height": 256
+    "seed": 4,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
     },
-    "seed": 5,
-    "no_background": true
-   }
-  },
-  {
-   "name": "x_puff",
-   "path": "/generate-image-v2",
-   "body": {
-    "description": "one round burst cloud of dark purple-black ninja smoke, swirling curls, hand-painted pixel art game spell effect sprite, crisp bright pixels, bold clean shape, isolated on a transparent background, no characters, no ground, no text",
-    "image_size": {
-     "width": 128,
-     "height": 128
-    },
-    "seed": 5,
-    "no_background": true
-   }
-  },
-  {
-   "name": "x_knife",
-   "path": "/generate-image-v2",
-   "body": {
-    "description": "one steel throwing knife flying horizontally to the right, blade tip pointing right, short red tassel trailing to the left, white speed streaks, hand-painted pixel art game spell effect sprite, crisp bright pixels, bold clean shape, isolated on a transparent background, no characters, no ground, no text",
-    "image_size": {
-     "width": 128,
-     "height": 64
-    },
-    "seed": 5,
-    "no_background": true
-   }
-  },
-  {
-   "name": "x_spirit",
-   "path": "/generate-image-v2",
-   "body": {
-    "description": "one glowing pale-green spirit orb flying to the right with a leafy wind tail trailing to the left, hand-painted pixel art game spell effect sprite, crisp bright pixels, bold clean shape, isolated on a transparent background, no characters, no ground, no text",
-    "image_size": {
-     "width": 128,
-     "height": 64
-    },
-    "seed": 5,
-    "no_background": true
-   }
-  },
-  {
-   "name": "x_frost",
-   "path": "/generate-image-v2",
-   "body": {
-    "description": "seen from slightly above: a ring of sharp light-blue ice crystals bursting outward from the center, elliptical ring shape, empty center, hand-painted pixel art game spell effect sprite, crisp bright pixels, bold clean shape, isolated on a transparent background, no characters, no ground, no text",
-    "image_size": {
-     "width": 256,
-     "height": 192
-    },
-    "seed": 5,
-    "no_background": true
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   }
  ]

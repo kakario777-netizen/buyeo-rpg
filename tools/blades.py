@@ -1,9 +1,9 @@
 """칼마다 다른 칼날: 쇠칼 든 주인공 시트(_iron)에서 칼날(회색 쇠)만 골라 색을 바꿔 칼별 시트를 만듦. 칠지도(_chil)는 픽셀랩으로 따로 뽑음(pack_walk.py)
-쇠칼·환두대도는 _iron 그대로"""
+쇠칼은 _iron 그대로, 환두대도는 푸르게 벼린 날+금빛 점"""
 import numpy as np, cv2, os
 from PIL import Image
 D = 'godot/img/chr/'
-L = dict(wood=((1.12, .80, .50), 0), bronze=((1.08, .86, .42), 0), yongbong=((1.28, 1.26, 1.12), 1), geumdong=((1.45, 1.12, .42), 0), sangun=((1.45, .86, .40), 2), haeryong=((.52, 1.22, 1.22), 0))
+L = dict(ring=((1.02, 1.18, 1.46), 3), wood=((1.12, .80, .50), 0), bronze=((1.08, .86, .42), 0), yongbong=((1.28, 1.26, 1.12), 1), geumdong=((1.45, 1.12, .42), 0), sangun=((1.45, .86, .40), 2), haeryong=((.52, 1.22, 1.22), 0))
 CELL = {'': (160, 144), '_walk': (160, 144), '_act': (192, 180)}
 def mask(vs, cw, ch, warm=6):
     """옷 색 네 벌에서 똑같은 쇠빛 가운데, 칸마다 길쭉한 조각 하나(칼날)"""
@@ -38,5 +38,6 @@ if __name__ == '__main__':
                     o = a.astype(float).copy(); lum = a[..., :3].mean(-1)
                     for i in range(3): o[..., i] = np.where(m, lum * c[i], o[..., i])
                     if sp == 1: t = m & ((X + Y) % 5 == 0); o[t, :3] = (222, 178, 74)      # 금 상감
+                    if sp == 3: t = m & ((X + Y) % 11 == 0); o[t, :3] = (236, 190, 86)     # 고리칼: 드문 금 점
                     if sp == 2: t = m & ((X + Y) % 5 < 2); o[t, :3] = (58, 34, 24)           # 호랑이 줄무늬
                     Image.fromarray(o.clip(0, 255).astype('uint8')).save(f'{D}player_{g}_{n}_{k}{s}.png')
