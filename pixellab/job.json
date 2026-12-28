@@ -1,80 +1,24 @@
 {
- "note": "이야기 장면 소품",
+ "note": "기술 그림·얼굴 견본",
  "tasks": [
   {
-   "name": "p_burner",
+   "name": "k_whirl",
    "path": "/generate-image-v2",
    "body": {
-    "description": "The Great Gilt-bronze Incense Burner of Baekje: tall ornate golden burner, a phoenix with spread wings standing on top holding a pearl, egg-shaped lid sculpted as layered mountain peaks, round bowl covered with lotus petals, and a coiled dragon as the stand, placed on a low round grey stone pedestal. Gleaming antique gold. One single object, complete, seen from the front and slightly above, no ground around it, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left.",
-    "image_size": {
-     "width": 112,
-     "height": 192
-    },
-    "seed": 31,
-    "no_background": true,
-    "style_image": {
-     "image": {
-      "file": "pixellab/ref/style.png"
-     },
-     "size": {
-      "width": 384,
-      "height": 256
-     }
-    },
-    "style_options": {
-     "color_palette": false,
-     "outline": true,
-     "detail": true,
-     "shading": true
-    }
-   }
-  },
-  {
-   "name": "p_feast",
-   "path": "/generate-image-v2",
-   "body": {
-    "description": "A long low wooden Korean banquet table covered with festive food: stacked colorful rice cakes, a tower of fruit, a whole grilled fish, steaming bowls of soup, brass bowls and white porcelain wine bottles. One single object, complete, seen from the front and slightly above, no ground around it, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left.",
-    "image_size": {
-     "width": 208,
-     "height": 112
-    },
-    "seed": 31,
-    "no_background": true,
-    "style_image": {
-     "image": {
-      "file": "pixellab/ref/style.png"
-     },
-     "size": {
-      "width": 384,
-      "height": 256
-     }
-    },
-    "style_options": {
-     "color_palette": false,
-     "outline": true,
-     "detail": true,
-     "shading": true
-    }
-   }
-  },
-  {
-   "name": "p_drum",
-   "path": "/generate-image-v2",
-   "body": {
-    "description": "A large Korean festival barrel drum on a red wooden stand, round drumhead facing the front with a red blue yellow swirl emblem, dancheong painted rim, red tassels hanging on the sides. One single object, complete, seen from the front and slightly above, no ground around it, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left.",
+    "description": "Round game skill icon, exactly like the style image: thick ornate antique bronze ring frame with four small studs at top, bottom, left and right, solid opaque cream parchment disc filling the whole inside of the ring, and one bold emblem in the center: a steel sword sweeping in a full circle leaving a white crescent wind trail. The emblem is large, clear and readable at small size, fully opaque with no holes. Ancient Korean Baekje style. No text, transparent only outside the ring.",
     "image_size": {
      "width": 128,
-     "height": 144
+     "height": 128
     },
-    "seed": 31,
+    "seed": 7,
     "no_background": true,
     "style_image": {
      "image": {
-      "file": "pixellab/ref/style.png"
+      "file": "pixellab/ref/skill.png"
      },
      "size": {
       "width": 384,
-      "height": 256
+      "height": 128
      }
     },
     "style_options": {
@@ -83,6 +27,32 @@
      "detail": true,
      "shading": true
     }
+   }
+  },
+  {
+   "name": "f_chief",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one character for a dialogue window of a Korean Baekje-era pixel art RPG: a dignified kind Baekje minister in his sixties, long grey beard, black silk official cap with a small gold flower, purple silk robe. Head and shoulders, face large and centered, three-quarter front view, gentle natural expression, detailed clean 2D pixel art with dark outline, warm light from the upper left, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 7,
+    "no_background": true
+   }
+  },
+  {
+   "name": "f_girl",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one character for a dialogue window of a Korean Baekje-era pixel art RPG: a cheerful village girl about nine years old named Suni, black hair in two short braids with red ribbons, rosy cheeks, navy blue vest over a white hanbok top. Head and shoulders, face large and centered, three-quarter front view, gentle natural expression, detailed clean 2D pixel art with dark outline, warm light from the upper left, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 7,
+    "no_background": true
    }
   }
  ]
