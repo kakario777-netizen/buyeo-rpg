@@ -70,5 +70,20 @@ for l in (['baekma', 'geumgang'], ['ungjin', 'geumgang'], ['geumgang', 'dogul_ca
     if l not in g['WORLD_LINKS']: g['WORLD_LINKS'].append(l)
 g['OBJ_DEF'].update(burner=dict(solid=1))      # 이야기 뒤 사비궁 앞마당에 놓이는 금동향로 'burner'
 g['MAPS'] = sorted(f[4:-5] for f in os.listdir('godot/data') if f.startswith('map_'))
+# ── 기술: 직업마다 5개 (5·10·15·21·28레벨) ──
+def _sk(name, short, job, lv, mp, cd, kind, desc, **k): return dict(name=name, short=short, job=job, lv=lv, mp=mp, cd=cd, kind=kind, **k, desc=desc)
+g["SKILLS"].update(
+ whirl=_sk("회오리베기", "회오리", "warrior", 15, 14, 5000, "around", "제자리에서 크게 돌며 둘레의 적을 모두 벤다. 공격력 1.7배.", rad=1, mul=1.7, fx="slash"),
+ wall=_sk("철벽", "철벽", "warrior", 21, 18, 35000, "ward", "12초 동안 받는 피해가 40% 줄어든다.", amt=.4, dur=12000, col="#c8d4e8"),
+ cleave=_sk("태산베기", "태산", "warrior", 28, 26, 9000, "melee", "산을 가르듯 내려친다. 공격력 4배, 맞은 적은 2초 동안 비틀거린다.", mul=4.0, stun=2000),
+ shadow=_sk("그림자밟기", "그림자", "rogue", 15, 12, 6000, "leap", "5칸 안의 적 등 뒤로 숨어들어 찌른다. 공격력 2배, 잘 급소에 맞는다.", range=5, mul=2.0, crit=.4),
+ poison=_sk("독칼", "독칼", "rogue", 21, 14, 7000, "melee", "독 바른 칼로 찌른다. 공격력 1.4배에 6초 동안 독이 더 퍼진다.", mul=1.4, dot=.45, ticks=6),
+ fan=_sk("비도난무", "비도", "rogue", 28, 24, 8000, "area", "4칸 안의 적 다섯까지 비수를 흩뿌린다. 공격력 1.9배.", range=4, max=5, mul=1.9, col="#d8d8e0"),
+ frost=_sk("서리진", "서리", "mage", 15, 20, 7000, "around", "둘레 2칸에 서리를 깔아 적을 얼린다. 맞은 적은 2초 동안 꼼짝 못 한다.", rad=2, base=12, int=1.6, stun=2000, fx="water"),
+ thunder=_sk("벼락", "벼락", "mage", 21, 28, 4500, "strike", "6칸 안의 적에게 벼락을 떨어뜨린다. 곁에 있던 적도 휩쓸린다.", range=6, base=26, int=3.0, splash=.5, col="#ffe98a"),
+ dragon=_sk("화룡", "화룡", "mage", 28, 42, 9000, "area", "불의 용을 풀어 5칸 안의 적 여섯까지 태운다.", range=5, max=6, base=34, int=3.0, col="#ff7a2a"),
+ ward=_sk("호신부", "호신", "priest", 15, 16, 30000, "ward", "15초 동안 부적이 몸을 지켜 받는 피해가 30% 줄어든다.", amt=.3, dur=15000, col="#ffe28a"),
+ heaven=_sk("천벌", "천벌", "priest", 21, 22, 4500, "strike", "5칸 안의 적에게 하늘빛을 내리꽂는다. 곁에 있던 적도 휩쓸린다.", range=5, base=22, int=2.6, splash=.4, col="#fff2c0"),
+ lotus=_sk("연화", "연화", "priest", 28, 30, 15000, "heal", "연꽃 기운으로 체력을 크게 채우고 독을 씻어 낸다. 8초 동안 조금씩 더 낫는다.", base=70, int=5.0, regen=8, col="#ffb8d8"))
 json.dump(g, open(p, 'w'), ensure_ascii=False, indent=1)
 print({k: (v['lv'], v['hp'], v['atk'], v['exp']) for k, v in M.items()})
