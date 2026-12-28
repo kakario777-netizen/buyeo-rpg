@@ -1,11 +1,403 @@
 {
- "note": "기술 그림·얼굴 견본",
+ "note": "기술 그림 15·얼굴 24",
  "tasks": [
   {
-   "name": "k_whirl",
+   "name": "k_wall",
    "path": "/generate-image-v2",
    "body": {
-    "description": "Round game skill icon, exactly like the style image: thick ornate antique bronze ring frame with four small studs at top, bottom, left and right, solid opaque cream parchment disc filling the whole inside of the ring, and one bold emblem in the center: a steel sword sweeping in a full circle leaving a white crescent wind trail. The emblem is large, clear and readable at small size, fully opaque with no holes. Ancient Korean Baekje style. No text, transparent only outside the ring.",
+    "description": "Round game skill icon, exactly like the style image: thick ornate antique bronze ring frame with four small studs at top, bottom, left and right, solid opaque cream parchment disc filling the whole inside of the ring, and one bold emblem in the center: an iron round shield with a mountain engraved on it. The emblem is large, clear and readable at small size, fully opaque with no holes. Ancient Korean Baekje style. No text, transparent only outside the ring.",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "seed": 7,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/skill.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "k_cleave",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Round game skill icon, exactly like the style image: thick ornate antique bronze ring frame with four small studs at top, bottom, left and right, solid opaque cream parchment disc filling the whole inside of the ring, and one bold emblem in the center: a single huge greatsword striking straight down splitting a rock in two. The emblem is large, clear and readable at small size, fully opaque with no holes. Ancient Korean Baekje style. No text, transparent only outside the ring.",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "seed": 7,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/skill.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "k_shadow",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Round game skill icon, exactly like the style image: thick ornate antique bronze ring frame with four small studs at top, bottom, left and right, solid opaque cream parchment disc filling the whole inside of the ring, and one bold emblem in the center: a dark purple silhouette of a running ninja with shadow trails. The emblem is large, clear and readable at small size, fully opaque with no holes. Ancient Korean Baekje style. No text, transparent only outside the ring.",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "seed": 7,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/skill.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "k_poison",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Round game skill icon, exactly like the style image: thick ornate antique bronze ring frame with four small studs at top, bottom, left and right, solid opaque cream parchment disc filling the whole inside of the ring, and one bold emblem in the center: a curved dagger dripping bright green poison drops. The emblem is large, clear and readable at small size, fully opaque with no holes. Ancient Korean Baekje style. No text, transparent only outside the ring.",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "seed": 7,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/skill.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "k_fan",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Round game skill icon, exactly like the style image: thick ornate antique bronze ring frame with four small studs at top, bottom, left and right, solid opaque cream parchment disc filling the whole inside of the ring, and one bold emblem in the center: five throwing knives spread out like an open fan. The emblem is large, clear and readable at small size, fully opaque with no holes. Ancient Korean Baekje style. No text, transparent only outside the ring.",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "seed": 7,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/skill.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "k_thunder",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Round game skill icon, exactly like the style image: thick ornate antique bronze ring frame with four small studs at top, bottom, left and right, solid opaque cream parchment disc filling the whole inside of the ring, and one bold emblem in the center: a bright yellow lightning bolt striking from a dark blue storm cloud. The emblem is large, clear and readable at small size, fully opaque with no holes. Ancient Korean Baekje style. No text, transparent only outside the ring.",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "seed": 7,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/skill.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "k_frost",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Round game skill icon, exactly like the style image: thick ornate antique bronze ring frame with four small studs at top, bottom, left and right, solid opaque cream parchment disc filling the whole inside of the ring, and one bold emblem in the center: a large pale blue snowflake with swirling icy mist. The emblem is large, clear and readable at small size, fully opaque with no holes. Ancient Korean Baekje style. No text, transparent only outside the ring.",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "seed": 7,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/skill.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "k_dragon",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Round game skill icon, exactly like the style image: thick ornate antique bronze ring frame with four small studs at top, bottom, left and right, solid opaque cream parchment disc filling the whole inside of the ring, and one bold emblem in the center: a red and gold fire dragon curled in a circle breathing flame. The emblem is large, clear and readable at small size, fully opaque with no holes. Ancient Korean Baekje style. No text, transparent only outside the ring.",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "seed": 7,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/skill.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "k_ward",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Round game skill icon, exactly like the style image: thick ornate antique bronze ring frame with four small studs at top, bottom, left and right, solid opaque cream parchment disc filling the whole inside of the ring, and one bold emblem in the center: a yellow paper talisman with red brush strokes and a golden glow. The emblem is large, clear and readable at small size, fully opaque with no holes. Ancient Korean Baekje style. No text, transparent only outside the ring.",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "seed": 7,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/skill.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "k_heaven",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Round game skill icon, exactly like the style image: thick ornate antique bronze ring frame with four small studs at top, bottom, left and right, solid opaque cream parchment disc filling the whole inside of the ring, and one bold emblem in the center: a pillar of golden light coming down from white clouds. The emblem is large, clear and readable at small size, fully opaque with no holes. Ancient Korean Baekje style. No text, transparent only outside the ring.",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "seed": 7,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/skill.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "k_lotus",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Round game skill icon, exactly like the style image: thick ornate antique bronze ring frame with four small studs at top, bottom, left and right, solid opaque cream parchment disc filling the whole inside of the ring, and one bold emblem in the center: a large pink lotus flower in full bloom glowing with green light. The emblem is large, clear and readable at small size, fully opaque with no holes. Ancient Korean Baekje style. No text, transparent only outside the ring.",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "seed": 7,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/skill.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "k_slash",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Round game skill icon, exactly like the style image: thick ornate antique bronze ring frame with four small studs at top, bottom, left and right, solid opaque cream parchment disc filling the whole inside of the ring, and one bold emblem in the center: a steel sword blade making one diagonal white slash. The emblem is large, clear and readable at small size, fully opaque with no holes. Ancient Korean Baekje style. No text, transparent only outside the ring.",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "seed": 7,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/skill.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "k_dagger",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Round game skill icon, exactly like the style image: thick ornate antique bronze ring frame with four small studs at top, bottom, left and right, solid opaque cream parchment disc filling the whole inside of the ring, and one bold emblem in the center: one straight throwing knife flying with a red tassel. The emblem is large, clear and readable at small size, fully opaque with no holes. Ancient Korean Baekje style. No text, transparent only outside the ring.",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "seed": 7,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/skill.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "k_heal",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Round game skill icon, exactly like the style image: thick ornate antique bronze ring frame with four small studs at top, bottom, left and right, solid opaque cream parchment disc filling the whole inside of the ring, and one bold emblem in the center: a bright green medicinal leaf with a sparkling dew drop. The emblem is large, clear and readable at small size, fully opaque with no holes. Ancient Korean Baekje style. No text, transparent only outside the ring.",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "seed": 7,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/skill.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "k_icicle",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Round game skill icon, exactly like the style image: thick ornate antique bronze ring frame with four small studs at top, bottom, left and right, solid opaque cream parchment disc filling the whole inside of the ring, and one bold emblem in the center: a sharp solid light-blue ice spear pointing diagonally. The emblem is large, clear and readable at small size, fully opaque with no holes. Ancient Korean Baekje style. No text, transparent only outside the ring.",
     "image_size": {
      "width": 128,
      "height": 128
@@ -33,26 +425,672 @@
    "name": "f_chief",
    "path": "/generate-image-v2",
    "body": {
-    "description": "Bust portrait of one character for a dialogue window of a Korean Baekje-era pixel art RPG: a dignified kind Baekje minister in his sixties, long grey beard, black silk official cap with a small gold flower, purple silk robe. Head and shoulders, face large and centered, three-quarter front view, gentle natural expression, detailed clean 2D pixel art with dark outline, warm light from the upper left, transparent background, no frame, no text.",
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a dignified kind Baekje minister about fifty, short black beard and moustache, black wide-brimmed horsehair hat with a small silver ornament, purple silk robe with dark collar. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
     "image_size": {
      "width": 160,
      "height": 176
     },
-    "seed": 7,
-    "no_background": true
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_jumo",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a lively tavern hostess in her forties, dark brown hair in a neat low bun, cream hanbok jacket with dark red collar and ribbon, warm grin. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_smith",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a muscular blacksmith in his forties, thick black beard, messy black hair with a dirty white headband, sleeveless dark grey work jacket, soot on the cheek. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_tailor",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a neat cloth merchant about fifty, black moustache and small beard, black wide-brimmed hat, light blue silk robe with white collar. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_guard",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a young loyal castle guard, steel helmet with a red plume, dark red and steel scale armor. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_shrine",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a mysterious kind shamaness about thirty, tall red wide-brimmed hat, black hair, red ceremonial jacket with blue sleeves and white collar. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_storage",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a sturdy honest storehouse keeper in his forties, shaved forehead with a small topknot, brown work jacket. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_warrior",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a stern veteran martial instructor about fifty, steel helmet with a red plume, black beard, dark red lacquered armor. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_rogue",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a secretive thief leader, black hood and black mask covering nose and mouth, sharp calm eyes, dark grey clothes. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_mage",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a wise old court astronomer, long white beard, black silk official cap, dark blue robe with small golden star patterns. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_priest",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a serene Buddhist monk about forty, shaved head, grey robe with a reddish-brown shoulder cloth, soft smile. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   },
   {
    "name": "f_girl",
    "path": "/generate-image-v2",
    "body": {
-    "description": "Bust portrait of one character for a dialogue window of a Korean Baekje-era pixel art RPG: a cheerful village girl about nine years old named Suni, black hair in two short braids with red ribbons, rosy cheeks, navy blue vest over a white hanbok top. Head and shoulders, face large and centered, three-quarter front view, gentle natural expression, detailed clean 2D pixel art with dark outline, warm light from the upper left, transparent background, no frame, no text.",
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a cheerful village girl about ten, black hair parted in the middle and tied in one braid with a red ribbon, rosy cheeks, cream jacket with a red ribbon. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
     "image_size": {
      "width": 160,
      "height": 176
     },
-    "seed": 7,
-    "no_background": true
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_child",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a mischievous village child about eight, black bangs and a small side braid, bright eyes, white hemp top, big smile. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_farmer",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a sunburnt gentle farmer in his forties, round straw hat, brown hemp jacket, stubble. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_woman",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a gentle village woman in her thirties, brown hair in a low bun, yellow jacket with a dark red ribbon. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_elder",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a kind old man over seventy, white hair in a topknot, long white beard, pale grey-white robe. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_merchant",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a cheerful travelling merchant in his thirties, brown felt hat with a white cotton ball, olive green jacket, toothy grin. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_lord",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a benevolent castle lord about sixty, grey beard, black silk cap with a gold flower, teal silk robe with wide sleeves. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_u_granny",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a feisty rice cake seller grandmother about seventy, grey hair in a bun, wrinkles, yellow jacket with a dark red ribbon, hearty laugh. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_u_hunter",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: an old weathered hunter about sixty-five, round straw hat, grey stubble beard, a scar on the cheek, brown jacket with a fur collar. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_ferry",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a hearty boatman about fifty, round straw hat, bushy black beard, brown jacket, laughing loudly. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_i_chief",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a tired but warm island village chief over seventy, tanned wrinkled skin, white topknot and white beard, pale robe. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_i_girl",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a bright island girl about nine, suntanned, black bangs and a side braid with a small shell ornament, white hemp top with a blue ribbon. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_diver",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a tough cheerful woman diver in her forties, suntanned, brown hair in a bun with a silver hairpin, yellow jacket. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   }
  ]
