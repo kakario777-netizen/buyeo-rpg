@@ -1,74 +1,88 @@
 {
- "note": "칠지도 남녀 걷기·공격",
+ "note": "이야기 장면 소품",
  "tasks": [
   {
-   "name": "t_player_f9a_chil",
-   "path": "/create-character-state",
-   "character_ref": "t_player_f9a",
+   "name": "p_burner",
+   "path": "/generate-image-v2",
    "body": {
-    "edit_description": "holding the ancient Korean Seven-Branched Sword (Chiljido) in her right hand: a straight pale silver-grey blade with three short prongs branching out on each side, thin gold line along the blade, dark brown grip, blade pointing down and slightly forward at her side, about half her height, the branched blade clearly visible in every direction. Everything else unchanged.",
-    "state_name": "chiljido",
-    "use_color_palette_from_reference": false
+    "description": "The Great Gilt-bronze Incense Burner of Baekje: tall ornate golden burner, a phoenix with spread wings standing on top holding a pearl, egg-shaped lid sculpted as layered mountain peaks, round bowl covered with lotus petals, and a coiled dragon as the stand, placed on a low round grey stone pedestal. Gleaming antique gold. One single object, complete, seen from the front and slightly above, no ground around it, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left.",
+    "image_size": {
+     "width": 112,
+     "height": 192
+    },
+    "seed": 31,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   },
   {
-   "name": "t_player_m2_chil_walk",
-   "path": "/animate-character",
-   "character_ref": "t_player_m2_chil",
+   "name": "p_feast",
+   "path": "/generate-image-v2",
    "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
+    "description": "A long low wooden Korean banquet table covered with festive food: stacked colorful rice cakes, a tower of fruit, a whole grilled fish, steaming bowls of soup, brass bowls and white porcelain wine bottles. One single object, complete, seen from the front and slightly above, no ground around it, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left.",
+    "image_size": {
+     "width": 208,
+     "height": 112
+    },
+    "seed": 31,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   },
   {
-   "name": "t_player_m2_chil_attack",
-   "path": "/animate-character",
-   "character_ref": "t_player_m2_chil",
+   "name": "p_drum",
+   "path": "/generate-image-v2",
    "body": {
-    "action_description": "attack: grips the seven-branched sword in the right hand, raises it high, then swings it down in one strong diagonal slash toward the direction he is facing, then returns to the ready stance with the sword held down at his side. Keep the same branched sword in his hand in every frame.",
-    "animation_name": "attack",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "t_player_f9a_chil_walk",
-   "path": "/animate-character",
-   "character_ref": "t_player_f9a_chil",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "t_player_f9a_chil_attack",
-   "path": "/animate-character",
-   "character_ref": "t_player_f9a_chil",
-   "body": {
-    "action_description": "attack: grips the seven-branched sword in the right hand, raises it high, then swings it down in one strong diagonal slash toward the direction she is facing, then returns to the ready stance with the sword held down at her side. Keep the same branched sword in her hand in every frame.",
-    "animation_name": "attack",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
+    "description": "A large Korean festival barrel drum on a red wooden stand, round drumhead facing the front with a red blue yellow swirl emblem, dancheong painted rim, red tassels hanging on the sides. One single object, complete, seen from the front and slightly above, no ground around it, no shadow, no text. Detailed 2D pixel art prop for a Korean Baekje-era top-down RPG, same rendering style, outline and texture density as the style image, light from the upper left.",
+    "image_size": {
+     "width": 128,
+     "height": 144
+    },
+    "seed": 31,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   }
  ]
