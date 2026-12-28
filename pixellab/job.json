@@ -1,14 +1,74 @@
 {
- "note": "칠지도 든 남주 견본(기본자세)",
+ "note": "칠지도 남녀 걷기·공격",
  "tasks": [
   {
-   "name": "t_player_m2_chil",
+   "name": "t_player_f9a_chil",
    "path": "/create-character-state",
-   "character_ref": "t_player_m2",
+   "character_ref": "t_player_f9a",
    "body": {
-    "edit_description": "holding the ancient Korean Seven-Branched Sword (Chiljido) in his right hand: a straight pale silver-grey blade with three short prongs branching out on each side, thin gold line along the blade, dark brown grip, blade pointing down and slightly forward at his side, about half his height, the branched blade clearly visible in every direction. Everything else unchanged.",
+    "edit_description": "holding the ancient Korean Seven-Branched Sword (Chiljido) in her right hand: a straight pale silver-grey blade with three short prongs branching out on each side, thin gold line along the blade, dark brown grip, blade pointing down and slightly forward at her side, about half her height, the branched blade clearly visible in every direction. Everything else unchanged.",
     "state_name": "chiljido",
     "use_color_palette_from_reference": false
+   }
+  },
+  {
+   "name": "t_player_m2_chil_walk",
+   "path": "/animate-character",
+   "character_ref": "t_player_m2_chil",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "t_player_m2_chil_attack",
+   "path": "/animate-character",
+   "character_ref": "t_player_m2_chil",
+   "body": {
+    "action_description": "attack: grips the seven-branched sword in the right hand, raises it high, then swings it down in one strong diagonal slash toward the direction he is facing, then returns to the ready stance with the sword held down at his side. Keep the same branched sword in his hand in every frame.",
+    "animation_name": "attack",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "t_player_f9a_chil_walk",
+   "path": "/animate-character",
+   "character_ref": "t_player_f9a_chil",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "t_player_f9a_chil_attack",
+   "path": "/animate-character",
+   "character_ref": "t_player_f9a_chil",
+   "body": {
+    "action_description": "attack: grips the seven-branched sword in the right hand, raises it high, then swings it down in one strong diagonal slash toward the direction she is facing, then returns to the ready stance with the sword held down at her side. Keep the same branched sword in her hand in every frame.",
+    "animation_name": "attack",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
    }
   }
  ]
