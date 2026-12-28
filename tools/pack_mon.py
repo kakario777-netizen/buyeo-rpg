@@ -80,7 +80,9 @@ ATK_SRC = {"galmaegi": "r4_galmaegi_attack"}   # 이 방향 공격만 따로 다
 R3 = {"rat": "r3_rat", "cheongseolmo": "r4_cheongseolmo", "kkotge": "r4b_kkotge", "kkwong": "r7b_kkwong", "galmaegi": "r3_galmaegi", "gaetgajae": "r3b_gaetgajae"}
 BASE = {}   # 그림체 통일판(2026-12-14): 아래 ref()에서 정함
 NEW2 = {"rat", "rabbit", "cheongseolmo", "yeoubul", "gaetgajae"}
+NEW3 = {"robber": "v_robber", "robber_boss": "v_robber_boss", "pirate": "v_pirate", "pirate_bow": "v_pirate_bow", "pirate_boss": "v_pirate_boss", "tiger": "s_tiger", "leopard": "v2_leopard"}   # 새 지역(2026-12-28)
 def ref(k):
+    if k in NEW3: return NEW3[k]
     if k == "wolf": return "q2_wolf"
     if k in R3: return R3[k]
     return ("r2_" if k in NEW2 else "r_") + k

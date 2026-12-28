@@ -1,10 +1,10 @@
 {
- "note": "새 지역 동작",
+ "note": "표범 동작",
  "tasks": [
   {
-   "name": "v_robber_walk",
+   "name": "v2_leopard_walk",
    "path": "/animate-character",
-   "character_ref": "v_robber",
+   "character_ref": "v2_leopard",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -16,248 +16,9 @@
    }
   },
   {
-   "name": "v_robber_attack",
+   "name": "v2_leopard_attack",
    "path": "/animate-character",
-   "character_ref": "v_robber",
-   "body": {
-    "action_description": "attack: raises the iron pickaxe high, then swings it down in a strong diagonal slash toward the direction it is facing, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "v_robber_death",
-   "path": "/animate-character",
-   "character_ref": "v_robber",
-   "body": {
-    "action_description": "death: gets hit, staggers back, then collapses onto the ground and lies completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "v_robber_boss_walk",
-   "path": "/animate-character",
-   "character_ref": "v_robber_boss",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "v_robber_boss_attack",
-   "path": "/animate-character",
-   "character_ref": "v_robber_boss",
-   "body": {
-    "action_description": "attack: raises the huge axe high, then swings it down in a strong diagonal slash toward the direction it is facing, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "v_robber_boss_death",
-   "path": "/animate-character",
-   "character_ref": "v_robber_boss",
-   "body": {
-    "action_description": "death: gets hit, staggers back, then collapses onto the ground and lies completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "v_pirate_walk",
-   "path": "/animate-character",
-   "character_ref": "v_pirate",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "v_pirate_attack",
-   "path": "/animate-character",
-   "character_ref": "v_pirate",
-   "body": {
-    "action_description": "attack: raises the curved sword high, then swings it down in a strong diagonal slash toward the direction it is facing, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "v_pirate_death",
-   "path": "/animate-character",
-   "character_ref": "v_pirate",
-   "body": {
-    "action_description": "death: gets hit, staggers back, then collapses onto the ground and lies completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "v_pirate_boss_walk",
-   "path": "/animate-character",
-   "character_ref": "v_pirate_boss",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "v_pirate_boss_attack",
-   "path": "/animate-character",
-   "character_ref": "v_pirate_boss",
-   "body": {
-    "action_description": "attack: raises the broad curved sword high, then swings it down in a strong diagonal slash toward the direction it is facing, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "v_pirate_boss_death",
-   "path": "/animate-character",
-   "character_ref": "v_pirate_boss",
-   "body": {
-    "action_description": "death: gets hit, staggers back, then collapses onto the ground and lies completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "v_pirate_bow_walk",
-   "path": "/animate-character",
-   "character_ref": "v_pirate_bow",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "v_pirate_bow_attack",
-   "path": "/animate-character",
-   "character_ref": "v_pirate_bow",
-   "body": {
-    "action_description": "attack: lifts the bow, pulls the bowstring back to the cheek and releases an arrow toward the direction it is facing, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "v_pirate_bow_death",
-   "path": "/animate-character",
-   "character_ref": "v_pirate_bow",
-   "body": {
-    "action_description": "death: gets hit, staggers back, then collapses onto the ground and lies completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "v_lord_walk",
-   "path": "/animate-character",
-   "character_ref": "v_lord",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "s_tiger_walk",
-   "path": "/animate-character",
-   "character_ref": "s_tiger",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "s_tiger_attack",
-   "path": "/animate-character",
-   "character_ref": "s_tiger",
+   "character_ref": "v2_leopard",
    "body": {
     "action_description": "attack: crouches low, then lunges forward with open jaws and swiping front claws, then returns to the idle stance. Same creature, same colors in every frame.",
     "animation_name": "attack",
@@ -265,17 +26,16 @@
     "frame_count": 8,
     "directions": [
      "south",
-     "west",
-     "north"
+     "west"
     ]
    }
   },
   {
-   "name": "s_tiger_death",
+   "name": "v2_leopard_death",
    "path": "/animate-character",
-   "character_ref": "s_tiger",
+   "character_ref": "v2_leopard",
    "body": {
-    "action_description": "death: gets hit, staggers back, then collapses onto the ground and lies completely still at the end. Same creature, same colors.",
+    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
     "animation_name": "death",
     "mode": "pixminimax",
     "frame_count": 8,
@@ -283,22 +43,6 @@
      "south",
      "west"
     ]
-   }
-  },
-  {
-   "name": "v2_leopard",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. one single Korean leopard as in Joseon folk painting: tan yellow fur with small black spots all over, white belly and cheeks, round ears, long spotted tail, heavy paws, on all four legs. Standing straight, body exactly aligned with the viewing direction.",
-    "image_size": {
-     "width": 88,
-     "height": 88
-    },
-    "template_id": "lion",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
    }
   }
  ]

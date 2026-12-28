@@ -1,0 +1,72 @@
+"""새 몬스터·물건·사람·세계 지도 + 전투 수치. 순서: balance.py → story.py
+기준: 같은 레벨 짐승 하나 = 13번쯤 때려야 쓰러지고 내 체력 30%쯤 잃음. 레벨 차이는 게임 안에서 한 번 더 곱해짐(main.gd gap_mul)"""
+import json, os
+import numpy as np
+from PIL import Image
+p = 'godot/data/game.json'; g = json.load(open(p)); M, I, N = g['MONSTERS'], g['ITEMS'], g['NPCS']
+def etc(i, n, sell): I[i] = dict(name=n, type='etc', sell=sell)
+for a in (('boar_hide', '멧돼지 가죽', 260), ('ash_pelt', '잿빛 늑대 갈기', 300), ('leopard_pelt', '표범 가죽', 420), ('robber_mask', '도굴꾼 복면', 340), ('stolen_gold', '훔친 금장식', 900), ('tiger_claw', '산군 발톱', 5000),
+          ('king_claw', '왕갯가재 집게', 520), ('gull_plume', '괭이갈매기 깃', 380), ('pirate_scarf', '해적 두건', 600), ('pirate_arrow', '해적 화살촉', 560), ('captain_seal', '해적 두목 인장', 8000)): etc(*a)
+def gear(i, n, t, lv, price, desc, **k): I[i] = dict(name=n, type=t, lv=lv, price=price, desc=desc, **k)
+gear('sangun_sword', '산군도', 'weapon', 28, 62000, '산군의 발톱을 칼자루에 박은 큰칼.', atk=[45, 66], icon='⚔️', held='w_hwandu_held')
+gear('haeryong_sword', '해룡도', 'weapon', 32, 90000, '파도 무늬가 새겨진 해적 두목의 칼.', atk=[57, 82], icon='⚔️', held='w_hwandu_held')
+gear('sangun_armor', '산군 갑옷', 'armor', 29, 58000, '호랑이 줄무늬를 넣은 두꺼운 찰갑.', icon='🛡️'); I['sangun_armor']['def'] = 21
+gear('ungjin_helm', '웅진 투구', 'helm', 24, 26000, '웅진성 장수가 쓰는 투구.', icon='🎩'); I['ungjin_helm']['def'] = 8
+gear('haeryong_shield', '해룡 방패', 'shield', 30, 40000, '바다 용을 새긴 방패.', icon='🛡️'); I['haeryong_shield']['def'] = 8
+import colorsys
+def icon(new, old, dh=0, ds=1, dv=1):   # 있는 아이콘에서 색을 바꿔 새 물건 그림
+    a = np.array(Image.open(f'godot/img/item/{old}.png').convert('RGBA')).astype(float); import matplotlib.colors as mc
+    h = mc.rgb_to_hsv(a[..., :3] / 255); h[..., 0] = (h[..., 0] + dh) % 1; h[..., 1] = (h[..., 1] * ds).clip(0, 1); h[..., 2] = (h[..., 2] * dv).clip(0, 1); a[..., :3] = mc.hsv_to_rgb(h) * 255; Image.fromarray(a.astype('uint8')).save(f'godot/img/item/{new}.png')
+for a in (('boar_hide', 'gorani_hide', -.02, .9, .7), ('ash_pelt', 'wolf_pelt', .5, .5, .8), ('leopard_pelt', 'spotted_pelt', .02, 1.4, 1.1), ('robber_mask', 'bat_wing', .1, .5, .7), ('stolen_gold', 'gold_earring', 0, 1, 1), ('tiger_claw', 'wildcat_claw', .03, 1.6, 1), ('king_claw', 'mantis_claw', .95, 1.4, .95),
+          ('gull_plume', 'gull_feather', .55, 1.6, .95), ('pirate_scarf', 'fox_tail', .97, 1.2, .9), ('pirate_arrow', 'broken_arrow', .5, 1.2, 1), ('captain_seal', 'gold_toad', .95, 1.2, .95), ('sangun_sword', 'geumdong_sword', .97, 1.2, 1), ('haeryong_sword', 'geumdong_sword', .45, 1, 1),
+          ('sangun_armor', 'royal_armor', .05, 1.3, 1.1), ('ungjin_helm', 'iron_helm', .5, 1.3, 1.1), ('haeryong_shield', 'gold_shield', .45, 1, 1)): icon(*a)
+def mon(i, n, sprite, lv, drops, scale=1, **k): M[i] = dict(name=n, sprite=sprite, lv=lv, hp=1, atk=[1, 2], exp=1, aggressive=True, drops=drops, scale=scale, **k)
+mon('metdwaeji', '멧돼지', 'boar', 21, [['boar_hide', .5], ['boar_mane', .1]])
+mon('jaetwolf', '잿빛 늑대', 'wolf', 22, [['ash_pelt', .5], ['wolf_claw', .3]], 1.2, tint='#aab4c8')
+mon('pyobeom', '표범', 'leopard', 24, [['leopard_pelt', .5]], 1)
+mon('dogul', '도굴꾼', 'robber', 25, [['robber_mask', .5], ['pickaxe_piece', .3], ['stolen_gold', .03]], 1)
+mon('bakjwi2', '큰 박쥐', 'bakjwi', 23, [['bat_wing', .6], ['yamyeongsa', .1]], 1)
+mon('dogul_boss', '도굴꾼 두목 쇠망치', 'robber_boss', 27, [['stolen_gold', 1], ['gold_earring', .5]], 1.33, boss=True, money=True)
+mon('sangun', '산군', 'tiger', 29, [['tiger_claw', 1]], 1.7, boss=True, money=True)
+mon('wanggajae', '왕갯가재', 'gaetgajae', 30, [['king_claw', .5], ['crab_meat', .4]], 1.33, ground='hs', tint='#ffb0a0')
+mon('goeae', '괭이갈매기', 'galmaegi', 29, [['gull_plume', .6]], 1, tint='#c8d4e8')
+mon('haejeok', '해적', 'pirate', 32, [['pirate_scarf', .5], ['treasure_key', .02]], 1)
+mon('haejeok_bow', '해적 궁수', 'pirate_bow', 33, [['pirate_arrow', .5]], 1, range=5)
+mon('haejeok_boss', '해적 두목 흑상어', 'pirate_boss', 36, [['captain_seal', 1], ['treasure_key', 1]], 1.33, boss=True, money=True)
+# ── 전투 수치 ──
+X = [1, 3, 5, 7, 10, 14, 18, 22, 26, 30, 36]
+HP = [50, 78, 128, 172, 240, 343, 456, 580, 715, 860, 1090]      # 그 레벨 주인공 체력
+AT = [5, 9, 13, 16, 23, 33, 45, 58, 72, 92, 122]                   # 그 레벨 주인공 한 방(제때 장비를 갖췄을 때)
+DF = [1, 4, 5, 6, 13, 20, 24, 30, 37, 46, 56]                    # 그 레벨 방어
+f = lambda t, lv: float(np.interp(lv, X, t))
+KIND = dict(rabbit=(.6, .7), rat=(.55, .6), squirrel=(.8, .85), kkwong=(.85, .85), sudal=(1.05, 1), neoguri=(1.05, 1), fox=(1.1, 1.15), wild_dog=(1.05, 1.1), snake=(.85, .95), dukkeobi=(.95, .85), gorani=(1.15, .95), ojeori=(1.2, 1), salkwaengi=(1.05, 1.2), wolf=(1.15, 1.2),
+            bakjwi=(.7, .85), bakjwi2=(.7, .85), galmaegi=(.95, .95), goeae=(.95, .95), haegol_gungsu=(.75, .95), haejeok_bow=(.75, .95), dokkaebibul=(.75, 1), yeoubul=(.75, .95), pyobeom=(1.05, 1.25), metdwaeji=(1.25, 1.05), big_squirrel=(.9, .9))
+BOSS = dict(old_squirrel=(6, 1.25), baeksa=(6.5, 1.35), boar=(5, 1.4), bear=(5.5, 1.4), sekkori=(7, 1.45), muneo=(7.5, 1.45), heukgom=(8, 1.5), dogul_boss=(8, 1.5), jinmyosu=(10, 1.6), sangun=(10, 1.65), haejeok_boss=(12, 1.7))
+need = lambda lv: 30 * lv ** 1.8 * (1 + (lv / 7) ** 2)
+for k, v in M.items():
+    lv = v['lv']; h, a = KIND.get(k, (1, 1)); b = BOSS.get(k)
+    cave = k in ('big_squirrel', 'watersnake', 'salmosa', 'bulyeou', 'yeoubul', 'seasnake', 'bear_m', 'bakjwi', 'bakjwi2', 'haegol_byeongsa', 'nalgeun_haegol', 'haegol_gungsu', 'dokkaebibul', 'dogul', 'haejeok', 'haejeok_bow')
+    if b: h, a = b
+    elif cave: h *= .78; a *= .9                                  # 굴에서는 여럿이 먼저 덤비므로 하나하나는 조금 가볍게
+    v['hp'] = max(8, round(12 * f(AT, lv) * h)); m = (.052 * f(HP, lv)) * a + .5 * f(DF, lv); v['atk'] = [max(1, round(m * .8)), max(2, round(m * 1.2))]
+    v['exp'] = max(3, round(need(lv) / (26 + lv * 2.6) * (9 if b else (h + a) / 2)))
+# ── 가게: 사비성은 16레벨 장비까지, 그 위는 웅진 대장간 ──
+g['SHOPS']['smith']['sells'] = ['bronze_sword', 'iron_sword', 'ring_sword', 'chil_sword', 'leather', 'lamellar', 'iron_lamellar', 'wood_shield', 'iron_shield', 'bisu']
+g['SHOPS']['usmith'] = dict(title='웅진 대장간', sells=['chil_sword', 'yongbong_sword', 'geumdong_sword', 'sangun_sword', 'iron_lamellar', 'gold_lamellar', 'royal_armor', 'sangun_armor', 'iron_helm', 'ungjin_helm', 'iron_shield', 'gold_shield', 'bisu'])
+g['SHOPS']['utavern'] = dict(title='곰나루 주막', sells=['jumeokbap', 'boritteok', 'insam', 'makgeolli', 'dongdongju', 'baekhwaju']); g['SHOPS']['ushrine'] = dict(title='곰사당 부적', sells=['return_bell', 'bu_sabi', 'bu_ungjin', 'bu_escape', 'bu_tiger', 'bu_turtle', 'bu_wind', 'bu_crow', 'hwanhondan'])
+if 'bu_ungjin' not in g['SHOPS']['shrine']['sells']: g['SHOPS']['shrine']['sells'].insert(2, 'bu_ungjin')
+I['bu_ungjin']['desc'] = '웅진성으로 바로 간다.'; I['return_bell']['desc'] = '마지막에 들른 마을로 돌아간다.'; I['treasure_key'].update(desc='해적의 보물 상자를 연다. 엽전이 쏟아진다.', money=[4000, 9000])
+def npc(i, name, sprite, **k): N[i] = dict(name=name, sprite='npc_' + sprite, up=2.0, look=N['v_guard']['look'], lines=['…'], **k)
+npc('u_lord', '웅진 성주', 'lord'); npc('u_guard', '웅진 군사', 'guard'); npc('u_jumo', '곰나루 주모', 'jumo', shop='utavern'); npc('u_smith', '웅진 대장장이', 'smith', shop='usmith'); npc('u_herb', '웅진 의원', 'elder', shop='yakbang'); npc('u_storage', '웅진 창고지기', 'storage', storage=True)
+npc('u_priest', '대통사 스님', 'priest', shop='temple'); npc('u_shrine', '곰사당 무녀', 'shrine', shop='ushrine'); npc('u_granny', '떡집 할멈', 'woman'); npc('u_hunter', '늙은 사냥꾼', 'farmer'); npc('board1', '방 붙이는 나졸', 'guard', board=True); npc('board2', '방 붙이는 나졸', 'guard', board=True)
+npc('g_hermit', '약초 캐는 노인', 'elder'); npc('g_ferry', '금강 뱃사공', 'farmer', wander=1); npc('i_chief', '섬 촌장', 'elder'); npc('i_boat', '섬 뱃사공', 'farmer'); npc('i_girl', '섬 소녀 파랑이', 'child', wander=2); npc('diver2', '섬 해녀', 'woman', wander=2)
+W = g['WORLD']
+W['ungjin'] = dict(name='웅진성', kind='town', lv='', gx=3, gy=1, desc='백제의 옛 도읍. 웅진 관아, 대통사, 곰사당. 16레벨 넘는 장비는 여기 대장간에서')
+W['geumgang'] = dict(name='금강 상류', kind='field', lv='20~29', gx=3, gy=2, desc='멧돼지·잿빛 늑대·표범·도굴꾼. 남쪽 골짜기에 산군')
+W['dogul_cave'] = dict(name='도굴꾼 굴', kind='dungeon', lv='24~28', gx=3, gy=3, desc='도굴꾼이 훔친 물건을 숨기는 굴. 2층에 두목 쇠망치')
+W['gogunsan'] = dict(name='고군산 섬', kind='field', lv='29~37', gx=0, gy=1, desc='왕갯가재·괭이갈매기·해적. 남쪽 해적 소굴 2층에 두목 흑상어')
+for l in (['baekma', 'geumgang'], ['ungjin', 'geumgang'], ['geumgang', 'dogul_cave']):
+    if l not in g['WORLD_LINKS']: g['WORLD_LINKS'].append(l)
+g['MAPS'] = sorted(f[4:-5] for f in os.listdir('godot/data') if f.startswith('map_'))
+json.dump(g, open(p, 'w'), ensure_ascii=False, indent=1)
+print({k: (v['lv'], v['hp'], v['atk'], v['exp']) for k, v in M.items()})
