@@ -46,6 +46,30 @@ def widen(f):
                     if g[o[2]][o[1] + k] in 'cp': s[o[2]][o[1] + k] = '0'
             if g[b][a] not in 'cp': g[b][a] = fl; carved += 1
             s[b][a] = '0'
+    st = (int(d['start']['x']), int(d['start']['y']))
+    def size(ban):
+        q = [st]; S = {st}
+        for x, y in q:
+            for a, b in N4:
+                c = (x + a, y + b)
+                if free(*c) and c not in S and c != ban: S.add(c); q.append(c)
+        return len(S)
+    def cuts():
+        n = size(None); return [(x, y) for y in range(2, h - 2) for x in range(2, w - 2) if free(x, y) and (x, y) != st and min(abs(x - a) + abs(y - b) for a, b in ex) > 2 and n - 1 - size((x, y)) > 3]
+    C = cuts()
+    for _ in range(40):          # 대각선으로 꺾이며 한 칸으로 모이는 목: 곁의 칸을 파서 돌아갈 자리를 냄
+        if not C: break
+        best = None
+        for x, y in C[:1]:
+            sq = [(x + a, y + b) for a in (-1, 0, 1) for b in (-1, 0, 1) if (a or b) and 2 <= x + a < w - 2 and 2 <= y + b < h - 2 and not free(x + a, y + b) and not ob(x + a, y + b)]
+            for T in [[c] for c in sq] + [[c, e] for i, c in enumerate(sq) for e in sq[i + 1:]]:
+                for a, b in T: s[b][a] = '0'
+                n = size(None); ok = n - 1 - size((x, y)) <= 3
+                for a, b in T: s[b][a] = '1'
+                if ok and (best is None or len(T) < len(best)): best = T
+        if not best: stuck.add(C[0]); C = C[1:]; continue
+        for a, b in best: g[b][a] = fl; s[b][a] = '0'; carved += 1
+        C = [c for c in cuts() if c not in stuck]
     new = 0   # 물굴에는 넓은 곳에만 제대로 된 못(둘레로 두 칸 넘게 돌아갈 수 있게)
     if pond:
         W0 = [(q['x'] + a, q['y'] + b) for q in d['spawns'] if 'boss' in q['mon'] or q['n'] == 1 and q['w'] == 1 for a in range(-1, 2) for b in range(-1, 2)] + [(d['start']['x'], d['start']['y'])] + ex
