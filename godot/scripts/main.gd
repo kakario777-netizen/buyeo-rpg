@@ -180,12 +180,35 @@ func apply_cfg() -> void:
 # 주민 목소리 (voice/lines.json 의 이름 = snd/voice/<이름>.ogg). 말하는 동안 배경음은 낮춤
 var voice_p: AudioStreamPlayer; var voice_id := ""
 func say_voice(id: String) -> void:
-	stop_voice()
+	stop_voice(); if not scene.on: stop_spots()
 	if voice_p == null or float(cfg.voice) <= .001: return
 	var st := _stream("voice/" + id)
 	if st == null: return
 	voice_id = id; voice_p.stream = st; voice_p.play(); _duck(true)
 	voice_p.finished.connect(func(): voice_id = ""; _duck(false), CONNECT_ONE_SHOT)
+
+# 지나가며 들리는 말(혼잣말·장면 외침·문 너머): 가까울수록 크게. 대화창 목소리가 나올 땐 조용히
+var VMAP := {}; var spot_ps: Array = []; var _spot_last := {}; var _spot_next := 0.0
+func voice_of(who: String, text: String) -> String:
+	if VMAP.is_empty(): VMAP = _load_json("res://data/voice_map.json")
+	return String(VMAP.get(who + "|" + text, ""))
+func say_spot(who: String, text: String, tx: int, ty: int, crowd := false) -> void:
+	if float(cfg.voice) <= .001 or bot != null: return
+	var id := voice_of(who, text); var d: int = absi(tx - int(pl.x)) + absi(ty - int(pl.y))
+	if id == "" or (not crowd and who != "knock" and (d > 9 or voice_id != "" or now < _spot_next or now < float(_spot_last.get(id, -99999.0)) + 45000.0)): return
+	var st := _stream("voice/" + id)
+	if st == null: return
+	var p: AudioStreamPlayer = null
+	for q: AudioStreamPlayer in spot_ps: if not q.playing: p = q; break
+	if p == null:
+		if spot_ps.size() >= 4: return
+		p = AudioStreamPlayer.new(); add_child(p); spot_ps.append(p)
+	var base := linear_to_db(float(cfg.voice)) - (7.0 if crowd else 3.0 + maxf(0.0, d - 2) * 1.6)
+	p.stream = st; p.volume_db = base; p.play(); _spot_last[id] = now
+	if not crowd: _spot_next = now + st.get_length() * 1000.0 + 3500.0
+func _mate_who(e: Dictionary) -> String: return "mate_f" if String(e.get("key", "")).begins_with("player_f") else "mate_m"
+func stop_spots() -> void:
+	for q: AudioStreamPlayer in spot_ps: q.stop()
 
 func stop_voice() -> void:
 	if voice_p == null or voice_id == "": return
@@ -2482,8 +2505,12 @@ func _update_pets(dt: float) -> void:
 # 말풍선: 화면 안 사람 하나가 가끔 혼잣말. 주인공 형편에 따라 다르게 말함
 func say(e: Dictionary, text: String, ms := 3000.0) -> void:
 	e.say = text; e.say_t = now + ms
+	var who := "knock" if e.has("next") and not e.has("id") else (_mate_who(e) if e.has("mate") else String(e.get("id", "")))
+	if e.has("x"): say_spot(who, text, int(e.x), int(e.y), scene.on)
 func _cheer() -> void:
-	for n in npcs: if absi(n.x - int(pl.x)) + absi(n.y - int(pl.y)) < 8: say(n, ["축하하오!", "우와, 대단해요!", "짝짝짝!"][randi() % 3])
+	for n in npcs: if absi(n.x - int(pl.x)) + absi(n.y - int(pl.y)) < 8: say(n, S.mine.get(String(n.id), {}).get("cheer", "짝짝짝!"))
+func _mine(e: Dictionary, k: String, d: Array) -> Array:
+	var m: Dictionary = S.mine.get(String(e.id), {}); return [m[k]] if m.has(k) else d
 func _update_chat(dt: float) -> void:
 	if scene.on: return
 	_chat_t -= dt
@@ -2500,9 +2527,9 @@ func _update_chat(dt: float) -> void:
 		return
 	var L: Array = S.mates.chat if e.has("mate") else S.chat.get(String(e.id), [])
 	var near: bool = absi(e.x - int(pl.x)) + absi(e.y - int(pl.y)) <= 5
-	if near and pl.dead and not e.id in ["shrine", "u_shrine"]: L = S.react.ghost
-	elif near and float(pl.hp) < float(pl.maxHp) * .35: L = S.react.hurt
-	elif int(pl.qi) >= G.QUESTS.size() and randf() < .5: L = S.react.feast
+	if near and pl.dead and not e.id in ["shrine", "u_shrine"]: L = _mine(e, "ghost", S.react.ghost)
+	elif near and float(pl.hp) < float(pl.maxHp) * .35: L = _mine(e, "hurt", S.react.hurt)
+	elif int(pl.qi) >= G.QUESTS.size() and randf() < .5: L = _mine(e, "feast", S.react.feast)
 	if L.is_empty(): return
 	var t: String = L[randi() % L.size()]
 	if t != e.say or L.size() == 1: say(e, t)

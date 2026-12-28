@@ -51,11 +51,11 @@ func fade(to: float, sec := .6) -> void:
 
 func line(s: String) -> void:   # 글이 차례로 써지고, 누르거나 잠시 지나면 다음
 	if _skip: return
-	txt.text = g.ui.keep(s); txt.visible_ratio = 0.0; _tap = false; more.visible = false; var L: float = s.length(); var t := 0.0
+	txt.text = g.ui.keep(s); g.say_voice(g.voice_of("scene", s)); txt.visible_ratio = 0.0; _tap = false; more.visible = false; var L: float = s.length(); var t := 0.0
 	while txt.visible_ratio < 1.0 and not _tap: t += get_process_delta_time(); txt.visible_ratio = minf(1.0, t * 22.0 / L); await get_tree().process_frame
 	txt.visible_ratio = 1.0; _tap = false; more.visible = true; t = 0.0
-	while not _tap and t < 1.6 + L * .07: t += get_process_delta_time(); more.modulate.a = .5 + .5 * sin(t * 6.0); await get_tree().process_frame
-	more.visible = false; txt.text = ""
+	while not _tap and (t < 1.6 + L * .07 or g.voice_id != ""): t += get_process_delta_time(); more.modulate.a = .5 + .5 * sin(t * 6.0); await get_tree().process_frame
+	more.visible = false; txt.text = ""; g.stop_voice()
 
 func look(p, sec := .9) -> void:
 	if focus == null: focus = g.cam.position
@@ -138,12 +138,12 @@ func _home() -> void:   # 향로가 돌아온 날
 	await line("사비궁 앞마당. 금동향로가 제자리로 돌아왔다.")
 	var gl := glow(at(56, 16) + Vector2(0, -34), 60.0); gl.modulate.a = 0.0; create_tween().tween_property(gl, "modulate:a", .8, 1.2); await look(at(56, 15.4), 1.2)
 	await line("무녀가 향을 사르자, 봉황의 가슴에서 가느다란 연기가 피어오른다."); g.sfx("quest", 0.0)
-	for i in extra.size(): if i % 2 == 0: g.say(extra[i], ["오오…!", "봉황이 돌아왔구나!", "예쁘다…", "고맙습니다!"][(i / 2) % 4], 2400.0)
+	for q: Array in [[0, "오오…!"], [2, "봉황이 돌아왔소!"], [6, "예쁘다…"], [8, "고맙소, 참말 고맙소!"], [10, "봉황이 돌아왔구먼!"]]: g.say(extra[q[0]], q[1], 2400.0)
 	await wait(1.6); await look(at(56, 17.4), 1.0)
 	await line("연기는 산과 바다 모양으로 번지며 하늘로 올랐다.")
 	await line("좌평은 오래도록 말이 없다가, 그대에게 깊이 고개를 숙였다.")
 	for n in extra: n.hop = true
-	for i in [1, 5, 6, 7, 9]: g.say(extra[i], ["만세!", "사비성 만세!", "나그네 만세!", "우와아!", "만세, 만세!"][i % 5], 2200.0)
+	for q: Array in [[1, "사비성 만세!"], [5, "만세!"], [6, "만세, 만세!"], [7, "우와아!"], [9, "나그네 만세!"]]: g.say(extra[q[0]], q[1], 2200.0)
 	await wait(1.8); await _leave()
 
 func _feast() -> void:   # 잔칫날: 모두가 모임
@@ -165,7 +165,7 @@ func _feast() -> void:   # 잔칫날: 모두가 모임
 	await line("파랑이는 약속대로 제일 먼저 소라 피리를 불었고, 나비는 또 생선을 훔쳤다.")
 	await look(at(56, 16.3), 1.2); for n in extra: n.hop = true
 	await line("향로의 연기 너머로, 처음 이 바닷가에 닿던 날의 나그네를 모두가 떠올렸다.")
-	for i in [0, 1, 4, 10, 12, 16, 18]: g.say(extra[i], ["고맙네!", "고맙소!", "고마워요!", "덕분이오!"][i % 4], 3000.0)
+	for q: Array in [[0, "고맙네!"], [1, "고맙소!"], [4, "고맙수!"], [10, "고맙네!"], [12, "고맙소!"], [16, "고마워요!"], [18, "고마워요!"]]: g.say(extra[q[0]], q[1], 3000.0)
 	await line("그대는 이제 나그네가 아니다. 사비성 사람이다."); await wait(1.2)
 	await fade(1.0, 1.2); var ttl: Label = g.ui.lbl("사비의 바다", 54, Color("#ffe39a"), g.ui.serif); var sub: Label = g.ui.lbl("여기까지 함께 걸어 주셔서 고맙습니다", 20, Color("#fff1cf"), g.ui.serif); var bx := VBoxContainer.new(); bx.set_anchors_preset(Control.PRESET_FULL_RECT); bx.alignment = BoxContainer.ALIGNMENT_CENTER; bx.add_theme_constant_override("separation", 10); bx.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for l: Label in [ttl, sub]: l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; bx.add_child(l)
