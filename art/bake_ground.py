@@ -111,7 +111,7 @@ class Map:
         for i in range(1, n + 1):
             m = lb == i
             if not (m[0].any() or m[-1].any() or m[:, 0].any() or m[:, -1].any()): self.fresh |= m; self.pond |= m
-        if self.id == 'baekma': self.fresh |= wm
+        if self.id in ('baekma', 'geumgang'): self.fresh |= wm
         if self.id == 'sabi':
             xx = np.arange(self.w)[None, :]; yy = np.arange(self.h)[:, None]; self.fresh |= wm & (yy >= 60) & (xx >= 12)
         if self.dark: self.fresh |= wm

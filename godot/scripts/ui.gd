@@ -415,6 +415,7 @@ func open_dialog(n: Dictionary) -> void:
 		dlg.visible = true; dlg.size = Vector2.ZERO; _center(dlg)
 		focus_first.call_deferred(dlg)
 		return
+	if d.get("board", false) and not game.pl.dead: open_board(); return
 	n.li = (int(n.get("li", 0)) + 1) % d.lines.size()   # 말 걸 때마다 다른 이야기
 	var i := [int(n.li)]
 	var show := func(): pass
@@ -548,6 +549,31 @@ func open_job(k: String) -> void:
 	else:
 		b.add_child(hint("이미 다른 길을 걷고 있어요."))
 
+# 방(榜): 일거리 고르기·일삯 받기
+func open_board() -> void:
+	var b := open_panel("방(榜) · 일거리"); var o: Dictionary = game.pl.get("side", {})
+	if not o.is_empty():
+		var c := _card(Color("#2a2014"), GOLD2); c.custom_minimum_size = Vector2(560, 0); b.add_child(c); var v := VBoxContainer.new(); c.add_child(v)
+		v.add_child(lbl("%s %d마리 잡기" % [game.G.MONSTERS[o.t].name, int(o.n)], 19, GOLD, serif)); v.add_child(lbl("지금까지 %d / %d" % [int(o.c), int(o.n)], 16, Color("#9fe0ff"))); v.add_child(lbl(_side_pay(o), 14, Color("#e8dcc0")))
+		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); b.add_child(h)
+		if game.side_ready(): h.add_child(btn("일삯 받기", func(): close_panels(); game.side_done(), "green"))
+		else: h.add_child(btn("그만두기", func(): game.pl["side"] = {}; hud_key = ""; open_board()))
+		h.add_child(btn("닫기", close_panels)); return
+	b.add_child(hint("하나를 골라 맡으세요. 마치면 사비성·웅진성 어느 나졸에게나 일삯을 받을 수 있어요."))
+	for q: Dictionary in game.board_offers():
+		var c := _card(); c.custom_minimum_size = Vector2(560, 0); b.add_child(c); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); c.add_child(h)
+		var v := VBoxContainer.new(); v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(v); var m: Dictionary = game.G.MONSTERS[q.t]
+		v.add_child(lbl("%s %d마리" % [m.name, int(q.n)], 18, GOLD, serif)); var wh := mon_where(q.t)
+		v.add_child(lbl("Lv %d · %s" % [int(m.lv), wh], 13, Color("#9fe0ff"))); v.add_child(lbl(_side_pay(q), 13, Color("#e8dcc0")))
+		var bt := btn("맡기", func(): game.side_take(q); close_panels(), "green"); bt.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(bt)
+
+func _side_pay(o: Dictionary) -> String: return "일삯 · 엽전 %s전 · 경험치 %s · %s ×%d" % [_comma(int(o.money)), _comma(int(o.exp)), game.G.ITEMS[o.item[0]].name, int(o.item[1])]
+
+func mon_where(id: String) -> String:
+	var out := []
+	for mid in game.G.MAPS: for sp in game.maps[mid].spawns: if sp.mon == id and not out.has(game.maps[mid].name): out.append(game.maps[mid].name)
+	return ", ".join(out.slice(0, 2))
+
 func open_world() -> void:
 	var b := open_panel("세계 지도")
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); b.add_child(h)
@@ -651,7 +677,7 @@ func _comma(n: int) -> String:
 
 func update_hud() -> void:
 	var pl: Dictionary = game.pl
-	var k := "%s/%s/%s/%s/%s/%s/%s/%s/%s" % [pl.hp, pl.mp, pl.lv, pl.money, pl.exp, pl.inv.size(), pl.dead, game.quest_hint(), JSON.stringify(pl.get("quick", {}))]
+	var k := "%s/%s/%s/%s/%s/%s/%s/%s/%s" % [pl.hp, pl.mp, pl.lv, pl.money, pl.exp, pl.inv.size(), pl.dead, game.quest_hint() + str(pl.get("side", {}).get("c", "")) + str(pl.get("side", {}).get("t", "")), JSON.stringify(pl.get("quick", {}))]
 	if k == hud_key: return
 	hud_key = k; pot_btn.queue_redraw(); mp_btn.queue_redraw()
 	name_lbl.text = pl.name; job_lbl.text = game.G.JOBS[pl.job].name; lv_lbl.text = "Lv %d" % pl.lv
@@ -664,14 +690,17 @@ func update_hud() -> void:
 	var qt := _quest_track()
 	quest_box.visible = qt[0] != ""
 	quest_head.text = ("▾ " if quest_open else "▸ ") + String(qt[0])
-	quest_lbl.text = keep(qt[1]); quest_lbl.visible = quest_open and qt[1] != ""
+	var sd: Dictionary = pl.get("side", {}); var qtx: String = qt[1]
+	if not sd.is_empty(): qtx += "%s방 · %s %s" % ["\n" if qtx != "" else "", game.G.MONSTERS[sd.t].name, "✓ 나졸에게 일삯 받기" if game.side_ready() else "%d / %d" % [int(sd.c), int(sd.n)]]
+	if qt[0] == "" and qtx != "": quest_box.visible = true; quest_head.text = "일거리"
+	quest_lbl.text = keep(qtx); quest_lbl.visible = quest_open and qtx != ""
 	quest_box.reset_size()
 	exp_fill.size.x = exp_fill.get_parent().size.x * float(pl.exp) / game.exp_need(pl.lv)
 
 # 왼쪽 의뢰 알림: [제목, 내용]
 func _quest_track() -> Array:
 	var pl: Dictionary = game.pl
-	if pl.dead: return ["혼령", "사비성 바닷가 수성당 무녀에게 가세요"]
+	if pl.dead: return ["혼령", "사비성 수성당이나 웅진 곰사당 무녀에게 가세요"]
 	var q: Dictionary = game.cur_quest()
 	var st: String = game.quest_state()
 	match st:
@@ -751,6 +780,9 @@ func big(title: String, sub: String, c := Color("#ffd75e")) -> void:
 	var tw := create_tween(); tw.tween_property(box, "scale", Vector2.ONE, .35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(box, "modulate:a", 1.0, .15); tw.tween_interval(1.9); tw.tween_property(box, "modulate:a", 0.0, .5); tw.tween_callback(box.queue_free)
 func level_up(lv: int, sub: String) -> void: big("레벨 %d!" % lv, sub)
+func chapter(q: Dictionary) -> void:
+	big("%d장 · %s" % [int(q.ch), q.cht], String(q.get("chs", "")), Color("#ffe39a"))
+
 func quest_done(q: Dictionary) -> void: big("의뢰 완료", String(q.title), Color("#ffb3cf"))
 
 func fade(on: bool) -> void:
@@ -1055,26 +1087,29 @@ func _cfg_slider(b: VBoxContainer, name: String, key: String, mn := 0.0) -> void
 # 의뢰 화면: 마친 것 · 진행 중 · 앞으로
 func _fill_quests(v: VBoxContainer) -> void:
 	var qi: int = int(game.pl.get("qi", 0)); var Q: Array = game.G.QUESTS
-	v.add_child(lbl("사비성 이야기 %d / %d" % [mini(qi, Q.size()), Q.size()], 14, Color("#ffc2dd")))
+	var dn: int = Q.filter(func(z): return (game.pl.get("qd", []) as Array).has(z.id)).size(); var cq: Dictionary = game.cur_quest()
+	v.add_child(lbl(("%d장 · %s" % [int(cq.ch), cq.cht] if not cq.is_empty() else "모든 이야기를 마쳤습니다") + "   (이야기 %d / %d)" % [dn, Q.size()], 16, Color("#ffc2dd"), serif))
 	if qi >= Q.size(): v.add_child(lbl("마을 사람들의 부탁을 모두 들어주었어요. 사비성이 활짝 웃습니다!", 16, Color("#c8f0a0")))
 	var order := []   # 지금 것 → 다음 하나(제목만) → 지난 이야기(최근부터)
 	if qi < Q.size(): order.append(qi)
-	if qi + 1 < Q.size(): order.append(qi + 1)
-	for i in range(mini(qi, Q.size()) - 1, -1, -1): order.append(i)
+	var nx := qi + 1
+	while nx < Q.size() and (game.pl.get("qd", []) as Array).has(Q[nx].id): nx += 1
+	if nx < Q.size(): order.append(nx)
+	for i in range(Q.size() - 1, -1, -1): if i != qi and (game.pl.get("qd", []) as Array).has(Q[i].id): order.append(i)
 	for i: int in order:
-		var q: Dictionary = Q[i]; var cur := i == qi
+		var q: Dictionary = Q[i]; var cur := i == qi; var done: bool = (game.pl.get("qd", []) as Array).has(q.id)
 		var c := _card(Color("#2a2014") if cur else Color("#1c150d"), GOLD2 if cur else Color("#4a3a26")); v.add_child(c)
 		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); c.add_child(h)
-		if i <= qi:
+		if cur or done:
 			var fc := TextureRect.new(); fc.texture = game.char_frames(String(game.G.NPCS[q.giver].get("sprite", "npc_" + q.giver)))[0][0]; fc.custom_minimum_size = Vector2(64, 72) if cur else Vector2(44, 50)
 			fc.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; fc.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; fc.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; h.add_child(fc)
 		var cv := VBoxContainer.new(); cv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; cv.add_theme_constant_override("separation", 4); h.add_child(cv)
 		var head := HBoxContainer.new(); cv.add_child(head)
-		var tag := "완료" if i < qi else (("진행 중" if game.pl.get("qon", false) else "받을 수 있음") if cur else "다음 이야기")
-		head.add_child(lbl(String(q.title) if i <= qi else "???", 17, GOLD if cur else (Color("#a0b890") if i < qi else Color("#7a6a50")), serif))
+		var tag := "완료" if done and not cur else (("진행 중" if game.pl.get("qon", false) else "받을 수 있음") if cur else "다음 이야기")
+		head.add_child(lbl(String(q.title) if cur or done else "???", 17, GOLD if cur else (Color("#a0b890") if done else Color("#7a6a50")), serif))
 		var sp := Control.new(); sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL; head.add_child(sp)
 		head.add_child(lbl(tag, 13, Color("#e8d8b0") if cur else Color("#8a7a60")))
-		if i > qi: continue
+		if not cur and not done: continue
 		var tx := "%s — %s" % [game.G.NPCS[q.giver if cur else q.get("to", q.giver)].name, String(q.start if cur else q.done).replace("\n", " ")]
 		var body := lbl(keep(tx), 14 if cur else 13, Color("#e8dcc0") if cur else Color("#a89878")); body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; cv.add_child(body)
 		if cur:

@@ -47,9 +47,10 @@ for k, v in M.items():
     lv = v['lv']; h, a = KIND.get(k, (1, 1)); b = BOSS.get(k)
     cave = k in ('big_squirrel', 'watersnake', 'salmosa', 'bulyeou', 'yeoubul', 'seasnake', 'bear_m', 'bakjwi', 'bakjwi2', 'haegol_byeongsa', 'nalgeun_haegol', 'haegol_gungsu', 'dokkaebibul', 'dogul', 'haejeok', 'haejeok_bow')
     if b: h, a = b
-    elif cave: h *= .78; a *= .9                                  # 굴에서는 여럿이 먼저 덤비므로 하나하나는 조금 가볍게
-    v['hp'] = max(8, round(12 * f(AT, lv) * h)); m = (.052 * f(HP, lv)) * a + .5 * f(DF, lv); v['atk'] = [max(1, round(m * .8)), max(2, round(m * 1.2))]
+    elif cave: h *= .6; a *= .56                                  # 굴에서는 여럿이 먼저 덤비므로 하나하나는 조금 가볍게
+    v['hp'] = max(8, round(12 * f(AT, lv) * h)); m = (.068 * f(HP, lv)) * a + .5 * f(DF, lv); v['atk'] = [max(1, round(m * .8)), max(2, round(m * 1.2))]
     v['exp'] = max(3, round(need(lv) / (26 + lv * 2.6) * (9 if b else (h + a) / 2)))
+g['JOB_GROW']['mage']['hp'] = 13; g['JOB_GROW']['priest']['hp'] = 14   # 술법 쓰는 직업도 한두 대는 버티게
 # ── 가게: 사비성은 16레벨 장비까지, 그 위는 웅진 대장간 ──
 g['SHOPS']['smith']['sells'] = ['bronze_sword', 'iron_sword', 'ring_sword', 'chil_sword', 'leather', 'lamellar', 'iron_lamellar', 'wood_shield', 'iron_shield', 'bisu']
 g['SHOPS']['usmith'] = dict(title='웅진 대장간', sells=['chil_sword', 'yongbong_sword', 'geumdong_sword', 'sangun_sword', 'iron_lamellar', 'gold_lamellar', 'royal_armor', 'sangun_armor', 'iron_helm', 'ungjin_helm', 'iron_shield', 'gold_shield', 'bisu'])

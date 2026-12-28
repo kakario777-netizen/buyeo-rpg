@@ -9,7 +9,7 @@ ORDER = ["south", "west", "east", "north"]
 MAP = {"npc_chief": "n6_chief", "npc_guard": "n6_guard", "npc_jumo": "n7_jumo", "npc_smith": "n5_smith",
        "npc_tailor": "n5_tailor", "npc_shrine": "n5_shrine", "npc_storage": "n5_storage", "npc_warrior": "n5_warrior",
        "npc_rogue": "n5_rogue", "npc_mage": "n5_mage", "npc_priest": "n5_priest", "npc_child": "n5_child",
-       "npc_farmer": "n5_farmer", "npc_woman": "n5_woman", "npc_elder": "n6_elder", "npc_merchant": "n6_merchant"}
+       "npc_farmer": "n5_farmer", "npc_woman": "n5_woman", "npc_elder": "n6_elder", "npc_merchant": "n6_merchant", "npc_lord": "v_lord"}
 def walk(n):
     a = json.load(open(f"pixellab/out/{n}_walk/info.json"))["animations"][0]
     out = {}

@@ -1,9 +1,10 @@
 """작은 짐승 그림을 실제로 작게(점을 뭉개지 않게 원래 색으로만) 줄임. 원본은 git 의 BASE 에서 읽어 몇 번 돌려도 같음"""
-import io, subprocess, json, numpy as np
+import io, subprocess, json, sys, numpy as np
+sys.path.insert(0, 'tools'); import pack_mon
 from PIL import Image
 BASE = '16f10118'; art = json.load(open('godot/data/mon_art.json'))
 for k, s in dict(rat=.8, rabbit=.86, cheongseolmo=.8, dukkeobi=.72).items():
-    im = Image.open(io.BytesIO(subprocess.check_output(['git', 'show', f'{BASE}:godot/img/mon/{k}.png']))).convert('RGBA')
+    pack_mon.build(k); im = Image.open(f'godot/img/mon/{k}.png').convert('RGBA').copy()
     l = art[k]; nf = 1 + l['walk'] + l['atk'] + l['dead']; w, h = im.width // nf // 2, im.height // 4 // 2; im = im.resize((im.width // 2, im.height // 2), 0)
     n = round(w * s); out = Image.new('RGBA', (n * nf, n * 4)); pal = np.array(sorted({p[:3] for p in im.get_flattened_data() if p[3] > 127})).astype(float)
     for y in range(4):

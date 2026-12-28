@@ -54,8 +54,8 @@ def shade_gorani(im):
     for i in range(3): a[..., i] = np.where(m, tones[t][..., i], np.where(dk, (92, 60, 34)[i], a[..., i]))
     return Image.fromarray(a)
 # 뒷모습(위로 갈 때): 등이 세로로 길어 두 발로 선 것처럼 보여서, 머리와 엉덩이 사이 등만 가로줄을 솎아 짧게(위에서 내려다본 듯)
-FORE = {"rat": .45, "gorani": .42, "bear": .38, "heukgom": .38, "wolf": .5, "rabbit": .6, "cheongseolmo": .7, "neoguri": .6, "fox": .6, "dog": .4, "ojeori": .6, "salkwaengi": .6, "boar": .7, "sudal": .6, "bulyeou": .6}
-LUNGE = {"rat", "gorani", "bear", "heukgom", "wolf", "dog", "ojeori"}
+FORE = {"tiger": .6, "leopard": .6, "rat": .45, "gorani": .42, "bear": .38, "heukgom": .38, "wolf": .5, "rabbit": .6, "cheongseolmo": .7, "neoguri": .6, "fox": .6, "dog": .4, "ojeori": .6, "salkwaengi": .6, "boar": .7, "sudal": .6, "bulyeou": .6}
+LUNGE = {"tiger", "leopard", "rat", "gorani", "bear", "heukgom", "wolf", "dog", "ojeori"}
 def fore(im, k, force=False):
     b = im.getbbox()
     if not b: return im
@@ -89,12 +89,13 @@ def ref(k):
 def anim(n):
     p = f"{OUT}/{n}/info.json"
     if not os.path.exists(p): return {}
-    a = json.load(open(p))["animations"][0]; out = {}
+    L = json.load(open(p))["animations"]; w = n.split("_")[-1]   # 한 캐릭터의 동작이 다 들어 있으므로 이름으로 고름(예전엔 첫 번째만 봐서 쓰러짐에 공격 그림이 들어갔음)
+    ai = next((i for i, x in enumerate(L) if (w == "walk" and "walking" in x["animation_type"]) or (w in ("attack", "death") and x.get("display_name") == w)), 0); a = L[ai]; out = {}
     for di, x in enumerate(a["directions"]):
         k = len(x.get("frames") or x.get("frame_urls"))
         fr = []
         for t in range(k):
-            f = f"{OUT}/{n}/c_animations_0_directions_{di}_frames_{t}.png"
+            f = f"{OUT}/{n}/c_animations_{ai}_directions_{di}_frames_{t}.png"
             if os.path.exists(f): fr.append(Image.open(f).convert("RGBA"))
             elif fr: fr.append(fr[-1].copy())     # 503으로 빠진 칸은 앞 칸으로 메움
         out[x["direction"]] = fr
@@ -174,9 +175,15 @@ def build(key):
             sheet.alpha_composite(cell, (c * C, row * C))
     sheet.save(f"godot/img/mon/{key}.png")
     return {"walk": 4, "atk": 6, "dead": 2}
+def spots():   # 표범: 희미한 점을 짙은 점으로
+    import numpy as np
+    f = "godot/img/mon/leopard.png"; a = np.array(Image.open(f).convert("RGBA"))
+    for c in ((165, 117, 45), (176, 127, 44), (136, 91, 41)): a[(a[..., :3] == c).all(-1) & (a[..., 3] > 200), :3] = (74, 42, 20)
+    Image.fromarray(a).save(f)
 if __name__ == "__main__":
     keys = sys.argv[1:]
     art = json.load(open("godot/data/mon_art.json"))
     for k in keys:
         art[k] = build(k); print("ok", k)
+        if k == "leopard": spots()
     json.dump(art, open("godot/data/mon_art.json", "w"), ensure_ascii=False, indent=1)

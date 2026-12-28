@@ -59,7 +59,7 @@ func _process(_d: float) -> void:
 	if int(pl.lv) != last_lv:
 		for l in range(last_lv + 1, int(pl.lv) + 1): lv_t[l] = g.now; lv_map[l] = String(pl.map)
 		last_lv = int(pl.lv)
-		print("BOT Lv%d  %s  (%s)" % [last_lv, _tm(g.now), pl.map])
+		print("BOT Lv%d  %s  (%s) 이야기 %d 일거리 %d 전%d" % [last_lv, _tm(g.now), pl.map, (pl.get("qd", []) as Array).size(), int(pl.get("sn", 0)), int(pl.money)])
 	var prog: int = int(pl.lv) * 1000000 + int(pl.exp)
 	if prog != last_exp: last_exp = prog; last_exp_t = g.now; stuck_n = 0
 	if int(pl.lv) >= target_lv: finish("목표 레벨 도달"); return
@@ -106,11 +106,12 @@ func finish(why: String) -> void:
 # ───────── 판단 ─────────
 func think() -> void:
 	var pl: Dictionary = g.pl
+	if g.quest_state() == "active" and g.cur_quest().kind == "find": pl.qcnt = int(g.cur_quest().n)
 	if pl.dead:
 		if String(pl.map) != "" and not _dead_noted:
 			_dead_noted = true; deaths[pl.map] = int(deaths.get(pl.map, 0)) + 1
 			if int(deaths[pl.map]) <= 3 or int(deaths[pl.map]) % 5 == 0: note("죽음 (%s에서 %d번째)" % [pl.map, deaths[pl.map]])
-		go_npc("shrine", func(n): g.talk(n))
+		go_npc(_near("shrine", "u_shrine"), func(n): g.talk(n))
 		return
 	_dead_noted = false
 	# 직업 입문
@@ -119,7 +120,7 @@ func think() -> void:
 	# 마을 볼일
 	if errand.is_empty() and need_town(): plan_town()
 	if not errand.is_empty():
-		if String(pl.map) != "sabi" and not String(pl.map).begins_with("in_sabi") and _has("return_bell") and g.now > _bell_t:
+		if not String(pl.map) in ["sabi", "ungjin"] and not String(pl.map).begins_with("in_") and _has("return_bell") and g.now > _bell_t:
 			_bell_t = g.now + 20000; _use("return_bell"); return
 		var id: String = errand[0]
 		var who: Array = g.quest_who()
@@ -144,7 +145,7 @@ func heals() -> int:
 func need_town() -> bool:
 	var pl: Dictionary = g.pl
 	var qs: String = g.quest_state()
-	if qs == "ready" or qs == "offer": return true
+	if qs == "ready" or qs == "offer" or g.side_ready(): return true
 	if g.now - last_town < 4 * 60000.0: return false
 	if heals() < 3 and int(pl.money) >= 60: return true
 	if pl.inv.size() >= g.bag_max() - 2: return true
@@ -159,10 +160,15 @@ func plan_town() -> void:
 	errand = []
 	var qs: String = g.quest_state()
 	if qs == "ready" or qs == "offer": errand.append("quest")
+	if g.side_ready() or (pl_side().is_empty() and int(g.pl.lv) >= 3): errand.append(_near("board1", "board2"))
 	errand.append("jumo")
-	if best_buy() != "": errand.append("smith")
+	if best_buy() != "": errand.append("smith" if best_buy() in g.G.SHOPS.smith.sells else "u_smith")
 	if not _has("return_bell"): errand.append("shrine")
 
+func pl_side() -> Dictionary: return g.pl.get("side", {})
+func _near(a: String, b: String) -> String:
+	var fa := find_npc(a); var fb := find_npc(b)
+	return b if map_route(String(g.pl.map), fb[0]).size() < map_route(String(g.pl.map), fa[0]).size() else a
 var events: Array = []
 func ev(s: String) -> void:
 	events.append("[%s] Lv%d %s" % [_tm(g.now), int(g.pl.lv), s])
@@ -173,7 +179,7 @@ func do_errand(id: String, _n) -> void:
 	var q0: int = int(pl.get("qi", 0))
 	match id:
 		"quest":   # 의뢰 준 사람을 찾아가 보고·새로 받기(찾기 의뢰는 바로 찾은 것으로)
-			for k in 6:
+			for k in 3:
 				var qs: String = g.quest_state()
 				if qs == "ready": g.quest_complete()
 				elif qs == "offer": g.quest_accept()
@@ -196,7 +202,11 @@ func do_errand(id: String, _n) -> void:
 			while heals() < 14 and budget >= price and pl.inv.size() < g.bag_max() - 3 and n < 20:
 				g.buy(pick); budget -= price; n += 1
 			if g.quick_id("hp") == "": pass
-		"smith":
+		"board1", "board2":
+			if g.side_ready(): g.side_done()
+			if pl_side().is_empty():
+				var of: Array = g.board_offers(); of.sort_custom(func(x, y): return int(g.G.MONSTERS[x.t].lv) < int(g.G.MONSTERS[y.t].lv)); g.side_take(of[of.size() / 2])
+		"smith", "u_smith":
 			var b := best_buy()
 			var tries := 0
 			while b != "" and tries < 5:
@@ -219,7 +229,7 @@ func best_buy() -> String:
 	# 대장간·옷집에서 지금 살 수 있는 더 좋은 장비 (엽전은 회복약 몫 30% 남김)
 	var pl: Dictionary = g.pl
 	var best := ""; var gain := 0.0
-	for shop in ["smith", "tailor"]:
+	for shop in ["smith", "usmith"]:
 		for id in g.G.SHOPS[shop].sells:
 			var it: Dictionary = g.G.ITEMS[id]
 			if not pl.eq.has(it.type): continue
@@ -227,7 +237,7 @@ func best_buy() -> String:
 			if float(it.price) > float(pl.money) * 0.85: continue
 			var d: float = _gear_score(id) - _gear_score(pl.eq[it.type])
 			if d > gain: gain = d; best = id
-	return best if shop_of(best) == "smith" else ""
+	return best
 
 func shop_of(id: String) -> String:
 	if id == "": return ""
@@ -248,8 +258,10 @@ func map_level(mid: String) -> float:
 
 func quest_map() -> String:
 	# 진행 중인 의뢰 대상이 사는 맵 (너무 세지 않으면)
-	if g.quest_state() != "active": return ""
 	var q: Dictionary = g.cur_quest()
+	if g.quest_state() != "active" or int(q.lv) > int(g.pl.lv) + 1:   # 의뢰가 아직 버거우면 방의 일거리부터
+		if pl_side().is_empty() or g.side_ready(): return ""
+		q = {"kind": "kill", "target": pl_side().t, "lv": 0}
 	var mons := []
 	for k in g.G.MONSTERS:
 		var d: Dictionary = g.G.MONSTERS[k]
@@ -260,7 +272,7 @@ func quest_map() -> String:
 	var best := ""; var bl := 999.0
 	for mid in g.G.MAPS:
 		for sp in g.maps[mid].get("spawns", []):
-			if sp.mon in mons and float(g.G.MONSTERS[sp.mon].lv) <= float(g.pl.lv) + 2 and map_level(mid) < bl:
+			if sp.mon in mons and float(g.G.MONSTERS[sp.mon].lv) <= float(g.pl.lv) + 1 and map_level(mid) < bl:
 				bl = map_level(mid); best = mid
 	return best
 
@@ -309,8 +321,10 @@ func hunt() -> void:
 	var best = null; var bd := 99999
 	for m in g.mons:
 		if m.dying >= 0: continue
-		if m.def.get("boss", false) and int(m.def.lv) > int(pl.lv) - 2: continue
+		if not m.def.get("boss", false) and int(m.def.lv) > int(pl.lv) + 2 and not m.aggro: continue
+		if m.def.get("boss", false) and (int(m.def.lv) > int(pl.lv) or heals() < 8): continue
 		var dd: int = absi(m.x - me.x) + absi(m.y - me.y)
+		if g.quest_state() == "active" and g.cur_quest().kind == "kill" and m.id == g.cur_quest().target: dd -= 60   # 의뢰 대상부터
 		if dd < bd: bd = dd; best = m
 	if best == null: return
 	walk_to(Vector2i(best.x, best.y), true)

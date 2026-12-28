@@ -148,5 +148,40 @@
   "walk": 4,
   "atk": 6,
   "dead": 2
+ },
+ "leopard": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "robber": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "robber_boss": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "tiger": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "pirate": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "pirate_bow": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
+ },
+ "pirate_boss": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2
  }
 }
