@@ -199,10 +199,10 @@ func _build_play_ui() -> void:
 	mp_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE; mp_btn.draw.connect(_draw_quick.bind(mp_btn, "mp")); play_ui.add_child(mp_btn)
 	run_btn = Control.new(); run_btn.size = Vector2(66, 66); run_btn.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT); run_btn.position = Vector2(-114, -216)
 	run_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE; run_btn.draw.connect(_draw_round.bind(run_btn, Color("#3a6aa8"), "달리기")); play_ui.add_child(run_btn)
-	# 기술 버튼 2개 (익힌 기술만 보임)
-	for i in 2:
+	# 기술 버튼 5개 (익힌 기술만 보임)
+	for i in 5:
 		var sbt := Control.new(); sbt.size = Vector2(68, 68); sbt.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-		sbt.position = [Vector2(-220, -204), Vector2(-292, -150)][i]; sbt.mouse_filter = Control.MOUSE_FILTER_IGNORE; sbt.visible = false
+		sbt.position = [Vector2(-220, -222), Vector2(-292, -150), Vector2(-292, -222), Vector2(-364, -150), Vector2(-364, -222)][i]; sbt.mouse_filter = Control.MOUSE_FILTER_IGNORE; sbt.visible = false
 		sbt.set_meta("i", i); sbt.draw.connect(_draw_skill.bind(sbt)); play_ui.add_child(sbt); sk_btns.append(sbt)
 	for c in [pad, act_btn, run_btn, pot_btn, mp_btn] + sk_btns: c.modulate.a = float(game.cfg.get("pad", .8))
 	# 대화 기록
@@ -254,6 +254,7 @@ func _draw_skill(c: Control) -> void:
 		for j in nn + 1: pts.append(Vector2(r, r) + Vector2.from_angle(-PI / 2 - TAU * minf(cd, .999) * j / nn) * r * .84)
 		c.draw_colored_polygon(pts, Color(0, 0, 0, .62))
 	if int(game.pl.mp) < int(sk.mp): c.draw_circle(Vector2(r, r), r - 3, Color(0, 0, .2, .45))
+	c.draw_string_outline(root.get_theme_default_font(), Vector2(0, c.size.y - 6), "%d" % int(sk.mp), HORIZONTAL_ALIGNMENT_CENTER, c.size.x, 11, 5, Color(0, 0, 0, .85))
 	c.draw_string(root.get_theme_default_font(), Vector2(0, c.size.y - 6), "%d" % int(sk.mp), HORIZONTAL_ALIGNMENT_CENTER, c.size.x, 11, Color("#9fd0ff"))
 
 var _uit := {}
@@ -326,7 +327,7 @@ func _build_panels() -> void:
 	dlg_face = TextureRect.new(); dlg_face.custom_minimum_size = Vector2(72, 72); dlg_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; dlg_face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; fp.add_child(dlg_face)
 	var tv := VBoxContainer.new(); tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; row.add_child(tv)
 	dlg_name = lbl("", 18, GOLD, serif); tv.add_child(dlg_name)
-	dlg_text = lbl("", 16); dlg_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; dlg_text.custom_minimum_size = Vector2(560, 0); tv.add_child(dlg_text)
+	dlg_text = lbl("", 19); dlg_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; dlg_text.custom_minimum_size = Vector2(560, 0); tv.add_child(dlg_text)
 	dlg_btns = HBoxContainer.new(); dlg_btns.alignment = BoxContainer.ALIGNMENT_CENTER; dlg_btns.add_theme_constant_override("separation", 6); dv.add_child(dlg_btns)
 
 # 가는 금빛 스크롤 막대(기본 회색 막대가 모서리 장식을 덮던 것)
@@ -394,6 +395,10 @@ func open_dialog(n: Dictionary) -> void:
 	dlg_face.texture = face
 	# 초상 그림이 있으면 (godot/img/portrait/<npc>.png) 그걸로, 크게
 	dlg_face.texture = n.frames[0][0]; dlg_face.custom_minimum_size = Vector2(110, 120)
+	var alias := {"g_ferry": "ferry", "i_boat": "ferry", "diver2": "diver"}
+	for fk2 in [alias.get(String(n.get("id", "")), String(n.get("id", ""))), String(d.get("sprite", ""))]:
+		var pp := "res://img/portrait/%s.png" % fk2
+		if fk2 != "" and ResourceLoader.exists(pp): dlg_face.texture = load(pp); dlg_face.custom_minimum_size = Vector2(134, 147); break
 	var qs: String = game.quest_state()
 	if qs in ["offer", "active", "ready"] and game.quest_is(n) and not game.pl.dead:
 		var q: Dictionary = game.cur_quest()
@@ -742,6 +747,8 @@ func josa(s: String) -> String:
 func log_msg(s: String, c := Color("#eeeeee")) -> void:
 	s = josa(s)
 	var t := lbl(s, 14, c); t.add_theme_color_override("font_outline_color", Color.BLACK); t.add_theme_constant_override("outline_size", 4)
+	var room: float = maxf(300.0, root.size.x - 220.0 - (380.0 if game.pl.get("skills", []).size() > 1 else 300.0))   # 기술 단추를 덮지 않게 넘치면 줄바꿈
+	if t.get_theme_font("font").get_string_size(t.text, 0, -1, 14).x > room: t.text = keep(t.text); t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; t.custom_minimum_size.x = room
 	# 글자 뒤에 옅은 그늘(땅 무늬 위에서도 읽히게), 글자 폭만큼만
 	var l := PanelContainer.new(); l.mouse_filter = Control.MOUSE_FILTER_IGNORE; l.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var sb := StyleBoxFlat.new(); sb.bg_color = Color(0.06, 0.04, 0.03, 0.80); sb.set_corner_radius_all(4)

@@ -62,6 +62,7 @@ var sk_cd: Dictionary = {}    # 기술 → 다시 쓸 수 있는 시각
 var skill_fx: Array = []      # 기술 효과 그림
 var atk_buff := 0.0; var atk_buff_until := -1.0
 var buffs: Dictionary = {}     # 부적 효과: 종류 → {"amt", "until"}
+var lotus_n := 0; var lotus_t := 0.0; var lotus_amt := 0; var ward_col := Color.WHITE   # 연화·호신부
 var poison_until := -1.0; var poison_t := 0.0
 var bot = null                # 자동 플레이 시험 봇
 var pad_used := false         # 게임패드(컨트롤러)를 쓰는 중
@@ -227,6 +228,10 @@ func _fx_snd(e: Dictionary) -> void:
 		"arrow": sfx("arrow")
 		"hit": sfx("hurt")
 		"heal": sfx("heal")
+		"ring": sfx("swing" if e.sheet == "fx_slash" else "water")
+		"strike": sfx("fire")
+		"puff": sfx("swing")
+		"quake": sfx("hurt")
 		"bolt": sfx("water" if Color(e.get("col", Color.RED)).b > Color(e.get("col", Color.RED)).r else "fire")
 
 # ───────── 살아 있는 풍경 ─────────
@@ -1455,7 +1460,7 @@ func _learn_skills() -> void:
 		var sk: Dictionary = G.SKILLS[k]
 		if sk.job == pl.job and int(sk.lv) <= int(pl.lv) and not pl.skills.has(k):
 			pl.skills.append(k)
-			ui.log_msg("새 기술을 익혔습니다: %s — %s" % [sk.name, sk.desc], Color("#9fe0ff"))
+			ui.log_msg("새 기술을 익혔습니다: %s" % sk.name, Color("#9fe0ff"))
 	ui.refresh_skill_btns()
 
 func skill_ready(k: String) -> float:
@@ -1483,7 +1488,49 @@ func use_skill(i: int) -> void:
 			pe.swing = now; skill_fx.append({"kind": "slash", "t0": now, "p": _player_px() + Vector2(DIRS[pl.dir]) * 30 + Vector2(0, -24), "d": pl.dir})
 			var r := atk_range()
 			var dmg: int = int((r.x + randi() % (r.y - r.x + 1)) * float(sk.mul))
-			_skill_hit(tgt, dmg, randf() < 0.05 + float(sk.get("crit", 0.0)))
+			if float(sk.mul) >= 3.0: skill_fx.append({"kind": "quake", "t0": now + 60, "p": _actor_px(tgt)})
+			_skill_hit(tgt, dmg, randf() < 0.05 + float(sk.get("crit", 0.0)), sk)
+			used = true
+		"around":   # 둘레의 적 모두
+			var hits := _foes_near(int(sk.rad), 99)
+			if hits.is_empty(): ui.log_msg("둘레에 적이 없어요.", Color("#aaaaaa")); return
+			pe.swing = now; skill_fx.append({"kind": "ring", "t0": now, "p": _player_px() + Vector2(0, -20), "r": T * (int(sk.rad) + .2), "sheet": "fx_" + str(sk.fx)})
+			for m in hits: _skill_hit(m, _skill_dmg(sk), false, sk)
+			used = true
+		"area":   # 넓은 곳의 적 여럿에게 하나씩 날아감
+			var hits := _foes_near(int(sk.range), int(sk.max))
+			if hits.is_empty(): ui.log_msg("%d칸 안에 적이 없어요." % int(sk.range), Color("#aaaaaa")); return
+			for j in hits.size():
+				skill_fx.append({"kind": "bolt", "t0": now + j * 50, "a": _player_px() + Vector2(0, -26), "b": _actor_px(hits[j]) + Vector2(0, -20), "col": Color(sk.col), "blade": sk.has("mul")})
+				_skill_hit(hits[j], _skill_dmg(sk), false, sk)
+			used = true
+		"strike":   # 하늘에서 내리꽂음 + 곁의 적
+			var hits := _foes_near(int(sk.range), 1)
+			if hits.is_empty(): ui.log_msg("%d칸 안에 적이 없어요." % int(sk.range), Color("#aaaaaa")); return
+			var tgt: Dictionary = hits[0]; var dmg := _skill_dmg(sk); var near := []
+			for m in mons:
+				if m != tgt and m.dying < 0 and maxi(absi(m.x - tgt.x), absi(m.y - tgt.y)) <= 1 and (m.aggro or not peaceful(m)): near.append(m)
+			skill_fx.append({"kind": "strike", "t0": now, "p": _actor_px(tgt), "col": Color(sk.col), "zig": k == "thunder"})
+			_face(tgt); _skill_hit(tgt, dmg, false, sk)
+			for m in near: _skill_hit(m, int(dmg * float(sk.splash)), false, sk)
+			used = true
+		"leap":   # 적 등 뒤로 숨어들어 찌름
+			var hits := _foes_near(int(sk.range), 1)
+			if hits.is_empty(): ui.log_msg("%d칸 안에 적이 없어요." % int(sk.range), Color("#aaaaaa")); return
+			var tgt: Dictionary = hits[0]; var spot = null
+			for q in [Vector2i(tgt.x, tgt.y) - DIRS[tgt.dir]] + DIRS.map(func(v): return Vector2i(tgt.x, tgt.y) + v):
+				if q == Vector2i(pl.x, pl.y) or (not blocked(q.x, q.y, null) and is_exit(q.x, q.y).is_empty() and _see(q.x, q.y)): spot = q; break
+			if spot == null: ui.log_msg("숨어들 자리가 없어요.", Color("#aaaaaa")); return
+			skill_fx.append({"kind": "puff", "t0": now, "p": _player_px() + Vector2(0, -24)})
+			pl.x = spot.x; pl.y = spot.y; pe.fx = float(spot.x); pe.fy = float(spot.y); pe.t = 1.0
+			skill_fx.append({"kind": "puff", "t0": now + 60, "p": _player_px() + Vector2(0, -24)})
+			_face(tgt); pe.swing = now; skill_fx.append({"kind": "slash", "t0": now + 80, "p": _player_px() + Vector2(DIRS[pl.dir]) * 30 + Vector2(0, -24), "d": pl.dir})
+			_skill_hit(tgt, _skill_dmg(sk), randf() < 0.05 + float(sk.crit), sk)
+			used = true
+		"ward":
+			buffs["def"] = {"amt": float(sk.amt), "until": now + float(sk.dur)}; ward_col = Color(sk.col)
+			ui.log_msg("%s! %d초 동안 받는 피해가 줄어듭니다." % [sk.name, int(float(sk.dur) / 1000)], Color(sk.col))
+			skill_fx.append({"kind": "heal", "t0": now, "col": Color(sk.col)})
 			used = true
 		"ranged":
 			var tgt = _ranged_target(int(sk.range))
@@ -1493,15 +1540,16 @@ func use_skill(i: int) -> void:
 				var r := atk_range(); dmg = int((r.x + randi() % (r.y - r.x + 1)) * float(sk.mul))
 			else:
 				dmg = int(float(sk.base) + float(pl.int) * float(sk.int) + int(pl.lv) / 2 + randi() % 4)
-			skill_fx.append({"kind": "bolt", "t0": now, "a": _player_px() + Vector2(0, -26), "b": _actor_px(tgt) + Vector2(0, -20), "col": Color(sk.col)})
-			_skill_hit(tgt, dmg, false)
+			skill_fx.append({"kind": "bolt", "t0": now, "a": _player_px() + Vector2(0, -26), "b": _actor_px(tgt) + Vector2(0, -20), "col": Color(sk.col), "blade": sk.has("mul"), "orb": k == "spirit"})
+			_skill_hit(tgt, dmg, false, sk)
 			used = true
 		"heal":
 			if pl.hp >= pl.maxHp: ui.log_msg("체력이 이미 가득해요.", Color("#aaaaaa")); return
 			var h: int = int(float(sk.base) + float(pl.int) * float(sk.int))
 			pl.hp = mini(pl.maxHp, int(pl.hp) + h)
 			add_float_px(_player_px() + Vector2(0, -56), "+%d" % h, Color("#7dff8a"), 18)
-			skill_fx.append({"kind": "heal", "t0": now})
+			if sk.has("regen"): lotus_n = int(sk.regen); lotus_t = now + 1000; lotus_amt = maxi(3, int(pl.maxHp) / 40); poison_until = -1.0
+			skill_fx.append({"kind": "heal", "t0": now, "col": Color(str(sk.get("col", "#ffffff")))})
 			used = true
 		"buff":
 			atk_buff_until = now + float(sk.dur); atk_buff = float(sk.atk)
@@ -1514,7 +1562,52 @@ func use_skill(i: int) -> void:
 		sk_cd[k] = now + float(sk.cd)
 		act_cd = now + 300
 
-func _skill_hit(m: Dictionary, dmg: int, crit: bool) -> void:
+func _skill_dmg(sk: Dictionary) -> int:
+	if sk.has("mul"):
+		var r := atk_range(); return int((r.x + randi() % (r.y - r.x + 1)) * float(sk.mul))
+	return int(float(sk.base) + float(pl.int) * float(sk.int) + int(pl.lv) / 2 + randi() % 6)
+
+func _face(m: Dictionary) -> void:
+	var dx: int = m.x - int(pl.x); var dy: int = m.y - int(pl.y)
+	pl.dir = (2 if dx > 0 else 1) if absi(dx) > absi(dy) else (0 if dy >= 0 else 3)
+
+# 내가 싸우는 중이 아닌 순한 짐승. 넓은 기술은 이런 놈을 함부로 건드리지 않음(주위가 모두 순하면 가장 가까운 놈부터)
+func peaceful(m: Dictionary) -> bool: return not m.aggro and not hostile(m)
+
+func _foes_near(rng: int, most: int) -> Array:
+	var a := []
+	for m in mons:
+		var d: int = maxi(absi(m.x - int(pl.x)), absi(m.y - int(pl.y)))
+		if m.dying >= 0 or d > rng or (d > 1 and not _see(m.x, m.y)): continue
+		a.append([(100 if peaceful(m) else 0) + d, m])
+	a.sort_custom(func(p, q): return p[0] < q[0])
+	if a.is_empty(): return []
+	var out := [a[0][1]]
+	for j in range(1, a.size()):
+		if out.size() >= most: break
+		if a[j][0] < 100 or a[j][0] <= 101: out.append(a[j][1])   # 순한 짐승은 바로 곁에 있을 때만 휩쓸림
+	return out
+
+func _see(x: int, y: int) -> bool:   # 담 너머는 안 맞음
+	var a := Vector2(int(pl.x), int(pl.y)); var b := Vector2(x, y); var n := int(maxf(absf(b.x - a.x), absf(b.y - a.y)))
+	for j in range(1, n):
+		var q := a.lerp(b, float(j) / n).round()
+		if solid(int(q.x), int(q.y)): return false
+	return true
+
+func _dot_tick() -> void:   # 독칼·연화의 1초마다
+	for m in mons:
+		if int(m.get("dot_n", 0)) <= 0 or m.dying >= 0 or now < float(m.dot_t): continue
+		m.dot_n -= 1; m.dot_t = now + 1000; m.hp -= int(m.dot_d); m.hpshow = now
+		add_float_px(_actor_px(m) + Vector2(0, -44), str(int(m.dot_d)), Color("#9aff7a"), 16)
+		if m.hp <= 0: kill_mon(m); return
+	if lotus_n > 0 and now >= lotus_t:
+		lotus_n -= 1; lotus_t = now + 1000
+		if not pl.dead and pl.hp < pl.maxHp: pl.hp = mini(pl.maxHp, int(pl.hp) + lotus_amt); add_float_px(_player_px() + Vector2(0, -56), "+%d" % lotus_amt, Color("#7dff8a"), 15)
+
+func _skill_hit(m: Dictionary, dmg: int, crit: bool, sk := {}) -> void:
+	if sk.has("stun"): var st: float = float(sk.stun) * (.5 if m.def.get("boss", false) else 1.0); m.stun = now + st; m.atk_t = maxf(m.atk_t, now + st + 200); m.wind = -1.0
+	if sk.has("dot"): m.dot_n = int(sk.ticks); m.dot_t = now + 1000; m.dot_d = maxi(1, int(dmg * float(sk.dot) / float(sk.mul) * gap_deal(m)))
 	dmg = maxi(1, int(dmg * gap_deal(m) * (1.6 if crit else 1.0)))
 	m.aggro = true; m.hpshow = now; m.flash = now; m.mine = true
 	if m.atk_t < now + 400: m.atk_t = now + 400
@@ -2122,8 +2215,10 @@ func _sync_nodes() -> void:
 
 func _update_mons(dt: float) -> void:
 	if scene.on: return   # 이야기 장면 동안 짐승은 멈춤
+	_dot_tick()
 	for m in mons:
 		if m.dying >= 0: continue
+		if now < float(m.get("stun", -1.0)) and m.t >= 1.0: continue
 		if m.t < 1.0: m.t = min(1.0, m.t + dt / (270.0 if m.aggro else 340.0)); continue
 		var dx: int = int(pl.x) - int(m.x); var dy: int = int(pl.y) - int(m.y)
 		var dist: int = absi(dx) + absi(dy)
@@ -2512,7 +2607,7 @@ func _draw_fx() -> void:
 	for i in range(skill_fx.size() - 1, -1, -1):
 		var e: Dictionary = skill_fx[i]
 		if not e.has("snd"): e.snd = 1; _fx_snd(e)
-		var dur: float = {"bolt": 260.0, "arrow": 220.0, "slash": 260.0, "punch": 220.0, "hit": 260.0, "spark": 200.0, "heart": 900.0}.get(e.kind, 450.0)
+		var dur: float = {"bolt": 260.0, "arrow": 220.0, "slash": 260.0, "punch": 220.0, "hit": 260.0, "spark": 200.0, "heart": 900.0, "ring": 420.0, "strike": 460.0, "puff": 380.0, "quake": 420.0}.get(e.kind, 450.0)
 		var k: float = (now - e.t0) / dur
 		if k >= 1.0: skill_fx.remove_at(i); continue
 		if k < 0.0: continue
@@ -2520,7 +2615,9 @@ func _draw_fx() -> void:
 			"bolt", "arrow":
 				var p: Vector2 = e.a.lerp(e.b, k); var ang: float = (e.b - e.a).angle()
 				var nm: String = "fx_arrow" if e.kind == "arrow" else ("fx_water" if Color(e.col).b > Color(e.col).r else "fx_fire")
-				if not _fx_frame(nm, p, min(k, .74), .55, ang):
+				if e.get("blade", false): _fx_pic("knife", p, ang, .5)
+				elif e.get("orb", false): _fx_pic("spirit", p, ang, .55)
+				elif not _fx_frame(nm, p, min(k, .74), .55, ang):
 					fx.draw_circle(p, 6, e.get("col", Color.WHITE))
 			"slash": _fx_frame("fx_slash", e.p, k, float(e.get("sc", .46)), [PI / 2, PI, 0.0, -PI / 2][int(e.get("d", 0))] + PI * .75)
 			"heart":
@@ -2533,6 +2630,24 @@ func _draw_fx() -> void:
 					var ln: float = (18.0 if ri % 2 == 0 else 10.0) * sc
 					fx.draw_line(sp + Vector2.from_angle(a) * 3, sp + Vector2.from_angle(a) * (3 + ln), Color(1, .97, .8, 1 - k), 2.5 if ri % 2 == 0 else 1.5)
 				fx.draw_circle(sp, 6 * sc, Color(1, 1, .9, (1 - k) * .9))
+			"ring":   # 둘레로 퍼지는 기술
+				var rr: float = float(e.r)
+				if e.sheet == "fx_slash":
+					for j in 3: _fx_frame("fx_slash", e.p + Vector2.from_angle(k * TAU + j * TAU / 3) * rr * .62, .3 + k * .5, .5, k * TAU + j * TAU / 3 + PI * .75)
+				else:
+					var gk: float = 1.0 - pow(1.0 - minf(1.0, k * 1.8), 3); _fx_pic("frost", e.p + Vector2(0, 14), 0.0, rr * 2.3 / 256.0 * (.35 + .65 * gk), minf(1.0, (1.0 - k) * 2.2))
+			"strike":
+				var sa: float = 1.0 - k; var top: Vector2 = e.p + Vector2(0, -330); var sc2: Color = e.col
+				_ellipse(e.p + Vector2(0, -4), 44 * (.6 + k * .6), 17 * (.6 + k * .6), Color(sc2, .4 * sa))
+				var sw2: float = minf(1.0, k * 5.0)
+				_fx_pic("thunder" if e.zig else "heaven", e.p + Vector2(0, -150 if e.zig else -124), 0.0, 1.25 if e.zig else 1.15, minf(1.0, sa * 2.0) * (1.0 if not e.zig or int(k * 9) != 3 else .35), Vector2(.6 + .4 * sw2, 1))
+			"puff":
+				_fx_pic("puff", e.p, 0.0, .35 + .4 * sqrt(k), minf(1.0, (1.0 - k) * 1.6))
+			"quake":
+				_fx_frame("fx_hit", e.p + Vector2(0, -26), k, .72)
+				for j in 8:
+					var qa := j * TAU / 8 + .3; var q0 := Vector2(cos(qa), sin(qa) * .5)
+					fx.draw_line(e.p + q0 * 10, e.p + q0 * (16 + 44 * minf(1.0, k * 2.5)), Color(.25, .16, .08, 1 - k), 3)
 			"punch": _fx_frame("fx_punch", e.p, k, .38)
 			"hit": _fx_frame("fx_hit", e.p, k, .42)
 			"heal":
@@ -2588,6 +2703,10 @@ func _fx_frame(name: String, p: Vector2, k: float, scl: float, ang := 0.0, col :
 	fx.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
 	return true
 
+func _fx_pic(n: String, p: Vector2, ang: float, scl: float, a := 1.0, st := Vector2.ONE) -> void:   # 한 장짜리 효과 그림
+	var t := tex("res://img/fx/s_%s.png" % n)
+	fx.draw_set_transform(p, ang, st * scl); fx.draw_texture(t, -t.get_size() / 2, Color(1, 1, 1, a)); fx.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+
 func _ellipse_on(ci: CanvasItem, c: Vector2, rx: float, ry: float, col: Color) -> void:
 	var pts := PackedVector2Array()
 	for i in 20:
@@ -2620,6 +2739,7 @@ func start_game(is_new: bool) -> void:
 			enter_map(HOME, int(s.x), int(s.y), int(s.dir))
 		else: enter_map(m, int(pl.x), int(pl.y), int(pl.dir))
 	player_node.visible = true
+	if pl.job != "peasant": _learn_skills()   # 새로 생긴 기술도 바로 익힘
 	ui.refresh_skill_btns()
 	save_game()
 
@@ -2720,6 +2840,8 @@ func _pad_button(e: InputEventJoypadButton) -> void:
 		JOY_BUTTON_B: toggle_run()
 		JOY_BUTTON_X: use_skill(0)
 		JOY_BUTTON_Y: use_skill(1)
+		JOY_BUTTON_LEFT_STICK: use_skill(2)
+		JOY_BUTTON_RIGHT_STICK: use_skill(3)
 		JOY_BUTTON_LEFT_SHOULDER: quick_use("hp")
 		JOY_BUTTON_RIGHT_SHOULDER: quick_use("mp")
 		JOY_BUTTON_START: ui.open_menu("gear")
@@ -2806,6 +2928,33 @@ func _shots() -> void:
 				if t == "feast": pl.qd.append("home")
 				pl.qon = true; pl.qcnt = 1; enter_map("sabi", 56, 28, 3, true); quest_complete(); await rec.call(t)
 			enter_map("sabi", 56, 18, 3, true); await get_tree().create_timer(1.0).timeout; await _snap(dir, "s_after"); print("장면 끝 qi=", pl.qi, " on=", scene.on); get_tree().quit(); return
+		if OS.get_environment("BUYEO_NEW") == "skill":   # 기술 스무 개를 한 번씩
+			pl.lv = 36; pl.maxHp = 9999; pl.hp = 5000; pl.maxMp = 9999; pl.eq.weapon = "haeryong_sword"; pl.qi = 1; pl.int = 60; pl.str = 60; pl.dex = 50
+			for jb in ["warrior", "rogue", "mage", "priest"]:
+				pl.job = jb; pl.skills = []; _learn_skills(); enter_map("geumgang", 38, 17, 2, true); mons = mons.filter(func(m): return m.id == "jaetwolf"); for m in mons: m.home = Vector2i(38, 17)
+				for i in pl.skills.size():
+					pl.mp = 9999; pl.hp = 5000; act_cd = 0; skill_fx.clear(); buffs = {}; pl.x = 38; pl.y = 17; pl.dir = 2; pe.t = 1.0; var pz := [Vector2i(39, 17), Vector2i(37, 17), Vector2i(38, 18), Vector2i(40, 18), Vector2i(36, 16)]
+					for j in mini(5, mons.size()):
+						var m: Dictionary = mons[j]; m.x = pz[j].x + (1 if j == 0 and G.SKILLS[pl.skills[i]].kind in ["ranged", "leap", "strike"] else 0); m.y = pz[j].y; m.fx = float(m.x); m.fy = float(m.y); m.t = 1.0; m.hp = 9999; m.aggro = true; m.atk_t = now + 9999.0; m.next = now + 9999.0
+					var h0 := mons.map(func(m): return int(m.hp))
+					await get_tree().create_timer(.1).timeout; use_skill(i)
+					for z in 5: await get_tree().process_frame
+					await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(dir + "/k_%s_%d_%s.png" % [jb, i, pl.skills[i]])
+					print("끝 ", G.SKILLS[pl.skills[i]].name, " 피해 ", range(mons.size()).map(func(q): return h0[q] - int(mons[q].hp)))
+			ui.open_menu("stat"); await _snap(dir, "u_stat"); get_tree().quit(); return
+		if OS.get_environment("BUYEO_NEW") == "face":   # 대화창 얼굴·글 넘침
+			pl.qi = 1
+			for k in G.NPCS:
+				var mp2 := ""; for mk in maps: if maps[mk].get("npcs", []).any(func(q): return q[0] == k): mp2 = mk
+				if mp2 == "": print("없음 ", k); continue
+				enter_map(mp2, int(pl.x), int(pl.y), 0, true)
+				for n in npcs: if n.id == k: ui.open_dialog(n); await get_tree().create_timer(.1).timeout; await _snap(dir, "f_" + k); ui.close_panels(); break
+			for qi2 in G.QUESTS.size():   # 가장 긴 글만 골라 확인
+				var q3: Dictionary = G.QUESTS[qi2]; if (q3.start as String).length() < 46: continue
+				pl.qi = qi2; pl.qon = false; var mp3 := ""; for mk in maps: if maps[mk].get("npcs", []).any(func(z): return z[0] == q3.giver): mp3 = mk
+				enter_map(mp3, int(pl.x), int(pl.y), 0, true)
+				for n in npcs: if n.id == q3.giver: ui.open_dialog(n); await get_tree().create_timer(.1).timeout; await _snap(dir, "q_" + q3.id); ui.close_panels(); break
+			get_tree().quit(); return
 		if OS.get_environment("BUYEO_NEW") == "blade":
 			pl.lv = 30; pl.maxHp = 972; pl.hp = 972; pl.qi = 1
 			for gd in ["m", "f"]:

@@ -303,7 +303,7 @@ func hunt() -> void:
 		if m != null:
 			_act = "hit"
 			pl.dir = d
-			for i in pl.skills.size(): g.use_skill(i)
+			for i in range(pl.skills.size() - 1, -1, -1): g.use_skill(i)
 			g.do_action(); return
 	# 원거리 기술
 	for i in pl.skills.size():
