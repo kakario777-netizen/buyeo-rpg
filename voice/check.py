@@ -1,10 +1,12 @@
 """뽑힌 목소리를 받아쓰기해서 대본과 비교. 많이 다른 줄만 voice/check.json"""
-import json, re, difflib
+import json, re, difflib, subprocess
+import numpy as np
 from faster_whisper import WhisperModel
 M = WhisperModel('small', device='cpu', compute_type='int8'); B = {}
+pcm = lambda i: np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'godot/snd/voice/{i}.ogg', '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).copy()
 c = lambda s: re.sub(r'[^가-힣0-9]', '', re.sub(r'\[[^\]]*\]', '', s))
 for x in json.load(open('voice/lines.json')):
-    s, _ = M.transcribe(f"godot/snd/voice/{x['id']}.ogg", language='ko', beam_size=3); h = ''.join(a.text for a in s)
+    s, _ = M.transcribe(pcm(x['id']), language='ko', beam_size=3); h = ''.join(a.text for a in s)
     r = difflib.SequenceMatcher(None, c(x['text']), c(h), autojunk=False).ratio()
     B[x['id']] = [round(r, 2), re.sub(r'\[[^\]]*\] ?', '', x['text']), h.strip()]
 json.dump(dict(sorted(B.items(), key=lambda k: k[1][0])), open('voice/check.json', 'w'), ensure_ascii=False, indent=0)
