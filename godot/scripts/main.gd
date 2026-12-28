@@ -1571,8 +1571,8 @@ func _face(m: Dictionary) -> void:
 	var dx: int = m.x - int(pl.x); var dy: int = m.y - int(pl.y)
 	pl.dir = (2 if dx > 0 else 1) if absi(dx) > absi(dy) else (0 if dy >= 0 else 3)
 
-# 내가 싸우는 중이 아닌 순한 짐승. 넓은 기술은 이런 놈을 함부로 건드리지 않음(주위가 모두 순하면 가장 가까운 놈부터)
-func peaceful(m: Dictionary) -> bool: return not m.aggro and not hostile(m)
+# 나와 싸우는 중이 아닌 놈(굴 안에서도 떼로 몰려오지 않게). 넓은 기술은 이런 놈을 함부로 건드리지 않음(주위가 모두 순하면 가장 가까운 놈부터)
+func peaceful(m: Dictionary) -> bool: return not m.aggro
 
 func _foes_near(rng: int, most: int) -> Array:
 	var a := []
@@ -2944,7 +2944,7 @@ func _shots() -> void:
 			ui.open_menu("stat"); await _snap(dir, "u_stat"); get_tree().quit(); return
 		if OS.get_environment("BUYEO_NEW") == "face":   # 대화창 얼굴·글 넘침
 			pl.qi = 1
-			for k in G.NPCS:
+			for k in (G.NPCS if not OS.has_environment("BUYEO_ONLY") else ["shrine", "chief"]):
 				var mp2 := ""; for mk in maps: if maps[mk].get("npcs", []).any(func(q): return q[0] == k): mp2 = mk
 				if mp2 == "": print("없음 ", k); continue
 				enter_map(mp2, int(pl.x), int(pl.y), 0, true)
