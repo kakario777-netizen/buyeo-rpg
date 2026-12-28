@@ -37,12 +37,14 @@ def sheets(base, walk, atk, cast, wcw, acw=192, ach=180):
     for y, d in enumerate(ORDER):
         for x, im in enumerate(atk[d][:8] + cast[d][:8]): safe_place(acts, im, x, y, acw, ach)
     return ws, acts
-cast = anim("t_player_f9a_cast", "cast")
-bare = fixed(); bare["east"] = [ImageOps.mirror(f) for f in bare["west"]]
-for suf, base, walk, atk, wcw in [("", "t_player_f9a", anim("t_player_f9a_walk"), bare, 96),
-                                  ("_iron", "t_player_f9a_iron", anim("t_player_f9a_iron_walk"), anim("t_player_f9a_iron_attack", "attack"), 160)]:
-    ws, acts = sheets(base, walk, atk, cast, wcw)
-    for n, hue in enumerate(HUES):
-        recolor(ws, hue, wcw, 144).save(f"godot/img/chr/player_f_{n}{suf}.png")
-        recolor(acts, hue, 192, 180).save(f"godot/img/chr/player_f_{n}{suf}_act.png")
-    print(suf, ws.size, acts.size)
+def main():
+    cast = anim("t_player_f9a_cast", "cast")
+    bare = fixed(); bare["east"] = [ImageOps.mirror(f) for f in bare["west"]]
+    for suf, base, walk, atk, wcw in [("", "t_player_f9a", anim("t_player_f9a_walk"), bare, 96),
+                                      ("_iron", "t_player_f9a_iron", anim("t_player_f9a_iron_walk"), anim("t_player_f9a_iron_attack", "attack"), 160)]:
+        ws, acts = sheets(base, walk, atk, cast, wcw)
+        for n, hue in enumerate(HUES):
+            recolor(ws, hue, wcw, 144).save(f"godot/img/chr/player_f_{n}{suf}.png")
+            recolor(acts, hue, 192, 180).save(f"godot/img/chr/player_f_{n}{suf}_act.png")
+        print(suf, ws.size, acts.size)
+if __name__ == "__main__": main()

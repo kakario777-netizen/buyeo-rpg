@@ -1,0 +1,38 @@
+{
+ "id": "90516bbe-46f2-421d-9f4c-896f6a521c52",
+ "name": "retro pixel art RPG monster sprite in the style of...",
+ "state_name": "Idle",
+ "prompt": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). island pirate of ancient Korea: broad sunburnt man with red cloth bandana, black beard, sleeveless indigo vest, bare arms, rolled up trousers, straw sandals, holding a curved cutlass in the right hand. Nothing on his back. Standing straight, body exactly aligned with the viewing direction.",
+ "size": {
+  "width": 92,
+  "height": 92
+ },
+ "directions": 4,
+ "created_at": "2026-12-28T01:37:56.097833+00:00",
+ "updated_at": "2026-12-28T01:38:06.407645+00:00",
+ "animation_count": 0,
+ "template_id": "mannequin",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/90516bbe-46f2-421d-9f4c-896f6a521c52/rotations/south.png?t=1798421886",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/90516bbe-46f2-421d-9f4c-896f6a521c52/rotations/west.png?t=1798421886",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/90516bbe-46f2-421d-9f4c-896f6a521c52/rotations/east.png?t=1798421886",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/90516bbe-46f2-421d-9f4c-896f6a521c52/rotations/north.png?t=1798421886",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "detail": "medium detail",
+  "outline": "single color outline",
+  "shading": "detailed shading"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "a96d694f-0d46-4f9b-8caf-8a1141a8f048",
+ "skeletons": null,
+ "animations": []
+}

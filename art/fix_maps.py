@@ -138,7 +138,7 @@ def cave(m, allm):
                 if abs(x - cx) + abs(y - cy) <= 6: break
             print(' 우두머리', m.k, s['mon'], (s['x'], s['y']), '→', (x, y)); s.update(x=x, y=y, w=1, h=1)
 
-ids = [f[4:-5] for f in sorted(os.listdir(f'{ROOT}/godot/data')) if f.startswith('map_')]
+ids = [f[4:-5] for f in sorted(os.listdir(f'{ROOT}/godot/data')) if f.startswith('map_') and f[4:-5] not in ('ungjin', 'geumgang', 'gogunsan', 'dogul_1', 'dogul_2', 'haejeok_1', 'haejeok_2')]   # 새 지역은 new_maps.py
 A = {k: M(k) for k in ids}
 # ── 사비성
 m = A['sabi']

@@ -1,0 +1,38 @@
+{
+ "id": "547bb3a8-beba-4b82-8a3a-1a62f95537a8",
+ "name": "retro pixel art RPG monster sprite in the style of...",
+ "state_name": "Idle",
+ "prompt": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. one single Korean leopard as in Joseon folk painting: tan yellow fur with small black spots all over, white belly and cheeks, round ears, long spotted tail, heavy paws, on all four legs. Standing straight, body exactly aligned with the viewing direction.",
+ "size": {
+  "width": 124,
+  "height": 124
+ },
+ "directions": 4,
+ "created_at": "2026-12-28T02:00:30.389364+00:00",
+ "updated_at": "2026-12-28T02:00:51.429839+00:00",
+ "animation_count": 0,
+ "template_id": "lion",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/547bb3a8-beba-4b82-8a3a-1a62f95537a8/rotations/south.png?t=1798423251",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/547bb3a8-beba-4b82-8a3a-1a62f95537a8/rotations/west.png?t=1798423251",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/547bb3a8-beba-4b82-8a3a-1a62f95537a8/rotations/east.png?t=1798423251",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/547bb3a8-beba-4b82-8a3a-1a62f95537a8/rotations/north.png?t=1798423251",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "detail": "medium detail",
+  "outline": "single color outline",
+  "shading": "detailed shading"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "8ab740bd-7cb2-4e6b-80e8-951b2572bd8a",
+ "skeletons": null,
+ "animations": []
+}

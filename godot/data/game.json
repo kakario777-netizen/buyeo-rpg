@@ -337,7 +337,7 @@
    "type": "use",
    "price": 80,
    "sell": 20,
-   "desc": "웅진성으로 간다. (웅진이 열리면)",
+   "desc": "웅진성으로 바로 간다.",
    "warp": "ungjin"
   },
   "bu_escape": {
@@ -483,7 +483,11 @@
    "type": "use",
    "price": 0,
    "sell": 500,
-   "desc": "해적 소굴 보물 상자를 연다. (다음 빌드)"
+   "desc": "해적의 보물 상자를 연다. 엽전이 쏟아진다.",
+   "money": [
+    4000,
+    9000
+   ]
   },
   "pine_nut": {
    "name": "잣송이",
@@ -867,6 +871,114 @@
    "lv": 20,
    "price": 12000
   },
+  "boar_hide": {
+   "name": "멧돼지 가죽",
+   "type": "etc",
+   "sell": 260
+  },
+  "ash_pelt": {
+   "name": "잿빛 늑대 갈기",
+   "type": "etc",
+   "sell": 300
+  },
+  "leopard_pelt": {
+   "name": "표범 가죽",
+   "type": "etc",
+   "sell": 420
+  },
+  "robber_mask": {
+   "name": "도굴꾼 복면",
+   "type": "etc",
+   "sell": 340
+  },
+  "stolen_gold": {
+   "name": "훔친 금장식",
+   "type": "etc",
+   "sell": 900
+  },
+  "tiger_claw": {
+   "name": "산군 발톱",
+   "type": "etc",
+   "sell": 5000
+  },
+  "king_claw": {
+   "name": "왕갯가재 집게",
+   "type": "etc",
+   "sell": 520
+  },
+  "gull_plume": {
+   "name": "괭이갈매기 깃",
+   "type": "etc",
+   "sell": 380
+  },
+  "pirate_scarf": {
+   "name": "해적 두건",
+   "type": "etc",
+   "sell": 600
+  },
+  "pirate_arrow": {
+   "name": "해적 화살촉",
+   "type": "etc",
+   "sell": 560
+  },
+  "captain_seal": {
+   "name": "해적 두목 인장",
+   "type": "etc",
+   "sell": 8000
+  },
+  "sangun_sword": {
+   "name": "산군도",
+   "type": "weapon",
+   "lv": 28,
+   "price": 62000,
+   "desc": "산군의 발톱을 칼자루에 박은 큰칼.",
+   "atk": [
+    45,
+    66
+   ],
+   "icon": "⚔️",
+   "held": "w_hwandu_held"
+  },
+  "haeryong_sword": {
+   "name": "해룡도",
+   "type": "weapon",
+   "lv": 32,
+   "price": 90000,
+   "desc": "파도 무늬가 새겨진 해적 두목의 칼.",
+   "atk": [
+    57,
+    82
+   ],
+   "icon": "⚔️",
+   "held": "w_hwandu_held"
+  },
+  "sangun_armor": {
+   "name": "산군 갑옷",
+   "type": "armor",
+   "lv": 29,
+   "price": 58000,
+   "desc": "호랑이 줄무늬를 넣은 두꺼운 찰갑.",
+   "icon": "🛡️",
+   "def": 21
+  },
+  "ungjin_helm": {
+   "name": "웅진 투구",
+   "type": "helm",
+   "lv": 24,
+   "price": 26000,
+   "desc": "웅진성 장수가 쓰는 투구.",
+   "icon": "🎩",
+   "def": 8
+  },
+  "haeryong_shield": {
+   "name": "해룡 방패",
+   "type": "shield",
+   "lv": 30,
+   "price": 40000,
+   "desc": "바다 용을 새긴 방패.",
+   "icon": "🛡️",
+   "def": 8
+  },
   "bronze_sword__2": {
    "name": "정교한 청동검",
    "type": "weapon",
@@ -1234,6 +1346,122 @@
    "price": 48000,
    "q": 3,
    "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다."
+  },
+  "sangun_sword__2": {
+   "name": "정교한 산군도",
+   "type": "weapon",
+   "lv": 28,
+   "price": 111600,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다.",
+   "atk": [
+    54,
+    79
+   ],
+   "icon": "⚔️",
+   "held": "w_hwandu_held",
+   "q": 2
+  },
+  "sangun_sword__3": {
+   "name": "신령한 산군도",
+   "type": "weapon",
+   "lv": 28,
+   "price": 248000,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다.",
+   "atk": [
+    65,
+    96
+   ],
+   "icon": "⚔️",
+   "held": "w_hwandu_held",
+   "q": 3
+  },
+  "haeryong_sword__2": {
+   "name": "정교한 해룡도",
+   "type": "weapon",
+   "lv": 32,
+   "price": 162000,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다.",
+   "atk": [
+    68,
+    98
+   ],
+   "icon": "⚔️",
+   "held": "w_hwandu_held",
+   "q": 2
+  },
+  "haeryong_sword__3": {
+   "name": "신령한 해룡도",
+   "type": "weapon",
+   "lv": 32,
+   "price": 360000,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다.",
+   "atk": [
+    83,
+    119
+   ],
+   "icon": "⚔️",
+   "held": "w_hwandu_held",
+   "q": 3
+  },
+  "sangun_armor__2": {
+   "name": "정교한 산군 갑옷",
+   "type": "armor",
+   "lv": 29,
+   "price": 104400,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다.",
+   "icon": "🛡️",
+   "def": 25,
+   "q": 2
+  },
+  "sangun_armor__3": {
+   "name": "신령한 산군 갑옷",
+   "type": "armor",
+   "lv": 29,
+   "price": 232000,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다.",
+   "icon": "🛡️",
+   "def": 30,
+   "q": 3
+  },
+  "ungjin_helm__2": {
+   "name": "정교한 웅진 투구",
+   "type": "helm",
+   "lv": 24,
+   "price": 46800,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다.",
+   "icon": "🎩",
+   "def": 10,
+   "q": 2
+  },
+  "ungjin_helm__3": {
+   "name": "신령한 웅진 투구",
+   "type": "helm",
+   "lv": 24,
+   "price": 104000,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다.",
+   "icon": "🎩",
+   "def": 12,
+   "q": 3
+  },
+  "haeryong_shield__2": {
+   "name": "정교한 해룡 방패",
+   "type": "shield",
+   "lv": 30,
+   "price": 72000,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다.",
+   "icon": "🛡️",
+   "def": 10,
+   "q": 2
+  },
+  "haeryong_shield__3": {
+   "name": "신령한 해룡 방패",
+   "type": "shield",
+   "lv": 30,
+   "price": 160000,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다.",
+   "icon": "🛡️",
+   "def": 12,
+   "q": 3
   }
  },
  "MONSTERS": {
@@ -1241,12 +1469,12 @@
    "name": "토끼",
    "sprite": "rabbit",
    "lv": 1,
-   "hp": 20,
+   "hp": 36,
    "atk": [
-    1,
+    2,
     3
    ],
-   "exp": 6,
+   "exp": 3,
    "aggressive": false,
    "drops": [
     [
@@ -1257,18 +1485,19 @@
      "rabbit_foot",
      0.04
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "rat": {
    "name": "들쥐",
    "sprite": "rat",
    "lv": 1,
-   "hp": 16,
+   "hp": 33,
    "atk": [
-    1,
-    2
+    2,
+    3
    ],
-   "exp": 4,
+   "exp": 3,
    "aggressive": false,
    "drops": [
     [
@@ -1279,18 +1508,19 @@
      "rat_whisker",
      0.1
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "squirrel": {
    "name": "청설모",
    "sprite": "cheongseolmo",
    "lv": 2,
-   "hp": 30,
+   "hp": 67,
    "atk": [
-    2,
-    4
+    4,
+    6
    ],
-   "exp": 10,
+   "exp": 3,
    "aggressive": false,
    "drops": [
     [
@@ -1301,18 +1531,19 @@
      "squirrel_tail",
      0.05
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "kkwong": {
    "name": "장끼",
    "sprite": "kkwong",
    "lv": 3,
-   "hp": 40,
+   "hp": 92,
    "atk": [
-    2,
-    5
+    5,
+    8
    ],
-   "exp": 14,
+   "exp": 6,
    "aggressive": false,
    "drops": [
     [
@@ -1323,18 +1554,19 @@
      "pheasant_feather",
      0.06
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "dukkeobi": {
    "name": "두꺼비",
    "sprite": "dukkeobi",
    "lv": 4,
-   "hp": 50,
+   "hp": 125,
    "atk": [
-    3,
-    6
+    7,
+    10
    ],
-   "exp": 18,
+   "exp": 12,
    "aggressive": false,
    "drops": [
     [
@@ -1345,18 +1577,19 @@
      "gold_toad",
      0.04
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "neoguri": {
    "name": "너구리",
    "sprite": "neoguri",
    "lv": 4,
-   "hp": 60,
+   "hp": 139,
    "atk": [
-    4,
-    7
+    7,
+    11
    ],
-   "exp": 22,
+   "exp": 14,
    "aggressive": false,
    "drops": [
     [
@@ -1367,18 +1600,19 @@
      "coin_pouch",
      0.06
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "snake": {
    "name": "독사",
    "sprite": "snake",
    "lv": 5,
-   "hp": 55,
+   "hp": 133,
    "atk": [
-    4,
-    7
+    9,
+    13
    ],
-   "exp": 24,
+   "exp": 19,
    "aggressive": true,
    "drops": [
     [
@@ -1390,18 +1624,19 @@
      0.06
     ]
    ],
-   "poison": 1
+   "poison": 1,
+   "scale": 0.7
   },
   "wild_dog": {
    "name": "들개",
    "sprite": "dog",
    "lv": 5,
-   "hp": 65,
+   "hp": 164,
    "atk": [
-    5,
-    8
+    10,
+    14
    ],
-   "exp": 26,
+   "exp": 23,
    "aggressive": true,
    "drops": [
     [
@@ -1412,18 +1647,19 @@
      "bell_collar",
      0.05
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "sudal": {
    "name": "수달",
    "sprite": "sudal",
    "lv": 5,
-   "hp": 70,
+   "hp": 164,
    "atk": [
-    5,
-    8
+    9,
+    13
    ],
-   "exp": 28,
+   "exp": 22,
    "aggressive": false,
    "drops": [
     [
@@ -1434,18 +1670,19 @@
      "river_pearl",
      0.03
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "fox": {
    "name": "여우",
    "sprite": "fox",
    "lv": 6,
-   "hp": 80,
+   "hp": 191,
    "atk": [
-    6,
-    9
+    12,
+    17
    ],
-   "exp": 34,
+   "exp": 35,
    "aggressive": true,
    "drops": [
     [
@@ -1456,18 +1693,19 @@
      "fox_bead",
      0.04
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "gorani": {
    "name": "고라니",
    "sprite": "gorani",
    "lv": 7,
-   "hp": 110,
+   "hp": 221,
    "atk": [
-    7,
-    11
+    11,
+    17
    ],
-   "exp": 50,
+   "exp": 47,
    "aggressive": false,
    "drops": [
     [
@@ -1478,18 +1716,19 @@
      "gorani_hide",
      0.08
     ]
-   ]
+   ],
+   "scale": 1
   },
   "ojeori": {
    "name": "오소리",
    "sprite": "ojeori",
    "lv": 7,
-   "hp": 120,
+   "hp": 230,
    "atk": [
-    7,
-    11
+    12,
+    18
    ],
-   "exp": 52,
+   "exp": 50,
    "aggressive": false,
    "drops": [
     [
@@ -1500,18 +1739,19 @@
      "mud_bead",
      0.1
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "salkwaengi": {
    "name": "삵",
    "sprite": "salkwaengi",
    "lv": 9,
-   "hp": 140,
+   "hp": 260,
    "atk": [
-    9,
-    14
+    18,
+    28
    ],
-   "exp": 70,
+   "exp": 95,
    "aggressive": true,
    "drops": [
     [
@@ -1522,18 +1762,19 @@
      "spotted_pelt",
      0.06
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "wolf": {
    "name": "늑대",
    "sprite": "wolf",
    "lv": 10,
-   "hp": 170,
+   "hp": 317,
    "atk": [
-    10,
-    15
+    21,
+    31
    ],
-   "exp": 85,
+   "exp": 130,
    "aggressive": true,
    "drops": [
     [
@@ -1544,18 +1785,19 @@
      "wolf_pelt",
      0.06
     ]
-   ]
+   ],
+   "scale": 1
   },
   "bakjwi": {
    "name": "박쥐",
    "sprite": "bakjwi",
    "lv": 9,
-   "hp": 110,
+   "hp": 104,
    "atk": [
-    8,
-    12
+    10,
+    15
    ],
-   "exp": 60,
+   "exp": 38,
    "aggressive": true,
    "drops": [
     [
@@ -1566,18 +1808,19 @@
      "yamyeongsa",
      0.05
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "galmaegi": {
    "name": "갈매기",
    "sprite": "galmaegi",
    "lv": 10,
-   "hp": 140,
+   "hp": 262,
    "atk": [
-    9,
-    13
+    18,
+    26
    ],
-   "exp": 75,
+   "exp": 105,
    "aggressive": false,
    "drops": [
     [
@@ -1588,18 +1831,19 @@
      "silver_pin",
      0.03
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "kkotge": {
    "name": "꽃게",
    "sprite": "kkotge",
    "lv": 12,
-   "hp": 200,
+   "hp": 336,
    "atk": [
-    11,
-    17
+    22,
+    34
    ],
-   "exp": 100,
+   "exp": 181,
    "aggressive": false,
    "drops": [
     [
@@ -1611,18 +1855,19 @@
      0.1
     ]
    ],
-   "ground": "hs"
+   "ground": "hs",
+   "scale": 0.7
   },
   "gaetgajae": {
    "name": "갯가재",
    "sprite": "gaetgajae",
    "lv": 14,
-   "hp": 240,
+   "hp": 396,
    "atk": [
-    13,
-    19
+    27,
+    40
    ],
-   "exp": 130,
+   "exp": 278,
    "aggressive": true,
    "drops": [
     [
@@ -1634,18 +1879,19 @@
      0.3
     ]
    ],
-   "ground": "hs"
+   "ground": "hs",
+   "scale": 0.7
   },
   "boar": {
    "name": "큰 멧돼지",
    "sprite": "boar",
    "lv": 14,
-   "hp": 600,
+   "hp": 1980,
    "atk": [
-    16,
-    24
+    34,
+    51
    ],
-   "exp": 400,
+   "exp": 2501,
    "aggressive": true,
    "drops": [
     [
@@ -1658,18 +1904,19 @@
     ]
    ],
    "boss": true,
-   "money": true
+   "money": true,
+   "scale": 1.33
   },
   "bear": {
    "name": "반달곰",
    "sprite": "bear",
    "lv": 16,
-   "hp": 800,
+   "hp": 2574,
    "atk": [
-    18,
-    28
+    39,
+    59
    ],
-   "exp": 600,
+   "exp": 3655,
    "aggressive": true,
    "drops": [
     [
@@ -1682,18 +1929,19 @@
     ]
    ],
    "boss": true,
-   "money": true
+   "money": true,
+   "scale": 1.33
   },
   "bear_m": {
    "name": "새끼곰",
    "sprite": "bear",
    "lv": 13,
-   "hp": 260,
+   "hp": 220,
    "atk": [
-    12,
-    18
+    17,
+    25
    ],
-   "exp": 150,
+   "exp": 131,
    "aggressive": true,
    "drops": [
     [
@@ -1707,12 +1955,12 @@
    "name": "흑곰",
    "sprite": "heukgom",
    "lv": 19,
-   "hp": 1400,
+   "hp": 4342,
    "atk": [
-    24,
-    34
+    46,
+    69
    ],
-   "exp": 1200,
+   "exp": 6003,
    "aggressive": true,
    "drops": [
     [
@@ -1729,18 +1977,19 @@
     ]
    ],
    "boss": true,
-   "money": true
+   "money": true,
+   "scale": 1.33
   },
   "big_squirrel": {
    "name": "큰 청설모",
    "sprite": "cheongseolmo",
    "lv": 4,
-   "hp": 60,
+   "hp": 71,
    "atk": [
-    3,
-    6
+    5,
+    7
    ],
-   "exp": 20,
+   "exp": 7,
    "aggressive": true,
    "drops": [
     [
@@ -1752,18 +2001,18 @@
      0.08
     ]
    ],
-   "scale": 1.3
+   "scale": 1.33
   },
   "old_squirrel": {
    "name": "늙은 청설모",
    "sprite": "neulgeun_cheongseolmo",
    "lv": 7,
-   "hp": 400,
+   "hp": 1152,
    "atk": [
-    7,
-    11
+    14,
+    21
    ],
-   "exp": 220,
+   "exp": 406,
    "aggressive": true,
    "drops": [
     [
@@ -1777,18 +2026,18 @@
    ],
    "boss": true,
    "money": true,
-   "scale": 1.8
+   "scale": 1.7
   },
   "watersnake": {
    "name": "물뱀",
    "sprite": "snake",
    "lv": 7,
-   "hp": 100,
+   "hp": 115,
    "atk": [
-    7,
-    10
+    8,
+    11
    ],
-   "exp": 45,
+   "exp": 26,
    "aggressive": true,
    "drops": [
     [
@@ -1800,18 +2049,19 @@
      0.06
     ]
    ],
-   "tint": "#7aa6c8"
+   "tint": "#7aa6c8",
+   "scale": 0.7
   },
   "salmosa": {
    "name": "살모사",
    "sprite": "snake",
    "lv": 9,
-   "hp": 130,
+   "hp": 149,
    "atk": [
-    9,
-    13
+    11,
+    16
    ],
-   "exp": 62,
+   "exp": 49,
    "aggressive": true,
    "drops": [
     [
@@ -1824,18 +2074,19 @@
     ]
    ],
    "poison": 1,
-   "tint": "#8a7050"
+   "tint": "#8a7050",
+   "scale": 0.7
   },
   "baeksa": {
    "name": "백사",
    "sprite": "baeksa",
    "lv": 12,
-   "hp": 700,
+   "hp": 2184,
    "atk": [
-    13,
-    20
+    28,
+    42
    ],
-   "exp": 500,
+   "exp": 1629,
    "aggressive": true,
    "drops": [
     [
@@ -1850,18 +2101,18 @@
    "boss": true,
    "money": true,
    "poison": 1,
-   "scale": 1.9
+   "scale": 1.7
   },
   "bulyeou": {
    "name": "불여우",
    "sprite": "bulyeou",
    "lv": 12,
-   "hp": 210,
+   "hp": 202,
    "atk": [
-    12,
-    18
+    15,
+    23
    ],
-   "exp": 110,
+   "exp": 105,
    "aggressive": true,
    "drops": [
     [
@@ -1872,36 +2123,38 @@
      "fox_bead",
      0.06
     ]
-   ]
+   ],
+   "scale": 1
   },
   "yeoubul": {
    "name": "여우불",
    "sprite": "yeoubul",
    "lv": 11,
-   "hp": 150,
+   "hp": 138,
    "atk": [
-    11,
-    15
+    14,
+    20
    ],
-   "exp": 90,
+   "exp": 70,
    "aggressive": true,
    "drops": [
     [
      "foxfire",
      0.5
     ]
-   ]
+   ],
+   "scale": 0.7
   },
   "sekkori": {
    "name": "꼬리 셋 여우",
    "sprite": "sekkori_yeou",
    "lv": 16,
-   "hp": 1100,
+   "hp": 3042,
    "atk": [
-    18,
-    26
+    36,
+    54
    ],
-   "exp": 900,
+   "exp": 3655,
    "aggressive": true,
    "drops": [
     [
@@ -1914,7 +2167,8 @@
     ]
    ],
    "boss": true,
-   "money": true
+   "money": true,
+   "scale": 1.33
   },
   "seasnake": {
    "name": "바다뱀",
@@ -1922,10 +2176,10 @@
    "lv": 13,
    "hp": 220,
    "atk": [
-    12,
-    18
+    17,
+    25
    ],
-   "exp": 120,
+   "exp": 131,
    "aggressive": true,
    "drops": [
     [
@@ -1938,18 +2192,19 @@
     ]
    ],
    "poison": 1,
-   "tint": "#4a8ab0"
+   "tint": "#4a8ab0",
+   "scale": 1
   },
   "muneo": {
    "name": "큰 문어",
    "sprite": "keun_muneo",
    "lv": 18,
-   "hp": 1500,
+   "hp": 3780,
    "atk": [
-    22,
-    30
+    42,
+    63
    ],
-   "exp": 1300,
+   "exp": 5131,
    "aggressive": true,
    "drops": [
     [
@@ -1962,18 +2217,19 @@
     ]
    ],
    "boss": true,
-   "money": true
+   "money": true,
+   "scale": 1.33
   },
   "haegol_byeongsa": {
    "name": "해골 병사",
    "sprite": "haegol_byeongsa",
    "lv": 22,
-   "hp": 420,
+   "hp": 418,
    "atk": [
-    24,
-    32
+    30,
+    45
    ],
-   "exp": 300,
+   "exp": 593,
    "aggressive": true,
    "drops": [
     [
@@ -1986,12 +2242,12 @@
    "name": "낡은 해골 병사",
    "sprite": "haegol_byeongsa",
    "lv": 17,
-   "hp": 300,
+   "hp": 302,
    "atk": [
-    17,
-    24
+    22,
+    33
    ],
-   "exp": 195,
+   "exp": 280,
    "aggressive": true,
    "drops": [
     [
@@ -2005,12 +2261,12 @@
    "name": "해골 궁수",
    "sprite": "haegol_gungsu",
    "lv": 24,
-   "hp": 360,
+   "hp": 351,
    "atk": [
-    22,
-    30
+    32,
+    48
    ],
-   "exp": 330,
+   "exp": 648,
    "aggressive": true,
    "drops": [
     [
@@ -2024,12 +2280,12 @@
    "name": "도깨비불",
    "sprite": "yeoubul",
    "lv": 21,
-   "hp": 300,
+   "hp": 296,
    "atk": [
-    20,
-    28
+    28,
+    42
    ],
-   "exp": 260,
+   "exp": 451,
    "aggressive": true,
    "drops": [
     [
@@ -2045,18 +2301,19 @@
      0.02
     ]
    ],
-   "tint": "#7ab4ff"
+   "tint": "#7ab4ff",
+   "scale": 1
   },
   "jinmyosu": {
    "name": "진묘수",
    "sprite": "jinmyosu",
    "lv": 28,
-   "hp": 3000,
+   "hp": 9840,
    "atk": [
-    32,
-    44
+    85,
+    128
    ],
-   "exp": 3000,
+   "exp": 18704,
    "aggressive": true,
    "drops": [
     [
@@ -2068,6 +2325,282 @@
      0.1
     ]
    ],
+   "boss": true,
+   "money": true,
+   "scale": 1.33
+  },
+  "metdwaeji": {
+   "name": "멧돼지",
+   "sprite": "boar",
+   "lv": 21,
+   "hp": 821,
+   "atk": [
+    43,
+    64
+   ],
+   "exp": 1027,
+   "aggressive": true,
+   "drops": [
+    [
+     "boar_hide",
+     0.5
+    ],
+    [
+     "boar_mane",
+     0.1
+    ]
+   ],
+   "scale": 1
+  },
+  "jaetwolf": {
+   "name": "잿빛 늑대",
+   "sprite": "wolf",
+   "lv": 22,
+   "hp": 696,
+   "atk": [
+    44,
+    65
+   ],
+   "exp": 1023,
+   "aggressive": true,
+   "drops": [
+    [
+     "ash_pelt",
+     0.5
+    ],
+    [
+     "wolf_claw",
+     0.3
+    ]
+   ],
+   "scale": 1.2,
+   "tint": "#aab4c8"
+  },
+  "pyobeom": {
+   "name": "표범",
+   "sprite": "leopard",
+   "lv": 24,
+   "hp": 819,
+   "atk": [
+    57,
+    86
+   ],
+   "exp": 1519,
+   "aggressive": true,
+   "drops": [
+    [
+     "leopard_pelt",
+     0.5
+    ]
+   ],
+   "scale": 1
+  },
+  "dogul": {
+   "name": "도굴꾼",
+   "sprite": "robber",
+   "lv": 25,
+   "hp": 493,
+   "atk": [
+    35,
+    52
+   ],
+   "exp": 864,
+   "aggressive": true,
+   "drops": [
+    [
+     "robber_mask",
+     0.5
+    ],
+    [
+     "pickaxe_piece",
+     0.3
+    ],
+    [
+     "stolen_gold",
+     0.03
+    ]
+   ],
+   "scale": 1
+  },
+  "bakjwi2": {
+   "name": "큰 박쥐",
+   "sprite": "bakjwi",
+   "lv": 23,
+   "hp": 310,
+   "atk": [
+    29,
+    43
+   ],
+   "exp": 522,
+   "aggressive": true,
+   "drops": [
+    [
+     "bat_wing",
+     0.6
+    ],
+    [
+     "yamyeongsa",
+     0.1
+    ]
+   ],
+   "scale": 1
+  },
+  "dogul_boss": {
+   "name": "도굴꾼 두목 쇠망치",
+   "sprite": "robber_boss",
+   "lv": 27,
+   "hp": 7392,
+   "atk": [
+    77,
+    116
+   ],
+   "exp": 16805,
+   "aggressive": true,
+   "drops": [
+    [
+     "stolen_gold",
+     1
+    ],
+    [
+     "gold_earring",
+     0.5
+    ]
+   ],
+   "scale": 1.33,
+   "boss": true,
+   "money": true
+  },
+  "sangun": {
+   "name": "산군",
+   "sprite": "tiger",
+   "lv": 29,
+   "hp": 10440,
+   "atk": [
+    91,
+    137
+   ],
+   "exp": 20741,
+   "aggressive": true,
+   "drops": [
+    [
+     "tiger_claw",
+     1
+    ]
+   ],
+   "scale": 1.7,
+   "boss": true,
+   "money": true
+  },
+  "wanggajae": {
+   "name": "왕갯가재",
+   "sprite": "gaetgajae",
+   "lv": 30,
+   "hp": 1104,
+   "atk": [
+    65,
+    98
+   ],
+   "exp": 2547,
+   "aggressive": true,
+   "drops": [
+    [
+     "king_claw",
+     0.5
+    ],
+    [
+     "crab_meat",
+     0.4
+    ]
+   ],
+   "scale": 1.33,
+   "ground": "hs",
+   "tint": "#ffb0a0"
+  },
+  "goeae": {
+   "name": "괭이갈매기",
+   "sprite": "galmaegi",
+   "lv": 29,
+   "hp": 992,
+   "atk": [
+    60,
+    90
+   ],
+   "exp": 2189,
+   "aggressive": true,
+   "drops": [
+    [
+     "gull_plume",
+     0.6
+    ]
+   ],
+   "scale": 1,
+   "tint": "#c8d4e8"
+  },
+  "haejeok": {
+   "name": "해적",
+   "sprite": "pirate",
+   "lv": 32,
+   "hp": 734,
+   "atk": [
+    48,
+    72
+   ],
+   "exp": 1786,
+   "aggressive": true,
+   "drops": [
+    [
+     "pirate_scarf",
+     0.5
+    ],
+    [
+     "treasure_key",
+     0.02
+    ]
+   ],
+   "scale": 1
+  },
+  "haejeok_bow": {
+   "name": "해적 궁수",
+   "sprite": "pirate_bow",
+   "lv": 33,
+   "hp": 578,
+   "atk": [
+    49,
+    73
+   ],
+   "exp": 1656,
+   "aggressive": true,
+   "drops": [
+    [
+     "pirate_arrow",
+     0.5
+    ]
+   ],
+   "scale": 1,
+   "range": 5
+  },
+  "haejeok_boss": {
+   "name": "해적 두목 흑상어",
+   "sprite": "pirate_boss",
+   "lv": 36,
+   "hp": 16104,
+   "atk": [
+    114,
+    171
+   ],
+   "exp": 39220,
+   "aggressive": true,
+   "drops": [
+    [
+     "captain_seal",
+     1
+    ],
+    [
+     "treasure_key",
+     1
+    ]
+   ],
+   "scale": 1.33,
    "boss": true,
    "money": true
   }
@@ -2171,7 +2704,7 @@
     "spear": true
    },
    "lines": [
-    "동문 밖 큰길은 웅진성으로 이어지오. 아직 길을 닦는 중이라오."
+    "동문 밖 큰길은 웅진성으로 이어지오. 백제의 옛 도읍이라오."
    ],
    "sprite": "npc_guard",
    "up": 2.0
@@ -2295,7 +2828,7 @@
    },
    "lines": [
     "다리 건너 토끼는 겁이 많아서 먼저 안 덤벼요!",
-    "여우는 조심해요. 먼저 달려들어요.",
+    "여우는 건드리지 마세요. 우리 형이 덤볐다가 사흘 누워 있었어요!",
     "저는 커서 무사가 될 거예요. 목검도 벌써 세 개나 부러뜨렸어요!",
     "좌평님 수염 진짜예요? 한 번만 당겨 보고 싶어요."
    ],
@@ -2447,6 +2980,318 @@
    "sprite": "npc_girl",
    "up": 2.0,
    "scale": 0.85
+  },
+  "u_lord": {
+   "name": "웅진 성주",
+   "sprite": "npc_lord",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "웅진은 곰의 고을이오. 곰나루 이야기를 들어 보셨소?",
+    "도읍은 옮겨 갔어도 사람들의 자부심은 그대로라오."
+   ]
+  },
+  "u_guard": {
+   "name": "웅진 군사",
+   "sprite": "npc_guard",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "관아 앞에서는 말에서 내리시오. 말이 없으면 그냥 들어가시오.",
+    "사비성에서 오셨소? 길이 뚫려서 다행이오."
+   ]
+  },
+  "u_jumo": {
+   "name": "곰나루 주모",
+   "sprite": "npc_jumo",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "어서 와요! 곰나루 국밥 한 그릇이면 곰하고도 씨름한다오.",
+    "웅진 막걸리는 뒤끝이 없다우."
+   ],
+   "shop": "utavern"
+  },
+  "u_smith": {
+   "name": "웅진 대장장이",
+   "sprite": "npc_smith",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "사비 대장간 쇠돌 아비가 내 아우요. 솜씨는… 내가 형이지.",
+    "열여섯 레벨이 넘으면 내 물건을 쓰시오. 값은 못 깎아 주오."
+   ],
+   "shop": "usmith"
+  },
+  "u_herb": {
+   "name": "웅진 의원",
+   "sprite": "npc_elder",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "금강 약초는 향이 깊다네.",
+    "표범한테 긁힌 데는 이걸 바르게."
+   ],
+   "shop": "yakbang"
+  },
+  "u_storage": {
+   "name": "웅진 창고지기",
+   "sprite": "npc_storage",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "사비성에 맡긴 물건도 여기서 찾을 수 있소. 비결은 비밀이오."
+   ],
+   "storage": true
+  },
+  "u_priest": {
+   "name": "대통사 스님",
+   "sprite": "npc_priest",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "대통사 종소리는 강 건너까지 갑니다.",
+    "향로의 연기는 마음을 하늘에 잇는다 하지요."
+   ],
+   "shop": "temple"
+  },
+  "u_shrine": {
+   "name": "곰사당 무녀",
+   "sprite": "npc_shrine",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "곰사당에 오신 걸 환영해요. 옛날 이 강가에 사람을 사랑한 곰이 살았답니다.",
+    "길을 잃은 넋도 여기서 쉬어 갈 수 있어요."
+   ],
+   "shop": "ushrine"
+  },
+  "u_granny": {
+   "name": "떡집 할멈",
+   "sprite": "npc_woman",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "떡 먹고 가! 그렇게 말라서 어디다 써!",
+    "사비 떡집 며느리가 내 제자야. 아직 멀었지."
+   ]
+  },
+  "u_hunter": {
+   "name": "늙은 사냥꾼",
+   "sprite": "npc_farmer",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "산에선 귀가 눈보다 먼저야.",
+    "산군하고 눈이 마주치면 뛰지 마. 인사를 해."
+   ]
+  },
+  "board1": {
+   "name": "방 붙이는 나졸",
+   "sprite": "npc_guard",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "일거리 찾으시오? 방을 보고 고르시오."
+   ],
+   "board": true
+  },
+  "board2": {
+   "name": "방 붙이는 나졸",
+   "sprite": "npc_guard",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "웅진에도 일손이 모자라오. 방을 보고 고르시오."
+   ],
+   "board": true
+  },
+  "g_hermit": {
+   "name": "약초 캐는 노인",
+   "sprite": "npc_elder",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "약초는 해 뜨기 전에 캐야 달다네.",
+    "이 산의 주인은 사람이 아니야. 잊지 말게."
+   ]
+  },
+  "g_ferry": {
+   "name": "금강 뱃사공",
+   "sprite": "npc_farmer",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "다리가 생겨서 나는 한가하다오.",
+    "강물은 급해도 사람은 급할 것 없소."
+   ],
+   "wander": 1
+  },
+  "i_chief": {
+   "name": "섬 촌장",
+   "sprite": "npc_elder",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "이 섬은 본래 바람과 소라뿐인 조용한 곳이었소."
+   ]
+  },
+  "i_boat": {
+   "name": "섬 뱃사공",
+   "sprite": "npc_farmer",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "뭍으로 가려면 북쪽 선착장으로 나가시오."
+   ]
+  },
+  "i_girl": {
+   "name": "섬 소녀 파랑이",
+   "sprite": "npc_child",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "바다 저쪽에도 저 같은 애가 살아요?",
+    "저는 파랑이예요! 바다 색이래요."
+   ],
+   "wander": 2
+  },
+  "diver2": {
+   "name": "섬 해녀",
+   "sprite": "npc_woman",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "사비 해녀랑 나랑 누가 숨을 오래 참게?",
+    "전복은 웃는 사람한테만 보여."
+   ],
+   "wander": 2
   }
  },
  "SHOPS": {
@@ -2477,6 +3322,7 @@
    "sells": [
     "return_bell",
     "bu_sabi",
+    "bu_ungjin",
     "bu_escape",
     "bu_tiger",
     "bu_turtle",
@@ -2512,18 +3358,56 @@
     "bronze_sword",
     "iron_sword",
     "ring_sword",
+    "chil_sword",
     "leather",
     "lamellar",
+    "iron_lamellar",
     "wood_shield",
-    "bisu",
+    "iron_shield",
+    "bisu"
+   ]
+  },
+  "usmith": {
+   "title": "웅진 대장간",
+   "sells": [
     "chil_sword",
     "yongbong_sword",
     "geumdong_sword",
+    "sangun_sword",
     "iron_lamellar",
     "gold_lamellar",
     "royal_armor",
+    "sangun_armor",
+    "iron_helm",
+    "ungjin_helm",
     "iron_shield",
-    "gold_shield"
+    "gold_shield",
+    "bisu"
+   ]
+  },
+  "utavern": {
+   "title": "곰나루 주막",
+   "sells": [
+    "jumeokbap",
+    "boritteok",
+    "insam",
+    "makgeolli",
+    "dongdongju",
+    "baekhwaju"
+   ]
+  },
+  "ushrine": {
+   "title": "곰사당 부적",
+   "sells": [
+    "return_bell",
+    "bu_sabi",
+    "bu_ungjin",
+    "bu_escape",
+    "bu_tiger",
+    "bu_turtle",
+    "bu_wind",
+    "bu_crow",
+    "hwanhondan"
    ]
   }
  },
@@ -2614,17 +3498,31 @@
    "lv": "",
    "gx": 3,
    "gy": 1,
-   "desc": "두 번째 성 — 나중 빌드",
-   "locked": true
+   "desc": "백제의 옛 도읍. 웅진 관아, 대통사, 곰사당. 16레벨 넘는 장비는 여기 대장간에서"
   },
   "gogunsan": {
    "name": "고군산 섬",
    "kind": "field",
-   "lv": "35~45",
+   "lv": "29~37",
    "gx": 0,
    "gy": 1,
-   "desc": "해적 소굴 — 나중 빌드",
-   "locked": true
+   "desc": "왕갯가재·괭이갈매기·해적. 남쪽 해적 소굴 2층에 두목 흑상어"
+  },
+  "geumgang": {
+   "name": "금강 상류",
+   "kind": "field",
+   "lv": "20~29",
+   "gx": 3,
+   "gy": 2,
+   "desc": "멧돼지·잿빛 늑대·표범·도굴꾼. 남쪽 골짜기에 산군"
+  },
+  "dogul_cave": {
+   "name": "도굴꾼 굴",
+   "kind": "dungeon",
+   "lv": "24~28",
+   "gx": 3,
+   "gy": 3,
+   "desc": "도굴꾼이 훔친 물건을 숨기는 굴. 2층에 두목 쇠망치"
   }
  },
  "WORLD_LINKS": [
@@ -2671,6 +3569,18 @@
   [
    "getbeol",
    "gogunsan"
+  ],
+  [
+   "baekma",
+   "geumgang"
+  ],
+  [
+   "ungjin",
+   "geumgang"
+  ],
+  [
+   "geumgang",
+   "dogul_cave"
   ]
  ],
  "OBJ_DEF": {
@@ -3185,6 +4095,15 @@
   },
   "cairn8": {
    "solid": 1
+  },
+  "burner": {
+   "solid": 1
+  },
+  "board": {
+   "solid": 1
+  },
+  "flag_black": {
+   "solid": 1
   }
  },
  "SOLID_TILES": {
@@ -3291,14 +4210,179 @@
    "short": "기운",
    "job": "priest",
    "lv": 10,
-   "mp": 12,
-   "cd": 1800,
+   "mp": 10,
+   "cd": 1500,
    "kind": "ranged",
    "range": 5,
-   "base": 7,
-   "int": 1.5,
+   "base": 9,
+   "int": 2.3,
    "col": "#bfffaa",
    "desc": "맑은 기운을 쏘아 적을 친다."
+  },
+  "whirl": {
+   "name": "회오리베기",
+   "short": "회오리",
+   "job": "warrior",
+   "lv": 15,
+   "mp": 9,
+   "cd": 5000,
+   "kind": "around",
+   "rad": 1,
+   "mul": 1.7,
+   "fx": "slash",
+   "desc": "제자리에서 크게 돌며 둘레의 적을 모두 벤다. 공격력 1.7배."
+  },
+  "wall": {
+   "name": "철벽",
+   "short": "철벽",
+   "job": "warrior",
+   "lv": 21,
+   "mp": 12,
+   "cd": 35000,
+   "kind": "ward",
+   "amt": 0.4,
+   "dur": 12000,
+   "col": "#c8d4e8",
+   "desc": "12초 동안 받는 피해가 40% 줄어든다."
+  },
+  "cleave": {
+   "name": "태산베기",
+   "short": "태산",
+   "job": "warrior",
+   "lv": 28,
+   "mp": 14,
+   "cd": 9000,
+   "kind": "melee",
+   "mul": 4.0,
+   "stun": 2000,
+   "desc": "산을 가르듯 내려친다. 공격력 4배, 맞은 적은 2초 동안 비틀거린다."
+  },
+  "shadow": {
+   "name": "그림자밟기",
+   "short": "그림자",
+   "job": "rogue",
+   "lv": 15,
+   "mp": 8,
+   "cd": 6000,
+   "kind": "leap",
+   "range": 5,
+   "mul": 2.0,
+   "crit": 0.4,
+   "desc": "5칸 안의 적 등 뒤로 숨어들어 찌른다. 공격력 2배, 잘 급소에 맞는다."
+  },
+  "poison": {
+   "name": "독칼",
+   "short": "독칼",
+   "job": "rogue",
+   "lv": 21,
+   "mp": 9,
+   "cd": 7000,
+   "kind": "melee",
+   "mul": 1.4,
+   "dot": 0.45,
+   "ticks": 6,
+   "desc": "독 바른 칼로 찌른다. 공격력 1.4배에 6초 동안 독이 더 퍼진다."
+  },
+  "fan": {
+   "name": "비도난무",
+   "short": "비도",
+   "job": "rogue",
+   "lv": 28,
+   "mp": 14,
+   "cd": 8000,
+   "kind": "area",
+   "range": 4,
+   "max": 5,
+   "mul": 1.9,
+   "col": "#d8d8e0",
+   "desc": "4칸 안의 적 다섯까지 비수를 흩뿌린다. 공격력 1.9배."
+  },
+  "frost": {
+   "name": "서리진",
+   "short": "서리",
+   "job": "mage",
+   "lv": 15,
+   "mp": 20,
+   "cd": 7000,
+   "kind": "around",
+   "rad": 2,
+   "base": 12,
+   "int": 1.6,
+   "stun": 2000,
+   "fx": "water",
+   "desc": "둘레 2칸에 서리를 깔아 적을 얼린다. 맞은 적은 2초 동안 꼼짝 못 한다."
+  },
+  "thunder": {
+   "name": "벼락",
+   "short": "벼락",
+   "job": "mage",
+   "lv": 21,
+   "mp": 28,
+   "cd": 4500,
+   "kind": "strike",
+   "range": 6,
+   "base": 26,
+   "int": 3.0,
+   "splash": 0.5,
+   "col": "#ffe98a",
+   "desc": "6칸 안의 적에게 벼락을 떨어뜨린다. 곁에 있던 적도 휩쓸린다."
+  },
+  "dragon": {
+   "name": "화룡",
+   "short": "화룡",
+   "job": "mage",
+   "lv": 28,
+   "mp": 42,
+   "cd": 9000,
+   "kind": "area",
+   "range": 5,
+   "max": 6,
+   "base": 34,
+   "int": 3.0,
+   "col": "#ff7a2a",
+   "desc": "불의 용을 풀어 5칸 안의 적 여섯까지 태운다."
+  },
+  "ward": {
+   "name": "호신부",
+   "short": "호신",
+   "job": "priest",
+   "lv": 15,
+   "mp": 16,
+   "cd": 30000,
+   "kind": "ward",
+   "amt": 0.3,
+   "dur": 15000,
+   "col": "#ffe28a",
+   "desc": "15초 동안 부적이 몸을 지켜 받는 피해가 30% 줄어든다."
+  },
+  "heaven": {
+   "name": "천벌",
+   "short": "천벌",
+   "job": "priest",
+   "lv": 21,
+   "mp": 20,
+   "cd": 4000,
+   "kind": "strike",
+   "range": 5,
+   "base": 26,
+   "int": 3.4,
+   "splash": 0.5,
+   "col": "#fff2c0",
+   "desc": "5칸 안의 적에게 하늘빛을 내리꽂는다. 곁에 있던 적도 휩쓸린다."
+  },
+  "lotus": {
+   "name": "연화",
+   "short": "연화",
+   "job": "priest",
+   "lv": 28,
+   "mp": 30,
+   "cd": 15000,
+   "kind": "heal",
+   "base": 70,
+   "int": 5.0,
+   "regen": 8,
+   "col": "#ffb8d8",
+   "desc": "연꽃 기운으로 체력을 크게 채우고 독을 씻어 낸다. 8초 동안 조금씩 더 낫는다."
   }
  },
  "JOB_GROW": {
@@ -3343,7 +4427,7 @@
    }
   },
   "mage": {
-   "hp": 9,
+   "hp": 13,
    "mp": 10,
    "stat": {
     "str": 0,
@@ -3357,7 +4441,7 @@
    }
   },
   "priest": {
-   "hp": 12,
+   "hp": 14,
    "mp": 8,
    "stat": {
     "str": 1,
@@ -3387,14 +4471,17 @@
    "done": "잘했네! 약초 다섯 뿌리를 받게. 다치면 약초 버튼으로 바로 먹게나.",
    "reward": {
     "money": 100,
-    "exp": 30,
+    "exp": 36,
     "items": [
      [
       "herb",
       5
      ]
     ]
-   }
+   },
+   "ch": 1,
+   "cht": "새내기 나그네",
+   "chs": "낯선 바닷가 고을, 사비성에 닿았다"
   },
   {
    "id": "nabi",
@@ -3429,7 +4516,9 @@
      15,
      47
     ]
-   ]
+   ],
+   "ch": 1,
+   "cht": "새내기 나그네"
   },
   {
    "id": "squirrel",
@@ -3441,17 +4530,19 @@
    "lv": 2,
    "start": "들판 청설모들이 곡식을 축낸다네. 여섯 마리만 쫓아 주게.",
    "wait": "청설모는 나루 들판 나무 근처에 있네.",
-   "done": "수고했네. 이 절풍을 쓰게. 가방에서 눌러 갖추면 머리를 지켜 줄 걸세.",
+   "done": "수고했네. 이 절풍을 쓰게. 가방에서 눌러 갖추면 머리를 지켜 줄 걸세.\n들판 짐승은 먼저 덤비지 않지만, 건드리면 무섭게 달려든다네. 만만히 보지 말게.",
    "reward": {
     "money": 150,
-    "exp": 78,
+    "exp": 100,
     "items": [
      [
       "jeolpung",
       1
      ]
     ]
-   }
+   },
+   "ch": 1,
+   "cht": "새내기 나그네"
   },
   {
    "id": "lunch",
@@ -3466,7 +4557,7 @@
    "done": "오오, 주모가 또 챙겨 줬구먼. 우리 할멈 손맛이랑 똑같다네.\n…허허, 눈에 뭐가 들어갔나. 자, 심부름값일세.",
    "reward": {
     "money": 120,
-    "exp": 56,
+    "exp": 67,
     "items": [
      [
       "boritteok",
@@ -3482,29 +4573,37 @@
    "to_at": [
     88,
     36
-   ]
+   ],
+   "ch": 1,
+   "cht": "새내기 나그네"
   },
   {
-   "id": "fox",
-   "title": "여우 꼬리",
-   "giver": "chief",
+   "id": "pancake",
+   "title": "장날 꿩알 부침",
+   "giver": "jumo",
    "kind": "collect",
-   "target": "fox_tail",
-   "n": 3,
+   "target": "pheasant_egg",
+   "n": 5,
    "lv": 3,
-   "start": "들판 솔밭 언덕 여우가 나루 사람을 문다네. 붉은 여우 꼬리 세 개를 가져오게.\n여우는 먼저 덤벼드니 체력을 잘 살피게.",
-   "wait": "여우는 백마강 들판 남쪽 솔밭 언덕에 있다네.",
-   "done": "훌륭하군! 이 청동검을 주지. 5레벨이 되면 성 안 수련처에서 길을 정하게.",
+   "start": "내일이 장날인데 달걀이 똑 떨어졌지 뭐요. 꿩알 다섯 개만 구해 주시구려!\n부쳐서 한 접시 꼭 남겨 놓을게.",
+   "wait": "꿩알은 백마강 들판 장끼 둥지에서 나온다오.",
+   "done": "어머나, 알이 실하네! 지글지글… 자, 첫 접시는 손님 거요.\n그리고 이 청동검, 외상값 대신 받은 건데 나한텐 부엌칼만도 못하다우. 가져가 쓰시구려.",
    "reward": {
-    "money": 300,
-    "exp": 128,
+    "money": 350,
+    "exp": 204,
     "items": [
      [
       "bronze_sword",
       1
+     ],
+     [
+      "boritteok",
+      2
      ]
     ]
-   }
+   },
+   "ch": 1,
+   "cht": "새내기 나그네"
   },
   {
    "id": "chicks",
@@ -3513,13 +4612,13 @@
    "kind": "find",
    "target": "chick",
    "n": 3,
-   "lv": 4,
+   "lv": 3,
    "start": "큰일 났구먼! 닭장 문을 열어 뒀더니 병아리 셋이 싹 사라졌어.\n멀리는 못 갔을 텐데… 집집마다 마당이랑 텃밭을 좀 봐 주겠나?",
    "wait": "병아리는 마을 안에 있을 걸세. 삐약 소리가 나면 가까이 가 보게.",
    "done": "하나, 둘, 셋! 다 왔구먼. 어미 닭이 이제야 울음을 그치네.\n알 낳으면 자네 것부터 챙겨 두겠네.",
    "reward": {
     "money": 200,
-    "exp": 192,
+    "exp": 153,
     "items": [
      [
       "pheasant_egg",
@@ -3549,30 +4648,37 @@
      24,
      31
     ]
-   ]
+   ],
+   "ch": 1,
+   "cht": "새내기 나그네"
   },
   {
-   "id": "gorani",
-   "title": "고라니 송곳니",
-   "giver": "chief",
-   "kind": "collect",
-   "target": "gorani_fang",
-   "n": 3,
-   "lv": 5,
-   "start": "이제 어엿한 수련자로군. 약재로 쓸 고라니 송곳니 세 개를 구해 오게.\n고라니는 부소산 뒷산에 있다네.",
-   "wait": "고라니는 사비성 북쪽 부소산 뒷산에 있다네.",
-   "done": "고맙네. 산삼 세 뿌리와 노잣돈일세. 이제 마을 사람들도 자네를 믿고 부탁할 걸세.",
+   "id": "muwu",
+   "title": "무밭 도둑",
+   "giver": "v_farmer",
+   "kind": "kill",
+   "target": "neoguri",
+   "n": 6,
+   "lv": 4,
+   "start": "간밤에 무밭이 또 파헤쳐졌구먼! 발자국을 보니 너구리 녀석들이야.\n솔밭 언덕에 떼로 산다네. 여섯 마리만 혼내 주게.",
+   "wait": "너구리는 백마강 들판 남쪽 솔밭 언덕에 있다네.",
+   "done": "허허, 어젯밤엔 무가 한 뿌리도 안 없어졌어!\n이 가죽갑옷은 내가 젊을 때 입던 걸세. 이제 자네한테 더 어울리겠구먼.",
    "reward": {
-    "money": 600,
-    "exp": 287,
+    "money": 260,
+    "exp": 433,
     "items": [
      [
-      "ginseng",
-      3
+      "leather",
+      1
      ]
     ]
    },
-   "need_job": true
+   "at": [
+    68,
+    58
+   ],
+   "ch": 1,
+   "cht": "새내기 나그네"
   },
   {
    "id": "fang",
@@ -3581,13 +4687,13 @@
    "kind": "collect",
    "target": "snake_fang",
    "n": 5,
-   "lv": 6,
+   "lv": 5,
    "start": "독은 독으로 다스린다는 말 들어 봤나? 독니 다섯 개만 구해 주게.\n물리면 얼른 해독초를 씹고! 내 한 묶음 챙겨 주지.",
    "wait": "독사는 백마강 갈대 늪과 뱀굴에 많다네.",
    "done": "좋은 독니일세. 이걸 갈아서… 아니, 냄새는 맡지 말고!\n덕분에 뱀에 물린 어부 둘을 살리겠어.",
    "reward": {
     "money": 400,
-    "exp": 392,
+    "exp": 574,
     "items": [
      [
       "haedokcho",
@@ -3598,29 +4704,91 @@
       2
      ]
     ]
-   }
+   },
+   "ch": 2,
+   "cht": "수련자의 길",
+   "chs": "길을 정하고, 산과 들을 배우다",
+   "need_job": true
   },
   {
-   "id": "pancake",
-   "title": "장날 꿩알 부침",
-   "giver": "jumo",
+   "id": "fox",
+   "title": "여우 꼬리",
+   "giver": "chief",
    "kind": "collect",
-   "target": "pheasant_egg",
-   "n": 5,
+   "target": "fox_tail",
+   "n": 3,
    "lv": 6,
-   "start": "내일이 장날인데 달걀이 똑 떨어졌지 뭐요. 꿩알 다섯 개만 구해 주시구려!\n부쳐서 한 접시 꼭 남겨 놓을게.",
-   "wait": "꿩알은 백마강 들판 장끼 둥지에서 나온다오.",
-   "done": "어머나, 알이 실하네! 지글지글… 자, 첫 접시는 손님 거요.\n뜨거우니까 후후 불어 드시고.",
+   "start": "들판 솔밭 언덕 여우가 닭장을 턴다네. 붉은 여우 꼬리 세 개를 가져오게.\n작다고 얕보다가 혼령이 된 사람이 한둘이 아닐세. 약초는 넉넉한가?",
+   "wait": "여우는 백마강 들판 남쪽 솔밭 언덕에 있다네.",
+   "done": "훌륭하군! 여우를 잡았으면 이제 어엿한 사냥꾼일세.\n이 찰갑을 입게. 여우보다 센 놈이 산에 수두룩하다네.",
    "reward": {
-    "money": 350,
-    "exp": 327,
+    "money": 300,
+    "exp": 916,
     "items": [
      [
-      "boritteok",
+      "lamellar",
+      1
+     ]
+    ]
+   },
+   "ch": 2,
+   "cht": "수련자의 길"
+  },
+  {
+   "id": "dogs",
+   "title": "방울 소리",
+   "giver": "v_woman",
+   "kind": "kill",
+   "target": "wild_dog",
+   "n": 5,
+   "lv": 6,
+   "start": "들판에 주인 잃은 개들이 사나워져서 나무하러 갈 수가 없다오.\n다섯 마리만 멀리 쫓아 주시구려. 방울 소리가 나면 조심하고요.",
+   "wait": "들개는 백마강 들판 솔밭에 있다오.",
+   "done": "이제 마음 놓고 다녀오겠네. 방울 달린 아이 하나는 우리가 거두기로 했어요.\n마당에서 꼬리 치는 것 좀 봐요!",
+   "reward": {
+    "money": 400,
+    "exp": 785,
+    "items": [
+     [
+      "wood_shield",
+      1
+     ],
+     [
+      "jumeokbap",
       5
      ]
     ]
-   }
+   },
+   "at": [
+    62,
+    52
+   ],
+   "ch": 2,
+   "cht": "수련자의 길"
+  },
+  {
+   "id": "gorani",
+   "title": "고라니 송곳니",
+   "giver": "chief",
+   "kind": "collect",
+   "target": "gorani_fang",
+   "n": 3,
+   "lv": 7,
+   "start": "약방에서 고라니 송곳니를 구한다네. 세 개만 가져다주겠나?\n고라니는 부소산 뒷산에 있네. 순한 얼굴이라도 송곳니는 진짜일세.",
+   "wait": "고라니는 사비성 북쪽 부소산 뒷산에 있다네.",
+   "done": "고맙네. 산삼 세 뿌리와 노잣돈일세. 이제 마을 사람들도 자네를 믿고 부탁할 걸세.",
+   "reward": {
+    "money": 600,
+    "exp": 1394,
+    "items": [
+     [
+      "ginseng",
+      3
+     ]
+    ]
+   },
+   "ch": 2,
+   "cht": "수련자의 길"
   },
   {
    "id": "pinecone",
@@ -3629,13 +4797,13 @@
    "kind": "kill",
    "target": "old_squirrel",
    "n": 1,
-   "lv": 7,
+   "lv": 8,
    "start": "비밀인데요… 잣나무 굴 맨 아래에 할아버지 청설모가 살아요. 진짜예요!\n황금 잣송이를 지키고 있대요. 형, 아니 누나? 아무튼 가 봐 주세요!",
    "wait": "늙은 청설모는 백마강 동쪽 잣나무 굴 3층에 있대요.",
    "done": "우와아! 진짜 있었어! 친구들이 아무도 안 믿었는데!\n이거 제 보물인데, 하나 드릴게요. 진짜 소중한 거예요.",
    "reward": {
     "money": 500,
-    "exp": 597,
+    "exp": 2336,
     "items": [
      [
       "mud_bead",
@@ -3650,7 +4818,60 @@
    "at": [
     61,
     28
-   ]
+   ],
+   "ch": 2,
+   "cht": "수련자의 길"
+  },
+  {
+   "id": "track",
+   "title": "밤에 다니는 사람들",
+   "giver": "v_guard",
+   "kind": "find",
+   "target": "clue1",
+   "n": 3,
+   "lv": 9,
+   "start": "요 며칠 밤마다 부소산에서 불빛이 움직이오. 짐승은 횃불을 안 드는데 말이오.\n산에 올라가 흔적을 찾아봐 주겠소? 셋이면 충분하오.",
+   "wait": "부소산 산길을 따라가 보시오. 땅에 떨어진 것이 없는지 잘 살피고.",
+   "done": "곡괭이 조각에… 이건 흙 묻은 장갑 아니오?\n나무꾼도 약초꾼도 아니오. 누군가 산에서 땅을 파고 있소. 좌평 나리께 알려야겠소.",
+   "reward": {
+    "money": 900,
+    "exp": 2907,
+    "items": [
+     [
+      "hwaetbul",
+      5
+     ],
+     [
+      "iron_sword",
+      1
+     ]
+    ]
+   },
+   "img": "i_pickaxe_piece",
+   "find": "수상한 흔적",
+   "at": [
+    54,
+    25
+   ],
+   "spots": [
+    [
+     "busosan",
+     36,
+     47
+    ],
+    [
+     "busosan",
+     50,
+     28
+    ],
+    [
+     "busosan",
+     44,
+     13
+    ]
+   ],
+   "ch": 2,
+   "cht": "수련자의 길"
   },
   {
    "id": "claw",
@@ -3659,20 +4880,22 @@
    "kind": "collect",
    "target": "wildcat_claw",
    "n": 5,
-   "lv": 8,
+   "lv": 9,
    "start": "아들놈 쇠돌이가 처음으로 칼을 벼린다오. 칼자루 장식에 쓸 삵 발톱 다섯 개만 구해 주시오.\n아비가 사냥은 영 젬병이라….",
    "wait": "삵은 부소산 삵 바위 고개에 있소.",
-   "done": "이거면 됐소! …쇠돌아, 보여 드려라. 날이 좀 삐뚤지? 허허.\n그래도 저놈 첫 칼이오. 이건 내가 벼린 거니 안심하고 쓰시오.",
+   "done": "이거면 됐소! …쇠돌아, 보여 드려라. 날이 좀 삐뚤지? 허허.\n그래도 저놈 첫 칼이오. 이 투구는 내가 벼린 거니 안심하고 쓰시오.",
    "reward": {
     "money": 800,
-    "exp": 730,
+    "exp": 2907,
     "items": [
      [
       "iron_helm",
       1
      ]
     ]
-   }
+   },
+   "ch": 2,
+   "cht": "수련자의 길"
   },
   {
    "id": "pin",
@@ -3687,7 +4910,7 @@
    "done": "이 깃털이 둥지에 있던 거랑 똑같네! …찾았다! 어매 비녀!\n바다 들어갈 때마다 꽂던 거야. 정말 고마워.",
    "reward": {
     "money": 900,
-    "exp": 1266,
+    "exp": 4028,
     "items": [
      [
       "silver_pin",
@@ -3702,33 +4925,10 @@
    "at": [
     9,
     48
-   ]
-  },
-  {
-   "id": "baeksa",
-   "title": "하얀 허물의 꿈",
-   "giver": "shrine",
-   "kind": "kill",
-   "target": "baeksa",
-   "n": 1,
-   "lv": 12,
-   "start": "간밤 꿈에 하얀 뱀이 울고 있었어요. 갈대 늪 뱀굴 깊은 곳의 백사…\n오래 묵어 괴로운 게지요. 편히 보내 주세요.",
-   "wait": "백사는 백마강 들판 갈대 늪 뱀굴 3층에 있어요.",
-   "done": "오늘 꿈엔 하얀 뱀이 웃으며 바다로 헤엄쳐 가더군요.\n이 부적은 그 아이가 두고 간 선물이에요.",
-   "reward": {
-    "money": 1200,
-    "exp": 2277,
-    "items": [
-     [
-      "bu_crow",
-      2
-     ],
-     [
-      "hwanhondan",
-      1
-     ]
-    ]
-   }
+   ],
+   "ch": 3,
+   "cht": "바다와 산의 이야기",
+   "chs": "사람마다 품은 사연이 하나씩"
   },
   {
    "id": "stew",
@@ -3743,7 +4943,7 @@
    "done": "보글보글… 캬! 이 맛에 주막 하지. 저기 문지기 양반도 벌써 세 그릇째요.\n손님 몫은 꼭꼭 싸 뒀수.",
    "reward": {
     "money": 1000,
-    "exp": 2070,
+    "exp": 7245,
     "items": [
      [
       "insam",
@@ -3754,7 +4954,61 @@
       3
      ]
     ]
-   }
+   },
+   "ch": 3,
+   "cht": "바다와 산의 이야기"
+  },
+  {
+   "id": "baeksa",
+   "title": "하얀 허물의 꿈",
+   "giver": "shrine",
+   "kind": "kill",
+   "target": "baeksa",
+   "n": 1,
+   "lv": 13,
+   "start": "간밤 꿈에 하얀 뱀이 울고 있었어요. 갈대 늪 뱀굴 깊은 곳의 백사…\n오래 묵어 괴로운 게지요. 편히 보내 주세요.",
+   "wait": "백사는 백마강 들판 갈대 늪 뱀굴 3층에 있어요.",
+   "done": "오늘 꿈엔 하얀 뱀이 웃으며 바다로 헤엄쳐 가더군요.\n이 부적은 그 아이가 두고 간 선물이에요.",
+   "reward": {
+    "money": 1200,
+    "exp": 12153,
+    "items": [
+     [
+      "bu_crow",
+      2
+     ],
+     [
+      "hwanhondan",
+      1
+     ]
+    ]
+   },
+   "ch": 3,
+   "cht": "바다와 산의 이야기"
+  },
+  {
+   "id": "boarq",
+   "title": "산길을 막은 멧돼지",
+   "giver": "gate",
+   "kind": "kill",
+   "target": "boar",
+   "n": 1,
+   "lv": 14,
+   "start": "부소산 산길에 집채만 한 멧돼지가 드러누웠소! 장사꾼들이 발만 동동 구르고 있소.\n혼자선 버거울 거요. 요기할 것부터 든든히 챙기시오.",
+   "wait": "큰 멧돼지는 부소산 동쪽 산비탈에 있소.",
+   "done": "길이 뚫렸소! 장사꾼들이 고맙다고 이걸 두고 갔소.\n…나도 멧돼지 고기 한 점만 얻어먹으면 안 되겠소?",
+   "reward": {
+    "money": 1800,
+    "exp": 13873,
+    "items": [
+     [
+      "iron_lamellar",
+      1
+     ]
+    ]
+   },
+   "ch": 3,
+   "cht": "바다와 산의 이야기"
   },
   {
    "id": "sekkori",
@@ -3769,48 +5023,135 @@
    "done": "은빛 꼬리 하나를 두고 산으로 돌아갔다고?\n허허… 그날 고맙다는 말을 못 했는데, 이제 됐네. 됐어.",
    "reward": {
     "money": 2000,
-    "exp": 5491,
+    "exp": 24710,
     "items": [
+     [
+      "ring_sword",
+      1
+     ],
      [
       "bu_tiger",
       3
-     ],
-     [
-      "baekhwaju",
-      1
      ]
     ]
    },
    "at": [
     51,
     31
-   ]
+   ],
+   "ch": 3,
+   "cht": "바다와 산의 이야기"
   },
   {
-   "id": "lights",
-   "title": "왕릉의 불빛",
-   "giver": "m_mage",
-   "kind": "kill",
-   "target": "nalgeun_haegol",
-   "n": 10,
-   "lv": 17,
-   "start": "별을 보는데 왕릉 쪽에서 불빛이 깜빡이더군. 잠든 병사들이 깨어난 게야.\n낡은 해골 병사 열을 다시 재워 주게.",
-   "wait": "옛 왕릉 석실은 부소산 북쪽 끝에 있네. 1층일세.",
-   "done": "불빛이 셋으로 줄었네. 병사들도 이젠 쉬고 싶었을 테지.\n별자리가 자네 이름을 기억할 걸세.",
+   "id": "wolfq",
+   "title": "늑대가 우는 밤",
+   "giver": "v_guard",
+   "kind": "collect",
+   "target": "wolf_claw",
+   "n": 6,
+   "lv": 16,
+   "start": "들으셨소? 밤마다 늑대 울음이 성벽까지 내려오오. 애들이 잠을 못 잔다오.\n부소산 늑대 발톱 여섯 개만 가져다주시오. 문마다 걸어 두면 얼씬도 않는다 하오.",
+   "wait": "늑대는 부소산 북쪽 산마루에 떼로 다니오. 하나씩 떼어 놓고 상대하시오.",
+   "done": "문마다 하나씩 걸었더니 어젯밤은 조용했소. 우리 막내도 코까지 골며 잤다오.\n이 방패는 내가 쓰던 거요. 이제 자네 등을 지켜 줄 거요.",
    "reward": {
-    "money": 3000,
-    "exp": 6108,
+    "money": 2000,
+    "exp": 16473,
     "items": [
      [
-      "hwaetbul",
+      "iron_shield",
+      1
+     ]
+    ]
+   },
+   "at": [
+    54,
+    25
+   ],
+   "ch": 3,
+   "cht": "바다와 산의 이야기"
+  },
+  {
+   "id": "cargo",
+   "title": "가라앉은 장삿배",
+   "giver": "v_merchant",
+   "kind": "find",
+   "target": "clue4",
+   "n": 3,
+   "lv": 17,
+   "start": "아이고, 내 비단! 배가 갯바위에 부딪혀 짐이 몽땅 떠내려갔소!\n보따리 세 개가 동굴로 쓸려 들어갔을 거요. 물길이 다 그리로 흐르거든.",
+   "wait": "갯바위 동굴은 서해 갯벌에 있소. 1층과 2층을 살펴 주시오.",
+   "done": "찾았구려! 비단은 젖었어도 말리면 그만이오.\n…그런데 이상하지 않소? 밧줄이 끊어진 게 아니라 칼로 잘려 있소. 바다에 누가 있는 게요.",
+   "reward": {
+    "money": 2300,
+    "exp": 20361,
+    "items": [
+     [
+      "insam",
+      6
+     ],
+     [
+      "cheongsimhwan",
+      1
+     ]
+    ]
+   },
+   "img": "i_bottari",
+   "find": "비단 보따리",
+   "at": [
+    45,
+    41
+   ],
+   "spots": [
+    [
+     "sea_1",
+     32,
+     10
+    ],
+    [
+     "sea_1",
+     24,
+     4
+    ],
+    [
+     "sea_2",
+     30,
+     7
+    ]
+   ],
+   "ch": 3,
+   "cht": "바다와 산의 이야기"
+  },
+  {
+   "id": "snakesea",
+   "title": "물질 못 하는 날",
+   "giver": "diver",
+   "kind": "kill",
+   "target": "seasnake",
+   "n": 10,
+   "lv": 17,
+   "start": "동굴 앞 전복 밭에 바다뱀이 우글우글해! 사흘째 물에도 못 들어갔다고.\n열 마리만 솎아 줘. 물리면 해독초부터 씹고!",
+   "wait": "바다뱀은 갯바위 동굴 2층부터 많아.",
+   "done": "이제야 물이 물 같네! 자, 오늘 첫 전복이야.\n맨 아래층에서 쿵쿵 소리가 나던데… 그건 사공 아저씨한테 물어봐.",
+   "reward": {
+    "money": 2500,
+    "exp": 20361,
+    "items": [
+     [
+      "haedokcho",
       5
      ],
      [
-      "bu_turtle",
-      3
+      "river_pearl",
+      2
      ]
     ]
-   }
+   },
+   "at": [
+    9,
+    48
+   ],
+   "ch": 3,
+   "cht": "바다와 산의 이야기"
   },
   {
    "id": "muneo",
@@ -3825,7 +5166,7 @@
    "done": "으하하! 속이 다 시원하구먼! 오늘은 노가 아주 가볍소.\n다음에 섬까지 태워 드리리다. 공짜로!",
    "reward": {
     "money": 2600,
-    "exp": 8301,
+    "exp": 37356,
     "items": [
      [
       "river_pearl",
@@ -3840,7 +5181,38 @@
    "at": [
     15,
     57
-   ]
+   ],
+   "ch": 3,
+   "cht": "바다와 산의 이야기"
+  },
+  {
+   "id": "lights",
+   "title": "왕릉의 불빛",
+   "giver": "m_mage",
+   "kind": "kill",
+   "target": "nalgeun_haegol",
+   "n": 10,
+   "lv": 18,
+   "start": "별을 보는데 왕릉 쪽에서 불빛이 깜빡이더군. 잠든 병사들이 깨어난 게야.\n낡은 해골 병사 열을 다시 재워 주게.",
+   "wait": "옛 왕릉 석실은 부소산 북쪽 끝에 있네. 1층일세.",
+   "done": "불빛이 셋으로 줄었네. 병사들도 이젠 쉬고 싶었을 테지.\n별자리가 자네 이름을 기억할 걸세.",
+   "reward": {
+    "money": 3000,
+    "exp": 29054,
+    "items": [
+     [
+      "hwaetbul",
+      5
+     ],
+     [
+      "bu_turtle",
+      3
+     ]
+    ]
+   },
+   "ch": 4,
+   "cht": "왕릉의 불빛",
+   "chs": "잠든 이들을 깨운 것은 누구인가"
   },
   {
    "id": "heukgom",
@@ -3855,18 +5227,20 @@
    "done": "굴 안에 꿀단지가 마흔 개나 있었다고? 그걸 혼자 다 먹었단 말이오?\n…나도 좀 먹어 봅시다.",
    "reward": {
     "money": 3600,
-    "exp": 9051,
+    "exp": 40230,
     "items": [
+     [
+      "chil_sword",
+      1
+     ],
      [
       "kkuldanji",
       6
-     ],
-     [
-      "bear_paw",
-      1
      ]
     ]
-   }
+   },
+   "ch": 4,
+   "cht": "왕릉의 불빛"
   },
   {
    "id": "soul",
@@ -3881,7 +5255,7 @@
    "done": "종을 열두 번 쳤습니다. 이제 다들 길을 찾았겠지요.\n탑 그림자가 오늘은 유난히 곱습니다.",
    "reward": {
     "money": 4500,
-    "exp": 12233,
+    "exp": 50374,
     "items": [
      [
       "yeomju",
@@ -3892,7 +5266,9 @@
       2
      ]
     ]
-   }
+   },
+   "ch": 4,
+   "cht": "왕릉의 불빛"
   },
   {
    "id": "haegol",
@@ -3907,14 +5283,184 @@
    "done": "…그래. 다들 투구를 벗고 웃더라고?\n오늘부터 왕릉 순찰은 우리가 맡는다. 수고했다.",
    "reward": {
     "money": 5500,
-    "exp": 13618,
+    "exp": 59581,
+    "items": [
+     [
+      "yongbong_sword",
+      1
+     ]
+    ]
+   },
+   "ch": 4,
+   "cht": "왕릉의 불빛"
+  },
+  {
+   "id": "burner",
+   "title": "사라진 금동향로",
+   "giver": "chief",
+   "kind": "find",
+   "target": "clue2",
+   "n": 2,
+   "lv": 23,
+   "start": "큰일이 났네. 왕릉 맨 안쪽에 모셔 둔 금동향로가 사라졌어!\n봉황이 앉은 백제의 보물일세. 왕릉 2층과 3층을 살펴 도둑의 흔적을 찾아 주게.",
+   "wait": "옛 왕릉 석실 2층과 3층을 살펴보게. 도둑은 늘 뭔가를 흘리는 법이지.",
+   "done": "이 복면과 화살촉… 부소산 불빛도 이놈들이었군. 도굴꾼 '쇠망치' 패거리일세.\n웅진성 쪽으로 달아났다는 소문이 있네.",
+   "reward": {
+    "money": 5000,
+    "exp": 59994,
     "items": [
      [
       "gold_shield",
       1
      ]
     ]
-   }
+   },
+   "img": "i_robber_mask",
+   "find": "도둑의 흔적",
+   "spots": [
+    [
+     "tomb_2",
+     20,
+     24
+    ],
+    [
+     "tomb_3",
+     17,
+     24
+    ]
+   ],
+   "ch": 4,
+   "cht": "왕릉의 불빛"
+  },
+  {
+   "id": "letter",
+   "title": "웅진 가는 길",
+   "giver": "chief",
+   "kind": "talk",
+   "target": "u_lord",
+   "n": 1,
+   "lv": 23,
+   "start": "이 편지를 웅진 성주께 전해 주게. 동문 밖 큰길을 따라가면 되네.\n웅진은 우리 백제의 옛 도읍일세. 좋은 대장간도 있으니 장비도 새로 갖추고.",
+   "wait": "웅진성은 사비성 동쪽 큰길 끝에 있네. 성주는 북쪽 관아에 계시지.",
+   "done": "먼 길 오셨소. 좌평의 글씨가 여전하시구려.\n…금동향로라. 마침 우리도 금강 상류 도굴꾼 때문에 골치를 앓고 있었소.",
+   "reward": {
+    "money": 4000,
+    "exp": 29997,
+    "items": [
+     [
+      "ungjin_helm",
+      1
+     ]
+    ]
+   },
+   "to": "u_lord",
+   "ch": 5,
+   "cht": "웅진성과 산군",
+   "chs": "향로를 좇아 옛 도읍으로"
+  },
+  {
+   "id": "leopard",
+   "title": "달빛 아래 표범",
+   "giver": "u_hunter",
+   "kind": "kill",
+   "target": "pyobeom",
+   "n": 8,
+   "lv": 24,
+   "start": "금강 상류로 간다고? 그 차림으론 표범 밥이 되기 딱 좋지.\n표범 여덟을 잡고 오면 사냥꾼으로 인정해 주겠네. 놈들은 건드리지만 않으면 점잖아.",
+   "wait": "표범은 금강 상류 남쪽 숲에 있네. 하나씩 끌어내게.",
+   "done": "살아 돌아왔구먼! 눈빛이 달라졌어.\n내가 삼십 년 쓰던 요령을 알려 줬으니, 이제 자네도 산사람일세.",
+   "reward": {
+    "money": 5200,
+    "exp": 70038,
+    "items": [
+     [
+      "bu_tiger",
+      5
+     ],
+     [
+      "insam",
+      10
+     ]
+    ]
+   },
+   "ch": 5,
+   "cht": "웅진성과 산군"
+  },
+  {
+   "id": "ricecake",
+   "title": "할멈의 떡시루",
+   "giver": "u_granny",
+   "kind": "collect",
+   "target": "boar_hide",
+   "n": 6,
+   "lv": 24,
+   "start": "멧돼지 녀석들이 떡시루를 뒤엎었지 뭐야! 삼십 년 된 시루인데!\n멧돼지 가죽 여섯 장만 구해 와. 이번엔 가죽으로 꽁꽁 싸매 둘 거야.",
+   "wait": "멧돼지는 금강 상류 들판 어디에나 있어.",
+   "done": "아이고, 튼튼하기도 하지. 옜다, 갓 찐 떡이야. 김이 모락모락 나지?\n웅진 떡은 사비 떡보다 두 배는 쫄깃하다고!",
+   "reward": {
+    "money": 4800,
+    "exp": 58365,
+    "items": [
+     [
+      "boritteok",
+      15
+     ],
+     [
+      "kkuldanji",
+      5
+     ]
+    ]
+   },
+   "ch": 5,
+   "cht": "웅진성과 산군"
+  },
+  {
+   "id": "robbers",
+   "title": "도굴꾼 소탕",
+   "giver": "u_lord",
+   "kind": "kill",
+   "target": "dogul",
+   "n": 15,
+   "lv": 25,
+   "start": "금강 상류 동쪽 바위 밑에 놈들의 굴이 있소. 우리 군사로는 수가 모자라오.\n도굴꾼 열다섯을 잡아 기를 꺾어 주시오.",
+   "wait": "도굴꾼 굴은 금강 상류 동쪽에 있소. 굴 안에선 먼저 덤벼드니 조심하시오.",
+   "done": "잘하셨소! 붙잡힌 놈이 입을 열었소.\n두목 쇠망치가 굴 맨 아래에 있다 하오. 향로도 그자가 가져갔다는군.",
+   "reward": {
+    "money": 6500,
+    "exp": 94836,
+    "items": [
+     [
+      "gold_lamellar",
+      1
+     ]
+    ]
+   },
+   "ch": 5,
+   "cht": "웅진성과 산군"
+  },
+  {
+   "id": "hammer",
+   "title": "두목 쇠망치",
+   "giver": "u_lord",
+   "kind": "kill",
+   "target": "dogul_boss",
+   "n": 1,
+   "lv": 27,
+   "start": "이제 쇠망치를 잡을 차례요. 도끼 한 번에 바위가 갈라진다는 자요.\n준비를 단단히 하고 가시오. 약초도, 마음도.",
+   "wait": "쇠망치는 도굴꾼 굴 2층에 있소.",
+   "done": "쇠망치가 무릎을 꿇었다니! 그런데 향로가 없었다고?\n…고군산 해적 '흑상어'에게 이미 팔아넘겼다? 이런, 바다로 갔구려.",
+   "reward": {
+    "money": 9000,
+    "exp": 161659,
+    "items": [
+     [
+      "geumdong_sword",
+      1
+     ]
+    ]
+   },
+   "ch": 5,
+   "cht": "웅진성과 산군"
   },
   {
    "id": "jinmyo",
@@ -3923,20 +5469,340 @@
    "kind": "kill",
    "target": "jinmyosu",
    "n": 1,
-   "lv": 26,
-   "start": "진묘수가 왜 화가 났는지 이제야 알았네. 도굴꾼들이 곡괭이로 왕릉을 쪼았던 게야.\n맨 아래층에 내려가 진묘수를 달래 주게. 자네만이 할 수 있는 일일세.",
+   "lv": 28,
+   "start": "도굴꾼 때문에 왕릉의 진묘수가 단단히 화가 났네. 무덤이 쪼였으니 그럴 만도 하지.\n맨 아래층에 내려가 달래 주게. 도굴꾼을 잡은 자네 말이라면 들어 줄 걸세.",
    "wait": "진묘수는 옛 왕릉 석실 3층에 있네.",
-   "done": "왕릉이 조용해졌네. 진묘수도 제자리에 앉아 눈을 감았다는군.\n고맙네. 자네가 온 뒤로 사비성이 참 많이 웃게 됐어.",
+   "done": "왕릉이 조용해졌네. 진묘수도 제자리에 앉아 눈을 감았다는군.\n이제 남은 건 향로뿐일세.",
    "reward": {
     "money": 12000,
-    "exp": 23458,
+    "exp": 184797,
+    "items": [
+     [
+      "royal_armor",
+      1
+     ]
+    ]
+   },
+   "ch": 5,
+   "cht": "웅진성과 산군"
+  },
+  {
+   "id": "sangun",
+   "title": "산군의 눈물",
+   "giver": "g_hermit",
+   "kind": "kill",
+   "target": "sangun",
+   "n": 1,
+   "lv": 29,
+   "start": "산군… 이 산의 임금 호랑이 말일세. 본래 사람을 해치지 않는 영물이라네.\n도굴꾼 덫에 발을 다친 뒤로 밤마다 운다네. 기운을 빼 놓아야 덫을 벗겨 줄 수 있을 게야.",
+   "wait": "산군은 금강 상류 남쪽 산군 골짜기에 있네. 먼저 건드리지 않으면 가만히 있을 걸세.",
+   "done": "멀리서 다 보았네. 덫을 벗겨 주니, 그 큰 녀석이 한 번 돌아보더군.\n자네가 떠난 자리에 이게 놓여 있었네. 산군이 주는 선물 같으이.",
+   "reward": {
+    "money": 12000,
+    "exp": 210316,
+    "items": [
+     [
+      "sangun_armor",
+      1
+     ]
+    ]
+   },
+   "ch": 5,
+   "cht": "웅진성과 산군"
+  },
+  {
+   "id": "oldsea",
+   "title": "사공의 약속",
+   "giver": "chief",
+   "kind": "talk",
+   "target": "ferry",
+   "n": 1,
+   "lv": 29,
+   "start": "웅진 일은 들었네. 정말 큰일을 했어. 이제 고군산 섬이로군.\n자네, 나루 사공과 약속한 게 있지 않았나? 섬까지 공짜로 태워 준다던.",
+   "wait": "나루 사공은 사비성 서쪽 바닷가 선착장에 있네.",
+   "done": "으하하! 사공은 약속을 지키오! 배는 서해 갯벌 남쪽 끝에 대어 놓았소.\n섬에 내리거든 촌장부터 찾으시오. 요즘 해적 때문에 잠을 못 잔다 하오.",
+   "reward": {
+    "money": 5000,
+    "exp": 58421,
+    "items": [
+     [
+      "bu_wind",
+      5
+     ]
+    ]
+   },
+   "to": "ferry",
+   "ch": 6,
+   "cht": "고군산의 해적",
+   "chs": "바다 건너, 마지막 실마리"
+  },
+  {
+   "id": "crabs",
+   "title": "그물을 끊는 집게",
+   "giver": "diver2",
+   "kind": "kill",
+   "target": "wanggajae",
+   "n": 10,
+   "lv": 30,
+   "start": "해적도 해적인데, 저 왕갯가재 때문에 그물이 남아나질 않아!\n열 마리만 잡아 줘. 바닷가 모래밭에 우글우글해.",
+   "wait": "왕갯가재는 고군산 섬 바닷가에 있어.",
+   "done": "그물이 멀쩡하네! 오늘 저녁은 온 섬이 갯가재찜이야.\n집게는 자네가 가져. 기념으로!",
+   "reward": {
+    "money": 7000,
+    "exp": 132427,
+    "items": [
+     [
+      "crab_meat",
+      20
+     ],
+     [
+      "cheongsimhwan",
+      3
+     ]
+    ]
+   },
+   "ch": 6,
+   "cht": "고군산의 해적"
+  },
+  {
+   "id": "kite",
+   "title": "파랑이의 소라 피리",
+   "giver": "i_girl",
+   "kind": "find",
+   "target": "clue3",
+   "n": 3,
+   "lv": 30,
+   "start": "해적들이 우리 할아버지 소라 피리를 깨뜨려서 바다에 던졌어요….\n조각 세 개만 찾으면 이어 붙일 수 있대요. 도와주실래요?",
+   "wait": "섬 바닷가를 빙 둘러보면 있을 거예요. 반짝반짝해요!",
+   "done": "뿌우우— 소리가 나요! 할아버지가 불던 그 소리예요!\n해적을 다 쫓아내면 제일 먼저 불어 드릴게요.",
+   "reward": {
+    "money": 6000,
+    "exp": 105942,
+    "items": [
+     [
+      "river_pearl",
+      3
+     ],
+     [
+      "haeryong_shield",
+      1
+     ]
+    ]
+   },
+   "img": "i_crab_shell",
+   "find": "소라 조각",
+   "spots": [
+    [
+     "gogunsan",
+     10,
+     22
+    ],
+    [
+     "gogunsan",
+     60,
+     22
+    ],
+    [
+     "gogunsan",
+     20,
+     42
+    ]
+   ],
+   "ch": 6,
+   "cht": "고군산의 해적"
+  },
+  {
+   "id": "pirates",
+   "title": "해적 바위 언덕",
+   "giver": "i_chief",
+   "kind": "kill",
+   "target": "haejeok",
+   "n": 15,
+   "lv": 32,
+   "start": "놈들이 온 뒤로 섬에 웃음소리가 끊겼소. 고기도 빼앗기고, 배도 빼앗기고….\n언덕 위 해적 열다섯만 쫓아 주시오. 이 늙은이가 이렇게 부탁하오.",
+   "wait": "해적은 섬 남쪽 바위 언덕과 소굴에 있소.",
+   "done": "아이들이 다시 바닷가에 나와 노는구려.\n…저 소리 들리시오? 웃음소리요. 석 달 만이오.",
+   "reward": {
+    "money": 9000,
+    "exp": 235446,
+    "items": [
+     [
+      "ginseng",
+      5
+     ],
+     [
+      "baekhwaju",
+      3
+     ]
+    ]
+   },
+   "ch": 6,
+   "cht": "고군산의 해적"
+  },
+  {
+   "id": "arrows",
+   "title": "언덕 위의 활잡이",
+   "giver": "diver2",
+   "kind": "collect",
+   "target": "pirate_arrow",
+   "n": 8,
+   "lv": 33,
+   "start": "물질하러 나가기만 하면 언덕에서 화살이 날아와! 태왁이 고슴도치가 됐다니까.\n활잡이 놈들 화살 여덟 대만 뺏어 와. 쏠 게 없으면 저도 별수 있겠어?",
+   "wait": "해적 궁수는 남쪽 바위 언덕과 소굴 1층에 있어. 멀리서 쏘니까 얼른 붙어야 해.",
+   "done": "하하! 이걸로 작살을 만들면 딱이겠네.\n오늘은 바다 한가운데까지 나갔다 왔어. 얼마나 시원하던지!",
+   "reward": {
+    "money": 10000,
+    "exp": 226226,
+    "items": [
+     [
+      "crab_meat",
+      15
+     ],
+     [
+      "hwanhondan",
+      2
+     ]
+    ]
+   },
+   "ch": 6,
+   "cht": "고군산의 해적"
+  },
+  {
+   "id": "loot",
+   "title": "빼앗긴 살림살이",
+   "giver": "v_woman",
+   "kind": "find",
+   "target": "clue5",
+   "n": 3,
+   "lv": 33,
+   "start": "해적들이 온 섬의 살림을 쓸어 갔어요. 우리 딸 시집갈 때 줄 은가락지까지요….\n소굴 1층에 흘려 둔 패물 셋만 찾아 주실 수 있을까요?",
+   "wait": "해적 소굴은 섬 남동쪽 바위 밑이에요. 1층 구석구석을 봐 주세요.",
+   "done": "가락지다…! 이웃집 귀걸이도, 촌장님 댁 노리개도 다 있네요!\n섬사람들이 하나씩 찾아가며 우는데, 이번엔 기뻐서 우는 거래요.",
+   "reward": {
+    "money": 11000,
+    "exp": 226226,
+    "items": [
+     [
+      "ginseng",
+      6
+     ],
+     [
+      "baekhwaju",
+      2
+     ]
+    ]
+   },
+   "img": "i_stolen_gold",
+   "find": "섬사람들 패물",
+   "spots": [
+    [
+     "haejeok_1",
+     5,
+     10
+    ],
+    [
+     "haejeok_1",
+     35,
+     22
+    ],
+    [
+     "haejeok_1",
+     5,
+     24
+    ]
+   ],
+   "at": [
+    28,
+    22
+   ],
+   "ch": 6,
+   "cht": "고군산의 해적"
+  },
+  {
+   "id": "seal",
+   "title": "흑상어의 부하들",
+   "giver": "i_boat",
+   "kind": "collect",
+   "target": "pirate_scarf",
+   "n": 8,
+   "lv": 34,
+   "start": "내 배로 소굴 앞까지 태워 주고 싶어도 망보는 놈들 때문에 어림없소.\n해적 두건 여덟 장만 구해 오시오. 사람들이 쓰고 노를 저으면 감쪽같을 거요.",
+   "wait": "해적은 바위 언덕에도, 소굴 안에도 있소.",
+   "done": "크하하! 촌장님이 두건을 쓰니 영락없는 해적이구려!\n이제 도망갈 뱃길은 우리가 막겠소. 두목은 당신에게 맡기오.",
+   "reward": {
+    "money": 12000,
+    "exp": 252769,
+    "items": [
+     [
+      "bu_tiger",
+      5
+     ],
+     [
+      "bu_turtle",
+      5
+     ],
+     [
+      "insam",
+      10
+     ]
+    ]
+   },
+   "ch": 6,
+   "cht": "고군산의 해적"
+  },
+  {
+   "id": "shark",
+   "title": "흑상어의 보물",
+   "giver": "i_chief",
+   "kind": "kill",
+   "target": "haejeok_boss",
+   "n": 1,
+   "lv": 35,
+   "start": "두목 흑상어가 소굴 깊은 곳에 있소. 금빛 향로를 끼고 잔다고 합디다.\n바다를 되찾을 사람은 이제 당신뿐이오.",
+   "wait": "흑상어는 해적 소굴 2층에 있소.",
+   "done": "해냈구려! 정말 해냈어!\n봉황이 앉은 향로라… 이걸 찾아 여기까지 온 게로군. 어서 돌아가 보시오. 모두 기다릴 게요.",
+   "reward": {
+    "money": 20000,
+    "exp": 422336,
+    "items": [
+     [
+      "haeryong_sword",
+      1
+     ]
+    ]
+   },
+   "ch": 6,
+   "cht": "고군산의 해적"
+  },
+  {
+   "id": "home",
+   "title": "향로가 돌아온 날",
+   "giver": "i_chief",
+   "kind": "talk",
+   "target": "chief",
+   "n": 1,
+   "lv": 35,
+   "start": "향로는 비단에 싸서 짐에 넣어 두었소. 좌평께 꼭 전해 주시오.\n바람이 좋소. 배도, 사람도 집으로 돌아가기 좋은 날이오.",
+   "wait": "사비성 좌평에게 금동향로를 전하세요.",
+   "done": "오오…! 봉황이 돌아왔구나. 연기가 다시 하늘로 오르겠어.\n고맙네. 처음 토끼를 쫓던 그 나그네가, 백제의 보물을 찾아왔어.",
+   "reward": {
+    "money": 25000,
+    "exp": 187705,
     "items": [
      [
       "gold_crown",
       1
      ]
     ]
-   }
+   },
+   "to": "chief",
+   "to_at": [
+    53,
+    26
+   ],
+   "ch": 7,
+   "cht": "사비성 잔칫날",
+   "chs": "모두가 기다리는 곳으로"
   },
   {
    "id": "feast",
@@ -3945,21 +5811,21 @@
    "kind": "talk",
    "target": "jumo",
    "n": 1,
-   "lv": 25,
+   "lv": 35,
    "start": "오늘 밤에 잔치한대요! 전부 다 온대요! 나비도요!\n주모 아주머니가 주인공 데려오라고 했어요. 얼른요, 얼른!",
    "wait": "나루 주막 주모가 기다리고 있어요!",
    "done": "왔다, 왔어! 자, 여기 앉아요. 꿩알 부침, 꽃게 된장찌개, 보리떡에 막걸리까지!\n다들 한마디씩 하려고 줄을 섰수. 고맙다고.",
    "reward": {
     "money": 3000,
-    "exp": 20322,
+    "exp": 187705,
     "items": [
      [
       "baekhwaju",
-      2
+      5
      ],
      [
-      "boritteok",
-      10
+      "ginseng",
+      5
      ]
     ]
    },
@@ -3971,7 +5837,9 @@
    "to_at": [
     41,
     39
-   ]
+   ],
+   "ch": 7,
+   "cht": "사비성 잔칫날"
   }
  ],
  "MAPS": [
@@ -3980,10 +5848,16 @@
   "bear_2",
   "bear_3",
   "busosan",
+  "dogul_1",
+  "dogul_2",
   "fox_1",
   "fox_2",
   "fox_3",
   "getbeol",
+  "geumgang",
+  "gogunsan",
+  "haejeok_1",
+  "haejeok_2",
   "jat_1",
   "jat_2",
   "sabi",
@@ -3995,6 +5869,31 @@
   "snake_3",
   "tomb_1",
   "tomb_2",
-  "tomb_3"
+  "tomb_3",
+  "ungjin"
+ ],
+ "QOLD": [
+  "rabbit",
+  "nabi",
+  "squirrel",
+  "lunch",
+  "fox",
+  "chicks",
+  "gorani",
+  "fang",
+  "pancake",
+  "pinecone",
+  "claw",
+  "pin",
+  "baeksa",
+  "stew",
+  "sekkori",
+  "lights",
+  "muneo",
+  "heukgom",
+  "soul",
+  "haegol",
+  "jinmyo",
+  "feast"
  ]
 }

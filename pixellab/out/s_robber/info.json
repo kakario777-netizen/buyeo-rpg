@@ -1,0 +1,38 @@
+{
+ "id": "1af640b5-9200-4c74-9a30-6f8966a6b79c",
+ "name": "retro pixel art RPG monster sprite in the style of...",
+ "state_name": "Idle",
+ "prompt": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite (visible fur clumps, scales or feathers). tomb robber of ancient Baekje Korea: lean man with black cloth mask over nose and mouth, dark grey headband, short topknot, dirty brown short jacket and trousers with leg wraps, holding an iron pickaxe in the right hand. Nothing on his back. Standing straight, body exactly aligned with the viewing direction.",
+ "size": {
+  "width": 92,
+  "height": 92
+ },
+ "directions": 4,
+ "created_at": "2026-12-28T01:37:56.166496+00:00",
+ "updated_at": "2026-12-28T01:38:05.656342+00:00",
+ "animation_count": 0,
+ "template_id": "mannequin",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/1af640b5-9200-4c74-9a30-6f8966a6b79c/rotations/south.png?t=1798421885",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/1af640b5-9200-4c74-9a30-6f8966a6b79c/rotations/west.png?t=1798421885",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/1af640b5-9200-4c74-9a30-6f8966a6b79c/rotations/east.png?t=1798421885",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/1af640b5-9200-4c74-9a30-6f8966a6b79c/rotations/north.png?t=1798421885",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "detail": "medium detail",
+  "outline": "single color outline",
+  "shading": "detailed shading"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "a4af0797-20a5-4928-9917-1309d06b269c",
+ "skeletons": null,
+ "animations": []
+}
