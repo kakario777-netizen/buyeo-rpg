@@ -1,0 +1,295 @@
+{
+"jumo": [
+"n_jumo_0",
+"n_jumo_1",
+"q_lunch_s",
+"q_lunch_w",
+"q_pancake_s",
+"q_pancake_w",
+"q_pancake_d",
+"q_stew_s",
+"q_stew_w",
+"q_stew_d",
+"q_feast_d"
+],
+"smith": [
+"n_smith_0",
+"q_claw_s",
+"q_claw_w",
+"q_claw_d"
+],
+"tailor": [
+"n_tailor_0"
+],
+"chief": [
+"n_chief_0",
+"n_chief_1",
+"n_chief_2",
+"q_rabbit_s",
+"q_rabbit_w",
+"q_rabbit_d",
+"q_squirrel_s",
+"q_squirrel_w",
+"q_squirrel_d",
+"q_fox_s",
+"q_fox_w",
+"q_fox_d",
+"q_gorani_s",
+"q_gorani_w",
+"q_gorani_d",
+"q_burner_s",
+"q_burner_w",
+"q_burner_d",
+"q_letter_s",
+"q_letter_w",
+"q_jinmyo_s",
+"q_jinmyo_w",
+"q_jinmyo_d",
+"q_oldsea_s",
+"q_oldsea_w",
+"q_home_d"
+],
+"gate": [
+"n_gate_0",
+"n_gate_1",
+"n_gate_2",
+"q_boarq_s",
+"q_boarq_w",
+"q_boarq_d",
+"q_heukgom_s",
+"q_heukgom_w",
+"q_heukgom_d"
+],
+"gate2": [
+"n_gate2_0"
+],
+"shrine": [
+"n_shrine_0",
+"n_shrine_1",
+"q_baeksa_s",
+"q_baeksa_w",
+"q_baeksa_d"
+],
+"storage": [
+"n_storage_0",
+"n_storage_1"
+],
+"m_warrior": [
+"n_m_warrior_0",
+"n_m_warrior_1",
+"q_haegol_s",
+"q_haegol_w",
+"q_haegol_d"
+],
+"m_rogue": [
+"n_m_rogue_0",
+"n_m_rogue_1"
+],
+"m_mage": [
+"n_m_mage_0",
+"n_m_mage_1",
+"q_lights_s",
+"q_lights_w",
+"q_lights_d"
+],
+"m_priest": [
+"n_m_priest_0",
+"n_m_priest_1",
+"q_soul_s",
+"q_soul_w",
+"q_soul_d"
+],
+"v_child": [
+"n_v_child_0",
+"n_v_child_1",
+"n_v_child_2",
+"n_v_child_3",
+"q_pinecone_s",
+"q_pinecone_w",
+"q_pinecone_d"
+],
+"v_farmer": [
+"n_v_farmer_0",
+"n_v_farmer_1",
+"n_v_farmer_2",
+"q_chicks_s",
+"q_chicks_w",
+"q_chicks_d",
+"q_muwu_s",
+"q_muwu_w",
+"q_muwu_d"
+],
+"v_woman": [
+"n_v_woman_0",
+"n_v_woman_1",
+"n_v_woman_2",
+"q_dogs_s",
+"q_dogs_w",
+"q_dogs_d",
+"q_loot_s",
+"q_loot_w",
+"q_loot_d"
+],
+"v_elder": [
+"n_v_elder_0",
+"n_v_elder_1",
+"n_v_elder_2",
+"n_v_elder_3",
+"q_lunch_d",
+"q_sekkori_s",
+"q_sekkori_w",
+"q_sekkori_d"
+],
+"v_merchant": [
+"n_v_merchant_0",
+"n_v_merchant_1",
+"n_v_merchant_2",
+"q_cargo_s",
+"q_cargo_w",
+"q_cargo_d"
+],
+"v_guard": [
+"n_v_guard_0",
+"n_v_guard_1",
+"n_v_guard_2",
+"q_track_s",
+"q_track_w",
+"q_track_d",
+"q_wolfq_s",
+"q_wolfq_w",
+"q_wolfq_d"
+],
+"herbalist": [
+"n_herbalist_0",
+"n_herbalist_1",
+"q_fang_s",
+"q_fang_w",
+"q_fang_d"
+],
+"ferry": [
+"n_ferry_0",
+"n_ferry_1",
+"n_ferry_2",
+"q_muneo_s",
+"q_muneo_w",
+"q_muneo_d",
+"q_oldsea_d"
+],
+"diver": [
+"n_diver_0",
+"n_diver_1",
+"n_diver_2",
+"q_pin_s",
+"q_pin_w",
+"q_pin_d",
+"q_snakesea_s",
+"q_snakesea_w",
+"q_snakesea_d"
+],
+"v_girl": [
+"n_v_girl_0",
+"n_v_girl_1",
+"n_v_girl_2",
+"q_nabi_s",
+"q_nabi_w",
+"q_nabi_d",
+"q_feast_s",
+"q_feast_w"
+],
+"u_lord": [
+"n_u_lord_0",
+"n_u_lord_1",
+"q_letter_d",
+"q_robbers_s",
+"q_robbers_w",
+"q_robbers_d",
+"q_hammer_s",
+"q_hammer_w",
+"q_hammer_d"
+],
+"u_guard": [
+"n_u_guard_0",
+"n_u_guard_1"
+],
+"u_jumo": [
+"n_u_jumo_0",
+"n_u_jumo_1"
+],
+"u_smith": [
+"n_u_smith_0",
+"n_u_smith_1"
+],
+"u_herb": [
+"n_u_herb_0",
+"n_u_herb_1"
+],
+"u_storage": [
+"n_u_storage_0"
+],
+"u_priest": [
+"n_u_priest_0",
+"n_u_priest_1"
+],
+"u_shrine": [
+"n_u_shrine_0",
+"n_u_shrine_1"
+],
+"u_granny": [
+"n_u_granny_0",
+"n_u_granny_1",
+"q_ricecake_s",
+"q_ricecake_w",
+"q_ricecake_d"
+],
+"u_hunter": [
+"n_u_hunter_0",
+"n_u_hunter_1",
+"q_leopard_s",
+"q_leopard_w",
+"q_leopard_d"
+],
+"g_hermit": [
+"n_g_hermit_0",
+"n_g_hermit_1",
+"q_sangun_s",
+"q_sangun_w",
+"q_sangun_d"
+],
+"g_ferry": [
+"n_g_ferry_0",
+"n_g_ferry_1"
+],
+"i_chief": [
+"n_i_chief_0",
+"q_pirates_s",
+"q_pirates_w",
+"q_pirates_d",
+"q_shark_s",
+"q_shark_w",
+"q_shark_d",
+"q_home_s"
+],
+"i_boat": [
+"n_i_boat_0",
+"q_seal_s",
+"q_seal_w",
+"q_seal_d"
+],
+"i_girl": [
+"n_i_girl_0",
+"n_i_girl_1",
+"q_kite_s",
+"q_kite_w",
+"q_kite_d"
+],
+"diver2": [
+"n_diver2_0",
+"n_diver2_1",
+"q_crabs_s",
+"q_crabs_w",
+"q_crabs_d",
+"q_arrows_s",
+"q_arrows_w",
+"q_arrows_d"
+]
+}

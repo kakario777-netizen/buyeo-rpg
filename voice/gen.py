@@ -1,40 +1,38 @@
-"""voice/lines.json → 일레븐랩스 v4 → godot/snd/voice/*.ogg. 바뀐 줄만 다시 뽑음(voice/done.json)"""
-import json, os, subprocess, sys, time, urllib.request, urllib.error
+"""voice/urls.json(뽑힌 목소리 주소) → 다듬기·크기 맞추기 → godot/snd/voice/*.ogg
+크기 맞추기: 줄마다 실제 들리는 크기(LUFS)를 재서 목표에 맞춤. 속삭임은 조금 작게, 외침은 조금 크게."""
+import json, os, re, subprocess, urllib.request
 from concurrent.futures import ThreadPoolExecutor
-KEY = os.environ.get('ELEVENLABS_API_KEY', '').strip(); A = 'https://api.elevenlabs.io'; OUT = 'godot/snd/voice'
-if not KEY: print('키 없음: ELEVENLABS_API_KEY 를 등록해 주세요'); sys.exit(0)
-def call(path, body=None):
-    r = urllib.request.Request(A + path, data=json.dumps(body).encode() if body is not None else None, headers={'xi-api-key': KEY, 'Content-Type': 'application/json'})
-    return urllib.request.urlopen(r, timeout=180).read()
-os.makedirs(OUT, exist_ok=True); L = json.load(open('voice/lines.json')); D = json.load(open('voice/done.json')) if os.path.exists('voice/done.json') else {}
-ids = {x['id'] for x in L}
-for f in os.listdir(OUT):
-    if f.endswith('.ogg') and f[:-4] not in ids: os.remove(f'{OUT}/{f}')
-todo = [x for x in L if D.get(x['id']) != x['h'] or not os.path.exists(f"{OUT}/{x['id']}.ogg")]
-only = open('voice/run.txt').read().split()[1:]   # 첫 낱말은 메모, 뒤에 이름을 적으면 그것만
-if only and only != ['all']: todo = [x for x in todo if x['id'] in only]
-print('뽑을 줄', len(todo), '/', len(L), flush=True)
+OUT = 'godot/snd/voice'; RAW = '/tmp/raw'; os.makedirs(OUT, exist_ok=True); os.makedirs(RAW, exist_ok=True)
+L = json.load(open('voice/lines.json')); U = json.load(open('voice/urls.json')); BASE = -18.0
+def goal(t):
+    g = re.findall(r'\[([^\]]+)\]', t); first = g[:2]
+    if any(k in ('whispers', 'hushed') for k in first): return BASE - 1.5
+    if any(k in ('shouting', 'loud', 'booming') for k in first): return BASE + 1.0
+    return BASE
+def ff(*a): return subprocess.run(['ffmpeg', '-y', '-hide_banner', '-nostats', *a], capture_output=True, text=True)
+def lufs(f):
+    e = ff('-i', f, '-af', 'apad=pad_dur=0.5,ebur128=peak=true', '-f', 'null', '-').stderr.split('Summary:')[-1]
+    return float(re.search(r'I:\s+(-?[\d.]+) LUFS', e)[1]), float(re.search(r'Peak:\s+(-?[\d.]+) dBFS', e)[1])
 def one(x):
-    for n in range(6):
-        try:
-            mp3 = call(f"/v1/text-to-speech/{x['voice']}?output_format=mp3_44100_128", dict(text=x['text'], model_id='eleven_v4')); break
-        except urllib.error.HTTPError as e:
-            m = e.read().decode()[:300]
-            if e.code in (429, 500, 502, 503) and n < 5: time.sleep(4 * (n + 1)); continue
-            print('실패', x['id'], x['voice'], e.code, m, flush=True); return None
-        except Exception as e:
-            print('다시', x['id'], str(e)[:100], flush=True); time.sleep(5)
-    else: return None
-    t = f"/tmp/{x['id']}.mp3"; open(t, 'wb').write(mp3); o = f"{OUT}/{x['id']}.ogg"
-    r = subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', t, '-af', 'silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-48dB:start_silence=0.15,areverse,loudnorm=I=-18:TP=-2:LRA=9', '-ac', '1', '-ar', '44100', '-c:a', 'libvorbis', '-q:a', '2', o], capture_output=True, text=True)
-    if r.returncode: print('변환 실패', x['id'], r.stderr[:200]); return None
-    s = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', o], capture_output=True, text=True).stdout or 0)
-    print('됨', x['id'], round(s, 1), '초', len([c for c in x['text'].split('] ')[-1]]), flush=True); return x['id'], x['h'], round(s, 2)
-with ThreadPoolExecutor(3) as p: R = [r for r in p.map(one, todo) if r]
-for i, h, s in R: D[i] = h
-json.dump({k: v for k, v in sorted(D.items()) if k in ids}, open('voice/done.json', 'w'), indent=0)
-T = json.load(open('voice/len.json')) if os.path.exists('voice/len.json') else {}
-T.update({i: s for i, h, s in R}); json.dump(T, open('voice/len.json', 'w'), indent=0, sort_keys=True)
-print('끝: 성공', len(R), '실패', len(todo) - len(R))
-try: u = json.loads(call('/v1/user/subscription')); print('크레딧', u['character_count'], '/', u['character_limit'])
-except Exception as e: print('크레딧 확인 못 함', str(e)[:80])
+    i = x['id']; m, w, w2, o = f'{RAW}/{i}.mp3', f'{RAW}/{i}.wav', f'{RAW}/{i}_2.wav', f'{OUT}/{i}.ogg'
+    try:
+        if i not in U: raise Exception('주소 없음')
+        open(m, 'wb').write(urllib.request.urlopen(urllib.request.Request(U[i], headers={'User-Agent': 'Mozilla/5.0'}), timeout=120).read())
+        trim = 'silenceremove=start_periods=1:start_threshold=-48dB:start_silence='
+        ff('-i', m, '-af', f'highpass=f=70,{trim}0.05,areverse,{trim}0.15,areverse,acompressor=threshold=-24dB:ratio=2.2:attack=8:release=180', '-ac', '1', '-ar', '44100', w)
+        before = lufs(m)[0]; t = goal(x['text']); src = w; gain = t - lufs(w)[0]
+        for _ in range(3):   # 봉우리를 누르면 살짝 작아지므로 두세 번 다시 맞춤
+            ff('-i', w, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.8:attack=3:release=60:level=false', w2)
+            d = t - lufs(w2)[0]
+            if abs(d) < 0.2: break
+            gain += d
+        r = ff('-i', w2, '-c:a', 'libvorbis', '-q:a', '2', o)
+        if r.returncode: raise Exception(r.stderr[-200:])
+        s = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', o], capture_output=True, text=True).stdout)
+        a, pk = lufs(o); return i, dict(sec=round(s, 2), before=before, after=a, goal=t, peak=pk)
+    except Exception as e:
+        print('실패', i, str(e)[:200], flush=True); return i, None
+with ThreadPoolExecutor(6) as p: R = dict(p.map(one, L))
+json.dump(R, open('voice/len.json', 'w'), indent=0, sort_keys=True)
+ok = {k: v for k, v in R.items() if v}; b = [v['before'] for v in ok.values()]; a = [v['after'] for v in ok.values()]
+print('성공', len(ok), '/', len(L)); print('맞추기 전', min(b), '~', max(b), ' 맞춘 뒤', min(a), '~', max(a))
