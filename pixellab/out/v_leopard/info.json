@@ -1,0 +1,38 @@
+{
+ "id": "06ee213f-aef3-416d-bcab-8ea0493a8052",
+ "name": "retro pixel art RPG monster sprite in the style of...",
+ "state_name": "Idle",
+ "prompt": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights. wild Amur leopard: golden yellow fur with dark rosette spots, white belly, round ears, long spotted tail, slim strong body on all four legs. Standing straight, body exactly aligned with the viewing direction.",
+ "size": {
+  "width": 112,
+  "height": 112
+ },
+ "directions": 4,
+ "created_at": "2026-12-28T01:41:05.891984+00:00",
+ "updated_at": "2026-12-28T01:41:22.569475+00:00",
+ "animation_count": 0,
+ "template_id": "lion",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/06ee213f-aef3-416d-bcab-8ea0493a8052/rotations/south.png?t=1798422082",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/06ee213f-aef3-416d-bcab-8ea0493a8052/rotations/west.png?t=1798422082",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/06ee213f-aef3-416d-bcab-8ea0493a8052/rotations/east.png?t=1798422082",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/06ee213f-aef3-416d-bcab-8ea0493a8052/rotations/north.png?t=1798422082",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "detail": "medium detail",
+  "outline": "single color outline",
+  "shading": "detailed shading"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "13f15d80-e83e-40a2-9a40-b53e11a4ab9a",
+ "skeletons": null,
+ "animations": []
+}
