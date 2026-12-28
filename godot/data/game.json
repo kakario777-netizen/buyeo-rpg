@@ -4098,6 +4098,12 @@
   },
   "burner": {
    "solid": 1
+  },
+  "board": {
+   "solid": 1
+  },
+  "flag_black": {
+   "solid": 1
   }
  },
  "SOLID_TILES": {

@@ -60,7 +60,7 @@ m.bld2('palace', 36, 8, 11, 3, '웅진 관아', False); m.yardwall(32, 6, 51, 21
 m.bld2('tavern', 22, 31, 7, 3, '곰나루 주막'); m.bld2('smith', 53, 31, 5, 3, '웅진 대장간'); m.bld2('shop', 32, 27, 5, 3, '웅진 약방'); m.bld2('storage', 46, 27, 5, 3, '웅진 창고')
 m.bld2('temple', 64, 25, 9, 3, '대통사'); m.bld2('shrine', 18, 22, 5, 3, '곰사당'); m.bld2('observatory', 62, 45, 5, 3, '무령 별당')
 for x, y in ((8, 28), (7, 44), (18, 46), (27, 50), (52, 53), (70, 40), (74, 52), (8, 54)): m.bld2('house', x, y, 5, 3)
-for a in (('pagoda', 71, 31), ('lantern', 65, 30), ('lantern', 72, 30), ('stall_r', 33, 40, 2), ('stall_b', 33, 43, 2), ('stall_y', 47, 40, 2), ('stall_g', 47, 43, 2), ('well', 45, 35), ('cart', 48, 34, 2), ('jars', 30, 34), ('banner', 38, 24), ('banner', 44, 24), ('lantern', 39, 13), ('lantern', 43, 13), ('jangseung', 5, 36), ('jangseung', 39, 58), ('sign', 44, 57), ('sotdae', 24, 26), ('haystack', 14, 30), ('firewood', 24, 48, 2), ('jars', 58, 55), ('laundry', 12, 46, 2), ('garden', 77, 42, 2), ('coop', 13, 56, 2), ('banner', 53, 36), ('firewood', 59, 33, 2), ('bigtree', 37, 42, 2), ('pyeongsang', 36, 44, 2), ('pyeongsang', 45, 42, 2), ('stall_w', 36, 36, 2), ('stall', 47, 37, 2), ('jars', 36, 33), ('sotdae', 33, 34), ('sotdae', 50, 34), ('mill', 5, 49, 2), ('haystack', 10, 51), ('laundry', 74, 46, 2), ('coop', 72, 43, 2), ('jars', 59, 55), ('fence_h', 19, 51, 2)): m.add(*a)
+for a in (('pagoda', 71, 31), ('lantern', 65, 30), ('lantern', 72, 30), ('stall_r', 33, 40, 2), ('stall_b', 33, 43, 2), ('stall_y', 47, 40, 2), ('stall_g', 47, 43, 2), ('well', 45, 35), ('cart', 48, 34, 2), ('jars', 30, 34), ('board', 40, 33, 2), ('banner', 38, 24), ('banner', 44, 24), ('lantern', 39, 13), ('lantern', 43, 13), ('jangseung', 5, 36), ('jangseung', 39, 58), ('sign', 44, 57), ('sotdae', 24, 26), ('haystack', 14, 30), ('firewood', 24, 48, 2), ('jars', 58, 55), ('laundry', 12, 46, 2), ('garden', 77, 42, 2), ('coop', 13, 56, 2), ('banner', 53, 36), ('firewood', 59, 33, 2), ('bigtree', 37, 42, 2), ('pyeongsang', 36, 44, 2), ('pyeongsang', 45, 42, 2), ('stall_w', 36, 36, 2), ('stall', 47, 37, 2), ('jars', 36, 33), ('sotdae', 33, 34), ('sotdae', 50, 34), ('mill', 5, 49, 2), ('haystack', 10, 51), ('laundry', 74, 46, 2), ('coop', 72, 43, 2), ('jars', 59, 55), ('fence_h', 19, 51, 2)): m.add(*a)
 for a in (('u_lord', 41, 12), ('u_guard', 38, 22), ('u_guard', 44, 22), ('u_jumo', 25, 34), ('u_smith', 55, 34), ('u_herb', 34, 30), ('u_storage', 48, 30), ('u_priest', 68, 28), ('u_shrine', 20, 25), ('board2', 39, 33), ('v_merchant', 35, 41), ('v_merchant', 49, 41), ('u_granny', 23, 41), ('v_woman', 29, 44), ('v_child', 40, 47), ('u_hunter', 44, 60), ('v_guard', 3, 41), ('v_farmer', 14, 48), ('v_elder', 58, 41)): m.npc(*a)
 for y in range(37, 41): m.d['exits'].append([0, y, 'sabi', 108, y, 1])
 for x in range(40, 44): m.d['exits'].append([x, 63, 'geumgang', x - 3, 1, 0])
@@ -102,7 +102,7 @@ for y in range(0, 9):
         if m.g[y][x] == '~': m.set(x, y, '=')
 m.bld2('fisher', 15, 20, 5, 3); m.bld2('fisher', 25, 18, 5, 3); m.bld2('fisher', 41, 18, 5, 3); m.bld2('fisher', 47, 24, 5, 3)
 m.o.append(['cave', 49, 43, 3])
-for a in (('torch', 48, 44), ('torch', 52, 44), ('fishrack', 20, 25, 2), ('fishrack', 44, 23, 2), ('net', 28, 26, 2), ('sotdae', 38, 11), ('sign', 38, 25), ('jars', 31, 21), ('firewood', 53, 29, 2), ('bones', 46, 40), ('wreck', 12, 38, 3), ('searock', 60, 30), ('searock', 57, 45), ('banner', 53, 41), ('banner', 47, 42), ('laundry', 27, 27, 2), ('garden', 44, 29, 2), ('coop', 22, 27, 2), ('jars', 46, 27), ('firewood', 31, 27, 2), ('boat', 39, 5, 2), ('sailboat', 26, 3, 3), ('sailboat', 50, 4, 3), ('stump', 40, 33), ('in_crates', 53, 47, 2)): m.add(*a)
+for a in (('torch', 48, 44), ('torch', 52, 44), ('fishrack', 20, 25, 2), ('fishrack', 44, 23, 2), ('net', 28, 26, 2), ('sotdae', 41, 13), ('sign', 38, 25), ('jars', 31, 21), ('firewood', 53, 29, 2), ('bones', 46, 40), ('wreck', 12, 38, 3), ('searock', 60, 30), ('searock', 57, 45), ('flag_black', 53, 41), ('flag_black', 47, 42), ('laundry', 24, 30, 2), ('garden', 44, 29, 2), ('coop', 22, 27, 2), ('jars', 46, 27), ('firewood', 31, 27, 2), ('boat', 39, 5, 2), ('sailboat', 26, 3, 3), ('sailboat', 50, 4, 3), ('stump', 40, 33), ('in_crates', 53, 47, 2)): m.add(*a)
 for a in (('i_chief', 33, 23), ('i_boat', 38, 9), ('v_woman', 28, 22), ('i_girl', 43, 22), ('diver2', 19, 27)): m.npc(*a)
 for x in (34, 35, 36): m.d['exits'].append([x, 0, 'getbeol', x + 15, 58, 3])
 m.d['exits'].append([50, 43, 'haejeok_1', 19, 28, 3])
@@ -136,7 +136,7 @@ G['dogul_2'] = flip('bear_2', 'dogul_2', '도굴꾼 굴 2층', [[20, 29, 'dogul_
 G['haejeok_1'] = flip('sea_1', 'haejeok_1', '해적 소굴 1층', [[19, 29, 'gogunsan', 50, 44, 0], [4, 6, 'haejeok_2', 23, 28, 3]], (19, 28), sp(['haejeok', 'haejeok_bow', 'haejeok'], 14))
 G['haejeok_2'] = flip('sea_2', 'haejeok_2', '해적 소굴 2층', [[23, 29, 'haejeok_1', 4, 7, 0]], (23, 28), sp(['haejeok', 'haejeok_bow'], 16, ('haejeok_boss', 5, 9)))
 # ═════ 옛 지도: 막힌 길을 뚫고, 방 붙이는 나졸 ═════
-m = A['sabi']; m.d['locks'] = []; m.d['exits'] += [[109, y, 'ungjin', 1, y, 2] for y in range(37, 41)]; m.npc = None; m.d['npcs'].append(['board1', 53, 33, 0])
+m = A['sabi']; m.d['locks'] = []; m.d['exits'] += [[109, y, 'ungjin', 1, y, 2] for y in range(37, 41)]; m.npc = None; m.d['npcs'].append(['board1', 53, 33, 0]); m.d['objs'].append(['board', 54, 33, 2])
 m = A['baekma']; m.d['locks'] = []; m.d['exits'] += [[71, y, 'geumgang', 1, y + 9, 2] for y in range(23, 27)]
 m = A['getbeol']; m.d['locks'] = []; m.d['exits'] += [[x, 59, 'gogunsan', x - 15, 1, 0] for x in (49, 50, 51)]
 # ═════ 꾸미기: 도굴꾼 굴은 훔친 짐더미, 해적 소굴은 노략질한 물건. 벽 아래에 붙이고, 통로는 절대 막지 않음 ═════
@@ -181,7 +181,7 @@ def dress(q, kinds, n, lights, boss=None):
 B = {k: next(((s['x'], s['y']) for s in G[k].d['spawns'] if 'boss' in s['mon']), None) for k in G}
 RB = [('in_crates', 2), ('in_jars', 1), ('cart', 2), ('bones', 1), ('in_crates', 2), ('firewood', 2)]; PR = [('in_crates', 2), ('net', 2), ('in_jars', 1), ('in_weapons', 2), ('fishrack', 2), ('in_crates', 2)]
 dress(G['dogul_1'], RB, 13, 'torch'); dress(G['dogul_2'], [('in_crates', 2), ('in_silk', 2), ('in_weapons', 2), ('in_jars', 1), ('pagoda2', 1), ('cart', 2)], 15, 'torch', B['dogul_2'])
-dress(G['haejeok_1'], PR, 13, 'torch'); dress(G['haejeok_2'], [('in_crates', 2), ('in_silk', 2), ('banner', 1), ('in_weapons', 2), ('in_jars', 1), ('net', 2)], 15, 'torch', B['haejeok_2'])
+dress(G['haejeok_1'], PR, 13, 'torch'); dress(G['haejeok_2'], [('in_crates', 2), ('in_silk', 2), ('flag_black', 1), ('in_weapons', 2), ('in_jars', 1), ('net', 2)], 15, 'torch', B['haejeok_2'])
 for k in ('sabi', 'baekma', 'getbeol'):
     q = A[k]
     for e in q.d['exits']:

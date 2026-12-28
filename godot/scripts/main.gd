@@ -455,7 +455,7 @@ func mon_frames(key: String) -> Array:
 	tex_cache[ck] = out
 	return out
 
-const BLADE := {"wood_sword": "wood", "bronze_sword": "bronze", "chil_sword": "chil", "yongbong_sword": "yongbong", "geumdong_sword": "geumdong", "sangun_sword": "sangun", "haeryong_sword": "haeryong"}
+const BLADE := {"wood_sword": "wood", "bronze_sword": "bronze", "ring_sword": "ring", "chil_sword": "chil", "yongbong_sword": "yongbong", "geumdong_sword": "geumdong", "sangun_sword": "sangun", "haeryong_sword": "haeryong"}
 func player_key() -> String:
 	var k := "player_%s_%d" % ["f" if pl.gender == "f" else "m", int(pl.color)]
 	if pl.has("eq") and pl.eq.get("weapon") != null:   # 칼마다 그 칼을 든 그림(tools/blades.py, 칠지도는 픽셀랩)
@@ -635,6 +635,7 @@ func _build_world() -> void:
 	var od: Dictionary = G.OBJ_DEF
 	if WALL_U.is_empty(): WALL_U = JSON.parse_string(FileAccess.get_file_as_string("res://data/wall_units.json"))
 	var wall_keys := {}
+	tall.clear()
 	for o in map.objs:
 		if WALL_U.has(o[0]):   # 담이 덮는 칸 표시(옆에 같은 담이 이어지는지 볼 때)
 			for i in int(o[3]): wall_keys["%s,%d,%d" % [o[0], int(o[1]) + i, o[2]]] = true
@@ -702,6 +703,7 @@ func _build_world() -> void:
 		else:
 			var sy := oy * T + T - 1 + float(d.get("dy", 0))
 			s.position = Vector2(dx, sy); s.offset = Vector2(0, dy - sy) / k; ents.add_child(s)
+			if wu.is_empty() and th > 84.0 and tw > 60.0: tall.append([s, Rect2(dx + tw * .14, dy + 4, tw * .72, th - 8), s.modulate.a])
 			for cp in caps:
 				var cs := Sprite2D.new(); cs.centered = false; cs.texture = t; cs.scale = Vector2(k, k)
 				cs.region_enabled = true; cs.region_rect = cp[0]
@@ -729,6 +731,7 @@ func _build_world() -> void:
 		var sy := by * T - 1.0
 		s.position = Vector2(b[1] * T, sy); s.offset = Vector2(0, by * T - t.get_height() * bk - sy) / bk
 		ents.add_child(s); _door_add(b, s)
+		if not map.get("interior", false): tall.append([s, Rect2(b[1] * T + 6, sy - t.get_height() * bk + _tex_top(t) * bk, t.get_width() * bk - 12, (t.get_height() - _tex_top(t)) * bk), 1.0])
 		if b[5] != "":
 			# 지붕에 묻히지 않게 지붕 꼭대기 위에 작은 현판으로
 			var l := Label.new(); l.text = b[5]
@@ -1205,6 +1208,43 @@ func fade_to(cb: Callable) -> void:
 	await get_tree().create_timer(0.25).timeout
 	fading = false
 
+# 물건 살펴보기: 앞에 있는 물건을 행동 단추로 들여다봄
+const LOOKS := {
+	"jangseung": ["부릅뜬 눈이 길목을 지키고 있다.", "누가 콧등에 엿을 붙여 놓았다.", "'나쁜 것은 돌아가라'고 새겨져 있다."],
+	"sotdae": ["장대 끝 나무 오리가 바다 쪽을 보고 있다.", "올해도 물고기 많이 잡게 해 달라는 솟대다."],
+	"pagoda": ["돌이끼 사이로 연꽃무늬가 보인다.", "탑돌이를 한 발자국이 반들반들하다."], "pagoda2": ["탑 모서리의 풍경이 딸랑 울린다."],
+	"jars": ["된장 냄새가 구수하다.", "뚜껑에 돌이 얹혀 있다. 열지 말라는 뜻이다.", "간장 독에 하늘이 비친다."], "in_jars": ["빈 독이다. 술 냄새만 남았다."],
+	"haystack": ["짚가리 속에서 무언가 부스럭… 쥐였다.", "눕고 싶을 만큼 푹신해 보인다."],
+	"fishrack": ["조기가 꾸덕꾸덕 잘 말라 간다.", "갈매기가 한 마리 물어 간 자리가 비어 있다."], "net": ["그물코마다 소금이 하얗게 앉았다."],
+	"laundry": ["방망이로 두들겨 빤 옷이 바람에 마른다.", "작은 버선 한 짝이 모자란다."], "garden": ["배추가 속이 꽉 찼다. 서리는 안 된다.", "누가 무를 하나 뽑아 간 자국이 있다."],
+	"coop": ["꼬꼬댁! 알 품는 중이라 예민하다."], "cart": ["바퀴 한쪽이 삐걱거리게 생겼다.", "짚더미가 한가득 실렸다."], "firewood": ["겨울 날 장작이 가지런하다."],
+	"mill": ["소 대신 사람이 밀어도 될 것 같다. 하지만 하고 싶진 않다."], "pyeongsang": ["낮잠 자기 딱 좋은 자리다."], "saltpile": ["새하얀 소금이다. 손끝에 찍어 보니 짜다."],
+	"boat": ["배 밑에 물이 조금 고여 있다."], "wreck": ["부서진 배다. 뱃머리에 이빨 자국이 있다."], "lantern": ["석등 안에 촛농이 굳어 있다."], "banner": ["깃발에 백제 무늬가 그려져 있다."],
+	"flag_black": ["해적의 검은 깃발이다. 소금기와 술 냄새가 난다."], "bones": ["누구의 뼈일까. 두 손을 모았다."], "in_crates": ["남의 짐이다. 밧줄이 단단히 묶여 있다."], "in_weapons": ["날이 무뎌 쓸 만한 것은 없다."],
+	"stall_r": ["알록달록한 옷감이 쌓여 있다."], "stall_b": ["그릇과 항아리를 판다."], "stall_g": ["아침에 딴 푸성귀가 싱싱하다."], "stall_y": ["엿 냄새가 달다. 아이들이 떠나질 않는다."], "stall_w": ["생선 눈이 맑다. 오늘 잡은 것이다."], "stall": ["장사하는 이가 잠깐 자리를 비웠다."],
+	"bigtree": ["둘레가 세 아름은 된다. 마을보다 나이가 많다."], "ytree_o": ["소원 천이 바람에 나부낀다."], "ytree_c": ["소원 천이 바람에 나부낀다. '우리 아들 무사히'"], "burner": ["산 위에 산, 그 위에 봉황. 향 연기가 구름처럼 흐른다."], "stump": ["나이테를 세다가 잊어버렸다."], "scarecrow": ["허수아비 어깨에 참새가 앉았던 흔적이 있다."]}
+var _well_t := -99999.0
+func _look_at(f: Vector2i) -> bool:
+	for o in map.objs:
+		if int(o[2]) != f.y or f.x < int(o[1]) or f.x >= int(o[1]) + int(o[3]): continue
+		var k := String(o[0])
+		if k == "board": ui.open_board(); return true
+		if k == "sign": ui.log_msg("이정표: " + _sign_text(), Color("#ffe2a0")); return true
+		if k == "well":
+			if now - _well_t < 60000.0: ui.log_msg("배가 물로 출렁거린다. 조금 있다 마시자.", Color("#d8cdb4")); return true
+			_well_t = now; pl.hp = mini(int(pl.maxHp), int(pl.hp) + int(pl.maxHp) / 5); pl.mp = mini(int(pl.maxMp), int(pl.mp) + int(pl.maxMp) / 5); ui.hud_key = ""
+			ui.log_msg("우물물을 한 바가지 마셨다. 속까지 시원하다.", Color("#9fe0ff")); sfx("heal", 0.0); return true
+		if LOOKS.has(k): var ls: Array = LOOKS[k]; ui.log_msg(ls[randi() % ls.size()], Color("#d8cdb4")); return true
+	return false
+
+func _sign_text() -> String:   # 지도 가장자리 출구 → "북쪽 금강 상류 · 동쪽 …"
+	var out := []; var seen := {}
+	for e in map.exits:
+		if seen.has(e[2]) or String(e[2]).begins_with("in_"): continue
+		seen[e[2]] = 1; var x: int = e[0]; var y: int = e[1]; var nm := String(maps[e[2]].name)
+		out.append(("서쪽 " if x <= 1 else ("동쪽 " if x >= map.w - 2 else ("북쪽 " if y <= 1 else ("남쪽 " if y >= map.h - 2 else "")))) + nm)
+	return " · ".join(out) if not out.is_empty() else "글씨가 닳아 읽을 수 없다."
+
 func do_action() -> void:
 	if now < act_cd: return
 	var f: Vector2i = Vector2i(pl.x, pl.y) + DIRS[pl.dir]
@@ -1223,6 +1263,7 @@ func do_action() -> void:
 			var m = _mon_at(Vector2i(pl.x, pl.y) + DIRS[d])
 			if m != null: pl.dir = d; target = m; break
 	if target == null and pl.dir == 3 and _is_knock(f.x, f.y): act_cd = now + 500; _knock(f.x, f.y); return
+	if target == null and _look_at(f): act_cd = now + 500; return
 	act_cd = now + attack_ms()
 	pe.swing = now
 	if target != null:
@@ -1437,6 +1478,17 @@ func revive() -> void:
 
 func _actor_px(e: Dictionary) -> Vector2:
 	return Vector2(lerp(e.fx, float(e.x), e.t) * T + T / 2.0, lerp(e.fy, float(e.y), e.t) * T + T)
+
+# 나무·지붕 뒤에 주인공이 가려지면 그 그림만 살짝 비치게
+var tall: Array = []
+func _see_through(dt: float) -> void:
+	var p := _player_px(); var body := Rect2(p.x - 13, p.y - 50, 26, 46)
+	for a in tall:
+		var s: Sprite2D = a[0]
+		if not is_instance_valid(s): continue
+		var hid: bool = s.position.y > p.y and body.intersection(a[1]).get_area() > 500.0
+		var to: float = .45 if hid else float(a[2])
+		if s.modulate.a != to: s.modulate.a = move_toward(s.modulate.a, to, dt / 260.0)
 
 func _player_px() -> Vector2:
 	return Vector2(lerp(pe.fx, float(pl.x), pe.t) * T + T / 2.0, lerp(pe.fy, float(pl.y), pe.t) * T + T)
@@ -2070,6 +2122,7 @@ func _process(delta: float) -> void:
 		if pe.t >= 1.0 and input_dir >= 0 and not fading and not scene.on and not ui.panel_open(): try_step(input_dir)
 		if input_act and not scene.on and not ui.panel_open(): do_action()
 		if not scene.on: _update_regen(dt)
+		_see_through(dt)
 		for i in range(respawns.size() - 1, -1, -1):
 			if now >= respawns[i].t: _spawn_mon(respawns[i].sp); respawns.remove_at(i)
 		var target := Vector2(lerp(pe.fx, float(pl.x), pe.t) * T + T / 2.0, lerp(pe.fy, float(pl.y), pe.t) * T + T / 2.0)
@@ -2965,9 +3018,17 @@ func _shots() -> void:
 			for t in [["dogul_2", "dogul_boss"], ["haejeok_2", "haejeok_boss"]]:
 				var bz: Dictionary = maps[t[0]].spawns.filter(func(q): return q.mon == t[1])[0]; pl.maxHp = 99999; pl.hp = 99999; enter_map(t[0], int(bz.x), int(bz.y) + 1, 0, true); await get_tree().create_timer(.4).timeout; await _snap(dir, "x_" + t[1])
 			get_tree().quit(); return
+		if OS.get_environment("BUYEO_NEW") == "look":
+			for mid in maps:
+				if String(mid).begins_with("in_"): continue
+				map = maps[mid]; print("끝 이정표 ", map.name, " → ", _sign_text())
+			pl.lv = 9; pl.eq.weapon = "ring_sword"
+			for t in [["ungjin", 45, 36], ["ungjin", 40, 34], ["gogunsan", 38, 26], ["ungjin", 30, 35]]:
+				enter_map(t[0], t[1], t[2], 3, true); await get_tree().create_timer(.3).timeout; act_cd = 0; do_action(); await _snap(dir, "l_%s_%d" % [t[0], t[1]]); ui.close_panels()
+			get_tree().quit(); return
 		if OS.get_environment("BUYEO_NEW") == "deco":
 			pl.lv = 30; pl.maxHp = 972; pl.hp = 972; pl.qi = 1
-			for t in [["ungjin", 42, 45], ["ungjin", 36, 39], ["ungjin", 12, 47], ["geumgang", 37, 21], ["geumgang", 18, 39], ["geumgang", 62, 29], ["gogunsan", 36, 6], ["gogunsan", 45, 28], ["gogunsan", 27, 25]]:
+			for t in [["sabi", 53, 34], ["ungjin", 39, 35], ["gogunsan", 38, 10], ["geumgang", 30, 34], ["gogunsan", 50, 45], ["ungjin", 24, 32], ["ungjin", 42, 45], ["ungjin", 36, 39], ["ungjin", 12, 47], ["geumgang", 37, 21], ["geumgang", 18, 39], ["geumgang", 62, 29], ["gogunsan", 36, 6], ["gogunsan", 45, 28], ["gogunsan", 27, 25]]:
 				pl.dead = false; pl.hp = 972; enter_map(t[0], t[1], t[2], 0, true); await get_tree().create_timer(.5).timeout; await _snap(dir, "d_%s_%d_%d" % t)
 			for id in ["dogul_1", "dogul_2", "haejeok_1", "haejeok_2"]:
 				enter_map(id, int(maps[id].start.x), int(maps[id].start.y), 0, true); set_process(false); ui.visible = false; var z9 := cam.zoom
