@@ -1,9 +1,9 @@
-"""voice/urls.json(뽑힌 목소리 주소) → 다듬기·크기 맞추기 → godot/snd/voice/*.ogg
+"""voice/urls.json({이름: 받을 주소}, 하루 지나면 못 쓰므로 저장소엔 안 남김. 새로 뽑은 줄만 적음) → 다듬기·크기 맞추기 → godot/snd/voice/*.ogg
 크기 맞추기: 줄마다 실제 들리는 크기(LUFS)를 재서 목표에 맞춤. 속삭임은 조금 작게, 외침은 조금 크게."""
 import json, os, re, subprocess, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 OUT = 'godot/snd/voice'; RAW = '/tmp/raw'; os.makedirs(OUT, exist_ok=True); os.makedirs(RAW, exist_ok=True)
-L = json.load(open('voice/lines.json')); U = json.load(open('voice/urls.json')); BASE = -18.0
+L = json.load(open('voice/lines.json')); U = json.load(open('voice/urls.json')) if os.path.exists('voice/urls.json') else {}; BASE = -18.0
 def goal(t):
     g = re.findall(r'\[([^\]]+)\]', t); first = g[:2]
     if any(k in ('whispers', 'hushed') for k in first): return BASE - 1.5
@@ -32,7 +32,8 @@ def one(x):
         a, pk = lufs(o); return i, dict(sec=round(s, 2), before=before, after=a, goal=t, peak=pk)
     except Exception as e:
         print('실패', i, str(e)[:200], flush=True); return i, None
-with ThreadPoolExecutor(6) as p: R = dict(p.map(one, L))
+R = json.load(open('voice/len.json')) if os.path.exists('voice/len.json') else {}
+with ThreadPoolExecutor(6) as p: R.update(dict(p.map(one, [x for x in L if x['id'] in U])))
 json.dump(R, open('voice/len.json', 'w'), indent=0, sort_keys=True)
 ok = {k: v for k, v in R.items() if v}; b = [v['before'] for v in ok.values()]; a = [v['after'] for v in ok.values()]
 print('성공', len(ok), '/', len(L)); print('맞추기 전', min(b), '~', max(b), ' 맞춘 뒤', min(a), '~', max(a))

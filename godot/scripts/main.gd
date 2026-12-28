@@ -173,7 +173,7 @@ func apply_cfg() -> void:
 	bgm_p.volume_db = linear_to_db(maxf(.0001, float(cfg.bgm))) - 4.0
 	amb_p.volume_db = linear_to_db(maxf(.0001, float(cfg.bgm))) - 13.0
 	for a in sfx_ps: a.volume_db = linear_to_db(maxf(.0001, float(cfg.sfx)))
-	voice_p.volume_db = linear_to_db(maxf(.0001, float(cfg.voice))) + 2.0
+	voice_p.volume_db = linear_to_db(maxf(.0001, float(cfg.voice))) + 1.0
 	Engine.max_fps = int(cfg.fps)
 	if ui != null: ui.set_touch_alpha(float(cfg.pad))
 
