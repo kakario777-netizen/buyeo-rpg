@@ -3033,6 +3033,15 @@ func _shots() -> void:
 			for t in [["ungjin", 45, 36], ["ungjin", 40, 34], ["gogunsan", 38, 26], ["ungjin", 30, 35]]:
 				enter_map(t[0], t[1], t[2], 3, true); await get_tree().create_timer(.3).timeout; act_cd = 0; do_action(); await _snap(dir, "l_%s_%d" % [t[0], t[1]]); ui.close_panels()
 			get_tree().quit(); return
+		if OS.get_environment("BUYEO_NEW") == "newq":   # 새 의뢰 대화창 + 찾을 물건
+			pl.lv = 34; ui.visible = true
+			for qi2 in G.QUESTS.size():
+				var q3: Dictionary = G.QUESTS[qi2]; if not q3.id in ["wolfq", "cargo", "snakesea", "arrows", "loot", "seal"]: continue
+				pl.qi = qi2; pl.qon = false; pl.qcnt = 0; var sp3 := npc_spot(q3.giver, q3.get("at"))
+				enter_map(sp3[0], sp3[1].x, sp3[1].y + 1, 3, true); ui.log_msg("")
+				for n in npcs: if n.id == q3.giver and int(n.x) == sp3[1].x and int(n.y) == sp3[1].y: ui.open_dialog(n); await get_tree().create_timer(.3).timeout; await _snap(dir, "w_" + q3.id); ui.close_panels(); break
+				if q3.kind == "find": pl.qon = true; pl.qf = []; enter_map(q3.spots[0][0], int(q3.spots[0][1]), int(q3.spots[0][2]) + 1, 3, true); await get_tree().create_timer(3.0).timeout; await _snap(dir, "x_" + q3.id)
+			get_tree().quit(); return
 		if OS.get_environment("BUYEO_NEW") == "deco":
 			pl.lv = 30; pl.maxHp = 972; pl.hp = 972; pl.qi = 1
 			for t in [] if OS.has_environment("BUYEO_ONLY") else [["sabi", 53, 34], ["ungjin", 39, 35], ["gogunsan", 38, 10], ["geumgang", 30, 34], ["gogunsan", 50, 45], ["ungjin", 24, 32], ["ungjin", 42, 45], ["ungjin", 36, 39], ["ungjin", 12, 47], ["geumgang", 37, 21], ["geumgang", 18, 39], ["geumgang", 62, 29], ["gogunsan", 36, 6], ["gogunsan", 45, 28], ["gogunsan", 27, 25]]:
