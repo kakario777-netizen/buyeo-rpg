@@ -1310,6 +1310,8 @@ func gap_deal(m: Dictionary) -> float:
 	var d: int = int(m.def.lv) - int(pl.lv); return clampf(1.0 - d * (.09 if d > 0 else .03), .3, 1.25)
 func gap_take(m: Dictionary) -> float:
 	var d: int = int(m.def.lv) - int(pl.lv); return clampf(1.0 + d * (.14 if d > 0 else .05), .55, 2.4)
+# 같은 두목 굴에서 세 번 넘게 쓰러지면, 그 두목을 이길 때까지 받는 피해가 한 번에 8%씩(많아야 40%) 줄어듦
+func _mercy() -> float: return 1.0 - clampf((int(pl.get("lost", {}).get(map.id, 0)) - 2) * .08, 0.0, .4)
 func hostile(m: Dictionary) -> bool:   # 먼저 덤비는 놈은 굴 안에만. 들판 짐승은 건드려야 싸움
 	return m.def.aggressive and map.get("fx", "") == "dark"
 
@@ -1379,6 +1381,7 @@ func kill_mon(m: Dictionary) -> void:
 	if bot: bot.kills += 1
 	ui.log_msg("%s을(를) 쓰러뜨렸습니다. 경험치 +%d" % [m.def.name, int(m.def.exp)], Color("#ffe08a"))
 	gain_exp(int(m.def.exp))
+	if m.def.get("boss", false) and pl.has("lost"): pl.lost.erase(map.id)
 	quest_on_kill(m.id); dex_kill(m)
 	if quest_state() == "ready" and cur_quest().get("target", "") == m.id and bot == null:   # 이야기 장면
 		if m.id == "sangun": _scene_soon("tiger", m)
@@ -1452,7 +1455,7 @@ func mon_attack(m: Dictionary) -> void:
 	m.atk_anim = now
 	var a: Array = m.def.atk
 	var raw: float = float(int(a[0]) + randi() % (int(a[1]) - int(a[0]) + 1))   # 방어는 절반만 깎고, 아무리 단단해도 3할은 맞음
-	var dmg: int = maxi(1, int(maxf(raw * .3, raw - def_total() * .5) * gap_take(m) * (1.0 - buff("def"))))
+	var dmg: int = maxi(1, int(maxf(raw * .3, raw - def_total() * .5) * gap_take(m) * (1.0 - buff("def")) * _mercy()))
 	pl.hp = maxi(0, int(pl.hp) - dmg); hurt_t = now
 	skill_fx.append({"kind": "hit", "t0": now, "p": _player_px() + Vector2(0, -30)})
 	add_float_px(_player_px() + Vector2(0, -56), str(dmg), Color("#ff5a4a"), 18)
@@ -1462,6 +1465,10 @@ func mon_attack(m: Dictionary) -> void:
 
 func player_die(m: Dictionary) -> void:
 	pl.dead = true; pl.hp = 0; sfx("death", 0.0)
+	if mons.any(func(o): return o.def.get("boss", false) and o.dying < 0 and (o.aggro or o == m)):   # 두목과 싸우다 쓰러짐
+		if not pl.has("lost"): pl["lost"] = {}
+		pl.lost[map.id] = int(pl.lost.get(map.id, 0)) + 1
+		if int(pl.lost[map.id]) == 3: ui.log_msg("몇 번 겨뤄 보니 놈의 움직임이 눈에 익는다. 이제 덜 아프게 맞을 것 같다.", Color("#ffe2a0"))
 	for o in mons: o.aggro = false
 	var lost: int = int(pl.exp * 0.1)
 	pl.exp -= lost

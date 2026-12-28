@@ -2,6 +2,8 @@
 import json, glob, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
 # 못은 5칸이라 다시 돌려도 메워지지 않음(4칸 미만만 메움)
+_M = json.load(open(f'{ROOT}/godot/data/game.json'))['MONSTERS']
+def BOSS(k): return _M.get(k, {}).get('boss', False)
 def widen(f):
     d = json.load(open(f))
     if d.get('fx') != 'dark': return None
@@ -80,6 +82,15 @@ def widen(f):
             for a, b in ((0, 0), (1, 0), (2, 0), (0, 1), (1, 1), (2, 1)):
                 if (a, b) != ((0, 0) if (x + y) % 2 else (2, 0)): g[y + b][x + a] = '~'; s[y + b][x + a] = '1'
             new += 1
+    bs = [q for q in d['spawns'] if BOSS(q['mon'])]; mv = 0   # 두목 곁(6칸)의 짐승은 멀리 옮겨 한꺼번에 맞지 않게
+    for q in d['spawns']:
+        if not bs or q in bs or min(max(abs(q['x'] + q['w'] // 2 - b['x']), abs(q['y'] + q['h'] // 2 - b['y'])) for b in bs) > 6: continue
+        used = [(o['x'], o['y']) for o in d['spawns']]
+        c = [(x, y) for y in range(2, h - 5) for x in range(2, w - 5) if all(free(x + a, y + b) for a in range(3) for b in range(3)) and min(max(abs(x + 1 - b['x']), abs(y + 1 - b['y'])) for b in bs) in range(9, 18)
+             and min(abs(x - a) + abs(y - b) for a, b in ex) > 7]
+        if not c: continue
+        q['x'], q['y'] = max(c, key=lambda c: (min(8, min(max(abs(c[0] - a), abs(c[1] - b)) for a, b in used)), (c[0] * 7919 + c[1] * 104729) % 997)); q['w'] = q['h'] = 3; mv += 1
+    if mv: print('  옮긴 짐승', mv, end='')
     print('  못', new, end='')
     d['g'] = [''.join(r) for r in g]; d['solid'] = [''.join(r) for r in s]
     json.dump(d, open(f, 'w'), ensure_ascii=False, separators=(',', ':')); print(' 넓힘', d['id'], '웅덩이', pond, '넓힌 칸', carved, '치운 물건', gone, '못 넓힘', sorted(stuck)); return d['id']
