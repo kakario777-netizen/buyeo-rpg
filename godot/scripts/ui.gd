@@ -557,6 +557,7 @@ func open_job(k: String) -> void:
 
 # 방(榜): 일거리 고르기·일삯 받기
 func open_board() -> void:
+	for n in game.npcs: if n.def.get("board", false) and not n.get("obj", false): game.say_voice(game.voice_of(String(n.id), String(n.def.lines[0]))); break
 	var b := open_panel("방(榜) · 일거리"); var o: Dictionary = game.pl.get("side", {})
 	if not o.is_empty():
 		var c := _card(Color("#2a2014"), GOLD2); c.custom_minimum_size = Vector2(560, 0); b.add_child(c); var v := VBoxContainer.new(); c.add_child(v)
