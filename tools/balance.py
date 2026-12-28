@@ -83,7 +83,8 @@ g["SKILLS"].update(
  thunder=_sk("벼락", "벼락", "mage", 21, 28, 4500, "strike", "6칸 안의 적에게 벼락을 떨어뜨린다. 곁에 있던 적도 휩쓸린다.", range=6, base=26, int=3.0, splash=.5, col="#ffe98a"),
  dragon=_sk("화룡", "화룡", "mage", 28, 42, 9000, "area", "불의 용을 풀어 5칸 안의 적 여섯까지 태운다.", range=5, max=6, base=34, int=3.0, col="#ff7a2a"),
  ward=_sk("호신부", "호신", "priest", 15, 16, 30000, "ward", "15초 동안 부적이 몸을 지켜 받는 피해가 30% 줄어든다.", amt=.3, dur=15000, col="#ffe28a"),
- heaven=_sk("천벌", "천벌", "priest", 21, 22, 4500, "strike", "5칸 안의 적에게 하늘빛을 내리꽂는다. 곁에 있던 적도 휩쓸린다.", range=5, base=22, int=2.6, splash=.4, col="#fff2c0"),
+ heaven=_sk("천벌", "천벌", "priest", 21, 20, 4000, "strike", "5칸 안의 적에게 하늘빛을 내리꽂는다. 곁에 있던 적도 휩쓸린다.", range=5, base=26, int=3.4, splash=.5, col="#fff2c0"),
  lotus=_sk("연화", "연화", "priest", 28, 30, 15000, "heal", "연꽃 기운으로 체력을 크게 채우고 독을 씻어 낸다. 8초 동안 조금씩 더 낫는다.", base=70, int=5.0, regen=8, col="#ffb8d8"))
+g['SKILLS']['spirit'].update(cd=1500, mp=10, base=9, int=2.3)   # 승려: 튼튼하지만 너무 느려서 공격을 올림
 json.dump(g, open(p, 'w'), ensure_ascii=False, indent=1)
 print({k: (v['lv'], v['hp'], v['atk'], v['exp']) for k, v in M.items()})

@@ -138,7 +138,7 @@ G['haejeok_2'] = flip('sea_2', 'haejeok_2', '해적 소굴 2층', [[23, 29, 'hae
 # ═════ 옛 지도: 막힌 길을 뚫고, 방 붙이는 나졸 ═════
 m = A['sabi']; m.d['locks'] = []; m.d['exits'] += [[109, y, 'ungjin', 1, y, 2] for y in range(37, 41)]; m.npc = None; m.d['npcs'].append(['board1', 53, 33, 0]); m.d['objs'].append(['board', 54, 33, 2])
 m = A['baekma']; m.d['locks'] = []; m.d['exits'] += [[71, y, 'geumgang', 1, y + 9, 2] for y in range(23, 27)]
-m = A['getbeol']; m.d['locks'] = []; m.d['exits'] += [[x, 59, 'gogunsan', x - 15, 1, 0] for x in (49, 50, 51)]
+m = A['getbeol']; [q.update(x=72, y=53) for q in m.d['spawns'] if q['mon'] == 'gaetgajae' and (q['x'], q['y']) == (24, 45)]; m.d['locks'] = []; m.d['exits'] += [[x, 59, 'gogunsan', x - 15, 1, 0] for x in (49, 50, 51)]
 # ═════ 꾸미기: 도굴꾼 굴은 훔친 짐더미, 해적 소굴은 노략질한 물건. 벽 아래에 붙이고, 통로는 절대 막지 않음 ═════
 def reach(q):
     st = q.d['start']; Q = [(st['x'], st['y'])]; seen = set(Q)

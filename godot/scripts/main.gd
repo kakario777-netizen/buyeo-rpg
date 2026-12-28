@@ -1295,7 +1295,7 @@ func attack_ms() -> float:
 func atk_range() -> Vector2i:
 	var w: Dictionary = G.ITEMS.get(str(pl.eq.weapon), {})
 	var a: Array = w.get("atk", [1, 2])
-	var bonus: int = int(pl.str / 2) + int(pl.lv / 3) + (int(pl.dex / 3) if pl.job == "rogue" else (int(pl.int / 5) if pl.job == "priest" else 0))   # 자객은 날램이, 승려는 법력이 칼끝에 실림
+	var bonus: int = int(pl.str / 2) + int(pl.lv / 3) + (int(pl.dex / 3) if pl.job == "rogue" else (int(pl.int / 3) if pl.job == "priest" else 0))   # 자객은 날램이, 승려는 법력이 칼끝에 실림
 	var k: float = 1.0 + (atk_buff if now < atk_buff_until else 0.0) + buff("atk")
 	return Vector2i(int((int(a[0]) + bonus) * k), int((int(a[1]) + bonus) * k))
 

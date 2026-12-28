@@ -363,7 +363,7 @@ func hunt() -> void:
 	for m in g.mons:
 		if m.dying >= 0: continue
 		if not m.def.get("boss", false) and int(m.def.lv) > int(pl.lv) + 2 and not m.aggro: continue
-		if m.def.get("boss", false) and not m.aggro and (int(m.def.lv) > int(pl.lv) or heals() < 8): continue
+		if m.def.get("boss", false) and not m.aggro and (int(m.def.lv) > int(pl.lv) + 1 or heals() < 8): continue
 		var dd: int = absi(m.x - me.x) + absi(m.y - me.y)
 		if g.quest_state() == "active" and ((g.cur_quest().kind == "kill" and m.id == g.cur_quest().target) or (g.cur_quest().kind == "collect" and m.def.drops.any(func(z): return z[0] == g.cur_quest().target))): dd -= 60   # 의뢰 대상부터
 		if dd < bd: bd = dd; best = m
