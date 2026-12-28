@@ -1,48 +1,14 @@
 {
- "note": "표범 동작",
+ "note": "칠지도 든 남주 견본(기본자세)",
  "tasks": [
   {
-   "name": "v2_leopard_walk",
-   "path": "/animate-character",
-   "character_ref": "v2_leopard",
+   "name": "t_player_m2_chil",
+   "path": "/create-character-state",
+   "character_ref": "t_player_m2",
    "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "v2_leopard_attack",
-   "path": "/animate-character",
-   "character_ref": "v2_leopard",
-   "body": {
-    "action_description": "attack: crouches low, then lunges forward with open jaws and swiping front claws, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "v2_leopard_death",
-   "path": "/animate-character",
-   "character_ref": "v2_leopard",
-   "body": {
-    "action_description": "death: gets hit, staggers, then collapses and lies flat on its side on the ground, completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
+    "edit_description": "holding the ancient Korean Seven-Branched Sword (Chiljido) in his right hand: a straight pale silver-grey blade with three short prongs branching out on each side, thin gold line along the blade, dark brown grip, blade pointing down and slightly forward at his side, about half his height, the branched blade clearly visible in every direction. Everything else unchanged.",
+    "state_name": "chiljido",
+    "use_color_palette_from_reference": false
    }
   }
  ]
