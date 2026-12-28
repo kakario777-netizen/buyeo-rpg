@@ -148,7 +148,7 @@ func save_and_title() -> void:
 
 # ───────── 소리 · 설정 ─────────
 var _was_in := false
-var cfg := {"bgm": 0.6, "sfx": 0.8, "fx": true, "fps": 60, "pad": 0.8, "shake": true}
+var cfg := {"bgm": 0.6, "sfx": 0.8, "voice": 1.0, "fx": true, "fps": 60, "pad": 0.8, "shake": true}
 var bgm_p: AudioStreamPlayer; var amb_p: AudioStreamPlayer; var sfx_ps: Array = []; var cur_bgm := ""; var cur_amb := ""
 var _snd := {}; var _snd_t := {}
 const CFG_PATH := "user://settings.json"
@@ -160,6 +160,7 @@ func _audio_init() -> void:
 			for k in j: cfg[k] = j[k]
 	bgm_p = AudioStreamPlayer.new(); add_child(bgm_p)
 	amb_p = AudioStreamPlayer.new(); add_child(amb_p)
+	voice_p = AudioStreamPlayer.new(); add_child(voice_p)
 	for i in 8:
 		var a := AudioStreamPlayer.new(); add_child(a); sfx_ps.append(a)
 	apply_cfg()
@@ -172,8 +173,27 @@ func apply_cfg() -> void:
 	bgm_p.volume_db = linear_to_db(maxf(.0001, float(cfg.bgm))) - 4.0
 	amb_p.volume_db = linear_to_db(maxf(.0001, float(cfg.bgm))) - 13.0
 	for a in sfx_ps: a.volume_db = linear_to_db(maxf(.0001, float(cfg.sfx)))
+	voice_p.volume_db = linear_to_db(maxf(.0001, float(cfg.voice))) + 2.0
 	Engine.max_fps = int(cfg.fps)
 	if ui != null: ui.set_touch_alpha(float(cfg.pad))
+
+# 주민 목소리 (voice/lines.json 의 이름 = snd/voice/<이름>.ogg). 말하는 동안 배경음은 낮춤
+var voice_p: AudioStreamPlayer; var voice_id := ""
+func say_voice(id: String) -> void:
+	stop_voice()
+	if voice_p == null or float(cfg.voice) <= .001: return
+	var st := _stream("voice/" + id)
+	if st == null: return
+	voice_id = id; voice_p.stream = st; voice_p.play(); _duck(true)
+	voice_p.finished.connect(func(): voice_id = ""; _duck(false), CONNECT_ONE_SHOT)
+
+func stop_voice() -> void:
+	if voice_p == null or voice_id == "": return
+	voice_id = ""; voice_p.stop(); _duck(false)
+	for c in voice_p.finished.get_connections(): voice_p.finished.disconnect(c.callable)
+
+func _duck(on: bool) -> void:
+	create_tween().tween_property(bgm_p, "volume_db", linear_to_db(maxf(.0001, float(cfg.bgm))) - (12.0 if on else 4.0), .35)
 
 func _stream(n: String) -> AudioStream:
 	if not _snd.has(n):

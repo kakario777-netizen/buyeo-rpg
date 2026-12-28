@@ -348,7 +348,7 @@ func panel_open() -> bool:
 func close_panels() -> void:
 	if item_pop != null and is_instance_valid(item_pop):
 		item_pop.queue_free(); item_pop = null; focus_first.call_deferred(menu_cols); return   # 물건 창이 떠 있으면 그것만 닫음
-	panel.visible = false; dlg.visible = false
+	panel.visible = false; dlg.visible = false; game.stop_voice()
 	if menu_layer: menu_layer.visible = false
 
 func open_panel(title: String) -> VBoxContainer:
@@ -419,13 +419,14 @@ func open_dialog(n: Dictionary) -> void:
 		if d.get("storage", false): dlg_btns.add_child(btn("창고", open_storage))
 		dlg.visible = true; dlg.size = Vector2.ZERO; _center(dlg)
 		focus_first.call_deferred(dlg)
+		game.say_voice("q_%s_%s" % [q.id, {"offer": "s", "active": "w", "ready": "d"}[qs]])
 		return
 	if d.get("board", false) and not game.pl.dead: open_board(); return
 	n.li = (int(n.get("li", 0)) + 1) % d.lines.size()   # 말 걸 때마다 다른 이야기
 	var i := [int(n.li)]
 	var show := func(): pass
 	show = func():
-		dlg_name.text = d.name; dlg_text.text = keep(d.lines[i[0]])
+		dlg_name.text = d.name; dlg_text.text = keep(d.lines[i[0]]); game.say_voice("n_%s_%d" % [n.id, i[0]])
 		for c in dlg_btns.get_children(): c.queue_free()
 		if d.lines.size() > 1: dlg_btns.add_child(btn("더 듣기", func(): i[0] = (i[0] + 1) % d.lines.size(); n.li = i[0]; show.call()))
 		if d.has("shop"):
@@ -1065,7 +1066,7 @@ func _dex_where(id: String) -> String:
 
 func _fill_av(b: VBoxContainer) -> void:
 	b.add_child(lbl("소리", 18, GOLD, serif))
-	_cfg_slider(b, "배경 음악", "bgm"); _cfg_slider(b, "효과음", "sfx")
+	_cfg_slider(b, "배경 음악", "bgm"); _cfg_slider(b, "주민 목소리", "voice"); _cfg_slider(b, "효과음", "sfx")
 	b.add_child(lbl("화면", 18, GOLD, serif))
 	_cfg_slider(b, "조작 버튼 진하기", "pad", .2)
 	var gf := HFlowContainer.new(); gf.add_theme_constant_override("h_separation", 8); gf.add_theme_constant_override("v_separation", 6); b.add_child(gf)
