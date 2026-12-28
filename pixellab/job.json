@@ -1,92 +1,298 @@
 {
- "note": "새 지역 7종 기본자세",
+ "note": "새 지역 동작",
  "tasks": [
   {
-   "name": "v_robber",
-   "path": "/create-character-v3",
+   "name": "v_robber_walk",
+   "path": "/animate-character",
+   "character_ref": "v_robber",
    "body": {
-    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. Ancient Korean tomb robber: wiry man, black cloth mask covering nose and mouth, dark grey cloth headwrap, long-sleeved dirty brown hemp jacket tied with a belt, baggy trousers with white leg wraps, straw sandals, holding an iron pickaxe in the right hand. Exactly one single person, centered, whole body inside the frame. Standing still in a relaxed neutral idle pose, head and body facing the same direction. Nothing on the back; from behind only the clothes are visible.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "n_directions": 8,
-    "view": "low top-down"
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
    }
   },
   {
-   "name": "v_robber_boss",
-   "path": "/create-character-v3",
+   "name": "v_robber_attack",
+   "path": "/animate-character",
+   "character_ref": "v_robber",
    "body": {
-    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. Ancient Korean tomb robber chief: big burly man, long scar over one eye, thick black beard, bear fur vest over a dark red long-sleeved jacket, stolen gold necklace, baggy black trousers, leather boots, holding a huge iron axe in the right hand. Exactly one single person, centered, whole body inside the frame. Standing still in a relaxed neutral idle pose, head and body facing the same direction. Nothing on the back; from behind only the clothes are visible.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "n_directions": 8,
-    "view": "low top-down"
+    "action_description": "attack: raises the iron pickaxe high, then swings it down in a strong diagonal slash toward the direction it is facing, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
    }
   },
   {
-   "name": "v_pirate",
-   "path": "/create-character-v3",
+   "name": "v_robber_death",
+   "path": "/animate-character",
+   "character_ref": "v_robber",
    "body": {
-    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. Ancient Korean island pirate: sunburnt man, red cloth headband, short black beard, long-sleeved indigo hemp jacket open at the chest, baggy white trousers rolled to the knee, straw sandals, holding a curved sword in the right hand. Exactly one single person, centered, whole body inside the frame. Standing still in a relaxed neutral idle pose, head and body facing the same direction. Nothing on the back; from behind only the clothes are visible.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "n_directions": 8,
-    "view": "low top-down"
+    "action_description": "death: gets hit, staggers back, then collapses onto the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
    }
   },
   {
-   "name": "v_pirate_bow",
-   "path": "/create-character-v3",
+   "name": "v_robber_boss_walk",
+   "path": "/animate-character",
+   "character_ref": "v_robber_boss",
    "body": {
-    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. Ancient Korean island pirate archer: lean man, blue cloth headband, topknot, long-sleeved ochre hemp jacket, dark baggy trousers with leg wraps, straw sandals, holding a wooden longbow in the left hand. Exactly one single person, centered, whole body inside the frame. Standing still in a relaxed neutral idle pose, head and body facing the same direction. Nothing on the back; from behind only the clothes are visible.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "n_directions": 8,
-    "view": "low top-down"
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
    }
   },
   {
-   "name": "v_pirate_boss",
-   "path": "/create-character-v3",
+   "name": "v_robber_boss_attack",
+   "path": "/animate-character",
+   "character_ref": "v_robber_boss",
    "body": {
-    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. Ancient Korean pirate captain: tall broad man, black wide-brimmed hat with a red tassel, long black beard, dark crimson long coat with gold trim over scale armor, baggy black trousers, boots, holding a large broad curved sword in the right hand. Exactly one single person, centered, whole body inside the frame. Standing still in a relaxed neutral idle pose, head and body facing the same direction. Nothing on the back; from behind only the clothes are visible.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "n_directions": 8,
-    "view": "low top-down"
+    "action_description": "attack: raises the huge axe high, then swings it down in a strong diagonal slash toward the direction it is facing, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
    }
   },
   {
-   "name": "v_lord",
-   "path": "/create-character-v3",
+   "name": "v_robber_boss_death",
+   "path": "/animate-character",
+   "character_ref": "v_robber_boss",
    "body": {
-    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. Kind old Baekje castle lord, not a monster: grey beard, black silk official cap with a small gold flower ornament, long teal silk robe with wide sleeves and a gold belt, hands folded in front, no weapon. Exactly one single person, centered, whole body inside the frame. Standing still in a relaxed neutral idle pose, head and body facing the same direction. Nothing on the back; from behind only the clothes are visible.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "n_directions": 8,
-    "view": "low top-down"
+    "action_description": "death: gets hit, staggers back, then collapses onto the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
    }
   },
   {
-   "name": "v_leopard",
+   "name": "v_pirate_walk",
+   "path": "/animate-character",
+   "character_ref": "v_pirate",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "v_pirate_attack",
+   "path": "/animate-character",
+   "character_ref": "v_pirate",
+   "body": {
+    "action_description": "attack: raises the curved sword high, then swings it down in a strong diagonal slash toward the direction it is facing, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "v_pirate_death",
+   "path": "/animate-character",
+   "character_ref": "v_pirate",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "v_pirate_boss_walk",
+   "path": "/animate-character",
+   "character_ref": "v_pirate_boss",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "v_pirate_boss_attack",
+   "path": "/animate-character",
+   "character_ref": "v_pirate_boss",
+   "body": {
+    "action_description": "attack: raises the broad curved sword high, then swings it down in a strong diagonal slash toward the direction it is facing, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "v_pirate_boss_death",
+   "path": "/animate-character",
+   "character_ref": "v_pirate_boss",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "v_pirate_bow_walk",
+   "path": "/animate-character",
+   "character_ref": "v_pirate_bow",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "v_pirate_bow_attack",
+   "path": "/animate-character",
+   "character_ref": "v_pirate_bow",
+   "body": {
+    "action_description": "attack: lifts the bow, pulls the bowstring back to the cheek and releases an arrow toward the direction it is facing, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "v_pirate_bow_death",
+   "path": "/animate-character",
+   "character_ref": "v_pirate_bow",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "skeleton-v3",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "v_lord_walk",
+   "path": "/animate-character",
+   "character_ref": "v_lord",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "s_tiger_walk",
+   "path": "/animate-character",
+   "character_ref": "s_tiger",
+   "body": {
+    "template_action": "walking",
+    "mode": "pixminimax",
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "s_tiger_attack",
+   "path": "/animate-character",
+   "character_ref": "s_tiger",
+   "body": {
+    "action_description": "attack: crouches low, then lunges forward with open jaws and swiping front claws, then returns to the idle stance. Same creature, same colors in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "s_tiger_death",
+   "path": "/animate-character",
+   "character_ref": "s_tiger",
+   "body": {
+    "action_description": "death: gets hit, staggers back, then collapses onto the ground and lies completely still at the end. Same creature, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
+    ]
+   }
+  },
+  {
+   "name": "v2_leopard",
    "path": "/create-character-with-4-directions",
    "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights. wild Amur leopard: golden yellow fur with dark rosette spots, white belly, round ears, long spotted tail, slim strong body on all four legs. Standing straight, body exactly aligned with the viewing direction.",
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. one single Korean leopard as in Joseon folk painting: tan yellow fur with small black spots all over, white belly and cheeks, round ears, long spotted tail, heavy paws, on all four legs. Standing straight, body exactly aligned with the viewing direction.",
     "image_size": {
-     "width": 80,
-     "height": 80
+     "width": 88,
+     "height": 88
     },
     "template_id": "lion",
     "view": "low top-down",
