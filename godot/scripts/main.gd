@@ -35,7 +35,7 @@ var ground_fx: Node2D
 var flat_layer: Node2D
 var ents: Node2D
 var fx: Node2D
-var grade_rect: ColorRect; var amb: Node2D; var chimneys: Array = []; var flowers: Array = []
+var grade_rect: ColorRect; var amb: Node2D; var chimneys: Array = []; var incense: Array = []; var flowers: Array = []
 var SWAY: ShaderMaterial; var BOB: ShaderMaterial
 const SWAY_KINDS := ["pine", "pine2", "oak", "willow", "cherry", "bigtree", "ytree_c", "ytree_o", "bush", "reeds", "grass", "banner", "laundry", "lily"]
 const SMOKE_BLDS := ["house", "house2", "fisher", "tavern", "smith", "hideout"]
@@ -89,6 +89,7 @@ func _ready() -> void:
 	_grade_init()
 	cam = Camera2D.new(); add_child(cam); cam.make_current()
 	ui = preload("res://scripts/ui.gd").new(); ui.game = self; add_child(ui)
+	scene.setup(self); add_child(scene)
 	_audio_init()
 	get_viewport().size_changed.connect(_update_zoom)
 	_update_zoom()
@@ -288,6 +289,12 @@ func _draw_amb() -> void:
 			var ph: float = fmod(t * 0.42 + k / 6.0 + sd, 1.0)
 			var p: Vector2 = c + Vector2(sin(t * 0.9 + k + sd) * 5.0 + ph * 14.0, -ph * 70.0)
 			amb.draw_circle(p, 5.0 + ph * 11.0, Color(0.93, 0.92, 0.9, 0.30 * (1.0 - ph) * min(1.0, ph * 6.0)))
+	# 금동향로 향 연기: 가늘게 올라가다 산·물결 모양으로 번짐
+	for c in incense:
+		for k in 34:
+			var ph: float = fmod(t * 0.16 + k / 34.0, 1.0); var wv: float = ph * ph * 46.0
+			var p: Vector2 = c + Vector2(sin(ph * 9.0 - t * 1.3) * wv * .6 + sin(ph * 4.0 + t * .5) * wv * .5, -ph * 190.0)
+			amb.draw_circle(p, 3.0 + ph * 15.0, Color(.97, .97, 1.0, .42 * pow(1.0 - ph, 1.3) * minf(1.0, ph * 12.0)))
 	# 나비: 날개 두 쌍을 팔랑이며 꽃 위를 맴돎
 	for f in flowers:
 		if not vr.has_point(f): continue
@@ -518,8 +525,17 @@ func _tex_top(t: Texture2D) -> int:
 	return v
 
 # ───────── 맵 진입 ─────────
+# 이야기에 따라 달라지는 마을: 향로를 되찾은 뒤에는 사비궁 앞마당에 향로가 놓임
+const BURNER_AT := Vector2i(56, 16)
+func _story_objs() -> void:
+	var m: Dictionary = maps.sabi; var have: bool = (pl.get("qd", []) as Array).has("home"); var row: String = m.solid[BURNER_AT.y]
+	m.objs = (m.objs as Array).filter(func(o): return o[0] != "burner")
+	if have: m.objs.append(["burner", BURNER_AT.x, BURNER_AT.y, 1])
+	m.solid[BURNER_AT.y] = row.substr(0, BURNER_AT.x) + ("1" if have else "0") + row.substr(BURNER_AT.x + 1)
+
 func enter_map(id: String, x: int, y: int, dir: int, quiet := false) -> void:
 	_was_in = not map.is_empty() and (map.get("interior", false) or map.get("fx", "") == "dark")
+	if id == "sabi": _story_objs()
 	map = maps[id]
 	if id in ["sabi", "ungjin"]: pl.town = id
 	pl.map = id; pl.x = x; pl.y = y; pl.dir = dir
@@ -692,6 +708,8 @@ func _build_world() -> void:
 	chimneys.clear()
 	for b in map.blds:
 		if String(b[0]) in SMOKE_BLDS and not map.get("interior", false): chimneys.append(Vector2((b[1] + b[3] * 0.72) * T, (b[2] + b[4]) * T - 118.0))
+	incense.clear()
+	for o in map.objs: if o[0] == "burner": incense.append(Vector2((o[1] + .5) * T, (o[2] + 1) * T - 78.0))
 	if map.get("fx", "") != "dark" and not map.get("interior", false):
 		for y in map.h:
 			var rw: String = map.g[y]
@@ -1011,6 +1029,7 @@ func try_step(d: int) -> void:
 const KNOCK := {"house": ["누구요? …아, 나그네였구먼!", "지금 밥 짓느라 바빠요~", "문은 열려 있는데 발 디딜 틈이 없다오.", "쉿, 아기가 막 잠들었어요.", "할머니! 누가 왔어요!", "장날에 다시 오시구려.", "아무도 없소! …앗, 대답해 버렸네.", "방금 군고구마가 다 떨어졌는데, 아깝구먼."],
 	"fisher": ["바깥양반은 바다에 나갔다오.", "오늘은 물때가 좋다던데요!", "그물 꿰매는 중이라 손이 없수다.", "생선 냄새나지요? 허허.", "파도가 높으니 조심하시구려."]}
 const KNOCK_GIFT := [["jumeokbap", 2, "먼 길 가는데 이거라도 들고 가요."], ["boritteok", 1, "마침 떡을 쪘지 뭐예요."], ["kkuldanji", 1, "꿀 좀 가져가요. 벌통이 풍년이라오."], ["insam", 1, "텃밭에서 캔 거라오. 기운 내시구려."]]
+var scene = preload("res://scripts/scene.gd").new()
 var knock_e := {}
 func _knock(x: int, y: int) -> bool:
 	if pl.dead or map.get("interior", false): return false
@@ -1315,6 +1334,9 @@ func kill_mon(m: Dictionary) -> void:
 	ui.log_msg("%s을(를) 쓰러뜨렸습니다. 경험치 +%d" % [m.def.name, int(m.def.exp)], Color("#ffe08a"))
 	gain_exp(int(m.def.exp))
 	quest_on_kill(m.id); dex_kill(m)
+	if quest_state() == "ready" and cur_quest().get("target", "") == m.id and bot == null:   # 이야기 장면
+		if m.id == "sangun": _scene_soon("tiger", m)
+		elif m.id == "haejeok_boss": _scene_soon("found", Vector2i(int(m.x), int(m.y)))
 	# 전리품: 바람의나라처럼 짐승마다 고유 물건 (엽전은 일부 큰 짐승만)
 	var lv: int = int(m.def.lv)
 	if m.def.get("money", false): drops.append({"x": m.x, "y": m.y, "id": "money", "n": lv * (8 + randi() % 8)})
@@ -1327,6 +1349,10 @@ func kill_mon(m: Dictionary) -> void:
 			drops.append({"x": spot.x, "y": spot.y, "id": did, "n": 1})
 	gear_drop(m)
 	respawns.append({"t": now + (60000.0 if m.def.get("boss", false) else 12000.0 + randf() * 10000.0), "sp": m.sp})
+
+func _scene_soon(id: String, data = null) -> void:
+	await get_tree().create_timer(.25 if id == "tiger" else 1.3).timeout
+	if not pl.dead: scene.play(id, data)
 
 func _free_drop_spot(c: Vector2i) -> Vector2i:
 	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, -1)]:
@@ -1639,7 +1665,9 @@ func quest_complete() -> void:
 	pl.qd.append(q.id); var ch0: int = int(q.get("ch", 0))
 	while int(pl.qi) < G.QUESTS.size() and (pl.qd as Array).has(G.QUESTS[int(pl.qi)].id): pl.qi = int(pl.qi) + 1
 	var nq := cur_quest()
-	if not nq.is_empty() and int(nq.get("ch", 0)) != ch0: get_tree().create_timer(2.6).timeout.connect(func(): ui.chapter(nq))
+	var sc: bool = bot == null and q.id in ["home", "feast"]
+	if sc: _story_objs(); get_tree().create_timer(1.6).timeout.connect(func(): await scene.play(q.id); if not nq.is_empty() and int(nq.get("ch", 0)) != ch0: ui.chapter(nq))
+	elif not nq.is_empty() and int(nq.get("ch", 0)) != ch0: get_tree().create_timer(2.6).timeout.connect(func(): ui.chapter(nq))
 	pl.qon = false; pl.qcnt = 0; pl.qf = []; _qs_key = ""
 	gain_exp(int(r.get("exp", 0)))
 	ui.hud_key = ""
@@ -1944,14 +1972,16 @@ func _process(delta: float) -> void:
 		if pe.t < 1.0:
 			pe.t = min(1.0, pe.t + dt / step_ms())
 			if pe.t >= 1.0: arrive()
-		_poll_pad(); _gate_tick(dt)
-		if pe.t >= 1.0 and input_dir >= 0 and not fading and not ui.panel_open(): try_step(input_dir)
-		if input_act and not ui.panel_open(): do_action()
-		_update_regen(dt)
+		if not scene.on: _poll_pad()
+		_gate_tick(dt)
+		if pe.t >= 1.0 and input_dir >= 0 and not fading and not scene.on and not ui.panel_open(): try_step(input_dir)
+		if input_act and not scene.on and not ui.panel_open(): do_action()
+		if not scene.on: _update_regen(dt)
 		for i in range(respawns.size() - 1, -1, -1):
 			if now >= respawns[i].t: _spawn_mon(respawns[i].sp); respawns.remove_at(i)
 		var target := Vector2(lerp(pe.fx, float(pl.x), pe.t) * T + T / 2.0, lerp(pe.fy, float(pl.y), pe.t) * T + T / 2.0)
-		cam.position = _clamp_cam(cam.position.lerp(target, min(1.0, dt / 90.0)))
+		if scene.on and scene.focus != null: cam.position = _clamp_cam(scene.focus)
+		else: cam.position = _clamp_cam(cam.position.lerp(target, min(1.0, dt / 90.0)))
 		cam.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake_amp * (shake_until - now) / 200.0 if now < shake_until else Vector2.ZERO
 		ui.update_hud()
 	elif state == "title":
@@ -2020,7 +2050,7 @@ func _sync_nodes() -> void:
 	var logr: Rect2 = ui.log_rect()
 	for n in npcs:
 		var px: float = lerp(n.fx, float(n.x), n.t) * T; var py: float = lerp(n.fy, float(n.y), n.t) * T
-		n.node.position = Vector2(px, py + T - 1)
+		n.node.position = Vector2(px, py + T - 1 - (absf(sin(now / 190.0 + float(n.ph))) * 6.0 if n.get("hop", false) else 0.0))
 		var fr: int = [1, 0, 2, 0][int(now / 140) % 4] if n.t < 1.0 else 0
 		var nb: float = abs(sin(n.t * PI * 2.0)) * 3.0 if n.t < 1.0 else 0.0   # 걸을 때 통통
 		if n.has("mate"):
@@ -2030,7 +2060,7 @@ func _sync_nodes() -> void:
 		elif not walk_frames(String(n.def.get("sprite", ""))).is_empty(): set_actor_frame(n.node, walk_tex(n, String(n.def.sprite), int(n.dir), n.node.position))
 		else: set_actor_frame(n.node, n.frames[n.dir][fr], false, nb)
 		var nl_: Label = n.node.get_node_or_null("L")   # 알림 글이 떠 있는 자리의 이름표는 잠깐 숨김
-		if nl_: nl_.visible = not (ui.visible and logr.size.y > 0 and logr.intersects(Rect2(get_viewport().get_canvas_transform() * (n.node.position + Vector2(T / 2.0 - 34, nl_.position.y)), Vector2(68, 20) * cam.zoom)))
+		if nl_: nl_.visible = not scene.on and not (ui.visible and logr.size.y > 0 and logr.intersects(Rect2(get_viewport().get_canvas_transform() * (n.node.position + Vector2(T / 2.0 - 34, nl_.position.y)), Vector2(68, 20) * cam.zoom)))
 	for i in range(mons.size() - 1, -1, -1):
 		var m: Dictionary = mons[i]
 		if m.dying >= 0:
@@ -2091,6 +2121,7 @@ func _sync_nodes() -> void:
 		a[0].texture = a[1][int(now / 200) % a[1].size()]
 
 func _update_mons(dt: float) -> void:
+	if scene.on: return   # 이야기 장면 동안 짐승은 멈춤
 	for m in mons:
 		if m.dying >= 0: continue
 		if m.t < 1.0: m.t = min(1.0, m.t + dt / (270.0 if m.aggro else 340.0)); continue
@@ -2279,6 +2310,7 @@ func say(e: Dictionary, text: String, ms := 3000.0) -> void:
 func _cheer() -> void:
 	for n in npcs: if absi(n.x - int(pl.x)) + absi(n.y - int(pl.y)) < 8: say(n, ["축하하오!", "우와, 대단해요!", "짝짝짝!"][randi() % 3])
 func _update_chat(dt: float) -> void:
+	if scene.on: return
 	_chat_t -= dt
 	if _chat_t > 0 or state != "play" or ui.panel_open(): return
 	_chat_t = 2600 + randf() * 2600
@@ -2754,6 +2786,26 @@ func _shots() -> void:
 				for m in mons: if m.id == t[1]: m.dir = 1; m.next = now + 99999.0; m.x = int(bs.x); m.y = int(bs.y); m.fx = float(m.x); m.fy = float(m.y)
 				await get_tree().create_timer(3.2 if t[1] == "sangun" else .4).timeout; await _snap(dir, "b_" + t[1])
 			get_tree().quit(); return
+		if OS.get_environment("BUYEO_NEW") == "story":   # 이야기 장면 녹화(0.5초마다 한 장)
+			pl.lv = 35; pl.maxHp = 972; pl.hp = 972; pl.eq.weapon = "haeryong_sword"; pl.qi = 0; while G.QUESTS[int(pl.qi)].id != "sangun": pl.qi = int(pl.qi) + 1
+			for q in G.QUESTS.slice(0, int(pl.qi)): pl.qd.append(q.id)
+			var nn := [0]; var rec := func(tag: String):
+				var w0 := 0
+				while (scene.on or w0 < 60) and nn[0] < 1400:   # 초당 10장
+					for z in 3: await get_tree().process_frame
+					await RenderingServer.frame_post_draw; w0 += 1; get_viewport().get_texture().get_image().save_jpg(dir + "/s%04d_%s.jpg" % [nn[0], tag], .9); nn[0] += 1
+			var only2 := OS.get_environment("BUYEO_ONLY")
+			for t in [] if not only2 in ["", "boss"] else [["sangun", "geumgang", "sangun"], ["shark", "haejeok_2", "haejeok_boss"]]:
+				pl.qi = 0; while G.QUESTS[int(pl.qi)].id != t[0]: pl.qi = int(pl.qi) + 1
+				pl.qon = true; pl.qcnt = 0; var bq: Dictionary = maps[t[1]].spawns.filter(func(q): return q.mon == t[2])[0]; pl.dead = false; pl.hp = 972
+				enter_map(t[1], int(bq.x) + 2, int(bq.y), 1, true); await get_tree().create_timer(.3).timeout
+				for m in mons: if m.id == t[2]: m.x = int(bq.x); m.y = int(bq.y); m.fx = float(m.x); m.fy = float(m.y); m.t = 1.0; kill_mon(m); break
+				await rec.call(t[0])
+			for t in ([only2] if not only2 in ["", "boss"] else ([] if only2 == "boss" else ["home", "feast"])):
+				pl.qi = 0; while G.QUESTS[int(pl.qi)].id != t: pl.qi = int(pl.qi) + 1
+				if t == "feast": pl.qd.append("home")
+				pl.qon = true; pl.qcnt = 1; enter_map("sabi", 56, 28, 3, true); quest_complete(); await rec.call(t)
+			enter_map("sabi", 56, 18, 3, true); await get_tree().create_timer(1.0).timeout; await _snap(dir, "s_after"); print("장면 끝 qi=", pl.qi, " on=", scene.on); get_tree().quit(); return
 		if OS.get_environment("BUYEO_NEW") == "blade":
 			pl.lv = 30; pl.maxHp = 972; pl.hp = 972; pl.qi = 1
 			for gd in ["m", "f"]:

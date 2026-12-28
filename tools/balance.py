@@ -68,6 +68,7 @@ W['dogul_cave'] = dict(name='도굴꾼 굴', kind='dungeon', lv='24~28', gx=3, g
 W['gogunsan'] = dict(name='고군산 섬', kind='field', lv='29~37', gx=0, gy=1, desc='왕갯가재·괭이갈매기·해적. 남쪽 해적 소굴 2층에 두목 흑상어')
 for l in (['baekma', 'geumgang'], ['ungjin', 'geumgang'], ['geumgang', 'dogul_cave']):
     if l not in g['WORLD_LINKS']: g['WORLD_LINKS'].append(l)
+g['OBJ_DEF'].update(burner=dict(solid=1))      # 이야기 뒤 사비궁 앞마당에 놓이는 금동향로 'burner'
 g['MAPS'] = sorted(f[4:-5] for f in os.listdir('godot/data') if f.startswith('map_'))
 json.dump(g, open(p, 'w'), ensure_ascii=False, indent=1)
 print({k: (v['lv'], v['hp'], v['atk'], v['exp']) for k, v in M.items()})
