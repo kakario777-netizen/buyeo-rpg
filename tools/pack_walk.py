@@ -46,7 +46,7 @@ def build(g, suf, R, W, atk, cast):
         s = 'west' if d == 'east' else d; fl = d == 'east'
         ci = chest(R[s]); hi = head(R[s], s); w = W[s]
         cwk = ci + np.mean([head(f, s) for f in w]) - hi; fy = max(foot(f, cwk) for f in w)
-        if suf and s == 'west': w = [fix_sword(f, cwk) for f in w]
+        if suf == '_iron' and s == 'west': w = [fix_sword(f, cwk) for f in w]
         if s == d or fl:
             fr = []
             L = [(ids, 0, R[s], ci, foot(R[s], ci), cw, ch)] + [(ids, 1 + n, w[k], cwk, fy, cw, ch) for n, k in enumerate((2, 6))] + [(ws, k, w[k], cwk, fy, cw, ch) for k in range(8)]
@@ -62,6 +62,20 @@ def build(g, suf, R, W, atk, cast):
             else: o = recolor_f(sh, HUES[n], a, b)
             o.save(f'godot/img/chr/player_{g}_{n}{suf}{name}.png')
     print(g, suf, 'ok')
+if 'chil' in sys.argv:      # 칠지도만
+    for g, n, cs in (('m', 't_player_m2_chil', anim('t_player_m2_cast2', 'cast2')), ('f', 't_player_f9a_chil', anim('t_player_f9a_cast', 'cast'))):
+        R = rot(n); W = anim(n + '_walk'); R['north'] = W['north'][3]
+        try: A = anim(n + '_attack', 'attack')
+        except IndexError: A = anim(n + '_attack')
+        def wipe(im, side):      # 몸 밖으로 잘못 나온 칼 조각 지우기(옆모습)
+            b = np.array(im); c = chest(im); X = np.arange(b.shape[1])[None, :]; t = top(im); bt = np.where(A_(im).any(1))[0][-1]; Y = np.arange(b.shape[0])[:, None]; v = (Y - t) / (bt - t)
+            lum = b[..., :3].mean(-1); m = ((X < c - 7) & (v > .5) & (v < .92)) if side == 'front' else ((X > c + 6) & (v > .42) & (v < .66) & ((lum > 95) | (X > c + 9)))
+            b[m] = 0; return Image.fromarray(b)
+        if g == 'f': A['west'] = [wipe(f, 'front') if i < 4 else f for i, f in enumerate(A['west'])]
+        else: W['west'] = [wipe(f, 'back') for f in W['west']]; A['west'][7] = A['west'][6] = A['west'][7]
+        A['east'] = [ImageOps.mirror(f) for f in A['west']]; W['east'] = [ImageOps.mirror(f) for f in W['west']]
+        build(g, '_chil', R, W, A, cs)
+    sys.exit()
 c = anim('t_player_m2_cast2', 'cast2')
 build('m', '', rot('t_player_m2'), anim('t_player_m2_walk'), bare_fix.fix(load('pixellab/out/t_player_m2_attack4', 'attack4')), c)
 A = anim('t_player_m2_iron_attack', 'attack'); A['west'][6] = A['west'][7]

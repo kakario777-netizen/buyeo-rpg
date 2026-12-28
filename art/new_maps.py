@@ -167,6 +167,16 @@ def dress(q, kinds, n, lights, boss=None):
             for c in C: q.so[c[1]][c[0]] = '0'
             continue
         used |= set(C); done.append((x, y)); i += k != lights
+    if boss:                                                     # 두목 둘레에 훔친 보물(벽에서 떨어져도 됨)
+        for k, w, dx, dy in (('in_crates', 2, -4, -2), ('in_jars', 1, -2, -3), ('in_silk', 2, 0, -3), ('in_crates', 2, 2, -2), ('brazier', 1, -3, 0), ('brazier', 1, 3, 0), ('in_weapons', 2, -5, 1), ('in_jars', 1, 4, 1), ('in_crates', 2, 3, 2)):
+            C = [(boss[0] + dx + j, boss[1] + dy) for j in range(w)]
+            if any(c not in reach(q) or c in used or c in keep for c in C): continue
+            before = len(reach(q)); put(q, k, C[0][0], C[0][1], w)
+            if len(reach(q)) != before - w:
+                q.o.pop()
+                for c in C: q.so[c[1]][c[0]] = '0'
+                continue
+            used |= set(C); done.append(C[0])
     print(' 꾸밈', q.k, len(done))
 B = {k: next(((s['x'], s['y']) for s in G[k].d['spawns'] if 'boss' in s['mon']), None) for k in G}
 RB = [('in_crates', 2), ('in_jars', 1), ('cart', 2), ('bones', 1), ('in_crates', 2), ('firewood', 2)]; PR = [('in_crates', 2), ('net', 2), ('in_jars', 1), ('in_weapons', 2), ('fishrack', 2), ('in_crates', 2)]

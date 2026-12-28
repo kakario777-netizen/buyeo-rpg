@@ -443,10 +443,12 @@ func mon_frames(key: String) -> Array:
 	tex_cache[ck] = out
 	return out
 
+const BLADE := {"wood_sword": "wood", "bronze_sword": "bronze", "chil_sword": "chil", "yongbong_sword": "yongbong", "geumdong_sword": "geumdong", "sangun_sword": "sangun", "haeryong_sword": "haeryong"}
 func player_key() -> String:
 	var k := "player_%s_%d" % ["f" if pl.gender == "f" else "m", int(pl.color)]
-	# 칼을 들었으면 칼 든 그림(지금은 쇠칼 하나, 칼마다 그림이 생기면 무기별로)
-	if pl.has("eq") and pl.eq.get("weapon") != null and ResourceLoader.exists("res://img/chr/%s_iron.png" % k): return k + "_iron"
+	if pl.has("eq") and pl.eq.get("weapon") != null:   # 칼마다 그 칼을 든 그림(tools/blades.py, 칠지도는 픽셀랩)
+		var wk: String = BLADE.get(String(pl.eq.weapon).get_slice("__", 0), "iron")
+		for v in [wk, "iron"]: if ResourceLoader.exists("res://img/chr/%s_%s.png" % [k, v]): return "%s_%s" % [k, v]
 	return k
 
 # 사람/몬스터 노드: 원점 = 발밑(정렬 기준), 자식 스프라이트와 이름표
@@ -996,12 +998,42 @@ func try_step(d: int) -> void:
 			return
 	if pl.dead:
 		if solid(nx, ny): return
-	elif blocked(nx, ny, "pl"): return
+	elif blocked(nx, ny, "pl"):
+		if d == 3 and bot == null and _is_knock(nx, ny): _knock(nx, ny)
+		return
 	if not pl.dead and not doors.is_empty() and _gate_stop(nx, ny): return
 	if bot == null and d == 3 and not doors.is_empty():
 		var dr := _door_at(nx, ny); var dx := is_exit(nx, ny)
 		if not dr.is_empty() and dx.size() > 0: door_enter(dr, dx); return
 	pe.fx = float(pl.x); pe.fy = float(pl.y); pl.x = nx; pl.y = ny; pe.t = 0.0
+
+# ───────── 민가 문 두드리기: 문 앞에서 위로 밀거나 행동 버튼 → 똑똑. 집마다 처음 한 번은 작은 선물이 나오기도 함 ─────────
+const KNOCK := {"house": ["누구요? …아, 나그네였구먼!", "지금 밥 짓느라 바빠요~", "문은 열려 있는데 발 디딜 틈이 없다오.", "쉿, 아기가 막 잠들었어요.", "할머니! 누가 왔어요!", "장날에 다시 오시구려.", "아무도 없소! …앗, 대답해 버렸네.", "방금 군고구마가 다 떨어졌는데, 아깝구먼."],
+	"fisher": ["바깥양반은 바다에 나갔다오.", "오늘은 물때가 좋다던데요!", "그물 꿰매는 중이라 손이 없수다.", "생선 냄새나지요? 허허.", "파도가 높으니 조심하시구려."]}
+const KNOCK_GIFT := [["jumeokbap", 2, "먼 길 가는데 이거라도 들고 가요."], ["boritteok", 1, "마침 떡을 쪘지 뭐예요."], ["kkuldanji", 1, "꿀 좀 가져가요. 벌통이 풍년이라오."], ["insam", 1, "텃밭에서 캔 거라오. 기운 내시구려."]]
+var knock_e := {}
+func _knock(x: int, y: int) -> bool:
+	if pl.dead or map.get("interior", false): return false
+	for b in map.blds:
+		if not KNOCK.has(b[0]) or y != int(b[2]) + int(b[4]) - 1 or absi(x - (int(b[1]) + int(b[3]) / 2)) > 0: continue
+		if now < float(knock_e.get("next", 0.0)): return true
+		if knock_e.has("node") and is_instance_valid(knock_e.node): knock_e.node.queue_free()
+		var nd := Node2D.new(); nd.position = Vector2(x * T + T / 2.0, (y + 1) * T); ents.add_child(nd)
+		var id := "%s/%d/%d" % [map.id, int(b[1]), int(b[2])]; var L: Array = KNOCK[b[0]]; var h: int = absi(hash(id)); var seen: Array = pl.get("knock", [])
+		knock_e = {"node": nd, "next": now + 2600.0, "say": "", "say_t": 0.0, "x": x, "y": y}
+		pe["bump"] = now; sfx("punch", 0.0); add_float(x, y, "똑똑", Color("#ffe9b0"))
+		var me := knock_e; var line: String = L[(h + int(me.next / 2600.0)) % L.size()]
+		await get_tree().create_timer(.55).timeout
+		if knock_e != me or not is_instance_valid(nd): return true
+		if not seen.has(id):
+			seen.append(id); pl["knock"] = seen
+			if h % 2 == 0:
+				var gf: Array = KNOCK_GIFT[(h / 2) % KNOCK_GIFT.size()]; line = gf[2]; add_item(gf[0], gf[1]); sfx("pickup"); ui.log_msg("%s ×%d 받음" % [G.ITEMS[gf[0]].name, gf[1]], Color("#ffd9a0"))
+		say(me, line, 2600.0); return true
+	return false
+func _is_knock(x: int, y: int) -> bool:
+	for b in map.blds: if KNOCK.has(b[0]) and y == int(b[2]) + int(b[4]) - 1 and x == int(b[1]) + int(b[3]) / 2: return true
+	return false
 
 func arrive() -> void:
 	pick_up()
@@ -1166,6 +1198,7 @@ func do_action() -> void:
 		for d in 4:
 			var m = _mon_at(Vector2i(pl.x, pl.y) + DIRS[d])
 			if m != null: pl.dir = d; target = m; break
+	if target == null and pl.dir == 3 and _is_knock(f.x, f.y): act_cd = now + 500; _knock(f.x, f.y); return
 	act_cd = now + attack_ms()
 	pe.swing = now
 	if target != null:
@@ -2442,6 +2475,7 @@ func _draw_fx() -> void:
 	# 말풍선
 	for n in npcs: _draw_bubble(n, (-(n.node.get_node("L") as Label).position.y + 3.0) if n.node.has_node("L") else 60.0)
 	for p in pets: _draw_bubble(p, 40.0)
+	if knock_e.has("say_t"): _draw_bubble(knock_e, 70.0)
 	# 기술·공격 효과 (그림 띠 4칸)
 	for i in range(skill_fx.size() - 1, -1, -1):
 		var e: Dictionary = skill_fx[i]
@@ -2719,6 +2753,27 @@ func _shots() -> void:
 				enter_map(t[0], spot.x, spot.y, 0, true)
 				for m in mons: if m.id == t[1]: m.dir = 1; m.next = now + 99999.0; m.x = int(bs.x); m.y = int(bs.y); m.fx = float(m.x); m.fy = float(m.y)
 				await get_tree().create_timer(3.2 if t[1] == "sangun" else .4).timeout; await _snap(dir, "b_" + t[1])
+			get_tree().quit(); return
+		if OS.get_environment("BUYEO_NEW") == "blade":
+			pl.lv = 30; pl.maxHp = 972; pl.hp = 972; pl.qi = 1
+			for gd in ["m", "f"]:
+				pl.gender = gd
+				for w in ["wood_sword", "bronze_sword", "iron_sword", "ring_sword", "chil_sword", "yongbong_sword", "geumdong_sword", "sangun_sword", "haeryong_sword"]:
+					pl.eq.weapon = w; enter_map("ungjin", 41, 35, 0 if gd == "m" else 1, true); await get_tree().create_timer(.35).timeout; await _snap(dir, "w_%s_%s" % [gd, w])
+			pl.gender = "m"; enter_map("ungjin", 38, 45, 0, true); await get_tree().create_timer(3.4).timeout; await _snap(dir, "x_tree")
+			for t in [["dogul_2", "dogul_boss"], ["haejeok_2", "haejeok_boss"]]:
+				var bz: Dictionary = maps[t[0]].spawns.filter(func(q): return q.mon == t[1])[0]; pl.maxHp = 99999; pl.hp = 99999; enter_map(t[0], int(bz.x), int(bz.y) + 1, 0, true); await get_tree().create_timer(.4).timeout; await _snap(dir, "x_" + t[1])
+			get_tree().quit(); return
+		if OS.get_environment("BUYEO_NEW") == "deco":
+			pl.lv = 30; pl.maxHp = 972; pl.hp = 972; pl.qi = 1
+			for t in [["ungjin", 42, 45], ["ungjin", 36, 39], ["ungjin", 12, 47], ["geumgang", 37, 21], ["geumgang", 18, 39], ["geumgang", 62, 29], ["gogunsan", 36, 6], ["gogunsan", 45, 28], ["gogunsan", 27, 25]]:
+				pl.dead = false; pl.hp = 972; enter_map(t[0], t[1], t[2], 0, true); await get_tree().create_timer(.5).timeout; await _snap(dir, "d_%s_%d_%d" % t)
+			for id in ["dogul_1", "dogul_2", "haejeok_1", "haejeok_2"]:
+				enter_map(id, int(maps[id].start.x), int(maps[id].start.y), 0, true); set_process(false); ui.visible = false; var z9 := cam.zoom
+				var f9: float = minf(2340.0 / (map.w * T), 1080.0 / (map.h * T)); cam.zoom = Vector2(f9, f9); cam.position = Vector2(map.w, map.h) * T / 2.0; cam.reset_smoothing(); _update_chunks(true); await get_tree().create_timer(.3).timeout; _update_chunks(true); await _snap(dir, "e_" + id); ui.visible = true; set_process(true); cam.zoom = z9
+			for kb in ["house", "fisher"]:
+				var hb: Array = maps.sabi.blds.filter(func(q): return q[0] == kb)[0 if kb == "house" else 1]
+				enter_map("sabi", int(hb[1]) + int(hb[3]) / 2, int(hb[2]) + int(hb[4]), 3, true); await get_tree().create_timer(.4).timeout; try_step(3); await get_tree().create_timer(1.1).timeout; await _snap(dir, "k_" + kb)
 			get_tree().quit(); return
 		pl.dead = false; pl.hp = pl.maxHp
 		var z0: Vector2 = cam.zoom
