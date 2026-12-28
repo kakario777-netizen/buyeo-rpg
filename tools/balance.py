@@ -41,7 +41,7 @@ DF = [1, 4, 5, 6, 13, 20, 24, 30, 37, 46, 56]                    # 그 레벨 �
 f = lambda t, lv: float(np.interp(lv, X, t))
 KIND = dict(rabbit=(.6, .7), rat=(.55, .6), squirrel=(.8, .85), kkwong=(.85, .85), sudal=(1.05, 1), neoguri=(1.05, 1), fox=(1.1, 1.15), wild_dog=(1.05, 1.1), snake=(.85, .95), dukkeobi=(.95, .85), gorani=(1.15, .95), ojeori=(1.2, 1), salkwaengi=(1.05, 1.2), wolf=(1.15, 1.2),
             bakjwi=(.7, .85), bakjwi2=(.7, .85), galmaegi=(.95, .95), goeae=(.95, .95), haegol_gungsu=(.75, .95), haejeok_bow=(.75, .95), dokkaebibul=(.75, 1), yeoubul=(.75, .95), pyobeom=(1.05, 1.25), metdwaeji=(1.25, 1.05), big_squirrel=(.9, .9))
-BOSS = dict(old_squirrel=(6, 1.25), baeksa=(6.5, 1.35), boar=(5, 1.4), bear=(5.5, 1.4), sekkori=(7, 1.45), muneo=(7.5, 1.45), heukgom=(8, 1.5), dogul_boss=(8, 1.5), jinmyosu=(10, 1.6), sangun=(10, 1.65), haejeok_boss=(12, 1.7))
+BOSS = dict(old_squirrel=(6, 1.25), baeksa=(6.5, 1.35), boar=(5, 1.4), bear=(5.5, 1.4), sekkori=(6.5, 1.25), muneo=(7, 1.3), heukgom=(7.5, 1.35), dogul_boss=(8, 1.5), jinmyosu=(10, 1.6), sangun=(10, 1.65), haejeok_boss=(11, 1.55))
 need = lambda lv: 30 * lv ** 1.8 * (1 + (lv / 7) ** 2)
 for k, v in M.items():
     lv = v['lv']; h, a = KIND.get(k, (1, 1)); b = BOSS.get(k)

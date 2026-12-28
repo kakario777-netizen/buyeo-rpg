@@ -1955,10 +1955,10 @@
    "name": "흑곰",
    "sprite": "heukgom",
    "lv": 19,
-   "hp": 4632,
+   "hp": 4342,
    "atk": [
-    50,
-    75
+    46,
+    69
    ],
    "exp": 6003,
    "aggressive": true,
@@ -2149,10 +2149,10 @@
    "name": "꼬리 셋 여우",
    "sprite": "sekkori_yeou",
    "lv": 16,
-   "hp": 3276,
+   "hp": 3042,
    "atk": [
-    40,
-    60
+    36,
+    54
    ],
    "exp": 3655,
    "aggressive": true,
@@ -2199,10 +2199,10 @@
    "name": "큰 문어",
    "sprite": "keun_muneo",
    "lv": 18,
-   "hp": 4050,
+   "hp": 3780,
    "atk": [
-    46,
-    68
+    42,
+    63
    ],
    "exp": 5131,
    "aggressive": true,
@@ -2583,10 +2583,10 @@
    "name": "해적 두목 흑상어",
    "sprite": "pirate_boss",
    "lv": 36,
-   "hp": 17568,
+   "hp": 16104,
    "atk": [
-    123,
-    185
+    114,
+    171
    ],
    "exp": 39220,
    "aggressive": true,
