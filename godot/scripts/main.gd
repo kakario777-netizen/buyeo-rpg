@@ -3028,10 +3028,10 @@ func _shots() -> void:
 			get_tree().quit(); return
 		if OS.get_environment("BUYEO_NEW") == "deco":
 			pl.lv = 30; pl.maxHp = 972; pl.hp = 972; pl.qi = 1
-			for t in [["sabi", 53, 34], ["ungjin", 39, 35], ["gogunsan", 38, 10], ["geumgang", 30, 34], ["gogunsan", 50, 45], ["ungjin", 24, 32], ["ungjin", 42, 45], ["ungjin", 36, 39], ["ungjin", 12, 47], ["geumgang", 37, 21], ["geumgang", 18, 39], ["geumgang", 62, 29], ["gogunsan", 36, 6], ["gogunsan", 45, 28], ["gogunsan", 27, 25]]:
+			for t in [] if OS.has_environment("BUYEO_ONLY") else [["sabi", 53, 34], ["ungjin", 39, 35], ["gogunsan", 38, 10], ["geumgang", 30, 34], ["gogunsan", 50, 45], ["ungjin", 24, 32], ["ungjin", 42, 45], ["ungjin", 36, 39], ["ungjin", 12, 47], ["geumgang", 37, 21], ["geumgang", 18, 39], ["geumgang", 62, 29], ["gogunsan", 36, 6], ["gogunsan", 45, 28], ["gogunsan", 27, 25]]:
 				pl.dead = false; pl.hp = 972; enter_map(t[0], t[1], t[2], 0, true); await get_tree().create_timer(.5).timeout; await _snap(dir, "d_%s_%d_%d" % t)
-			for id in ["dogul_1", "dogul_2", "haejeok_1", "haejeok_2"]:
-				enter_map(id, int(maps[id].start.x), int(maps[id].start.y), 0, true); set_process(false); ui.visible = false; var z9 := cam.zoom
+			for id in ["haejeok_1", "haejeok_2", "sea_2", "snake_2", "tomb_1", "bear_2"]:
+				enter_map(id, int(maps[id].start.x), int(maps[id].start.y), 0, true); amb.visible = false; set_process(false); ui.visible = false; var z9 := cam.zoom
 				var f9: float = minf(2340.0 / (map.w * T), 1080.0 / (map.h * T)); cam.zoom = Vector2(f9, f9); cam.position = Vector2(map.w, map.h) * T / 2.0; cam.reset_smoothing(); _update_chunks(true); await get_tree().create_timer(.3).timeout; _update_chunks(true); await _snap(dir, "e_" + id); ui.visible = true; set_process(true); cam.zoom = z9
 			for kb in ["house", "fisher"]:
 				var hb: Array = maps.sabi.blds.filter(func(q): return q[0] == kb)[0 if kb == "house" else 1]

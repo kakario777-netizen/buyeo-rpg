@@ -188,6 +188,7 @@ for k in ('sabi', 'baekma', 'getbeol'):
         if e[2] in G: print('출구', k, e, '막힘' if q.so[e[1]][e[0]] == '1' else '열림', q.g[e[1]][e[0]]); q.so[e[1]][e[0]] = '0'
     q.save()
 for q in G.values(): q.save()
+import wide_caves; wide_caves.run()
 # 확인: 시작 칸에서 모든 출구·사람·우두머리까지 걸어갈 수 있는가
 D = {f[4:-5]: json.load(open(f'{ROOT}/godot/data/{f}')) for f in os.listdir(f'{ROOT}/godot/data') if f.startswith('map_')}
 OD = F.OD
