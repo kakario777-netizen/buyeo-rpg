@@ -1,258 +1,74 @@
 {
-"s_dagger": [
+"bgm_field": [
+2,
+[
+"bgm_cave",
+"bgm_field",
+"death"
+],
+{
+"cheerful light traditional Korean folk music": 0.08,
+"sad sorrowful music": 0.78,
+"epic dramatic orchestral music": 0.02,
+"quiet mysterious traditional music": 0.08,
+"scary horror music": 0.04,
+"singing voice": 0.0
+}
+],
+"bgm_cave": [
+2,
+[
+"bgm_field",
+"bgm_cave",
+"death"
+],
+{
+"cheerful light traditional Korean folk music": 0.06,
+"sad sorrowful music": 0.69,
+"epic dramatic orchestral music": 0.01,
+"quiet mysterious traditional music": 0.12,
+"scary horror music": 0.12,
+"singing voice": 0.0
+}
+],
+"heal": [
+8,
+[
+"s_ice",
+"s_dagger",
+"m_snake"
+]
+],
+"quest": [
+9,
+[
+"death",
+"q_done",
+"bgm_cave"
+]
+],
+"pickup": [
 1,
 [
-"s_dagger",
-"s_slash",
-"hammer"
+"pickup",
+"s_shadow",
+"mon_die"
 ]
 ],
-"s_ward": [
-23,
-[
-"boss",
-"d_gate",
-"m_spirit"
-]
-],
-"s_poison": [
-11,
-[
-"s_slash",
-"h_crit",
-"s_heavy"
-]
-],
-"s_ember": [
+"levelup": [
 4,
 [
-"s_heavy",
-"s_poison",
-"s_shadow"
+"death",
+"bgm_field",
+"q_done"
 ]
 ],
-"s_heaven": [
-19,
-[
-"f_stone",
-"hammer",
-"drum"
-]
-],
-"s_slash": [
-2,
-[
-"s_dagger",
-"s_slash",
-"s_shadow"
-]
-],
-"s_shadow": [
+"buy": [
 1,
 [
-"s_shadow",
-"s_slash",
-"s_heavy"
-]
-],
-"s_heavy": [
-1,
-[
-"s_heavy",
-"s_shadow",
-"m_octopus"
-]
-],
-"s_roar": [
-2,
-[
-"m_man",
-"s_roar",
-"cheer"
-]
-],
-"s_whirl": [
-6,
-[
-"s_dagger",
-"s_slash",
-"h_miss"
-]
-],
-"s_thunder": [
-4,
-[
-"firework",
-"s_heavy",
-"f_stone"
-]
-],
-"s_ice": [
-2,
-[
+"buy",
 "sell",
-"s_ice",
-"bell"
-]
-],
-"s_holy": [
-29,
-[
-"s_dagger",
-"m_snake",
-"m_spirit"
-]
-],
-"s_dragon": [
-22,
-[
-"s_heavy",
-"s_poison",
-"s_shadow"
-]
-],
-"eat": [
-1,
-[
-"eat",
-"m_crab",
-"drink"
-]
-],
-"well": [
-1,
-[
-"well",
-"m_octopus",
-"f_sand"
-]
-],
-"d_wood": [
-1,
-[
-"d_wood",
-"f_wood",
-"d_gate"
-]
-],
-"q_done": [
-41,
-[
-"drum",
-"s_dagger",
-"f_stone"
-]
-],
-"charm": [
-45,
-[
-"s_ember",
-"s_shadow",
-"firework"
-]
-],
-"drink": [
-1,
-[
-"drink",
-"m_snake",
-"m_spirit"
-]
-],
-"q_take": [
-3,
-[
-"drum",
-"s_heaven",
-"q_take"
-]
-],
-"rare": [
-15,
-[
-"s_dagger",
-"s_ice",
-"s_slash"
-]
-],
-"bell": [
-2,
-[
-"s_dagger",
-"bell",
-"hammer"
-]
-],
-"d_cave": [
-4,
-[
-"f_stone",
-"d_gate",
-"firework"
-]
-],
-"d_gate": [
-1,
-[
-"d_gate",
-"f_stone",
-"m_stone"
-]
-],
-"cheer": [
-1,
-[
-"cheer",
-"m_man",
-"f_stone"
-]
-],
-"firework": [
-3,
-[
-"f_stone",
-"a_cave",
-"firework"
-]
-],
-"boss": [
-1,
-[
-"boss",
-"drum",
-"f_stone"
-]
-],
-"m_bone": [
-2,
-[
-"m_crab",
-"m_bone",
-"s_ice"
-]
-],
-"h_miss": [
-4,
-[
-"s_dagger",
-"s_slash",
-"s_shadow"
-]
-],
-"m_boar": [
-1,
-[
-"m_boar",
-"hen",
-"drink"
-]
-],
-"m_pheasant": [
-2,
-[
-"m_gull",
-"m_pheasant",
-"m_deer"
+"s_dagger"
 ]
 ]
 }

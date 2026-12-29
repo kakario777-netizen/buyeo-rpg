@@ -25,7 +25,7 @@ q('fang', '독으로 만드는 약', 'herbalist', 'collect', 'snake_fang', 5, 6,
 q('pancake', '장날 꿩알 부침', 'jumo', 'collect', 'pheasant_egg', 5, 6, "내일이 장날인데 달걀이 똑 떨어졌지 뭐요. 꿩알 다섯 개만 구해 주시구려!\n부쳐서 한 접시 꼭 남겨 놓을게.",
   "꿩알은 백마강 들판 장끼 둥지에서 나온다오.", "어머나, 알이 실하네! 지글지글… 자, 첫 접시는 손님 거요.\n뜨거우니까 후후 불어 드시고.", 350, [('boritteok', 5)], .25)
 q('pinecone', '황금 잣송이의 주인', 'v_child', 'kill', 'old_squirrel', 1, 7, "비밀인데요… 잣나무 굴 맨 아래에 할아버지 청설모가 살아요. 진짜예요!\n황금 잣송이를 지키고 있대요. 형, 아니 누나? 아무튼 가 봐 주세요!",
-  "늙은 청설모는 백마강 동쪽 잣나무 굴 3층에 있대요.", "우와아! 진짜 있었어! 친구들이 아무도 안 믿었는데!\n이거 제 보물인데, 하나 드릴게요. 진짜 소중한 거예요.", 500, [('mud_bead', 2), ('jade_ring', 1)], .3, at=[61, 28])
+  "늙은 청설모는 백마강 동쪽 잣나무 굴 2층에 있대요.", "우와아! 진짜 있었어! 친구들이 아무도 안 믿었는데!\n이거 제 보물인데, 하나 드릴게요. 진짜 소중한 거예요.", 500, [('mud_bead', 2), ('jade_ring', 1)], .3, at=[61, 28])
 q('claw', '쇠돌이의 첫 칼', 'smith', 'collect', 'wildcat_claw', 5, 8, "아들놈 쇠돌이가 처음으로 칼을 벼린다오. 칼자루 장식에 쓸 삵 발톱 다섯 개만 구해 주시오.\n아비가 사냥은 영 젬병이라….",
   "삵은 부소산 삵 바위 고개에 있소.", "이거면 됐소! …쇠돌아, 보여 드려라. 날이 좀 삐뚤지? 허허.\n그래도 저놈 첫 칼이오. 이건 내가 벼린 거니 안심하고 쓰시오.", 800, [('iron_helm', 1)], .25)
 q('pin', '갈매기 도둑', 'diver', 'collect', 'gull_feather', 6, 10, "저 갈매기 녀석이 우리 어매 은비녀를 물고 갔다니까!\n둥지를 뒤지려면 깃털 자국을 따라가야 해. 갈매기 깃털 여섯 개만 모아 줘.",
@@ -101,11 +101,11 @@ q('seal', '흑상어의 부하들', 'i_boat', 'collect', 'pirate_scarf', 8, 34, 
   "해적은 바위 언덕에도, 소굴 안에도 있소.", "크하하! 촌장님이 두건을 쓰니 영락없는 해적이구려!\n이제 도망갈 뱃길은 우리가 막겠소. 두목은 당신에게 맡기오.", 12000, [('bu_tiger', 5), ('bu_turtle', 5), ('insam', 10)])
 # ── 순서와 장(章): 이야기가 게임의 길잡이. frac = 그 레벨 경험치 가운데 의뢰가 주는 몫 ──
 CH = [('새내기 나그네', '낯선 바닷가 고을, 사비성에 닿았다', [('rabbit', 1, 1.2), ('nabi', 1, .9), ('squirrel', 2, .9), ('lunch', 2, .6), ('pancake', 3, .8), ('chicks', 3, .6), ('muwu', 4, .9)]),
-      ('수련자의 길', '길을 정하고, 산과 들을 배우다', [('fang', 5, .7), ('fox', 6, .7), ('dogs', 6, .6), ('gorani', 7, .7), ('pinecone', 8, .8), ('track', 9, .7), ('claw', 9, .7)]),
-      ('바다와 산의 이야기', '사람마다 품은 사연이 하나씩', [('pin', 10, .7), ('stew', 12, .7), ('baeksa', 13, .9), ('boarq', 14, .8), ('sekkori', 16, .9), ('wolfq', 16, .6), ('cargo', 17, .6), ('snakesea', 17, .6), ('muneo', 18, .9)]),
-      ('왕릉의 불빛', '잠든 이들을 깨운 것은 누구인가', [('lights', 18, .7), ('heukgom', 19, .8), ('soul', 21, .7), ('haegol', 22, .7), ('burner', 23, .6)]),
-      ('웅진성과 산군', '향로를 좇아 옛 도읍으로', [('letter', 23, .3), ('leopard', 24, .6), ('ricecake', 24, .5), ('robbers', 25, .7), ('hammer', 27, .9), ('jinmyo', 28, .9), ('sangun', 29, .9)]),
-      ('고군산의 해적', '바다 건너, 마지막 실마리', [('oldsea', 29, .25), ('crabs', 30, .5), ('kite', 30, .4), ('pirates', 32, .7), ('arrows', 33, .6), ('loot', 33, .6), ('seal', 34, .6), ('shark', 35, .9)]),
+      ('수련자의 길', '길을 정하고, 산과 들을 배우다', [('fang', 5, .7), ('fox', 6, .7), ('dogs', 6, .6), ('gorani', 7, .7), ('pinecone', 8, .8), ('track', 9, .7), ('claw', 9, .9)]),
+      ('바다와 산의 이야기', '사람마다 품은 사연이 하나씩', [('pin', 10, 1.3), ('stew', 12, .9), ('baeksa', 13, 1.0), ('boarq', 14, 1.2), ('sekkori', 16, .9), ('wolfq', 16, .6), ('cargo', 17, .6), ('snakesea', 17, .6), ('muneo', 18, .9)]),
+      ('왕릉의 불빛', '잠든 이들을 깨운 것은 누구인가', [('lights', 18, .7), ('heukgom', 19, 1.0), ('soul', 21, .7), ('haegol', 22, .7), ('burner', 23, .6)]),
+      ('웅진성과 산군', '향로를 좇아 옛 도읍으로', [('letter', 23, .3), ('leopard', 24, .6), ('ricecake', 24, .8), ('robbers', 25, 1.2), ('hammer', 27, .9), ('jinmyo', 28, .9), ('sangun', 29, .9)]),
+      ('고군산의 해적', '바다 건너, 마지막 실마리', [('oldsea', 29, .25), ('crabs', 30, .8), ('kite', 30, .9), ('pirates', 32, .9), ('arrows', 33, .6), ('loot', 33, .6), ('seal', 34, .8), ('shark', 35, .9)]),
       ('사비성 잔칫날', '모두가 기다리는 곳으로', [('home', 35, .4), ('feast', 35, .4)])]
 byid = {x['id']: x for x in Q}; Q = []; OLD = ['rabbit', 'nabi', 'squirrel', 'lunch', 'fox', 'chicks', 'gorani', 'fang', 'pancake', 'pinecone', 'claw', 'pin', 'baeksa', 'stew', 'sekkori', 'lights', 'muneo', 'heukgom', 'soul', 'haegol', 'jinmyo', 'feast']
 for c, (t, sub, L) in enumerate(CH):
@@ -130,7 +130,10 @@ re('heukgom', items=[('chil_sword', 1), ('kkuldanji', 6)])
 re('haegol', items=[('yongbong_sword', 1)])
 re('jinmyo', start="도굴꾼 때문에 왕릉의 진묘수가 단단히 화가 났네. 무덤이 쪼였으니 그럴 만도 하지.\n맨 아래층에 내려가 달래 주게. 도굴꾼을 잡은 자네 말이라면 들어 줄 걸세.", items=[('royal_armor', 1)], done="왕릉이 조용해졌네. 진묘수도 제자리에 앉아 눈을 감았다는군.\n이제 남은 건 향로뿐일세.")
 re('feast', items=[('baekhwaju', 5), ('ginseng', 5)])
-Q = Q
+re('snakesea', at=[50, 12])   # 갯벌에 나와 있는 해녀·사공이 부탁: 동굴 의뢰 셋을 마을까지 안 돌아오고 이어서
+re('muneo', at=[60, 40])
+re('seal', items=[('haeryong_sword', 1), ('bu_tiger', 5), ('bu_turtle', 5), ('insam', 10)])   # 해룡도는 흑상어와 싸우기 전에
+re('shark', items=[('haeryong_sword__3', 1)])
 CHAT = {   # 머리 위 말풍선 혼잣말
  'chief': ["오늘 바람은 서풍이로군.", "흠, 장부가 또 안 맞는군….", "자네, 밥은 먹고 다니나?"],
  'v_guard': ["하암… 교대는 언제 오나.", "창이 오늘따라 무겁구먼.", "수상한 자는… 아니군. 지나가시오.", "점심은 주막 국밥이다!"],
@@ -177,7 +180,7 @@ MATES = dict(   # 들판에서 같이 사냥하는 다른 수련자들 [이름, 
   gold=["저기 금빛 짐승이다!", "우와, 저거 봐요!"],
   tip=["금빛 짐승은 백 마리에 한 마리쯤 나와요. 보면 꼭 잡으세요!", "짐승이 아주 가끔 장비를 떨어뜨려요. 빛기둥이 서면 얼른 주우세요.", "굴은 아래로 내려갈수록 떼로 있어요. 약초 넉넉히 챙기세요.", "해 질 때까지만 하고 주막 갈 건데, 같이 가실래요?", "들판 짐승은 먼저 안 덤벼요. 대신 한번 화나면 무섭죠.", "굴 안 짐승은 먼저 덤벼요! 하나씩 끌어내서 잡으세요.", "나졸 아저씨한테 방 보여 달라고 해요. 엽전이 쏠쏠해요."],
   bless=["기원 해 드릴게요. 힘내세요!", "어디 다치셨네. 가만히 계세요~"])
-json.dump(dict(mates=MATES, pets=PETS, chat=CHAT, react=REACT, talk=TALK, dex=DEX), open('godot/data/story.json', 'w'), ensure_ascii=False, indent=1)
+json.dump(dict(json.load(open('godot/data/story.json')), mates=MATES, pets=PETS, chat=CHAT, react=REACT, talk=TALK, dex=DEX), open('godot/data/story.json', 'w'), ensure_ascii=False, indent=1)
 DEX.update(metdwaeji="등이 바위처럼 단단하다. 떡 냄새를 맡으면 십 리를 달려온다.", jaetwolf="잿빛 갈기가 달빛에 은빛으로 보인다. 무리의 막내를 끔찍이 아낀다.", pyobeom="나뭇가지 위에서 꼬리만 까딱까딱. 이미 이쪽을 보고 있다.", dogul="남의 무덤을 파고 다닌다. 정작 어두운 곳은 무서워한다.",
  bakjwi2="동굴에서 가장 오래 산 박쥐. 도굴꾼 모자를 물고 도망가는 게 낙이다.", dogul_boss="본명은 복남이. 아무도 그렇게 못 부른다.", sangun="산의 임금. 배고프지 않으면 아무도 해치지 않는다.", wanggajae="집게 한 번에 그물이 싹둑. 찜으로 먹으면 셋이 배부르다.",
  goeae="울음소리가 고양이 같아 괭이갈매기. 생선 앞에선 양보가 없다.", haejeok="큰소리치지만 배멀미를 한다.", haejeok_bow="바람을 읽는 데는 귀신. 노래는 음치다.", haejeok_boss="상어 이빨 목걸이는 사실 시장에서 샀다.")
@@ -187,6 +190,7 @@ TALK.update(u_lord=["웅진은 곰의 고을이오. 곰나루 이야기를 들�
  board1=["일거리 찾으시오? 방을 보고 고르시오."], board2=["웅진에도 일손이 모자라오. 방을 보고 고르시오."], g_hermit=["약초는 해 뜨기 전에 캐야 달다네.", "이 산의 주인은 사람이 아니야. 잊지 말게."], g_ferry=["다리가 생겨서 나는 한가하다오.", "강물은 급해도 사람은 급할 것 없소."], i_chief=["이 섬은 본래 바람과 소라뿐인 조용한 곳이었소."], i_boat=["뭍으로 가려면 북쪽 선착장으로 나가시오."], i_girl=["바다 저쪽에도 저 같은 애가 살아요?", "저는 파랑이예요! 바다 색이래요."], diver2=["사비 해녀랑 나랑 누가 숨을 오래 참게?", "전복은 웃는 사람한테만 보여."])
 CHAT.update(u_lord=["좌평은 잘 계시려나."], u_guard=["곰이다! …그림자였군."], u_granny=["떡 나왔다, 떡!"], u_hunter=["바람 냄새가 바뀌었어."], g_hermit=["요놈 봐라, 산삼인가?"], g_ferry=["어기야디야~"], i_girl=["소라야, 소라야!"], i_boat=["뭍으로 가는 배요~"], diver2=["후우— 숨 참기 사백!"], board1=["새 방 붙었소! 구경들 하시오!"], board2=["일할 사람 모집하오!"])
 p = 'godot/data/game.json'; g = json.load(open(p)); g['QUESTS'] = Q; g['QOLD'] = OLD
+for i, l in (('lamellar', 6), ('iron_helm', 9), ('ungjin_helm', 23)): g['ITEMS'][i]['lv'] = l   # 보상으로 받자마자 입을 수 있게
 for k, v in TALK.items(): g['NPCS'][k]['lines'] = v
 g['NPCS']['gate2']['lines'] = ["동문 밖 큰길은 웅진성으로 이어지오. 백제의 옛 도읍이라오."]
 miss = [m for m in g['MONSTERS'] if m not in DEX]; assert not miss, miss

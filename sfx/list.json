@@ -54,9 +54,9 @@
 "s_ice": "Ice crystals forming quickly then shattering, glassy and cold",
 "s_thunder": "Close lightning strike, sharp electric crack with short thunder",
 "s_heaven": "Bright holy strike, deep temple bell hit with a shining crackling impact",
-"s_dragon": "Roaring stream of fire sweeping past, huge flame burst",
-"s_ward": "Protective magic shield rising, low warm hum with a soft bronze chime",
-"s_holy": "Gentle sacred energy release, airy shimmer with tiny wind chimes"
+"s_dragon": "Dragon breathing fire, roaring flamethrower blast, loud burning flames",
+"s_ward": "Bronze singing bowl struck once, warm resonant ringing tone",
+"s_holy": "Wind chimes tinkling softly, gentle magical healing shimmer"
 },
 "L5|1.8|0.5": {
 "d_wood": "Old wooden house door creaking open, short",
@@ -65,10 +65,10 @@
 "well": "Scooping water from a well with a wooden dipper, small splash",
 "drink": "Person gulping a drink from a bowl, satisfied exhale",
 "eat": "Taking a crunchy bite and chewing briefly",
-"charm": "Paper talisman burning up quickly, crisp flame flutter with a mystical shimmer",
+"charm": "Paper catching fire and burning up, crackling flame whoosh",
 "bell": "Small brass hand bell shaken twice, clear and bright",
 "q_take": "Short cheerful gayageum pluck, three rising notes, traditional Korean zither",
-"q_done": "Bright triumphant gayageum flourish with a small gong, short, traditional Korean",
+"q_done": "Korean gayageum string melody, quick bright rising arpeggio of plucked strings, happy success jingle",
 "rare": "Magical sparkling chime, rising bright bells, treasure found",
 "boss": "Ominous low war horn with one deep drum hit",
 "firework": "Single firework bursting in the night sky, distant boom and crackle",
@@ -81,5 +81,34 @@
 "a_tavern": "Cozy old tavern interior, low murmuring conversation, bowls clinking, soft fire crackle",
 "a_river": "Gentle wide river flowing slowly, soft water lapping, reeds rustling",
 "a_night": "Peaceful night ambience, crickets chirping softly, faint breeze"
+},
+"L7|1|0.6": {
+"click": "Single short soft wooden tap, small wood block click, dry, close",
+"pickup": "Picking up a small cloth pouch, soft rustle with a light tap",
+"coin": "Few old bronze coins clinking together in a hand, bright and short",
+"buy": "Handful of metal coins dropped and jingling on a table",
+"equip": "Putting on leather armor, short leather strap creak with a small metal buckle clink",
+"swing": "Single fast wooden sword swing, light airy whoosh",
+"punch": "Bare fist punch hitting a body, short dull thud",
+"hit": "Wooden stick striking a furry animal body, short solid thwack",
+"hurt": "Person taking a hit, dull body impact with cloth, short, no voice",
+"arrow": "Single arrow shot from a bow, string twang and quick whistle",
+"fire": "Small burst of fire hitting a target, quick flame puff with crackle",
+"water": "Splash of water hitting a target, short cold watery burst"
+},
+"L8|2.2|0.6": {
+"heal": "Soft bells chiming upward, warm magical healing sparkle",
+"levelup": "Level up jingle, bright plucked Korean gayageum strings running quickly upward and ending on a ringing high chord",
+"mon_die": "Animal body falling down on dirt ground, soft heavy thump",
+"death": "Sad low bamboo flute single falling note with one deep soft drum hit",
+"door": "Heavy old wooden door swinging shut, wood creak and thud with iron latch",
+"quest": "Two bright plucked string notes going up, short cheerful notification"
+},
+"amb_sea|28|0.4|loop": {
+"amb_sea": "Calm sea shore ambience, slow gentle waves washing over a mud flat and sand, light breeze, no birds, no music"
+},
+"music|eleven_music_v2_5": {
+"bgm_field": "Light Korean traditional folk instrumental for a peaceful open field, plucked gayageum carrying a simple hummable pentatonic melody, soft daegeum bamboo flute answering, gentle janggu hand drum in a r",
+"bgm_cave": "Quiet mysterious Korean traditional instrumental for exploring a dark cave, sparse low geomungo zither plucks in a slow repeating pattern, breathy low daegeum bamboo flute phrases, soft distant buk dr"
 }
 }

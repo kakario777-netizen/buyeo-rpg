@@ -595,7 +595,7 @@ func set_actor_frame(n: Node2D, t: Texture2D, flip := false, bob := 0.0) -> void
 	var sz := t.get_size() * k
 	var zs: float = cam.zoom.x * get_viewport().get_final_transform().x.x
 	s.position = (Vector2(T / 2.0 - sz.x / 2.0, 1 - sz.y - bob) * zs).round() / zs   # 원점이 칸 아래 끝(-1)
-	if n.has_node("L"): (n.get_node("L") as Label).position = Vector2(T / 2.0 - 80, 1 - sz.y + _tex_top(t) * k - 18)   # 이름은 머리 바로 위
+	if n.has_node("L"): (n.get_node("L") as Label).position = Vector2(T / 2.0 - 80, 1 - sz.y + _tex_top(t) * k - (30 if n.has_meta("mon") else 18))   # 이름은 머리 바로 위(짐승은 체력 띠 자리만큼 더 위)
 
 var _wid_cache := {}
 func _tex_wid(t: Texture2D) -> float:   # 그림 칸 안 실제 몸통 폭(px)
@@ -892,7 +892,7 @@ func _spawn_mon(sp: Dictionary) -> void:
 			var gold: bool = not def.get("boss", false) and (gold_next or randf() < GOLD_RATE)
 			if gold:   # 금빛 짐승: 드물게 나오는 센 놈. 꼭 좋은 걸 떨어뜨림
 				gold_next = false; def = def.duplicate(); def.name = "금빛 " + String(def.name); def.hp = int(def.hp) * 3; def.exp = int(def.exp) * 5; def["gold"] = true; def.erase("tint"); def["money"] = true
-			var node := make_actor(def.name if gold or def.get("boss", false) else "", Color("#ffe27a") if gold else Color("#ff8a6a")); ents.add_child(node)
+			var node := make_actor(def.name if gold or def.get("boss", false) else "", Color("#ffe27a") if gold else Color("#ff8a6a")); ents.add_child(node); node.set_meta("mon", true)
 			var mf := mon_frames(def.sprite)
 			var sh: Sprite2D = node.get_node("Sh")   # 그림자 폭 = 몸통 폭
 			var msc: float = float(def.get("scale", 1.0))
@@ -1153,7 +1153,7 @@ func _knock(x: int, y: int) -> bool:
 		if not seen.has(id):
 			seen.append(id); pl["knock"] = seen
 			if h % 2 == 0:
-				var gf: Array = KNOCK_GIFT[(h / 2) % KNOCK_GIFT.size()]; line = gf[2]; add_item(gf[0], gf[1]); sfx("pickup"); ui.log_msg("%s ×%d 받음" % [G.ITEMS[gf[0]].name, gf[1]], Color("#ffd9a0"))
+				var gf: Array = KNOCK_GIFT[(h / 2) % KNOCK_GIFT.size()]; line = gf[2]; give(gf[0], gf[1]); sfx("pickup"); ui.log_msg("%s ×%d 받음" % [G.ITEMS[gf[0]].name, gf[1]], Color("#ffd9a0"))
 		say(me, line, 2600.0); return true
 	return false
 func _is_knock(x: int, y: int) -> bool:
@@ -1422,7 +1422,7 @@ func player_attack(m: Dictionary, mult := 1.0) -> void:
 	if not m.aggro: m.atk_t = now + 450   # 처음 맞을 때만 잠깐 멈칫, 그 뒤엔 바로 반격
 	m.aggro = true; m.hpshow = now; m.mine = true   # 내가 건드린 놈은 다른 수련자가 안 뺏음
 	if randf() > hit:
-		add_float_px(_actor_px(m) + Vector2(0, -50), "빗나감", Color("#cccccc"), 15); snd("h_miss"); return
+		add_float_px(_hurt_px(m), "빗나감", Color("#cccccc"), 15); snd("h_miss"); return
 	var r := atk_range()
 	var dmg: int = maxi(1, int((r.x + randi() % (r.y - r.x + 1)) * mult * gap_deal(m)))
 	var crit: bool = randf() < 0.05 + pl.dex * 0.002
@@ -1435,9 +1435,9 @@ func player_attack(m: Dictionary, mult := 1.0) -> void:
 	m.wind = -1.0; m.atk_t = max(float(m.atk_t), now + 260.0)   # 맞으면 공격 준비가 끊김
 	skill_fx.append({"kind": "spark", "t0": now + 40.0, "p": _actor_px(m) + Vector2(randf_range(-8, 8), -30 + randf_range(-8, 8)), "rot": randf() * PI, "big": crit or mult > 1.0})
 	if crit:
-		add_float_px(_actor_px(m) + Vector2(0, -50), str(dmg), Color("#ffd23f"), 22)
+		add_float_px(_hurt_px(m), str(dmg), Color("#ffd23f"), 22)
 	else:
-		add_float_px(_actor_px(m) + Vector2(0, -50), str(dmg), Color.WHITE, 18)
+		add_float_px(_hurt_px(m), str(dmg), Color.WHITE, 18)
 	if m.hp <= 0: kill_mon(m)
 
 # 히트스톱: 아주 짧게 시간을 멈춰 '퍽' 하는 손맛
@@ -1562,7 +1562,7 @@ func mon_attack(m: Dictionary) -> void:
 	var dmg: int = maxi(1, int(maxf(raw * .3, raw - def_total() * .5) * gap_take(m) * (1.0 - buff("def")) * _mercy()))
 	pl.hp = maxi(0, int(pl.hp) - dmg); hurt_t = now
 	skill_fx.append({"kind": "hit", "t0": now, "p": _player_px() + Vector2(0, -30)})
-	add_float_px(_player_px() + Vector2(0, -56), str(dmg), Color("#ff5a4a"), 18)
+	add_float_px(_player_px() + Vector2(0, -14), str(dmg), Color("#ff5a4a"), 18)   # 위 칸 짐승을 안 가리게 몸 쪽에
 	if m.def.get("poison", 0) and randf() < .3 and now > poison_until:
 		poison_until = now + 12000; ui.log_msg("독에 당했습니다! 해독초나 녹차로 풀 수 있어요.", Color("#9aff7a"))
 	if pl.hp <= 0: player_die(m)
@@ -1577,7 +1577,7 @@ func player_die(m: Dictionary) -> void:
 	var lost: int = int(pl.exp * 0.1)
 	pl.exp -= lost
 	ui.banner("혼령이 되었습니다")
-	ui.log_msg("%s에게 쓰러졌습니다. 경험치 %d을 잃었어요." % [m.def.name, lost], Color("#ff8a7a"))
+	ui.log_msg("%s에게 쓰러졌습니다. 경험치를 %d 잃었어요." % [m.def.name, lost], Color("#ff8a7a"))
 	ui.log_msg("혼령으로 사비성 수성당이나 웅진 곰사당 무녀를 찾아가면 되살아납니다.", Color("#aab4ff"))
 	save_game()
 
@@ -1600,6 +1600,14 @@ func _see_through(dt: float) -> void:
 		var hid: bool = s.position.y > p.y and body.intersection(a[1]).get_area() > 500.0
 		var to: float = .45 if hid else float(a[2])
 		if s.modulate.a != to: s.modulate.a = move_toward(s.modulate.a, to, dt / 260.0)
+
+# 짐승 그림 꼭대기까지의 높이(발밑 기준, 위가 음수)
+func mon_top(m: Dictionary) -> float:
+	var ms: Sprite2D = m.node.get_node("S")
+	return ms.position.y + _tex_top(ms.texture) * ms.scale.y if ms.texture != null else -40.0
+# 피해 숫자 자리: 체력 띠와 겹치지 않게. 키 큰 놈은 몸통에
+func _hurt_px(m: Dictionary) -> Vector2:
+	return _actor_px(m) + Vector2(0, maxf(-74.0, mon_top(m) - 24.0 - float(m.get("lift", 0.0))))
 
 func _player_px() -> Vector2:
 	return Vector2(lerp(pe.fx, float(pl.x), pe.t) * T + T / 2.0, lerp(pe.fy, float(pl.y), pe.t) * T + T)
@@ -1763,7 +1771,7 @@ func _dot_tick() -> void:   # 독칼·연화의 1초마다
 	for m in mons:
 		if int(m.get("dot_n", 0)) <= 0 or m.dying >= 0 or now < float(m.dot_t): continue
 		m.dot_n -= 1; m.dot_t = now + 1000; m.hp -= int(m.dot_d); m.hpshow = now
-		add_float_px(_actor_px(m) + Vector2(0, -44), str(int(m.dot_d)), Color("#9aff7a"), 16)
+		add_float_px(_hurt_px(m), str(int(m.dot_d)), Color("#9aff7a"), 16)
 		if m.hp <= 0: kill_mon(m); return
 	if lotus_n > 0 and now >= lotus_t:
 		lotus_n -= 1; lotus_t = now + 1000
@@ -1778,7 +1786,7 @@ func _skill_hit(m: Dictionary, dmg: int, crit: bool, sk := {}) -> void:
 	m.hp -= dmg
 	if crit: snd("h_crit")
 	elif randf() < .4: cry(m)
-	add_float_px(_actor_px(m) + Vector2(0, -50), str(dmg), Color("#ffd23f") if crit else Color("#ffe6a0"), 22 if crit else 19)
+	add_float_px(_hurt_px(m), str(dmg), Color("#ffd23f") if crit else Color("#ffe6a0"), 22 if crit else 19)
 	if m.hp <= 0: kill_mon(m)
 
 func _clear_line(x0: int, y0: int, x1: int, y1: int) -> bool:
@@ -1828,8 +1836,11 @@ func quest_state() -> String:
 	return "ready" if quest_progress() >= int(q.n) else "active"
 
 func quest_accept() -> void:
-	pl.qon = true; pl.qcnt = 0; pl.qf = []; snd("q_take", "quest")
-	ui.log_msg("의뢰를 맡았습니다: %s" % cur_quest().title, Color("#9fe0ff"))
+	var q := cur_quest(); var pre: int = int((pl.get("pre", {}) as Dictionary).get(q.id, 0)) if q.kind == "kill" else 0
+	pl.qon = true; pl.qcnt = pre; pl.qf = []; snd("q_take", "quest")
+	ui.log_msg("의뢰를 맡았습니다: %s" % q.title, Color("#9fe0ff"))
+	if pre > 0:
+		pl.pre.erase(q.id); ui.log_msg("오가며 이미 잡은 %d마리도 쳐 주었습니다.%s" % [pre, " 다시 말을 걸어 보세요!" if pre >= int(q.n) else ""], Color("#ffe066"))
 	ui.hud_key = ""; _spawn_pets()
 
 # 지금 말을 걸어야 할 사람 [id, 서 있는 자리] (없으면 빈 배열)
@@ -1916,7 +1927,7 @@ func quest_complete() -> void:
 	var r: Dictionary = q.reward
 	snd("q_done", "quest")
 	pl.money += int(r.get("money", 0))
-	for it in r.get("items", []): add_item(it[0], int(it[1]))
+	for it in r.get("items", []): give(it[0], int(it[1]))
 	ui.quest_done(q)
 	ui.log_msg("의뢰 완료: %s — 엽전 %d전, 경험치 %d" % [q.title, int(r.get("money", 0)), int(r.get("exp", 0))], Color("#ffe066"))
 	for it in r.get("items", []): ui.log_msg("받은 물건: %s ×%d" % [G.ITEMS[it[0]].name, int(it[1])], Color("#c8f0a0"))
@@ -1935,15 +1946,22 @@ func quest_complete() -> void:
 # ───────── 방(榜): 나졸이 붙이는 일거리. 셋 가운데 하나를 골라 하고 또 할 수 있음 ─────────
 func board_offers() -> Array:
 	if not (pl.get("offers", []) as Array).is_empty(): return pl.offers
-	var pool := {}
+	var pool := {}; var boss_offer := {}
 	for mid in G.MAPS:
 		for sp in maps[mid].spawns:
 			var d: Dictionary = G.MONSTERS[sp.mon]; var gap: int = int(d.lv) - int(pl.lv)
 			if d.get("boss", false) or gap > 1 or gap < -4: continue
 			pool[sp.mon] = [gap, mid]
+	if cur_quest().is_empty():   # 이야기를 다 마친 뒤: 두목과 다시 겨루는 일거리가 먼저 하나
+		var bs := []
+		for mid in maps:
+			for sp in maps[mid].get("spawns", []): if G.MONSTERS[sp.mon].get("boss", false) and int(G.MONSTERS[sp.mon].lv) >= 16 and sp.mon != pl.get("lastb", ""): bs.append(sp.mon)
+		if not bs.is_empty():
+			var bk: String = bs[randi() % bs.size()]; var bd: Dictionary = G.MONSTERS[bk]; boss_offer = {"t": bk, "n": 1, "c": 0, "money": int(bd.lv) * int(bd.lv) * 16, "exp": int(bd.exp), "item": ["hwanhondan", 1]}
 	if pool.is_empty(): for k in ["dokkaebibul", "haejeok", "haejeok_bow"]: pool[k] = [-5, ""]
 	var ks: Array = pool.keys(); ks.shuffle(); var out := []
-	for k in ks.slice(0, 3):
+	if not boss_offer.is_empty(): out.append(boss_offer)
+	for k in ks.slice(0, 3 - out.size()):
 		var d: Dictionary = G.MONSTERS[k]; var n: int = 8 + randi() % 3 * 2; var L: int = mini(int(d.lv), int(pl.lv))
 		out.append({"t": k, "n": n, "c": 0, "money": int(n * (12 + L * L * 1.1)), "exp": int(d.exp) * n / 2 + int(exp_need(L) * .05), "item": ["jumeokbap" if L < 8 else ("boritteok" if L < 18 else "insam"), 3]})
 	pl["offers"] = out; return out
@@ -1956,8 +1974,8 @@ func side_ready() -> bool:
 	var o: Dictionary = pl.get("side", {}); return not o.is_empty() and int(o.c) >= int(o.n)
 
 func side_done() -> void:
-	var o: Dictionary = pl.side; pl["side"] = {}; pl["sn"] = int(pl.get("sn", 0)) + 1
-	pl.money += int(o.money); add_item(o.item[0], int(o.item[1])); snd("q_done", "quest"); ui.big("일거리 완료", "%s %d마리 · 엽전 %d전" % [G.MONSTERS[o.t].name, int(o.n), int(o.money)], Color("#ffd9a0"))
+	var o: Dictionary = pl.side; pl["side"] = {}; pl["lastb"] = o.t if G.MONSTERS[o.t].get("boss", false) else pl.get("lastb", ""); pl["sn"] = int(pl.get("sn", 0)) + 1
+	pl.money += int(o.money); give(o.item[0], int(o.item[1])); snd("q_done", "quest"); ui.big("일거리 완료", "%s %d마리 · 엽전 %d전" % [G.MONSTERS[o.t].name, int(o.n), int(o.money)], Color("#ffd9a0"))
 	ui.log_msg("일삯 엽전 %d전, 경험치 %d, %s ×%d" % [int(o.money), int(o.exp), G.ITEMS[o.item[0]].name, int(o.item[1])], Color("#ffe066")); gain_exp(int(o.exp)); ui.hud_key = ""; save_game()
 
 func side_kill(mid: String) -> void:
@@ -1969,6 +1987,12 @@ func side_kill(mid: String) -> void:
 func quest_on_kill(mid: String) -> void:
 	side_kill(mid)
 	var q := cur_quest()
+	# 다음에 나올 사냥 의뢰의 짐승을 오가며 미리 잡았으면 기억해 뒀다가 쳐 줌(같은 굴을 또 다녀오지 않게)
+	for i in range(int(pl.get("qi", 0)) + (1 if pl.get("qon", false) else 0), mini(int(pl.get("qi", 0)) + 4, G.QUESTS.size())):
+		var f: Dictionary = G.QUESTS[i]
+		if f.kind == "kill" and int(f.n) > 1 and f.target == mid:
+			if not pl.has("pre"): pl["pre"] = {}
+			pl.pre[f.id] = mini(int(f.n), int(pl.pre.get(f.id, 0)) + 1)
 	if q.is_empty() or not pl.get("qon", false) or q.kind != "kill" or q.target != mid: return
 	pl.qcnt = int(pl.get("qcnt", 0)) + 1
 	if int(pl.qcnt) <= int(q.n):
@@ -1983,6 +2007,7 @@ func quest_hint() -> String:
 		"locked": return "할 일 · 5레벨에 사비성 수련처에서 직업 고르기" if int(pl.lv) >= 5 else "할 일 · 5레벨까지 사냥하기 (지금 %d레벨)" % int(pl.lv)
 		"active": return "할 일 · %s %d/%d" % [q.title, quest_progress(), int(q.n)]
 		"ready": return "할 일 · %s에게 가기" % G.NPCS[quest_who()[0]].name
+		"none": return "할 일 · 방(榜)에서 두목과 다시 겨루기"
 	return ""
 
 # ───────── 창고 ─────────
@@ -2030,6 +2055,18 @@ func dex_kill(m: Dictionary) -> void:
 	if c == goal:
 		var gift: int = int(m.def.lv) * (400 if boss else 60); pl.money += gift
 		ui.log_msg("도감 완성: %s! 선물로 엽전 %d전" % [m.def.name, gift], Color("#ffc2dd")); snd("rare", "quest"); ui.hud_key = ""
+
+# 꼭 받아야 하는 물건(의뢰 보상·선물): 가방이 차면 창고로 보냄. 예전엔 그냥 사라졌음
+func give(id: String, n := 1) -> void:
+	for i in (1 if is_stack(id) else n):
+		var c: int = n if is_stack(id) else 1
+		if add_item(id, c): continue
+		if not pl.has("store"): pl.store = []
+		var got := false
+		if is_stack(id):
+			for x in pl.store: if x.id == id: x.n += c; got = true; break
+		if not got: pl.store.append({"id": id, "n": c})
+		ui.log_msg("가방이 가득 차서 %s은(는) 창고에 맡겨 두었습니다." % G.ITEMS[id].name, Color("#ffd166"))
 
 func bag_max() -> int: return int(pl.get("bag", 24))
 
@@ -2087,7 +2124,7 @@ func use_item(idx: int) -> bool:
 	if it.has("money"):
 		remove_at(idx); var got: int = int(it.money[0]) + randi() % (int(it.money[1]) - int(it.money[0]) + 1)
 		pl.money += got; snd("sell", "coin"); ui.log_msg("%s에서 엽전 %d전이 나왔습니다." % [it.name, got], Color("#ffd166"))
-		if id == "mud_bead" and randf() < .4: add_item("herb", 2); ui.log_msg("약초 2뿌리도 나왔어요.", Color("#c8f0a0"))
+		if id == "mud_bead" and randf() < .4: give("herb", 2); ui.log_msg("약초 2뿌리도 나왔어요.", Color("#c8f0a0"))
 		return true
 	if it.has("perm"):
 		remove_at(idx); pl[it.perm] = int(pl[it.perm]) + int(it.amt)
@@ -2341,6 +2378,9 @@ func _sync_nodes() -> void:
 		m.node.modulate = Color(1.7, .6, .6, 1) if now - m.flash < 140 else mon_tint(m)
 		var px: float = lerp(m.fx, float(m.x), m.t) * T; var py: float = lerp(m.fy, float(m.y), m.t) * T
 		m.node.position = Vector2(px, py + T - 1)
+		# 주인공 바로 위 칸의 작은 짐승은 머리에 가려 안 보여서, 가려진 동안만 살짝 올려 그림
+		var lf: float = clampf(24.0 - (-mon_top(m) - 26.0), 0.0, 24.0) if m.x == int(pl.x) and m.y == int(pl.y) - 1 and pe.t >= .6 else 0.0
+		m["lift"] = move_toward(float(m.get("lift", 0.0)), lf, get_process_delta_time() * 110.0); m.node.position.y -= float(m.lift)
 		var wd: float = float(m.get("wind", -1.0))
 		if wd >= 0.0 and now - m.flash >= 140:
 			var wk: float = clampf((now - wd) / 420.0, 0.0, 1.0)
@@ -2726,12 +2766,13 @@ func _draw_fx() -> void:
 		if m.dying >= 0 or now - m.hpshow > 4000 or m.node.modulate.a < .5: continue
 		# 머리 바로 위(그림 칸의 빈 윗줄은 빼고) — 예전엔 칸 꼭대기 기준이라 머리에서 한참 떠 있었음
 		var ms: Sprite2D = m.node.get_node("S")
-		var p := (_actor_px(m) + Vector2(-20, ms.position.y + _tex_top(ms.texture) * ms.scale.y - 10)).round()
+		var bw := 64.0 if m.def.get("boss", false) else 40.0
+		var p := (_actor_px(m) + Vector2(-bw / 2.0, ms.position.y + _tex_top(ms.texture) * ms.scale.y - 10 - float(m.get("lift", 0.0)))).round()
 		var hr := clampf(float(m.hp) / float(m.def.hp), 0.0, 1.0)
-		fx.draw_rect(Rect2(p - Vector2(1, 1), Vector2(42, 7)), Color(0, 0, 0, .85))
-		fx.draw_rect(Rect2(p, Vector2(40, 5)), Color("#3a0d08"))
-		fx.draw_rect(Rect2(p, Vector2(roundf(40.0 * hr), 5)), Color("#d8321f"))
-		fx.draw_rect(Rect2(p, Vector2(roundf(40.0 * hr), 1)), Color("#ff8a6a"))
+		fx.draw_rect(Rect2(p - Vector2(1, 1), Vector2(bw + 2, 7)), Color(0, 0, 0, .85))
+		fx.draw_rect(Rect2(p, Vector2(bw, 5)), Color("#3a0d08"))
+		fx.draw_rect(Rect2(p, Vector2(roundf(bw * hr), 5)), Color("#d8321f"))
+		fx.draw_rect(Rect2(p, Vector2(roundf(bw * hr), 1)), Color("#ff8a6a"))
 	# 레벨업·부활 빛기둥
 	var lk: float = (now - lvl_fx) / 1200.0
 	if state == "play" and lk >= 0 and lk < 1:
@@ -2920,13 +2961,31 @@ func start_game(is_new: bool) -> void:
 
 func save_game() -> void:
 	if state != "play": return
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify(pl))
+	_write_safe(SAVE_PATH, JSON.stringify(pl))
 
 func load_save() -> Variant:
-	if not FileAccess.file_exists(SAVE_PATH): return null
-	var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
-	if d is Dictionary and d.has("name"): return _migrate(d)
+	var d = _read_safe(SAVE_PATH)
+	return _migrate(d) if d != null else null
+
+# 저장하다 앱이 꺼져도 안 깨지게: 새 파일에 다 쓴 다음 바꿔 넣고, 바로 앞 저장은 .bak 으로 남김
+func _write_safe(path: String, text: String) -> bool:
+	var f := FileAccess.open(path + ".new", FileAccess.WRITE)
+	if f == null: return false
+	f.store_string(text); f.flush(); var ok := f.get_error() == OK; f.close()
+	if not ok: return false
+	if _parse_save(path) != null: DirAccess.rename_absolute(path, path + ".bak")   # 멀쩡한 것만 남겨 둠
+	return DirAccess.rename_absolute(path + ".new", path) == OK
+
+func _parse_save(path: String) -> Variant:
+	if not FileAccess.file_exists(path): return null
+	var j := JSON.new()
+	if j.parse(FileAccess.get_file_as_string(path)) != OK: return null
+	return j.data if j.data is Dictionary and j.data.has("name") else null
+
+func _read_safe(path: String) -> Variant:
+	for x in [path, path + ".bak"]:
+		var d = _parse_save(x)
+		if d != null: return d
 	return null
 
 func _migrate(d: Dictionary) -> Dictionary:   # 의뢰가 4개이던 때의 저장 → 새 의뢰 순서로
@@ -2941,15 +3000,13 @@ const SLOTS := 3
 func slot_path(i: int) -> String: return "user://sabi_slot%d.json" % i
 
 func slot_info(i: int) -> Variant:
-	if not FileAccess.file_exists(slot_path(i)): return null
-	var d = JSON.parse_string(FileAccess.get_file_as_string(slot_path(i)))
-	return _migrate(d) if d is Dictionary and d.has("name") else null
+	var d = _read_safe(slot_path(i))
+	return _migrate(d) if d != null else null
 
 func save_slot(i: int) -> void:
 	if state != "play": return
 	var d: Dictionary = pl.duplicate(true); d["saved_at"] = Time.get_datetime_string_from_system(false, true)
-	var f := FileAccess.open(slot_path(i), FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify(d)); ui.log_msg("%d번 칸에 저장했어요." % i, Color("#99ff99"))
+	if _write_safe(slot_path(i), JSON.stringify(d)): ui.log_msg("%d번 칸에 저장했어요." % i, Color("#99ff99"))
 
 func load_slot(i: int) -> void:
 	var d = slot_info(i)
@@ -2961,7 +3018,7 @@ func load_slot(i: int) -> void:
 	ui.log_msg("%d번 칸을 불러왔어요." % i, Color("#99ff99"))
 
 func reset_save() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH)); DirAccess.remove_absolute(SAVE_PATH + ".bak")
 	get_tree().reload_current_scene()
 
 func _notification(what: int) -> void:

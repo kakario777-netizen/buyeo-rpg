@@ -522,7 +522,7 @@ func open_storage() -> void:
 	for side in ["bag", "store"]:
 		var v := VBoxContainer.new(); v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; v.add_theme_constant_override("separation", 4); h.add_child(v)
 		var arr: Array = game.pl.inv if side == "bag" else game.pl.get("store", [])
-		v.add_child(lbl("가방 (%d/24)" % arr.size() if side == "bag" else "창고 (%d/40)" % arr.size(), 16, GOLD, serif))
+		v.add_child(lbl("가방 (%d/%d)" % [arr.size(), game.bag_max()] if side == "bag" else "창고 (%d/40)" % arr.size(), 16, GOLD, serif))
 		if arr.is_empty(): v.add_child(hint("비어 있어요."))
 		for i in arr.size():
 			var it: Dictionary = game.G.ITEMS[arr[i].id]
@@ -561,7 +561,7 @@ func open_board() -> void:
 	var b := open_panel("방(榜) · 일거리"); var o: Dictionary = game.pl.get("side", {})
 	if not o.is_empty():
 		var c := _card(Color("#2a2014"), GOLD2); c.custom_minimum_size = Vector2(560, 0); b.add_child(c); var v := VBoxContainer.new(); c.add_child(v)
-		v.add_child(lbl("%s %d마리 잡기" % [game.G.MONSTERS[o.t].name, int(o.n)], 19, GOLD, serif)); v.add_child(lbl("지금까지 %d / %d" % [int(o.c), int(o.n)], 16, Color("#9fe0ff"))); v.add_child(lbl(_side_pay(o), 14, Color("#e8dcc0")))
+		v.add_child(lbl(_side_name(o), 19, GOLD, serif)); v.add_child(lbl("지금까지 %d / %d" % [int(o.c), int(o.n)], 16, Color("#9fe0ff"))); v.add_child(lbl(_side_pay(o), 14, Color("#e8dcc0")))
 		var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 10); b.add_child(h)
 		if game.side_ready(): h.add_child(btn("일삯 받기", func(): close_panels(); game.side_done(), "green"))
 		else: h.add_child(btn("그만두기", func(): game.pl["side"] = {}; hud_key = ""; open_board()))
@@ -570,10 +570,11 @@ func open_board() -> void:
 	for q: Dictionary in game.board_offers():
 		var c := _card(); c.custom_minimum_size = Vector2(560, 0); b.add_child(c); var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 12); c.add_child(h)
 		var v := VBoxContainer.new(); v.size_flags_horizontal = Control.SIZE_EXPAND_FILL; h.add_child(v); var m: Dictionary = game.G.MONSTERS[q.t]
-		v.add_child(lbl("%s %d마리" % [m.name, int(q.n)], 18, GOLD, serif)); var wh := mon_where(q.t)
+		v.add_child(lbl(_side_name(q), 18, GOLD, serif)); var wh := mon_where(q.t)
 		v.add_child(lbl("Lv %d · %s" % [int(m.lv), wh], 13, Color("#9fe0ff"))); v.add_child(lbl(_side_pay(q), 13, Color("#e8dcc0")))
 		var bt := btn("맡기", func(): game.side_take(q); close_panels(), "green"); bt.size_flags_vertical = Control.SIZE_SHRINK_CENTER; h.add_child(bt)
 
+func _side_name(o: Dictionary) -> String: return ("두목 겨루기 · %s" % game.G.MONSTERS[o.t].name) if game.G.MONSTERS[o.t].get("boss", false) else "%s %d마리 잡기" % [game.G.MONSTERS[o.t].name, int(o.n)]
 func _side_pay(o: Dictionary) -> String: return "일삯 · 엽전 %s전 · 경험치 %s · %s ×%d" % [_comma(int(o.money)), _comma(int(o.exp)), game.G.ITEMS[o.item[0]].name, int(o.item[1])]
 
 func mon_where(id: String) -> String:
@@ -717,7 +718,7 @@ func _quest_track() -> Array:
 		"ready":
 			var w: Array = game.quest_who()
 			return [q.title + ("" if q.kind == "talk" else " ✓"), "%s에게 가기" % game.quest_place(w[0], w[1])]
-	return ["", ""]
+	return ["이야기 뒤의 이야기", "나졸의 방(榜)에서 두목과 다시 겨룰 수 있어요"] if (pl.get("side", {}) as Dictionary).is_empty() else ["", ""]
 
 func _q_target(q: Dictionary) -> String:
 	match q.kind:
@@ -834,7 +835,7 @@ func _build_title() -> void:
 	var ch := lbl("나그네 만들기", 20, GOLD, serif); ch.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; cv.add_child(ch)
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 16); cv.add_child(row)
 	var pp := PanelContainer.new(); pp.add_theme_stylebox_override("panel", sb(Color("#2a3a1e"), GOLD2, 1, 8, 2)); row.add_child(pp)
-	preview = TextureRect.new(); preview.custom_minimum_size = Vector2(96, 144); preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; pp.add_child(preview)
+	preview = TextureRect.new(); preview.custom_minimum_size = Vector2(134, 144); preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; pp.add_child(preview)
 	var rv := VBoxContainer.new(); rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; rv.add_theme_constant_override("separation", 10); rv.alignment = BoxContainer.ALIGNMENT_CENTER; row.add_child(rv)
 	name_edit = LineEdit.new(); name_edit.placeholder_text = "이름 (8자까지)"; name_edit.max_length = 8; name_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_edit.add_theme_stylebox_override("normal", sb(Color("#1a140c"), GOLD2, 1, 6, 8)); name_edit.add_theme_stylebox_override("focus", sb(Color("#1a140c"), GOLD, 1, 6, 8))
@@ -892,11 +893,12 @@ func _process(delta: float) -> void:
 	mini_t += delta
 	if mini_t > .25 and play_ui.visible: mini_t = 0; mini_ctrl.queue_redraw(); pot_btn.queue_redraw(); mp_btn.queue_redraw()
 	if title_layer.visible and create_box.visible:
-		prev_t += delta
-		if prev_t > .18:
-			prev_t = 0; prev_f += 1
-			if prev_f % 8 == 0: prev_dir = (prev_dir + 1) % 4
-			preview.texture = game.char_frames(game.player_key())[[0, 1, 3, 2][prev_dir]][[0, 1, 0, 2][prev_f % 4]]
+		prev_t += delta   # 게임 안과 같은 걷기 8칸. 방향마다 두 바퀴 걷고 다음 방향으로
+		var k: String = game.player_key(); var w: Array = game.walk_frames(k); var n := 4 if w.is_empty() else 8
+		if prev_t > .11 * 8.0 / n: prev_t = 0; prev_f += 1
+		if prev_f >= n * 2: prev_f = 0; prev_dir = (prev_dir + 1) % 4
+		var dr: int = [0, 1, 3, 2][prev_dir]
+		preview.texture = game.char_frames(k)[dr][[0, 1, 0, 2][prev_f % 4]] if w.is_empty() else w[dr][prev_f % n]
 
 # ───────── 터치: 방향키·행동 버튼 (여러 손가락) ─────────
 func _pad_dir_at(p: Vector2) -> int:
