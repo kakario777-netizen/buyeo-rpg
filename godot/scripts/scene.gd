@@ -41,7 +41,7 @@ func finish() -> void:
 		g.npcs.erase(n)
 	extra.clear(); focus = null
 	var tw := create_tween().set_parallel(true); tw.tween_property(top_bar, "offset_bottom", 0.0, .4); tw.tween_property(bot_bar, "offset_top", 0.0, .4); tw.tween_property(black, "color:a", 0.0, .5); await tw.finished
-	visible = false; night.visible = false; g.ui.visible = true; g.ui.hud_key = ""; on = false
+	visible = false; night.visible = false; g.ui.visible = true; g.ui.hud_key = ""; on = false; g._map_music()
 
 func wait(sec: float) -> void:
 	if not _skip: await get_tree().create_timer(sec).timeout
@@ -147,7 +147,7 @@ func _home() -> void:   # 향로가 돌아온 날
 	await wait(1.8); await _leave()
 
 func _feast() -> void:   # 잔칫날: 모두가 모임
-	await begin(); await _stage(); night.color = Color(.40, .38, .70); night.visible = true; g.play_bgm("bgm_town")
+	await begin(); await _stage(); night.color = Color(.40, .38, .70); night.visible = true; g.play_bgm("bgm_town"); g.play_amb("a_night" if g.has_snd("a_night") else g.cur_amb)
 	var F := [["chief", 54, 17, 0], ["u_lord", 58, 17, 0], ["shrine", 52, 17, 0], ["u_shrine", 60, 17, 0], ["jumo", 51, 19, 2], ["u_granny", 61, 19, 1], ["smith", 50, 18, 2], ["herbalist", 62, 18, 1], ["m_priest", 50, 20, 2], ["m_mage", 62, 20, 1], ["g_hermit", 49, 19, 2], ["u_hunter", 63, 19, 1], ["i_chief", 63, 21, 1], ["diver", 49, 21, 2], ["diver2", 50, 21, 2], ["ferry", 62, 21, 1], ["v_girl", 55, 20, 0], ["i_girl", 57, 20, 0], ["v_child", 54, 21, 0], ["gate", 52, 21, 3]]
 	for a: Array in F: actor(a[0], a[1], a[2], a[3], randf() < .55)
 	var props := []
@@ -155,7 +155,7 @@ func _feast() -> void:   # 잔칫날: 모두가 모임
 		var s := Sprite2D.new(); s.texture = g.tex("res://img/obj2/%s.png" % q[0]); s.scale = Vector2(.5, .5); s.offset = Vector2(0, -s.texture.get_height() / 2.0); s.position = Vector2((q[1] + .5) * 48.0, (q[2] + 1) * 48.0 - 2.0); s.flip_h = q[0] == "drum" and q[1] > 56.0; g.ents.add_child(s); props.append(s)
 	for w: Array in [[56, 15], [50, 14.6], [62, 14.6], [53, 18.4], [59, 18.4], [51, 15], [61, 15]]: warm.append(at(w[0], w[1]))
 	for a in ["catsit0", "pup0"]: g._add_pet(a, 55 if a == "catsit0" else 59, 21)
-	focus = at(56, 16.5); await fade(0.0, 1.0); _fireworks()
+	focus = at(56, 16.5); await fade(0.0, 1.0); _fireworks(); _drums(); g.snd("cheer")
 	await line("그날 밤, 사비성에 등불이 켜졌다. 산에서도, 강에서도, 섬에서도 사람들이 모여들었다.")
 	await look(at(52, 18.2), 1.3); g.say(extra[4], "자, 꿩알 부침 나갑니다!", 2600.0); g.say(extra[6], "우리 쇠돌이가 벼린 칼이오!", 2600.0)
 	await line("주막 솥에선 꽃게 된장찌개가 끓고, 쇠돌이의 삐뚠 첫 칼은 대장간에서 가장 좋은 자리에 걸렸다.")
@@ -175,10 +175,18 @@ func _feast() -> void:   # 잔칫날: 모두가 모임
 	await _leave(); g.ui.big("모험은 계속됩니다", "방(榜)의 일거리와 금빛 짐승이 그대를 기다립니다", Color("#ffe39a"))
 
 # ───────── 밤하늘: 불꽃놀이와 등불 ─────────
+func _drums() -> void:   # 잔칫날 북: 쿵 · 쿵 · 쿵더쿵
+	while on and night.visible and black.color.a < .95:
+		for w: float in [.62, .62, .31, .31, .62, 1.24]:
+			g.snd("drum", "", .02, -8.0 if w > .5 else -11.0); await get_tree().create_timer(w).timeout
+		await get_tree().create_timer(2.5).timeout
+
 func _fireworks() -> void:
 	var C := [Color("#ffb020"), Color("#ff4a3a"), Color("#2f9cff"), Color("#a04aff"), Color("#3fd85a")]
 	while on and night.visible and black.color.a < .95:
-		var vs := get_viewport().get_visible_rect().size; works.append({"p": Vector2(randf_range(.12, .88) * vs.x, randf_range(.16, .42) * vs.y), "t0": g.now, "c": C[randi() % C.size()] * Color(.75, .75, .75), "n": 18 + randi() % 10, "r": randf_range(75, 135)}); pass
+		var vs := get_viewport().get_visible_rect().size
+		if randf() < .7: g.snd("firework", "", .15, -5.0)
+		works.append({"p": Vector2(randf_range(.12, .88) * vs.x, randf_range(.16, .42) * vs.y), "t0": g.now, "c": C[randi() % C.size()] * Color(.75, .75, .75), "n": 18 + randi() % 10, "r": randf_range(75, 135)}); pass
 		await get_tree().create_timer(randf_range(.5, 1.1)).timeout
 
 func _process(_dt: float) -> void: if on: sky.queue_redraw()

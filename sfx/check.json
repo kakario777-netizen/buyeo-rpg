@@ -1,0 +1,346 @@
+{
+"chick": [
+3,
+[
+"m_bat",
+"m_small",
+"chick"
+]
+],
+"h_miss": [
+14,
+[
+"s_shadow",
+"s_whirl",
+"m_spirit"
+]
+],
+"d_knock": [
+1,
+[
+"d_knock",
+"f_wood",
+"drum"
+]
+],
+"f_dirt": [
+1,
+[
+"f_dirt",
+"f_sand",
+"eat"
+]
+],
+"h_blade": [
+3,
+[
+"s_shadow",
+"s_dagger",
+"h_blade"
+]
+],
+"drum": [
+1,
+[
+"drum",
+"boss",
+"m_stone"
+]
+],
+"h_crit": [
+5,
+[
+"s_slash",
+"hammer",
+"s_dagger"
+]
+],
+"f_stone": [
+1,
+[
+"f_stone",
+"d_cave",
+"f_wood"
+]
+],
+"f_wood": [
+1,
+[
+"f_wood",
+"drum",
+"boss"
+]
+],
+"f_sand": [
+1,
+[
+"f_sand",
+"s_shadow",
+"s_dagger"
+]
+],
+"hammer": [
+2,
+[
+"s_dagger",
+"hammer",
+"h_crit"
+]
+],
+"sell": [
+3,
+[
+"f_sand",
+"m_snake",
+"sell"
+]
+],
+"m_boar": [
+6,
+[
+"m_dog",
+"m_wolf",
+"m_leopard"
+]
+],
+"m_cat": [
+2,
+[
+"m_snake",
+"m_cat",
+"s_shadow"
+]
+],
+"m_snake": [
+1,
+[
+"m_snake",
+"m_cat",
+"m_spirit"
+]
+],
+"m_small": [
+2,
+[
+"s_dagger",
+"m_small",
+"m_bat"
+]
+],
+"m_deer": [
+3,
+[
+"m_fox",
+"s_dagger",
+"m_deer"
+]
+],
+"m_wolf": [
+1,
+[
+"m_wolf",
+"m_dog",
+"m_stone"
+]
+],
+"m_dog": [
+1,
+[
+"m_dog",
+"m_badger",
+"m_wolf"
+]
+],
+"m_badger": [
+3,
+[
+"m_dog",
+"m_wolf",
+"m_badger"
+]
+],
+"m_toad": [
+1,
+[
+"m_toad",
+"drink",
+"m_boar"
+]
+],
+"m_fox": [
+1,
+[
+"m_fox",
+"pup",
+"m_dog"
+]
+],
+"m_pheasant": [
+10,
+[
+"m_gull",
+"m_deer",
+"m_bat"
+]
+],
+"pup": [
+2,
+[
+"m_dog",
+"pup",
+"m_fox"
+]
+],
+"hen": [
+1,
+[
+"hen",
+"chick",
+"m_pheasant"
+]
+],
+"m_octopus": [
+1,
+[
+"m_octopus",
+"well",
+"s_shadow"
+]
+],
+"m_leopard": [
+2,
+[
+"m_wolf",
+"m_leopard",
+"m_badger"
+]
+],
+"m_bat": [
+1,
+[
+"m_bat",
+"m_gull",
+"s_dagger"
+]
+],
+"m_tiger": [
+1,
+[
+"m_tiger",
+"m_bear",
+"m_dog"
+]
+],
+"m_spirit": [
+1,
+[
+"m_spirit",
+"s_whirl",
+"s_shadow"
+]
+],
+"m_man": [
+1,
+[
+"m_man",
+"s_roar",
+"m_fox"
+]
+],
+"m_bear": [
+2,
+[
+"m_leopard",
+"m_bear",
+"m_boar"
+]
+],
+"m_crab": [
+1,
+[
+"m_crab",
+"s_dagger",
+"eat"
+]
+],
+"m_stone": [
+3,
+[
+"m_boar",
+"m_bear",
+"m_stone"
+]
+],
+"m_gull": [
+3,
+[
+"m_fox",
+"pup",
+"m_gull"
+]
+],
+"cat": [
+1,
+[
+"cat",
+"m_cat",
+"m_fox"
+]
+],
+"m_bone": [
+57,
+[
+"m_crab",
+"s_dragon",
+"s_ember"
+]
+],
+"a_forest": [
+1,
+[
+"a_forest",
+"a_night",
+"a_town"
+]
+],
+"a_cave": [
+1,
+[
+"a_cave",
+"a_forest",
+"a_night"
+]
+],
+"a_tavern": [
+1,
+[
+"a_tavern",
+"a_town",
+"m_wolf"
+]
+],
+"a_town": [
+1,
+[
+"a_town",
+"s_dagger",
+"m_bat"
+]
+],
+"a_night": [
+1,
+[
+"a_night",
+"a_forest",
+"s_holy"
+]
+],
+"a_river": [
+1,
+[
+"a_river",
+"well",
+"q_done"
+]
+]
+}

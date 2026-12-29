@@ -161,7 +161,7 @@ func _audio_init() -> void:
 	bgm_p = AudioStreamPlayer.new(); add_child(bgm_p)
 	amb_p = AudioStreamPlayer.new(); add_child(amb_p)
 	voice_p = AudioStreamPlayer.new(); add_child(voice_p)
-	for i in 8:
+	for i in 12:
 		var a := AudioStreamPlayer.new(); add_child(a); sfx_ps.append(a)
 	apply_cfg()
 
@@ -224,7 +224,54 @@ func _stream(n: String) -> AudioStream:
 		_snd[n] = load(p) if ResourceLoader.exists(p) else null
 	return _snd[n]
 
-func sfx(n: String, pitch_var := 0.06) -> void:
+# 새 소리(sfx/list.json, 일레븐랩스)가 있으면 그것, 없으면 예전 소리
+const SK_SND := {"slash": "s_slash", "vital": "s_slash", "whirl": "s_whirl", "cleave": "s_heavy", "roar": "s_roar", "wall": "s_ward", "ward": "s_ward", "dagger": "s_dagger", "fan": "s_dagger", "shadow": "s_shadow",
+	"poison": "s_poison", "ember": "s_ember", "icicle": "s_ice", "frost": "s_ice", "thunder": "s_thunder", "dragon": "s_dragon", "heaven": "s_heaven", "spirit": "s_holy", "lotus": "s_holy"}
+const MON_SND := {"rabbit": "m_small", "rat": "m_small", "squirrel": "m_small", "big_squirrel": "m_small", "old_squirrel": "m_small", "kkwong": "m_pheasant", "dukkeobi": "m_toad", "neoguri": "m_badger", "ojeori": "m_badger", "sudal": "m_badger",
+	"snake": "m_snake", "watersnake": "m_snake", "salmosa": "m_snake", "baeksa": "m_snake", "seasnake": "m_snake", "wild_dog": "m_dog", "fox": "m_fox", "bulyeou": "m_fox", "sekkori": "m_fox", "gorani": "m_deer", "salkwaengi": "m_cat",
+	"wolf": "m_wolf", "jaetwolf": "m_wolf", "bakjwi": "m_bat", "bakjwi2": "m_bat", "galmaegi": "m_gull", "goeae": "m_gull", "kkotge": "m_crab", "gaetgajae": "m_crab", "wanggajae": "m_crab", "boar": "m_boar", "metdwaeji": "m_boar",
+	"bear": "m_bear", "bear_m": "m_bear", "heukgom": "m_bear", "muneo": "m_octopus", "haegol_byeongsa": "m_bone", "nalgeun_haegol": "m_bone", "haegol_gungsu": "m_bone", "yeoubul": "m_spirit", "dokkaebibul": "m_spirit", "jinmyosu": "m_stone",
+	"pyobeom": "m_leopard", "sangun": "m_tiger", "dogul": "m_man", "dogul_boss": "m_man", "haejeok": "m_man", "haejeok_bow": "m_man", "haejeok_boss": "m_man"}
+const MON_PIT := {"rat": 1.12, "big_squirrel": .85, "old_squirrel": .72, "baeksa": .75, "sekkori": .8, "bear_m": 1.35, "heukgom": .88, "bakjwi2": .8, "wanggajae": .8, "nalgeun_haegol": .88, "jaetwolf": .92, "dogul_boss": .8, "haejeok_boss": .76, "haejeok": .94, "sudal": 1.2, "neoguri": 1.08}
+const DRINK := ["makgeolli", "dongdongju", "baekhwaju", "nokcha", "toad_ooze"]
+var _snd_has := {}; var _sk_quiet := 0.0; var _cry_next := 0.0; var _idle_next := 0.0; var _ham_next := 0.0
+func has_snd(n: String) -> bool:
+	if not _snd_has.has(n): _snd_has[n] = ResourceLoader.exists("res://snd/%s.ogg" % n)
+	return _snd_has[n]
+func snd(n: String, old := "", pitch_var := 0.05, vol := 0.0, pitch := 1.0) -> void:
+	if has_snd(n): sfx(n, pitch_var, vol, pitch)
+	elif old != "": sfx(old, pitch_var)
+func _mid(m: Dictionary) -> String: return String(m.id).trim_suffix("_gold")
+func cry(m: Dictionary, pitch := 1.0, vol := 0.0) -> void:   # 짐승 울음: 한꺼번에 여럿이 울지 않게
+	var id := _mid(m); var n: String = MON_SND.get(id, "")
+	if n == "" or bot != null or (now < _cry_next and not m.def.get("boss", false)): return
+	var d: int = absi(int(m.x) - int(pl.x)) + absi(int(m.y) - int(pl.y))
+	if d > 12: return
+	_cry_next = now + 260.0; snd(n, "", .07, vol - maxf(0.0, d - 3) * 1.3, pitch * float(MON_PIT.get(id, 1.0)))
+func _foot() -> void:
+	if bot != null or pl.dead or scene.on: return
+	var c := String(map.g[int(pl.y)])[int(pl.x)]; var n := "f_dirt"
+	if map.get("interior", false) or c == "=": n = "f_wood"
+	elif map.get("fx", "") == "dark": n = "f_stone"
+	elif c in ["s", "h"]: n = "f_sand"
+	snd(n, "", .12, 0.0 if pl.get("run", false) else -2.0)
+func _idle_snd() -> void:   # 가끔 들리는 짐승·마을 동물 소리, 대장간 망치질
+	if bot != null or scene.on or pl.dead: return
+	if now > _idle_next:
+		_idle_next = now + randf_range(9000.0, 17000.0); var near := []
+		for m in mons: if m.dying < 0 and not m.aggro and absi(m.x - int(pl.x)) + absi(m.y - int(pl.y)) <= 8: near.append(m)
+		if not near.is_empty(): cry(near[randi() % near.size()], 1.0, -7.0)
+		else:
+			for p in pets: if not String(p.id).begins_with("i_") and absi(int(p.x) - int(pl.x)) + absi(int(p.y) - int(pl.y)) <= 6: near.append(p)
+			if not near.is_empty(): snd(String(near[randi() % near.size()].k), "", .08, -6.0)
+	if now > _ham_next:
+		_ham_next = now + randf_range(700.0, 900.0) + (0.0 if randf() < .7 else 5000.0)
+		for n in npcs:
+			if not String(n.get("id", "")) in ["smith", "u_smith"]: continue
+			var d: int = absi(int(n.x) - int(pl.x)) + absi(int(n.y) - int(pl.y))
+			if d <= 9 and voice_id == "": snd("hammer", "", .04, -5.0 - d * 1.6)
+
+func sfx(n: String, pitch_var := 0.06, vol := 0.0, pitch := 1.0) -> void:
 	if sfx_ps.is_empty() or float(cfg.sfx) <= 0.001: return
 	var st := _stream(n)
 	if st == null: return
@@ -233,7 +280,7 @@ func sfx(n: String, pitch_var := 0.06) -> void:
 	_snd_t[n] = t
 	for a in sfx_ps:
 		if not a.playing:
-			a.stream = st; a.pitch_scale = 1.0 + randf_range(-pitch_var, pitch_var); a.play(); return
+			a.stream = st; a.pitch_scale = pitch * (1.0 + randf_range(-pitch_var, pitch_var)); a.volume_db = linear_to_db(maxf(.0001, float(cfg.sfx))) + vol; a.play(); return
 
 func play_bgm(n: String) -> void:
 	if n == cur_bgm or bgm_p == null: return
@@ -262,9 +309,17 @@ func _map_music() -> void:
 	if map.get("fx", "") == "dark": play_bgm("bgm_cave")
 	elif map.get("interior", false) or id in ["sabi", "ungjin"]: play_bgm("bgm_town")
 	else: play_bgm("bgm_field")
-	play_amb("amb_sea" if id in ["sabi", "getbeol", "baekma", "gogunsan"] and not map.get("interior", false) else "")
+	var a := ""
+	if map.get("fx", "") == "dark": a = "a_cave"
+	elif map.get("interior", false): a = "a_tavern" if npcs.any(func(n): return "jumo" in String(n.id)) else ""
+	elif id in ["sabi", "ungjin"]: a = "a_town"
+	elif id in ["baekma", "geumgang"]: a = "a_river"
+	elif id == "busosan": a = "a_forest"
+	elif id in ["getbeol", "gogunsan"]: a = "amb_sea"
+	play_amb(a if a == "" or has_snd(a) else ("amb_sea" if id in ["sabi", "baekma"] else ""))
 
 func _fx_snd(e: Dictionary) -> void:
+	if now < _sk_quiet and String(e.kind) != "hit": return   # 기술 소리가 따로 났을 때
 	match String(e.kind):
 		"slash": sfx("swing")
 		"punch": sfx("punch")
@@ -590,7 +645,7 @@ func enter_map(id: String, x: int, y: int, dir: int, quiet := false) -> void:
 	pe.fx = float(x); pe.fy = float(y); pe.t = 1.0
 	_build_world()
 	if not pl.visited.has(id): pl.visited.append(id)
-	if state == "play" and not quiet and (map.get("interior", false) or map.get("fx", "") == "dark" or _was_in): sfx("door", 0.0)
+	if state == "play" and not quiet and (map.get("interior", false) or map.get("fx", "") == "dark" or _was_in): snd("d_wood" if map.get("interior", false) else "d_cave", "door")
 	_map_music()
 	last_zone = zone_name()
 	ui.set_zone(place_name())
@@ -1074,7 +1129,7 @@ func try_step(d: int) -> void:
 	if bot == null and d == 3 and not doors.is_empty():
 		var dr := _door_at(nx, ny); var dx := is_exit(nx, ny)
 		if not dr.is_empty() and dx.size() > 0: door_enter(dr, dx); return
-	pe.fx = float(pl.x); pe.fy = float(pl.y); pl.x = nx; pl.y = ny; pe.t = 0.0
+	pe.fx = float(pl.x); pe.fy = float(pl.y); pl.x = nx; pl.y = ny; pe.t = 0.0; _foot()
 
 # ───────── 민가 문 두드리기: 문 앞에서 위로 밀거나 행동 버튼 → 똑똑. 집마다 처음 한 번은 작은 선물이 나오기도 함 ─────────
 const KNOCK := {"house": ["누구요? …아, 나그네였구먼!", "지금 밥 짓느라 바빠요~", "문은 열려 있는데 발 디딜 틈이 없다오.", "쉿, 아기가 막 잠들었어요.", "할머니! 누가 왔어요!", "장날에 다시 오시구려.", "아무도 없소! …앗, 대답해 버렸네.", "방금 군고구마가 다 떨어졌는데, 아깝구먼."],
@@ -1091,7 +1146,7 @@ func _knock(x: int, y: int) -> bool:
 		var nd := Node2D.new(); nd.position = Vector2(x * T + T / 2.0, (y + 1) * T); ents.add_child(nd)
 		var id := "%s/%d/%d" % [map.id, int(b[1]), int(b[2])]; var L: Array = KNOCK[b[0]]; var h: int = absi(hash(id)); var seen: Array = pl.get("knock", [])
 		knock_e = {"node": nd, "next": now + 2600.0, "say": "", "say_t": 0.0, "x": x, "y": y}
-		pe["bump"] = now; sfx("punch", 0.0); add_float(x, y, "똑똑", Color("#ffe9b0"))
+		pe["bump"] = now; snd("d_knock", "punch"); add_float(x, y, "똑똑", Color("#ffe9b0"))
 		var me := knock_e; var line: String = L[(h + int(me.next / 2600.0)) % L.size()]
 		await get_tree().create_timer(.55).timeout
 		if knock_e != me or not is_instance_valid(nd): return true
@@ -1154,7 +1209,7 @@ func _gate_stop(nx: int, ny: int) -> bool:   # 이 걸음이 닫힌 성문에 �
 	for d in doors:
 		if d.b[0] != "gate" or not _gate_in(d, nx, ny) or _gate_in(d, int(pl.x), int(pl.y)): continue
 		if d.v >= .72: return false
-		if not d.want: d.want = true; sfx("door", 0.0)
+		if not d.want: d.want = true; snd("d_gate", "door")
 		d.hold = now + 1600.0
 		if now - float(pe.get("bump", -9999.0)) > 900.0 and d.v < .3: pe["bump"] = now; sfx("punch", 0.0)
 		return true
@@ -1168,7 +1223,7 @@ func _gate_tick(dt: float) -> void:
 		if used:
 			if not d.want: d.want = true; d.v = 1.0   # 문 안에서 시작한 경우
 			d.hold = maxf(d.hold, now + 120.0)
-		elif d.want and now > d.hold: d.want = false; sfx("door", 0.0)
+		elif d.want and now > d.hold: d.want = false; snd("d_gate", "door", .03, -4.0, .9)
 		d.v = clampf(d.v + (dt / GATE_OPEN if d.want else -dt / GATE_SHUT), 0.0, 1.0)
 		_door_set(d, int(round(smoothstep(0.0, 1.0, d.v) * (int(d.D.n) - 1))))
 
@@ -1212,7 +1267,7 @@ func _to_clip(d: Dictionary, on: bool) -> void:   # 문 안으로 들어간 뒤�
 func door_enter(d: Dictionary, ex: Array) -> void:
 	fading = true; input_dir = -1; var sp: float = d.D.spd; var mv: bool = int(d.D.n) > 1
 	var from: Vector2 = player_node.position; cut = {"pos": from, "k": 1.0, "c": 1.0}
-	if mv: sfx("door", 0.0); _door_swing(d, true, 620.0 * sp); await get_tree().create_timer(.38 * sp).timeout   # 문이 반쯤 열리면 걷기 시작
+	if mv: snd("d_wood", "door"); _door_swing(d, true, 620.0 * sp); await get_tree().create_timer(.38 * sp).timeout   # 문이 반쯤 열리면 걷기 시작
 	await _cut_walk(d, from, true, 1250.0 * sp)
 	if mv: await _door_swing(d, false, 420.0 * sp); sfx("door", 0.0); await get_tree().create_timer(.1).timeout
 	ui.fade(true); await get_tree().create_timer(.26).timeout
@@ -1235,7 +1290,7 @@ func door_leave(ex: Array) -> void:
 	var to := Vector2(pl.x * T, pl.y * T + T - .5); var sp: float = d.D.spd; var mv: bool = int(d.D.n) > 1
 	_cut_path(d, to, 1.0)
 	ui.fade(false); await get_tree().create_timer(.22).timeout
-	if mv: sfx("door", 0.0); await _door_swing(d, true, 560.0 * sp)
+	if mv: snd("d_wood", "door"); await _door_swing(d, true, 560.0 * sp)
 	await _cut_walk(d, to, false, 1050.0 * sp)
 	cut = null; fading = false
 	if not mv: return
@@ -1276,7 +1331,7 @@ func _look_at(f: Vector2i) -> bool:
 		if k == "well":
 			if now - _well_t < 60000.0: ui.log_msg("배가 물로 출렁거린다. 조금 있다 마시자.", Color("#d8cdb4")); return true
 			_well_t = now; pl.hp = mini(int(pl.maxHp), int(pl.hp) + int(pl.maxHp) / 5); pl.mp = mini(int(pl.maxMp), int(pl.mp) + int(pl.maxMp) / 5); ui.hud_key = ""
-			ui.log_msg("우물물을 한 바가지 마셨다. 속까지 시원하다.", Color("#9fe0ff")); sfx("heal", 0.0); return true
+			ui.log_msg("우물물을 한 바가지 마셨다. 속까지 시원하다.", Color("#9fe0ff")); snd("well", "heal"); return true
 		if LOOKS.has(k): var ls: Array = LOOKS[k]; ui.log_msg(ls[randi() % ls.size()], Color("#d8cdb4")); return true
 	return false
 
@@ -1361,15 +1416,21 @@ func hostile(m: Dictionary) -> bool:   # 먼저 덤비는 놈은 굴 안에만. 
 func player_attack(m: Dictionary, mult := 1.0) -> void:
 	var lvdiff: int = int(m.def.lv) - int(pl.lv)
 	var hit: float = clamp(0.92 - lvdiff * 0.03 + pl.dex * 0.004, 0.55, 0.98)
+	if not m.aggro:
+		cry(m)
+		if m.def.get("boss", false): snd("boss")
 	if not m.aggro: m.atk_t = now + 450   # 처음 맞을 때만 잠깐 멈칫, 그 뒤엔 바로 반격
 	m.aggro = true; m.hpshow = now; m.mine = true   # 내가 건드린 놈은 다른 수련자가 안 뺏음
 	if randf() > hit:
-		add_float_px(_actor_px(m) + Vector2(0, -50), "빗나감", Color("#cccccc"), 15); return
+		add_float_px(_actor_px(m) + Vector2(0, -50), "빗나감", Color("#cccccc"), 15); snd("h_miss"); return
 	var r := atk_range()
 	var dmg: int = maxi(1, int((r.x + randi() % (r.y - r.x + 1)) * mult * gap_deal(m)))
 	var crit: bool = randf() < 0.05 + pl.dex * 0.002
 	if crit: dmg = int(dmg * 1.6)
-	m.hp -= dmg; m.flash = now; sfx("hit")
+	m.hp -= dmg; m.flash = now
+	if crit: snd("h_crit", "hit")
+	elif pl.eq.get("weapon") != null: snd("h_blade", "hit", .08)
+	else: sfx("hit")
 	m.kb = Vector2(m.x - pl.x, m.y - pl.y).normalized()   # 맞으면 뒤로 살짝 밀림
 	m.wind = -1.0; m.atk_t = max(float(m.atk_t), now + 260.0)   # 맞으면 공격 준비가 끊김
 	skill_fx.append({"kind": "spark", "t0": now + 40.0, "p": _actor_px(m) + Vector2(randf_range(-8, 8), -30 + randf_range(-8, 8)), "rot": randf() * PI, "big": crit or mult > 1.0})
@@ -1416,11 +1477,11 @@ func gear_drop(m: Dictionary) -> void:
 	var spot := Vector2i(m.x, m.y)
 	if _drop_at(spot.x, spot.y): spot = _free_drop_spot(spot)
 	drops.append({"x": spot.x, "y": spot.y, "id": id, "n": 1, "q": q, "t0": now})
-	sfx("levelup" if q == 3 else "quest"); ui.log_msg("무언가 번쩍입니다! %s" % G.ITEMS[id].name, Q_COL[q].lightened(.3))
+	snd("rare", "levelup" if q == 3 else "quest"); ui.log_msg("무언가 번쩍입니다! %s" % G.ITEMS[id].name, Q_COL[q].lightened(.3))
 	for n in npcs: if n.has("mate") and absi(n.x - m.x) + absi(n.y - m.y) < 10: say(n, S.mates.drop[randi() % S.mates.drop.size()]); break
 
 func kill_mon(m: Dictionary) -> void:
-	m.dying = now; m.aggro = false; sfx("mon_die")
+	m.dying = now; m.aggro = false; sfx("mon_die", .06, -7.0 if has_snd(MON_SND.get(_mid(m), "-")) else 0.0); _cry_next = 0.0; cry(m, .8)
 	if bot: bot.kills += 1
 	ui.log_msg("%s을(를) 쓰러뜨렸습니다. 경험치 +%d" % [m.def.name, int(m.def.exp)], Color("#ffe08a"))
 	gain_exp(int(m.def.exp))
@@ -1659,6 +1720,7 @@ func use_skill(i: int) -> void:
 			skill_fx.append({"kind": "heal", "t0": now, "col": Color("#ff9a40")})
 			used = true
 	if used:
+		if has_snd(SK_SND.get(k, "-")): snd(SK_SND[k], "", .04); _sk_quiet = now + 450.0
 		if str(sk.kind) != "melee": pe.cast = now
 		pl.mp = int(pl.mp) - int(sk.mp)
 		sk_cd[k] = now + float(sk.cd)
@@ -1714,6 +1776,8 @@ func _skill_hit(m: Dictionary, dmg: int, crit: bool, sk := {}) -> void:
 	m.aggro = true; m.hpshow = now; m.flash = now; m.mine = true
 	if m.atk_t < now + 400: m.atk_t = now + 400
 	m.hp -= dmg
+	if crit: snd("h_crit")
+	elif randf() < .4: cry(m)
 	add_float_px(_actor_px(m) + Vector2(0, -50), str(dmg), Color("#ffd23f") if crit else Color("#ffe6a0"), 22 if crit else 19)
 	if m.hp <= 0: kill_mon(m)
 
@@ -1764,7 +1828,7 @@ func quest_state() -> String:
 	return "ready" if quest_progress() >= int(q.n) else "active"
 
 func quest_accept() -> void:
-	pl.qon = true; pl.qcnt = 0; pl.qf = []; sfx("quest", 0.0)
+	pl.qon = true; pl.qcnt = 0; pl.qf = []; snd("q_take", "quest")
 	ui.log_msg("의뢰를 맡았습니다: %s" % cur_quest().title, Color("#9fe0ff"))
 	ui.hud_key = ""; _spawn_pets()
 
@@ -1850,7 +1914,7 @@ func quest_complete() -> void:
 			if pl.inv[i].id == q.target:
 				var take: int = mini(need, int(pl.inv[i].n)); need -= take; remove_at(i, take)
 	var r: Dictionary = q.reward
-	sfx("quest", 0.0)
+	snd("q_done", "quest")
 	pl.money += int(r.get("money", 0))
 	for it in r.get("items", []): add_item(it[0], int(it[1]))
 	ui.quest_done(q)
@@ -1885,7 +1949,7 @@ func board_offers() -> Array:
 	pl["offers"] = out; return out
 
 func side_take(o: Dictionary) -> void:
-	pl["side"] = o.duplicate(); pl["offers"] = []; sfx("quest", 0.0); ui.hud_key = ""
+	pl["side"] = o.duplicate(); pl["offers"] = []; snd("q_take", "quest"); ui.hud_key = ""
 	ui.log_msg("방의 일거리를 맡았습니다: %s %d마리" % [G.MONSTERS[o.t].name, int(o.n)], Color("#ffd9a0")); save_game()
 
 func side_ready() -> bool:
@@ -1893,7 +1957,7 @@ func side_ready() -> bool:
 
 func side_done() -> void:
 	var o: Dictionary = pl.side; pl["side"] = {}; pl["sn"] = int(pl.get("sn", 0)) + 1
-	pl.money += int(o.money); add_item(o.item[0], int(o.item[1])); sfx("quest", 0.0); ui.big("일거리 완료", "%s %d마리 · 엽전 %d전" % [G.MONSTERS[o.t].name, int(o.n), int(o.money)], Color("#ffd9a0"))
+	pl.money += int(o.money); add_item(o.item[0], int(o.item[1])); snd("q_done", "quest"); ui.big("일거리 완료", "%s %d마리 · 엽전 %d전" % [G.MONSTERS[o.t].name, int(o.n), int(o.money)], Color("#ffd9a0"))
 	ui.log_msg("일삯 엽전 %d전, 경험치 %d, %s ×%d" % [int(o.money), int(o.exp), G.ITEMS[o.item[0]].name, int(o.item[1])], Color("#ffe066")); gain_exp(int(o.exp)); ui.hud_key = ""; save_game()
 
 func side_kill(mid: String) -> void:
@@ -1965,7 +2029,7 @@ func dex_kill(m: Dictionary) -> void:
 	var boss: bool = m.def.get("boss", false); var goal: int = 3 if boss else DEX_FRIEND
 	if c == goal:
 		var gift: int = int(m.def.lv) * (400 if boss else 60); pl.money += gift
-		ui.log_msg("도감 완성: %s! 선물로 엽전 %d전" % [m.def.name, gift], Color("#ffc2dd")); sfx("quest", 0.0); ui.hud_key = ""
+		ui.log_msg("도감 완성: %s! 선물로 엽전 %d전" % [m.def.name, gift], Color("#ffc2dd")); snd("rare", "quest"); ui.hud_key = ""
 
 func bag_max() -> int: return int(pl.get("bag", 24))
 
@@ -1993,15 +2057,15 @@ func use_item(idx: int) -> bool:
 			var key: String = String(pl.map).get_slice("_", 0)
 			if not maps.has(key + "_1") or String(pl.map) == key: ui.log_msg("굴 안에서만 쓸 수 있어요.", Color("#aaaaaa")); return false
 			var up: Array = maps[key + "_1"].exits.filter(func(e): return not String(e[2]).begins_with(key + "_"))[0]
-			remove_at(idx); ui.close_panels(); ui.log_msg("부적이 타오르며 굴 밖으로 나갑니다…", Color("#ffd166"))
+			remove_at(idx); ui.close_panels(); snd("charm"); ui.log_msg("부적이 타오르며 굴 밖으로 나갑니다…", Color("#ffd166"))
 			fade_to(func(): enter_map(up[2], int(up[3]), int(up[4]), 0)); return true
 		if not maps.has(w): ui.log_msg("아직 갈 수 없는 곳이에요.", Color("#aaaaaa")); return false
-		remove_at(idx); ui.close_panels(); ui.log_msg("%s의 힘으로 길을 떠납니다…" % it.name, Color("#ffd166"))
+		remove_at(idx); ui.close_panels(); snd("bell" if id == "return_bell" else "charm"); ui.log_msg("%s의 힘으로 길을 떠납니다…" % it.name, Color("#ffd166"))
 		var st: Dictionary = maps[w].start
 		fade_to(func(): enter_map(w, int(st.x), int(st.y), int(st.dir))); return true
 	if it.has("buff"):
 		buffs[it.buff] = {"amt": float(it.amt), "until": now + float(it.dur) * 1000.0}
-		remove_at(idx); ui.log_msg("%s의 기운이 감돕니다. (%d분)" % [it.name, int(float(it.dur) / 60.0)], Color("#ffd166"))
+		remove_at(idx); snd("charm"); ui.log_msg("%s의 기운이 감돕니다. (%d분)" % [it.name, int(float(it.dur) / 60.0)], Color("#ffd166"))
 		skill_fx.append({"kind": "heal", "t0": now, "col": Color("#ffd166")}); return true
 	if it.has("throw"):
 		var tgt = _ranged_target(int(it.range))
@@ -2022,7 +2086,7 @@ func use_item(idx: int) -> bool:
 		remove_at(idx); pl.bag = bag_max() + int(it.bag); ui.log_msg("가방이 %d칸이 되었습니다." % bag_max(), Color("#c8f0a0")); return true
 	if it.has("money"):
 		remove_at(idx); var got: int = int(it.money[0]) + randi() % (int(it.money[1]) - int(it.money[0]) + 1)
-		pl.money += got; ui.log_msg("%s에서 엽전 %d전이 나왔습니다." % [it.name, got], Color("#ffd166"))
+		pl.money += got; snd("sell", "coin"); ui.log_msg("%s에서 엽전 %d전이 나왔습니다." % [it.name, got], Color("#ffd166"))
 		if id == "mud_bead" and randf() < .4: add_item("herb", 2); ui.log_msg("약초 2뿌리도 나왔어요.", Color("#c8f0a0"))
 		return true
 	if it.has("perm"):
@@ -2042,7 +2106,7 @@ func use_item(idx: int) -> bool:
 		add_float_px(_player_px() + Vector2(0, -40), "+%d" % mm, Color("#7ab8ff"), 16)
 	if it.has("pct"):
 		pl.hp = mini(pl.maxHp, int(pl.hp) + int(pl.maxHp * float(it.pct))); pl.mp = mini(pl.maxMp, int(pl.mp) + int(pl.maxMp * float(it.pct)))
-	remove_at(idx)
+	remove_at(idx); snd("drink" if id in DRINK else "eat", "pickup")
 	ui.log_msg("%s을(를) 먹었습니다." % it.name, Color("#c8f0a0"))
 	return true
 
@@ -2109,7 +2173,7 @@ func sell(idx: int, all := false) -> void:
 	var s: Dictionary = pl.inv[idx]; var it: Dictionary = G.ITEMS[s.id]
 	var n: int = int(s.n) if all else 1
 	var gain: int = sell_price(s.id) * n
-	remove_at(idx, n); pl.money += gain
+	remove_at(idx, n); pl.money += gain; snd("sell", "coin")
 	ui.log_msg("%s %d개를 %d전에 팔았습니다." % [it.name, n, gain], Color("#ffd166"))
 
 func drop_item(idx: int) -> void:
@@ -2184,7 +2248,7 @@ func _process(delta: float) -> void:
 		title_pan += dt * 0.012
 		var c := Vector2(map.w * T / 2.0 + sin(title_pan / 40.0) * 180, map.h * T / 2.0 + cos(title_pan / 55.0) * 240)
 		cam.position = _clamp_cam(c)
-	_update_mons(dt); _update_npcs(dt); _update_mates(); _update_pets(dt); _update_chat(dt); _update_atmos(dt)
+	_update_mons(dt); _update_npcs(dt); _update_mates(); _update_pets(dt); _update_chat(dt); _update_atmos(dt); _idle_snd()
 	_update_chunks()
 	_sync_nodes()
 	ground_fx.queue_redraw(); fx.queue_redraw()
@@ -2325,7 +2389,9 @@ func _update_mons(dt: float) -> void:
 		if m.t < 1.0: m.t = min(1.0, m.t + dt / (270.0 if m.aggro else 340.0)); continue
 		var dx: int = int(pl.x) - int(m.x); var dy: int = int(pl.y) - int(m.y)
 		var dist: int = absi(dx) + absi(dy)
-		if state == "play" and not pl.dead and hostile(m) and not m.aggro and dist <= 4: m.aggro = true; m.atk_t = now + 600
+		if state == "play" and not pl.dead and hostile(m) and not m.aggro and dist <= 4:
+			m.aggro = true; m.atk_t = now + 600; cry(m)
+			if m.def.get("boss", false): snd("boss")
 		if m.aggro:
 			if state != "play" or pl.dead or dist > 12 or absi(m.x - m.home.x) + absi(m.y - m.home.y) > 16:
 				m.aggro = false; continue
@@ -2474,7 +2540,9 @@ func _spawn_pets() -> void:
 			if q.spots[i][0] == map.id and not (pl.get("qf", []) as Array).any(func(v): return int(v) == i): _add_pet(q.img, int(q.spots[i][1]), int(q.spots[i][2]), i)
 
 func pet_touch(p: Dictionary) -> void:
-	var thing: bool = String(p.id).begins_with("i_"); p.jump = now; sfx("pickup")
+	var thing: bool = String(p.id).begins_with("i_"); p.jump = now
+	if thing: sfx("pickup")
+	else: snd(String(p.k), "pickup")
 	if not thing: p.say = PET_SAY[p.k][randi() % PET_SAY[p.k].size()]; p.say_t = now + 1800
 	if not thing: for i in 3: skill_fx.append({"kind": "heart", "t0": now + i * 140.0, "p": _actor_px(p) + Vector2(-10 + i * 10, -34)})
 	if int(p.q) < 0:
@@ -2627,7 +2695,7 @@ func _draw_fx() -> void:
 	for m in mons:
 		if not m.def.get("gold", false) or m.dying >= 0 or not r.has_point(Vector2i(m.x, m.y)): continue
 		if not m.get("seen", false) and r.grow(-3).has_point(Vector2i(m.x, m.y)):
-			m.seen = true; sfx("quest"); ui.log_msg("%s이(가) 나타났습니다!" % m.def.name, Color("#ffe27a"))
+			m.seen = true; snd("rare", "quest"); ui.log_msg("%s이(가) 나타났습니다!" % m.def.name, Color("#ffe27a"))
 			for n in npcs: if n.has("mate") and absi(n.x - m.x) + absi(n.y - m.y) < 12: say(n, S.mates.gold[randi() % 2]); break
 		for i in 6:
 			var ph := fmod(now / 900.0 + i / 6.0, 1.0); _twinkle(_actor_px(m) + Vector2(cos(i * 2.1) * 26.0, -10.0 - fmod(i * 17.0, 40.0)), 4.5 * sin(ph * PI), Color("#fff6b0"))
