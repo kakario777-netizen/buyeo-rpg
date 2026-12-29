@@ -6,7 +6,7 @@
 "f_stone": "Single light footstep on stone cave floor, small echo",
 "h_blade": "Short sword slicing hit into leather, crisp thwack, dry",
 "h_crit": "Heavy sharp blade strike with a bright metallic ring and deep thud, powerful",
-"h_miss": "Quick thin sword whoosh through empty air, light",
+"h_miss": "Sword swing missing, clear airy swoosh through empty air, no impact",
 "d_knock": "Two polite knuckle knocks on an old wooden door, close",
 "sell": "Handful of old bronze coins dropped into a cloth pouch, short jingle",
 "hammer": "Blacksmith hammer striking hot iron on an anvil once, bright clang",
@@ -15,7 +15,7 @@
 },
 "L2|1.5|0.55": {
 "m_small": "Small rodent startled squeak, high and short",
-"m_pheasant": "Male pheasant alarm call, two harsh crowing notes with wing flutter",
+"m_pheasant": "Pheasant bird crowing, harsh loud squawk followed by wing beats, outdoors",
 "m_toad": "Large toad single low croak",
 "m_snake": "Snake hissing sharply, short aggressive hiss",
 "m_dog": "Feral dog snarling then one short angry bark",
@@ -24,7 +24,7 @@
 "m_deer": "Water deer hoarse scream-like bark, one call",
 "m_badger": "Badger chittering growl, short and grumpy",
 "m_cat": "Wildcat angry hiss and spit, short",
-"m_boar": "Wild boar aggressive snorting grunt, deep"
+"m_boar": "Wild boar pig grunting and snorting loudly, angry, close"
 },
 "L3|1.5|0.55": {
 "m_bear": "Brown bear deep roar, short and powerful",
@@ -32,7 +32,7 @@
 "m_gull": "Seagull single loud cry",
 "m_crab": "Crab claws clicking and shell scraping, short dry clatter",
 "m_octopus": "Large wet slimy tentacle slap and squelch, bubbling",
-"m_bone": "Dry bones rattling and clacking together, short, eerie",
+"m_bone": "Skeleton bones rattling, hollow dry wooden clatter of many bones shaking, close",
 "m_spirit": "Ghostly will-o-wisp airy whoosh, thin eerie whistle, short",
 "m_stone": "Heavy stone statue grinding, deep rumbling growl of rock",
 "m_tiger": "Tiger mighty roar, deep and chesty",
@@ -81,4 +81,5 @@
 "a_tavern": "Cozy old tavern interior, low murmuring conversation, bowls clinking, soft fire crackle",
 "a_river": "Gentle wide river flowing slowly, soft water lapping, reeds rustling",
 "a_night": "Peaceful night ambience, crickets chirping softly, faint breeze"
-}}
+}
+}
