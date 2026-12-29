@@ -54,9 +54,9 @@
 "s_ice": "Ice crystals forming quickly then shattering, glassy and cold",
 "s_thunder": "Close lightning strike, sharp electric crack with short thunder",
 "s_heaven": "Bright holy strike, deep temple bell hit with a shining crackling impact",
-"s_dragon": "Roaring stream of fire sweeping past, huge flame burst",
-"s_ward": "Protective magic shield rising, low warm hum with a soft bronze chime",
-"s_holy": "Gentle sacred energy release, airy shimmer with tiny wind chimes"
+"s_dragon": "Dragon breathing fire, roaring flamethrower blast, loud burning flames",
+"s_ward": "Bronze singing bowl struck once, warm resonant ringing tone",
+"s_holy": "Wind chimes tinkling softly, gentle magical healing shimmer"
 },
 "L5|1.8|0.5": {
 "d_wood": "Old wooden house door creaking open, short",
@@ -65,10 +65,10 @@
 "well": "Scooping water from a well with a wooden dipper, small splash",
 "drink": "Person gulping a drink from a bowl, satisfied exhale",
 "eat": "Taking a crunchy bite and chewing briefly",
-"charm": "Paper talisman burning up quickly, crisp flame flutter with a mystical shimmer",
+"charm": "Paper catching fire and burning up, crackling flame whoosh",
 "bell": "Small brass hand bell shaken twice, clear and bright",
 "q_take": "Short cheerful gayageum pluck, three rising notes, traditional Korean zither",
-"q_done": "Bright triumphant gayageum flourish with a small gong, short, traditional Korean",
+"q_done": "Korean gayageum string melody, quick bright rising arpeggio of plucked strings, happy success jingle",
 "rare": "Magical sparkling chime, rising bright bells, treasure found",
 "boss": "Ominous low war horn with one deep drum hit",
 "firework": "Single firework bursting in the night sky, distant boom and crackle",
