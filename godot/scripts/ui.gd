@@ -834,7 +834,7 @@ func _build_title() -> void:
 	var ch := lbl("나그네 만들기", 20, GOLD, serif); ch.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; cv.add_child(ch)
 	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 16); cv.add_child(row)
 	var pp := PanelContainer.new(); pp.add_theme_stylebox_override("panel", sb(Color("#2a3a1e"), GOLD2, 1, 8, 2)); row.add_child(pp)
-	preview = TextureRect.new(); preview.custom_minimum_size = Vector2(96, 144); preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED; pp.add_child(preview)
+	preview = TextureRect.new(); preview.custom_minimum_size = Vector2(134, 144); preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED; pp.add_child(preview)
 	var rv := VBoxContainer.new(); rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL; rv.add_theme_constant_override("separation", 10); rv.alignment = BoxContainer.ALIGNMENT_CENTER; row.add_child(rv)
 	name_edit = LineEdit.new(); name_edit.placeholder_text = "이름 (8자까지)"; name_edit.max_length = 8; name_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_edit.add_theme_stylebox_override("normal", sb(Color("#1a140c"), GOLD2, 1, 6, 8)); name_edit.add_theme_stylebox_override("focus", sb(Color("#1a140c"), GOLD, 1, 6, 8))
@@ -892,11 +892,12 @@ func _process(delta: float) -> void:
 	mini_t += delta
 	if mini_t > .25 and play_ui.visible: mini_t = 0; mini_ctrl.queue_redraw(); pot_btn.queue_redraw(); mp_btn.queue_redraw()
 	if title_layer.visible and create_box.visible:
-		prev_t += delta
-		if prev_t > .18:
-			prev_t = 0; prev_f += 1
-			if prev_f % 8 == 0: prev_dir = (prev_dir + 1) % 4
-			preview.texture = game.char_frames(game.player_key())[[0, 1, 3, 2][prev_dir]][[0, 1, 0, 2][prev_f % 4]]
+		prev_t += delta   # 게임 안과 같은 걷기 8칸. 방향마다 두 바퀴 걷고 다음 방향으로
+		var k: String = game.player_key(); var w: Array = game.walk_frames(k); var n := 4 if w.is_empty() else 8
+		if prev_t > .11 * 8.0 / n: prev_t = 0; prev_f += 1
+		if prev_f >= n * 2: prev_f = 0; prev_dir = (prev_dir + 1) % 4
+		var dr: int = [0, 1, 3, 2][prev_dir]
+		preview.texture = game.char_frames(k)[dr][[0, 1, 0, 2][prev_f % 4]] if w.is_empty() else w[dr][prev_f % n]
 
 # ───────── 터치: 방향키·행동 버튼 (여러 손가락) ─────────
 func _pad_dir_at(p: Vector2) -> int:
