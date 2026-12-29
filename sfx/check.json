@@ -1,346 +1,258 @@
 {
-"chick": [
-3,
+"s_dagger": [
+1,
 [
-"m_bat",
-"m_small",
-"chick"
+"s_dagger",
+"s_slash",
+"hammer"
 ]
 ],
-"h_miss": [
-14,
+"s_ward": [
+23,
 [
-"s_shadow",
-"s_whirl",
+"boss",
+"d_gate",
 "m_spirit"
 ]
 ],
-"d_knock": [
-1,
+"s_poison": [
+11,
 [
-"d_knock",
-"f_wood",
+"s_slash",
+"h_crit",
+"s_heavy"
+]
+],
+"s_ember": [
+4,
+[
+"s_heavy",
+"s_poison",
+"s_shadow"
+]
+],
+"s_heaven": [
+19,
+[
+"f_stone",
+"hammer",
 "drum"
 ]
 ],
-"f_dirt": [
-1,
+"s_slash": [
+2,
 [
-"f_dirt",
-"f_sand",
-"eat"
-]
-],
-"h_blade": [
-3,
-[
-"s_shadow",
 "s_dagger",
-"h_blade"
-]
-],
-"drum": [
-1,
-[
-"drum",
-"boss",
-"m_stone"
-]
-],
-"h_crit": [
-5,
-[
 "s_slash",
-"hammer",
-"s_dagger"
+"s_shadow"
 ]
 ],
-"f_stone": [
+"s_shadow": [
 1,
 [
-"f_stone",
-"d_cave",
-"f_wood"
-]
-],
-"f_wood": [
-1,
-[
-"f_wood",
-"drum",
-"boss"
-]
-],
-"f_sand": [
-1,
-[
-"f_sand",
 "s_shadow",
-"s_dagger"
+"s_slash",
+"s_heavy"
 ]
 ],
-"hammer": [
+"s_heavy": [
+1,
+[
+"s_heavy",
+"s_shadow",
+"m_octopus"
+]
+],
+"s_roar": [
 2,
-[
-"s_dagger",
-"hammer",
-"h_crit"
-]
-],
-"sell": [
-3,
-[
-"f_sand",
-"m_snake",
-"sell"
-]
-],
-"m_boar": [
-6,
-[
-"m_dog",
-"m_wolf",
-"m_leopard"
-]
-],
-"m_cat": [
-2,
-[
-"m_snake",
-"m_cat",
-"s_shadow"
-]
-],
-"m_snake": [
-1,
-[
-"m_snake",
-"m_cat",
-"m_spirit"
-]
-],
-"m_small": [
-2,
-[
-"s_dagger",
-"m_small",
-"m_bat"
-]
-],
-"m_deer": [
-3,
-[
-"m_fox",
-"s_dagger",
-"m_deer"
-]
-],
-"m_wolf": [
-1,
-[
-"m_wolf",
-"m_dog",
-"m_stone"
-]
-],
-"m_dog": [
-1,
-[
-"m_dog",
-"m_badger",
-"m_wolf"
-]
-],
-"m_badger": [
-3,
-[
-"m_dog",
-"m_wolf",
-"m_badger"
-]
-],
-"m_toad": [
-1,
-[
-"m_toad",
-"drink",
-"m_boar"
-]
-],
-"m_fox": [
-1,
-[
-"m_fox",
-"pup",
-"m_dog"
-]
-],
-"m_pheasant": [
-10,
-[
-"m_gull",
-"m_deer",
-"m_bat"
-]
-],
-"pup": [
-2,
-[
-"m_dog",
-"pup",
-"m_fox"
-]
-],
-"hen": [
-1,
-[
-"hen",
-"chick",
-"m_pheasant"
-]
-],
-"m_octopus": [
-1,
-[
-"m_octopus",
-"well",
-"s_shadow"
-]
-],
-"m_leopard": [
-2,
-[
-"m_wolf",
-"m_leopard",
-"m_badger"
-]
-],
-"m_bat": [
-1,
-[
-"m_bat",
-"m_gull",
-"s_dagger"
-]
-],
-"m_tiger": [
-1,
-[
-"m_tiger",
-"m_bear",
-"m_dog"
-]
-],
-"m_spirit": [
-1,
-[
-"m_spirit",
-"s_whirl",
-"s_shadow"
-]
-],
-"m_man": [
-1,
 [
 "m_man",
 "s_roar",
-"m_fox"
+"cheer"
 ]
 ],
-"m_bear": [
+"s_whirl": [
+6,
+[
+"s_dagger",
+"s_slash",
+"h_miss"
+]
+],
+"s_thunder": [
+4,
+[
+"firework",
+"s_heavy",
+"f_stone"
+]
+],
+"s_ice": [
 2,
 [
-"m_leopard",
-"m_bear",
-"m_boar"
+"sell",
+"s_ice",
+"bell"
 ]
 ],
-"m_crab": [
+"s_holy": [
+29,
+[
+"s_dagger",
+"m_snake",
+"m_spirit"
+]
+],
+"s_dragon": [
+22,
+[
+"s_heavy",
+"s_poison",
+"s_shadow"
+]
+],
+"eat": [
 1,
 [
+"eat",
 "m_crab",
-"s_dagger",
-"eat"
+"drink"
 ]
 ],
-"m_stone": [
+"well": [
+1,
+[
+"well",
+"m_octopus",
+"f_sand"
+]
+],
+"d_wood": [
+1,
+[
+"d_wood",
+"f_wood",
+"d_gate"
+]
+],
+"q_done": [
+41,
+[
+"drum",
+"s_dagger",
+"f_stone"
+]
+],
+"charm": [
+45,
+[
+"s_ember",
+"s_shadow",
+"firework"
+]
+],
+"drink": [
+1,
+[
+"drink",
+"m_snake",
+"m_spirit"
+]
+],
+"q_take": [
 3,
 [
-"m_boar",
-"m_bear",
+"drum",
+"s_heaven",
+"q_take"
+]
+],
+"rare": [
+15,
+[
+"s_dagger",
+"s_ice",
+"s_slash"
+]
+],
+"bell": [
+2,
+[
+"s_dagger",
+"bell",
+"hammer"
+]
+],
+"d_cave": [
+4,
+[
+"f_stone",
+"d_gate",
+"firework"
+]
+],
+"d_gate": [
+1,
+[
+"d_gate",
+"f_stone",
 "m_stone"
 ]
 ],
-"m_gull": [
-3,
-[
-"m_fox",
-"pup",
-"m_gull"
-]
-],
-"cat": [
+"cheer": [
 1,
 [
-"cat",
-"m_cat",
-"m_fox"
+"cheer",
+"m_man",
+"f_stone"
+]
+],
+"firework": [
+3,
+[
+"f_stone",
+"a_cave",
+"firework"
+]
+],
+"boss": [
+1,
+[
+"boss",
+"drum",
+"f_stone"
 ]
 ],
 "m_bone": [
-57,
+2,
 [
 "m_crab",
-"s_dragon",
-"s_ember"
+"m_bone",
+"s_ice"
 ]
 ],
-"a_forest": [
-1,
+"h_miss": [
+4,
 [
-"a_forest",
-"a_night",
-"a_town"
-]
-],
-"a_cave": [
-1,
-[
-"a_cave",
-"a_forest",
-"a_night"
-]
-],
-"a_tavern": [
-1,
-[
-"a_tavern",
-"a_town",
-"m_wolf"
-]
-],
-"a_town": [
-1,
-[
-"a_town",
 "s_dagger",
-"m_bat"
+"s_slash",
+"s_shadow"
 ]
 ],
-"a_night": [
+"m_boar": [
 1,
 [
-"a_night",
-"a_forest",
-"s_holy"
+"m_boar",
+"hen",
+"drink"
 ]
 ],
-"a_river": [
-1,
+"m_pheasant": [
+2,
 [
-"a_river",
-"well",
-"q_done"
+"m_gull",
+"m_pheasant",
+"m_deer"
 ]
 ]
 }
