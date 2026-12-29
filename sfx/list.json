@@ -81,5 +81,34 @@
 "a_tavern": "Cozy old tavern interior, low murmuring conversation, bowls clinking, soft fire crackle",
 "a_river": "Gentle wide river flowing slowly, soft water lapping, reeds rustling",
 "a_night": "Peaceful night ambience, crickets chirping softly, faint breeze"
+},
+"L7|1|0.6": {
+"click": "Single short soft wooden tap, small wood block click, dry, close",
+"pickup": "Quick light grab of a small item, soft cloth and leather rustle, very short",
+"coin": "Few old bronze coins clinking together in a hand, bright and short",
+"buy": "Coins placed on a wooden shop counter, short clink and tap",
+"equip": "Putting on leather armor, short leather strap creak with a small metal buckle clink",
+"swing": "Single fast wooden sword swing, light airy whoosh",
+"punch": "Bare fist punch hitting a body, short dull thud",
+"hit": "Wooden stick striking a furry animal body, short solid thwack",
+"hurt": "Person taking a hit, dull body impact with cloth, short, no voice",
+"arrow": "Single arrow shot from a bow, string twang and quick whistle",
+"fire": "Small burst of fire hitting a target, quick flame puff with crackle",
+"water": "Splash of water hitting a target, short cold watery burst"
+},
+"L8|2.2|0.6": {
+"heal": "Gentle healing chime, soft warm rising bells with a light airy shimmer",
+"levelup": "Triumphant short fanfare, Korean gayageum glissando rising with a bright small gong and drum hit",
+"mon_die": "Animal body falling down on dirt ground, soft heavy thump",
+"death": "Sad low bamboo flute single falling note with one deep soft drum hit",
+"door": "Heavy old wooden door swinging shut, wood creak and thud with iron latch",
+"quest": "Discovery sound, two bright plucked zither notes with a small bell, curious and pleasant"
+},
+"amb_sea|28|0.4|loop": {
+"amb_sea": "Calm sea shore ambience, slow gentle waves washing over a mud flat and sand, light breeze, no birds, no music"
+},
+"music|eleven_music_v2_5": {
+"bgm_field": "Light Korean traditional folk instrumental for a peaceful open field, plucked gayageum carrying a simple hummable pentatonic melody, soft daegeum bamboo flute answering, gentle janggu hand drum in a r",
+"bgm_cave": "Quiet mysterious Korean traditional instrumental for exploring a dark cave, sparse low geomungo zither plucks in a slow repeating pattern, breathy low daegeum bamboo flute phrases, soft distant buk dr"
 }
 }
