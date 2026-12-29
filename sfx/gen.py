@@ -30,7 +30,8 @@ for n, u in U.items():
     g, mx = goal(n); amb = n[:2] == 'a_' or n == 'amb_sea'
     if amb: ff('-i', m, '-af', 'highpass=f=60', '-ac', '1', '-ar', '32000', w)
     else:
-        ff('-i', m, '-af', 'highpass=f=50,silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.01,areverse,silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.05,areverse', '-ac', '1', '-ar', '44100', w + '.wav')
+        pre = max(0, -24 - mom(m))   # 아주 작게 나온 소리는 키운 뒤에 잘라야 뒷부분이 안 날아감
+        ff('-i', m, '-af', f'volume={pre:.1f}dB,highpass=f=50,silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.01,areverse,silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.05,areverse', '-ac', '1', '-ar', '44100', w + '.wav')
         d = min(mx, float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', w + '.wav'], capture_output=True, text=True).stdout)); fo = min(.25, d * .35)
         ff('-i', w + '.wav', '-t', str(d), '-af', f'afade=t=out:st={d - fo}:d={fo}', w)
     b = mom(w); k = g - b

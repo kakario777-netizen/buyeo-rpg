@@ -9,4 +9,11 @@ with torch.no_grad():
         try: i = Q(text=[P[k] for k in K], audios=f(n), sampling_rate=48000, return_tensors='pt', padding=True)
         except Exception: i = Q(text=[P[k] for k in K], audio=f(n), sampling_rate=48000, return_tensors='pt', padding=True)
         s = M(**i).logits_per_audio[0].tolist(); r = sorted(range(len(K)), key=lambda j: -s[j]); O[n] = [r.index(K.index(n)) + 1, [K[j] for j in r[:3]]]
+MOOD = ['cheerful light traditional Korean folk music', 'sad sorrowful music', 'epic dramatic orchestral music', 'quiet mysterious traditional music', 'scary horror music', 'singing voice']
+with torch.no_grad():
+    for n in [n for n in U if n[:4] == 'bgm_']:
+        a = f(n)[48000 * 20:48000 * 30]
+        try: i = Q(text=MOOD, audios=a, sampling_rate=48000, return_tensors='pt', padding=True)
+        except Exception: i = Q(text=MOOD, audio=a, sampling_rate=48000, return_tensors='pt', padding=True)
+        O[n].append({m: round(x, 2) for m, x in zip(MOOD, M(**i).logits_per_audio[0].softmax(0).tolist())})
 json.dump(O, open('sfx/check.json', 'w'), ensure_ascii=False, indent=0); print(O)
