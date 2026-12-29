@@ -1,42 +1,170 @@
 {
-"q_done": [
+"amb_sea": [
 1,
 [
-"q_done",
-"q_take",
-"s_holy"
+"amb_sea",
+"levelup",
+"quest"
 ]
 ],
-"charm": [
+"bgm_field": [
+2,
+[
+"bgm_cave",
+"bgm_field",
+"death"
+]
+],
+"bgm_cave": [
+1,
+[
+"bgm_cave",
+"bgm_field",
+"death"
+]
+],
+"pickup": [
 4,
 [
-"s_ember",
-"firework",
-"s_heavy"
+"s_shadow",
+"s_whirl",
+"hurt"
 ]
 ],
-"s_holy": [
-18,
+"buy": [
+4,
+[
+"d_knock",
+"hit",
+"f_wood"
+]
+],
+"coin": [
+1,
+[
+"coin",
+"sell",
+"bell"
+]
+],
+"swing": [
+7,
+[
+"s_whirl",
+"s_shadow",
+"m_spirit"
+]
+],
+"punch": [
+1,
+[
+"punch",
+"hit",
+"hurt"
+]
+],
+"equip": [
+4,
+[
+"pickup",
+"s_shadow",
+"mon_die"
+]
+],
+"click": [
+1,
+[
+"click",
+"f_wood",
+"d_knock"
+]
+],
+"water": [
+2,
+[
+"firework",
+"water",
+"m_snake"
+]
+],
+"hit": [
+3,
+[
+"punch",
+"hurt",
+"hit"
+]
+],
+"hurt": [
+2,
+[
+"punch",
+"hurt",
+"s_shadow"
+]
+],
+"arrow": [
+3,
 [
 "s_dagger",
-"m_snake",
-"s_ice"
+"water",
+"arrow"
 ]
 ],
-"s_ward": [
-4,
+"fire": [
+3,
 [
-"drum",
-"hammer",
-"boss"
+"mon_die",
+"hurt",
+"fire"
 ]
 ],
-"s_dragon": [
+"door": [
 1,
 [
-"s_dragon",
-"s_poison",
-"charm"
+"door",
+"d_gate",
+"d_knock"
+]
+],
+"death": [
+1,
+[
+"death",
+"bgm_cave",
+"bgm_field"
+]
+],
+"heal": [
+12,
+[
+"s_dagger",
+"s_ice",
+"m_snake"
+]
+],
+"levelup": [
+20,
+[
+"f_stone",
+"water",
+"drum"
+]
+],
+"mon_die": [
+1,
+[
+"mon_die",
+"hurt",
+"s_shadow"
+]
+],
+"quest": [
+27,
+[
+"death",
+"arrow",
+"m_gull"
 ]
 ]
 }
