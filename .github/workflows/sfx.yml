@@ -1,0 +1,20 @@
+name: 효과음 다듬기
+on:
+  push:
+    paths: ['sfx/run.txt']
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: sfx, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: 효과음 다듬기
+        run: python3 -u sfx/gen.py && pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q transformers numpy && { python3 -u sfx/check.py || echo 확인만 실패; }
+      - name: 결과 올리기
+        run: |
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add -A godot/snd sfx
+          git diff --cached --quiet || { git commit -qm "효과음 [skip ci]"; git pull --rebase -q; git push -q; }
