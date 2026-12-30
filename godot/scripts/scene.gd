@@ -147,7 +147,7 @@ func _home() -> void:   # 향로가 돌아온 날
 	await wait(1.8); await _leave()
 
 func _feast() -> void:   # 잔칫날: 모두가 모임
-	await begin(); await _stage(); night.color = Color(.40, .38, .70); night.visible = true; g.play_bgm("bgm_town"); g.play_amb("a_night" if g.has_snd("a_night") else g.cur_amb)
+	await begin(); await _stage(); night.color = Color(.40, .38, .70); night.visible = true; g.play_bgm("bgm_feast"); g.play_amb("a_night" if g.has_snd("a_night") else g.cur_amb)
 	var F := [["chief", 54, 17, 0], ["u_lord", 58, 17, 0], ["shrine", 52, 17, 0], ["u_shrine", 60, 17, 0], ["jumo", 51, 19, 2], ["u_granny", 61, 19, 1], ["smith", 50, 18, 2], ["herbalist", 62, 18, 1], ["m_priest", 50, 20, 2], ["m_mage", 62, 20, 1], ["g_hermit", 49, 19, 2], ["u_hunter", 63, 19, 1], ["i_chief", 63, 21, 1], ["diver", 49, 21, 2], ["diver2", 50, 21, 2], ["ferry", 62, 21, 1], ["v_girl", 55, 20, 0], ["i_girl", 57, 20, 0], ["v_child", 54, 21, 0], ["gate", 52, 21, 3]]
 	for a: Array in F: actor(a[0], a[1], a[2], a[3], randf() < .55)
 	var props := []

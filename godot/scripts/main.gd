@@ -291,6 +291,7 @@ func play_bgm(n: String) -> void:
 	var tw := create_tween()
 	if bgm_p.playing: tw.tween_property(bgm_p, "volume_db", -40.0, .6)
 	tw.tween_callback(func():
+		if cur_bgm != n: return   # 그새 다른 곡으로 바뀜
 		bgm_p.stream = st; bgm_p.play(); bgm_p.volume_db = -40.0)
 	tw.tween_property(bgm_p, "volume_db", linear_to_db(maxf(.0001, float(cfg.bgm))) - 4.0, 1.0)
 
@@ -307,8 +308,8 @@ func _map_music() -> void:
 	if state != "play": return
 	var id: String = String(map.get("id", ""))
 	if map.get("fx", "") == "dark": play_bgm("bgm_cave")
-	elif map.get("interior", false) or id in ["sabi", "ungjin"]: play_bgm("bgm_town")
-	else: play_bgm("bgm_field")
+	elif map.get("interior", false): play_bgm(cur_bgm if cur_bgm in ["bgm_town", "bgm_ungjin"] else "bgm_town")   # 집 안은 들어온 마을 음악 그대로
+	else: play_bgm({"sabi": "bgm_town", "ungjin": "bgm_ungjin", "geumgang": "bgm_geumgang", "gogunsan": "bgm_island"}.get(id, "bgm_field"))
 	var a := ""
 	if map.get("fx", "") == "dark": a = "a_cave"
 	elif map.get("interior", false): a = "a_tavern" if npcs.any(func(n): return "jumo" in String(n.id)) else ""

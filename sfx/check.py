@@ -11,8 +11,10 @@ with torch.no_grad():
         s = M(**i).logits_per_audio[0].tolist(); r = sorted(range(len(K)), key=lambda j: -s[j]); O[n] = [r.index(K.index(n)) + 1, [K[j] for j in r[:3]]]
 MOOD = ['cheerful light traditional Korean folk music', 'sad sorrowful music', 'epic dramatic orchestral music', 'quiet mysterious traditional music', 'scary horror music', 'singing voice']
 with torch.no_grad():
-    for n in [n for n in U if n[:4] == 'bgm_']:
-        a = f(n)[48000 * 20:48000 * 30]
+    import glob, os
+    for n in sorted(os.path.basename(x)[:-4] for x in glob.glob('godot/snd/bgm_*.ogg')):   # 게임에 든 음악 전부를 같은 자로 잼
+        a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'godot/snd/{n}.ogg', '-ac', '1', '-ar', '48000', '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).copy()[48000 * 20:48000 * 30]
+        O.setdefault(n, [0, []])
         try: i = Q(text=MOOD, audios=a, sampling_rate=48000, return_tensors='pt', padding=True)
         except Exception: i = Q(text=MOOD, audio=a, sampling_rate=48000, return_tensors='pt', padding=True)
         O[n].append({m: round(x, 2) for m, x in zip(MOOD, M(**i).logits_per_audio[0].softmax(0).tolist())})
