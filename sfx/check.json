@@ -1,74 +1,114 @@
 {
-"bgm_field": [
-2,
+"bgm_ungjin": [
+5,
 [
-"bgm_cave",
-"bgm_field",
-"death"
+"bgm_geumgang",
+"bgm_island",
+"bgm_cave"
 ],
 {
-"cheerful light traditional Korean folk music": 0.08,
-"sad sorrowful music": 0.78,
-"epic dramatic orchestral music": 0.02,
-"quiet mysterious traditional music": 0.08,
-"scary horror music": 0.04,
+"cheerful light traditional Korean folk music": 0.09,
+"sad sorrowful music": 0.7,
+"epic dramatic orchestral music": 0.03,
+"quiet mysterious traditional music": 0.03,
+"scary horror music": 0.15,
+"singing voice": 0.0
+}
+],
+"bgm_geumgang": [
+3,
+[
+"bgm_field",
+"bgm_island",
+"bgm_geumgang"
+],
+{
+"cheerful light traditional Korean folk music": 0.15,
+"sad sorrowful music": 0.75,
+"epic dramatic orchestral music": 0.03,
+"quiet mysterious traditional music": 0.05,
+"scary horror music": 0.01,
+"singing voice": 0.0
+}
+],
+"bgm_island": [
+1,
+[
+"bgm_island",
+"bgm_field",
+"bgm_ungjin"
+],
+{
+"cheerful light traditional Korean folk music": 0.36,
+"sad sorrowful music": 0.51,
+"epic dramatic orchestral music": 0.04,
+"quiet mysterious traditional music": 0.05,
+"scary horror music": 0.03,
+"singing voice": 0.02
+}
+],
+"bgm_feast": [
+2,
+[
+"bgm_island",
+"bgm_feast",
+"bgm_field"
+],
+{
+"cheerful light traditional Korean folk music": 0.33,
+"sad sorrowful music": 0.46,
+"epic dramatic orchestral music": 0.13,
+"quiet mysterious traditional music": 0.03,
+"scary horror music": 0.06,
 "singing voice": 0.0
 }
 ],
 "bgm_cave": [
-2,
-[
-"bgm_field",
-"bgm_cave",
-"death"
-],
+0,
+[],
 {
-"cheerful light traditional Korean folk music": 0.06,
-"sad sorrowful music": 0.69,
+"cheerful light traditional Korean folk music": 0.14,
+"sad sorrowful music": 0.49,
+"epic dramatic orchestral music": 0.02,
+"quiet mysterious traditional music": 0.11,
+"scary horror music": 0.24,
+"singing voice": 0.01
+}
+],
+"bgm_field": [
+0,
+[],
+{
+"cheerful light traditional Korean folk music": 0.03,
+"sad sorrowful music": 0.83,
 "epic dramatic orchestral music": 0.01,
-"quiet mysterious traditional music": 0.12,
-"scary horror music": 0.12,
+"quiet mysterious traditional music": 0.1,
+"scary horror music": 0.03,
 "singing voice": 0.0
 }
 ],
-"heal": [
-8,
-[
-"s_ice",
-"s_dagger",
-"m_snake"
-]
+"bgm_title": [
+0,
+[],
+{
+"cheerful light traditional Korean folk music": 0.02,
+"sad sorrowful music": 0.88,
+"epic dramatic orchestral music": 0.0,
+"quiet mysterious traditional music": 0.08,
+"scary horror music": 0.02,
+"singing voice": 0.0
+}
 ],
-"quest": [
-9,
-[
-"death",
-"q_done",
-"bgm_cave"
-]
-],
-"pickup": [
-1,
-[
-"pickup",
-"s_shadow",
-"mon_die"
-]
-],
-"levelup": [
-4,
-[
-"death",
-"bgm_field",
-"q_done"
-]
-],
-"buy": [
-1,
-[
-"buy",
-"sell",
-"s_dagger"
-]
+"bgm_town": [
+0,
+[],
+{
+"cheerful light traditional Korean folk music": 0.52,
+"sad sorrowful music": 0.35,
+"epic dramatic orchestral music": 0.02,
+"quiet mysterious traditional music": 0.05,
+"scary horror music": 0.03,
+"singing voice": 0.04
+}
 ]
 }
