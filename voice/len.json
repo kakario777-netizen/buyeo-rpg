@@ -580,6 +580,125 @@
 "peak": -3.1,
 "sec": 5.33
 },
+"n_y_chief_0": {
+"after": -18.0,
+"before": -16.9,
+"goal": -18.0,
+"peak": -4.5,
+"sec": 3.69
+},
+"n_y_chief_1": {
+"after": -18.0,
+"before": -19.3,
+"goal": -18.0,
+"peak": -2.3,
+"sec": 3.51
+},
+"n_y_granny_0": {
+"after": -17.1,
+"before": -19.0,
+"goal": -17.0,
+"peak": -4.2,
+"sec": 4.52
+},
+"n_y_granny_1": {
+"after": -18.1,
+"before": -22.4,
+"goal": -18.0,
+"peak": -2.0,
+"sec": 6.5
+},
+"n_y_herder_0": {
+"after": -18.1,
+"before": -18.2,
+"goal": -18.0,
+"peak": -2.5,
+"sec": 5.61
+},
+"n_y_herder_1": {
+"after": -18.1,
+"before": -18.6,
+"goal": -18.0,
+"peak": -2.0,
+"sec": 2.8
+},
+"n_y_kid_0": {
+"after": -18.1,
+"before": -19.8,
+"goal": -18.0,
+"peak": -2.9,
+"sec": 4.74
+},
+"n_y_kid_1": {
+"after": -18.1,
+"before": -20.1,
+"goal": -18.0,
+"peak": -3.8,
+"sec": 3.07
+},
+"n_y_shrine_0": {
+"after": -18.1,
+"before": -21.0,
+"goal": -18.0,
+"peak": -1.3,
+"sec": 3.44
+},
+"n_y_shrine_1": {
+"after": -18.0,
+"before": -16.6,
+"goal": -18.0,
+"peak": -2.2,
+"sec": 2.58
+},
+"n_y_smith_0": {
+"after": -18.0,
+"before": -15.7,
+"goal": -18.0,
+"peak": -4.3,
+"sec": 4.23
+},
+"n_y_smith_1": {
+"after": -18.1,
+"before": -16.7,
+"goal": -18.0,
+"peak": -4.0,
+"sec": 4.0
+},
+"n_y_storage_0": {
+"after": -18.1,
+"before": -23.3,
+"goal": -18.0,
+"peak": -1.9,
+"sec": 5.26
+},
+"n_y_storage_1": {
+"after": -18.1,
+"before": -18.6,
+"goal": -18.0,
+"peak": -1.9,
+"sec": 3.29
+},
+"q_armor_d": {
+"after": -18.0,
+"before": -18.0,
+"goal": -18.0,
+"peak": -3.8,
+"sec": 9.36
+},
+"q_armor_s": {
+"after": -18.0,
+"before": -18.5,
+"goal": -18.0,
+"peak": -1.9,
+"sec": 10.96
+},
+"q_armor_w": {
+"after": -18.0,
+"before": -20.6,
+"goal": -18.0,
+"peak": -3.6,
+"sec": 3.3
+},
 "q_arrows_d": {
 "after": -18.1,
 "before": -17.9,
@@ -622,6 +741,27 @@
 "peak": -4.9,
 "sec": 4.79
 },
+"q_bellows_d": {
+"after": -18.1,
+"before": -18.2,
+"goal": -18.0,
+"peak": -3.6,
+"sec": 9.57
+},
+"q_bellows_s": {
+"after": -18.0,
+"before": -17.3,
+"goal": -18.0,
+"peak": -3.3,
+"sec": 12.02
+},
+"q_bellows_w": {
+"after": -18.0,
+"before": -18.5,
+"goal": -18.0,
+"peak": -3.5,
+"sec": 3.94
+},
 "q_boarq_d": {
 "after": -18.1,
 "before": -18.2,
@@ -642,6 +782,27 @@
 "goal": -18.0,
 "peak": -2.9,
 "sec": 3.38
+},
+"q_bulga_d": {
+"after": -18.0,
+"before": -18.7,
+"goal": -18.0,
+"peak": -2.6,
+"sec": 10.43
+},
+"q_bulga_s": {
+"after": -18.0,
+"before": -18.8,
+"goal": -18.0,
+"peak": -1.6,
+"sec": 11.08
+},
+"q_bulga_w": {
+"after": -18.0,
+"before": -16.9,
+"goal": -18.0,
+"peak": -4.7,
+"sec": 5.92
 },
 "q_burner_d": {
 "after": -18.1,
@@ -727,6 +888,27 @@
 "peak": -3.8,
 "sec": 2.78
 },
+"q_club_d": {
+"after": -17.3,
+"before": -20.0,
+"goal": -17.0,
+"peak": -1.7,
+"sec": 12.05
+},
+"q_club_s": {
+"after": -19.6,
+"before": -20.4,
+"goal": -19.5,
+"peak": -3.7,
+"sec": 8.58
+},
+"q_club_w": {
+"after": -18.1,
+"before": -21.0,
+"goal": -18.0,
+"peak": -3.3,
+"sec": 4.56
+},
 "q_crabs_d": {
 "after": -18.1,
 "before": -16.9,
@@ -747,6 +929,27 @@
 "goal": -18.0,
 "peak": -2.5,
 "sec": 3.16
+},
+"q_diary_d": {
+"after": -18.0,
+"before": -19.4,
+"goal": -18.0,
+"peak": -1.1,
+"sec": 14.72
+},
+"q_diary_s": {
+"after": -18.0,
+"before": -19.2,
+"goal": -18.0,
+"peak": -4.1,
+"sec": 11.81
+},
+"q_diary_w": {
+"after": -18.0,
+"before": -18.5,
+"goal": -18.0,
+"peak": -5.7,
+"sec": 3.65
 },
 "q_dogs_d": {
 "after": -18.1,
@@ -831,6 +1034,27 @@
 "goal": -18.0,
 "peak": -1.8,
 "sec": 3.75
+},
+"q_gaya_d": {
+"after": -18.0,
+"before": -18.4,
+"goal": -18.0,
+"peak": -3.2,
+"sec": 11.43
+},
+"q_gaya_s": {
+"after": -18.1,
+"before": -19.8,
+"goal": -18.0,
+"peak": -1.7,
+"sec": 13.39
+},
+"q_gaya_w": {
+"after": -18.0,
+"before": -18.7,
+"goal": -18.0,
+"peak": -2.2,
+"sec": 4.2
 },
 "q_gorani_d": {
 "after": -18.1,
@@ -1077,6 +1301,27 @@
 "peak": -2.2,
 "sec": 4.13
 },
+"q_lynx_d": {
+"after": -18.0,
+"before": -17.9,
+"goal": -18.0,
+"peak": -2.4,
+"sec": 9.2
+},
+"q_lynx_s": {
+"after": -18.1,
+"before": -17.0,
+"goal": -18.0,
+"peak": -3.8,
+"sec": 8.83
+},
+"q_lynx_w": {
+"after": -18.0,
+"before": -19.0,
+"goal": -18.0,
+"peak": -3.0,
+"sec": 3.33
+},
 "q_muneo_d": {
 "after": -17.1,
 "before": -14.8,
@@ -1139,6 +1384,27 @@
 "goal": -18.0,
 "peak": -3.2,
 "sec": 4.66
+},
+"q_name_d": {
+"after": -18.0,
+"before": -19.3,
+"goal": -18.0,
+"peak": -2.7,
+"sec": 10.93
+},
+"q_name_s": {
+"after": -18.0,
+"before": -18.3,
+"goal": -18.0,
+"peak": -3.5,
+"sec": 10.91
+},
+"q_name_w": {
+"after": -18.0,
+"before": -19.2,
+"goal": -18.0,
+"peak": -4.8,
+"sec": 4.38
 },
 "q_oldsea_d": {
 "after": -17.1,
@@ -1307,6 +1573,27 @@
 "goal": -18.0,
 "peak": -2.9,
 "sec": 5.77
+},
+"q_rust_d": {
+"after": -17.1,
+"before": -17.4,
+"goal": -17.0,
+"peak": -1.4,
+"sec": 8.56
+},
+"q_rust_s": {
+"after": -17.0,
+"before": -17.5,
+"goal": -17.0,
+"peak": -2.4,
+"sec": 10.02
+},
+"q_rust_w": {
+"after": -18.1,
+"before": -18.9,
+"goal": -18.0,
+"peak": -3.3,
+"sec": 5.54
 },
 "q_sangun_d": {
 "after": -18.1,
@@ -1518,6 +1805,13 @@
 "peak": -2.0,
 "sec": 5.13
 },
+"x_board1_14da1c": {
+"after": -17.2,
+"before": -14.8,
+"goal": -17.0,
+"peak": -1.8,
+"sec": 2.4
+},
 "x_board1_2b453a": {
 "after": -18.1,
 "before": -15.5,
@@ -1574,6 +1868,13 @@
 "peak": -2.6,
 "sec": 1.95
 },
+"x_board2_eca4fb": {
+"after": -17.1,
+"before": -16.8,
+"goal": -17.0,
+"peak": -3.7,
+"sec": 1.73
+},
 "x_board2_f7f76b": {
 "after": -18.1,
 "before": -18.1,
@@ -1587,6 +1888,41 @@
 "goal": -18.0,
 "peak": -2.8,
 "sec": 3.62
+},
+"x_board3_431b68": {
+"after": -18.0,
+"before": -17.3,
+"goal": -18.0,
+"peak": -4.4,
+"sec": 3.44
+},
+"x_board3_5d8452": {
+"after": -17.0,
+"before": -13.7,
+"goal": -17.0,
+"peak": -5.1,
+"sec": 1.58
+},
+"x_board3_872453": {
+"after": -18.0,
+"before": -16.9,
+"goal": -18.0,
+"peak": -4.2,
+"sec": 1.06
+},
+"x_board3_bfc951": {
+"after": -18.1,
+"before": -14.3,
+"goal": -18.0,
+"peak": -5.9,
+"sec": 0.96
+},
+"x_board3_debeb8": {
+"after": -18.1,
+"before": -16.7,
+"goal": -18.0,
+"peak": -2.5,
+"sec": 1.85
 },
 "x_chief_1a6f39": {
 "after": -18.1,
@@ -1657,6 +1993,13 @@
 "goal": -18.0,
 "peak": -6.2,
 "sec": 1.93
+},
+"x_diver2_3af298": {
+"after": -18.1,
+"before": -16.8,
+"goal": -18.0,
+"peak": -2.5,
+"sec": 3.31
 },
 "x_diver2_595fc5": {
 "after": -17.1,
@@ -1896,6 +2239,13 @@
 "peak": -4.0,
 "sec": 1.98
 },
+"x_g_ferry_19249f": {
+"after": -18.0,
+"before": -17.5,
+"goal": -18.0,
+"peak": -5.8,
+"sec": 2.07
+},
 "x_g_ferry_546cce": {
 "after": -18.1,
 "before": -16.9,
@@ -1958,6 +2308,13 @@
 "goal": -18.0,
 "peak": -4.1,
 "sec": 1.67
+},
+"x_g_hermit_cce75c": {
+"after": -18.1,
+"before": -21.0,
+"goal": -18.0,
+"peak": -2.1,
+"sec": 2.7
 },
 "x_gate2_395c08": {
 "after": -18.0,
@@ -2078,6 +2435,13 @@
 "peak": -3.3,
 "sec": 0.89
 },
+"x_i_boat_863cf9": {
+"after": -17.0,
+"before": -13.0,
+"goal": -17.0,
+"peak": -4.6,
+"sec": 1.56
+},
 "x_i_boat_9058be": {
 "after": -16.7,
 "before": -13.4,
@@ -2133,6 +2497,13 @@
 "goal": -18.0,
 "peak": -4.6,
 "sec": 1.01
+},
+"x_i_girl_227a6a": {
+"after": -18.0,
+"before": -15.9,
+"goal": -18.0,
+"peak": -7.0,
+"sec": 2.01
 },
 "x_i_girl_40f6e9": {
 "after": -18.0,
@@ -2848,6 +3219,13 @@
 "peak": -1.9,
 "sec": 5.31
 },
+"x_scene_24bcff": {
+"after": -18.0,
+"before": -27.3,
+"goal": -18.0,
+"peak": -1.3,
+"sec": 6.09
+},
 "x_scene_2b327a": {
 "after": -18.1,
 "before": -29.1,
@@ -2861,6 +3239,13 @@
 "goal": -18.0,
 "peak": -1.8,
 "sec": 6.96
+},
+"x_scene_60444e": {
+"after": -18.1,
+"before": -27.2,
+"goal": -18.0,
+"peak": -1.4,
+"sec": 8.02
 },
 "x_scene_8be7dc": {
 "after": -18.1,
@@ -2918,12 +3303,33 @@
 "peak": -2.7,
 "sec": 3.29
 },
+"x_scene_b95080": {
+"after": -18.0,
+"before": -26.9,
+"goal": -18.0,
+"peak": -2.0,
+"sec": 6.4
+},
 "x_scene_ba3598": {
 "after": -18.0,
 "before": -26.6,
 "goal": -18.0,
 "peak": -1.9,
 "sec": 3.99
+},
+"x_scene_cb6933": {
+"after": -18.1,
+"before": -27.2,
+"goal": -18.0,
+"peak": -1.5,
+"sec": 7.55
+},
+"x_scene_f6ecdc": {
+"after": -18.1,
+"before": -32.2,
+"goal": -18.0,
+"peak": -1.5,
+"sec": 3.6
 },
 "x_shrine_03d1bc": {
 "after": -18.1,
@@ -3114,6 +3520,13 @@
 "peak": -2.1,
 "sec": 2.11
 },
+"x_u_granny_7501b4": {
+"after": -17.1,
+"before": -12.3,
+"goal": -17.0,
+"peak": -5.3,
+"sec": 1.84
+},
 "x_u_granny_f79a3b": {
 "after": -17.0,
 "before": -16.4,
@@ -3127,6 +3540,13 @@
 "goal": -17.0,
 "peak": -4.0,
 "sec": 2.6
+},
+"x_u_guard_1c3bb8": {
+"after": -17.0,
+"before": -14.4,
+"goal": -17.0,
+"peak": -2.6,
+"sec": 2.25
 },
 "x_u_guard_446abf": {
 "after": -18.1,
@@ -3212,6 +3632,13 @@
 "peak": -2.1,
 "sec": 3.02
 },
+"x_u_hunter_979821": {
+"after": -18.1,
+"before": -20.1,
+"goal": -18.0,
+"peak": -2.2,
+"sec": 2.06
+},
 "x_u_hunter_f8bfc9": {
 "after": -18.0,
 "before": -17.4,
@@ -3274,6 +3701,13 @@
 "goal": -18.0,
 "peak": -4.7,
 "sec": 1.03
+},
+"x_u_lord_bdc850": {
+"after": -18.1,
+"before": -31.7,
+"goal": -18.0,
+"peak": -3.0,
+"sec": 2.49
 },
 "x_u_lord_f0ca5d": {
 "after": -18.0,
@@ -3827,5 +4261,250 @@
 "goal": -18.0,
 "peak": -5.1,
 "sec": 1.97
+},
+"x_y_chief_28d1db": {
+"after": -18.0,
+"before": -17.4,
+"goal": -18.0,
+"peak": -5.3,
+"sec": 1.99
+},
+"x_y_chief_4136c2": {
+"after": -18.1,
+"before": -16.4,
+"goal": -18.0,
+"peak": -7.0,
+"sec": 0.89
+},
+"x_y_chief_676519": {
+"after": -18.0,
+"before": -14.6,
+"goal": -18.0,
+"peak": -8.6,
+"sec": 1.63
+},
+"x_y_chief_9dcd94": {
+"after": -18.0,
+"before": -18.2,
+"goal": -18.0,
+"peak": -5.3,
+"sec": 1.28
+},
+"x_y_chief_9e7087": {
+"after": -18.0,
+"before": -19.3,
+"goal": -18.0,
+"peak": -3.9,
+"sec": 2.23
+},
+"x_y_granny_0e529e": {
+"after": -18.1,
+"before": -18.8,
+"goal": -18.0,
+"peak": -5.5,
+"sec": 2.07
+},
+"x_y_granny_560f18": {
+"after": -18.2,
+"before": -17.6,
+"goal": -18.0,
+"peak": -5.9,
+"sec": 1.98
+},
+"x_y_granny_d4e47a": {
+"after": -17.1,
+"before": -17.2,
+"goal": -17.0,
+"peak": -6.0,
+"sec": 1.94
+},
+"x_y_granny_dccf9d": {
+"after": -18.1,
+"before": -21.3,
+"goal": -18.0,
+"peak": -3.7,
+"sec": 1.4
+},
+"x_y_granny_f7b000": {
+"after": -17.1,
+"before": -18.0,
+"goal": -17.0,
+"peak": -6.0,
+"sec": 1.36
+},
+"x_y_herder_406723": {
+"after": -17.2,
+"before": -14.8,
+"goal": -17.0,
+"peak": -4.6,
+"sec": 1.31
+},
+"x_y_herder_5177b4": {
+"after": -18.1,
+"before": -17.2,
+"goal": -18.0,
+"peak": -2.9,
+"sec": 1.0
+},
+"x_y_herder_575bfd": {
+"after": -17.9,
+"before": -18.6,
+"goal": -18.0,
+"peak": -5.0,
+"sec": 0.95
+},
+"x_y_herder_ab26dc": {
+"after": -18.1,
+"before": -16.0,
+"goal": -18.0,
+"peak": -4.4,
+"sec": 1.8
+},
+"x_y_herder_dcd834": {
+"after": -18.1,
+"before": -16.5,
+"goal": -18.0,
+"peak": -4.8,
+"sec": 1.18
+},
+"x_y_kid_0c7b7d": {
+"after": -18.2,
+"before": -23.6,
+"goal": -18.0,
+"peak": -2.0,
+"sec": 2.53
+},
+"x_y_kid_4342fe": {
+"after": -17.1,
+"before": -18.2,
+"goal": -17.0,
+"peak": -5.3,
+"sec": 1.56
+},
+"x_y_kid_5d7f48": {
+"after": -18.0,
+"before": -16.7,
+"goal": -18.0,
+"peak": -7.1,
+"sec": 0.92
+},
+"x_y_kid_a73bfa": {
+"after": -18.1,
+"before": -20.2,
+"goal": -18.0,
+"peak": -2.5,
+"sec": 1.75
+},
+"x_y_kid_cbddae": {
+"after": -18.2,
+"before": -18.6,
+"goal": -18.0,
+"peak": -2.0,
+"sec": 1.27
+},
+"x_y_kid_d96a37": {
+"after": -18.1,
+"before": -15.1,
+"goal": -18.0,
+"peak": -5.0,
+"sec": 2.06
+},
+"x_y_shrine_35968a": {
+"after": -18.0,
+"before": -12.3,
+"goal": -18.0,
+"peak": -9.0,
+"sec": 1.56
+},
+"x_y_shrine_84ff12": {
+"after": -18.1,
+"before": -14.8,
+"goal": -18.0,
+"peak": -3.9,
+"sec": 1.01
+},
+"x_y_shrine_c30e80": {
+"after": -18.0,
+"before": -17.1,
+"goal": -18.0,
+"peak": -3.6,
+"sec": 1.47
+},
+"x_y_smith_17777b": {
+"after": -18.0,
+"before": -15.8,
+"goal": -18.0,
+"peak": -5.0,
+"sec": 1.39
+},
+"x_y_smith_5c02e6": {
+"after": -18.2,
+"before": -16.7,
+"goal": -18.0,
+"peak": -1.5,
+"sec": 2.93
+},
+"x_y_smith_628547": {
+"after": -18.1,
+"before": -15.3,
+"goal": -18.0,
+"peak": -4.1,
+"sec": 1.76
+},
+"x_y_smith_9d54aa": {
+"after": -17.2,
+"before": -13.8,
+"goal": -17.0,
+"peak": -4.3,
+"sec": 1.74
+},
+"x_y_smith_a15f08": {
+"after": -18.1,
+"before": -16.1,
+"goal": -18.0,
+"peak": -4.2,
+"sec": 1.31
+},
+"x_y_smith_e4e79e": {
+"after": -18.0,
+"before": -14.3,
+"goal": -18.0,
+"peak": -5.6,
+"sec": 1.84
+},
+"x_y_storage_174d0b": {
+"after": -17.1,
+"before": -17.0,
+"goal": -17.0,
+"peak": -3.0,
+"sec": 1.3
+},
+"x_y_storage_5f6cfc": {
+"after": -18.1,
+"before": -17.9,
+"goal": -18.0,
+"peak": -2.9,
+"sec": 1.87
+},
+"x_y_storage_76461d": {
+"after": -18.0,
+"before": -20.7,
+"goal": -18.0,
+"peak": -4.3,
+"sec": 1.03
+},
+"x_y_storage_78e64a": {
+"after": -18.1,
+"before": -16.1,
+"goal": -18.0,
+"peak": -4.5,
+"sec": 1.03
+},
+"x_y_storage_df7b33": {
+"after": -18.1,
+"before": -31.8,
+"goal": -18.0,
+"peak": -1.2,
+"sec": 2.68
 }
 }
