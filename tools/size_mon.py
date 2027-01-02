@@ -3,7 +3,7 @@ import io, subprocess, json, sys, numpy as np
 sys.path.insert(0, 'tools'); import pack_mon
 from PIL import Image
 BASE = '16f10118'; art = json.load(open('godot/data/mon_art.json'))
-for k, s in dict(rat=.8, rabbit=.86, cheongseolmo=.8, dukkeobi=.72).items():
+for k, s in dict(rat=.8, rabbit=.86, cheongseolmo=.8, dukkeobi=.72, lynx=.74).items():
     art[k] = pack_mon.build(k); im = Image.open(f'godot/img/mon/{k}.png').convert('RGBA').copy()
     l = art[k]; nf = 1 + l['walk'] + l['atk'] + l['dead']; w, h = im.width // nf // 2, im.height // 4 // 2; im = im.resize((im.width // 2, im.height // 2), 0)
     n = round(w * s); m = round(h * s); ft = round(l['foot'] / 2 * s) ; l['foot'] = ft * 2; out = Image.new('RGBA', (n * nf, m * 4)); pal = np.array(sorted({p[:3] for p in im.get_flattened_data() if p[3] > 127})).astype(float)

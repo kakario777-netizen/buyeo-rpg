@@ -42,7 +42,7 @@ mon('haejeok', '해적', 'pirate', 32, [['pirate_scarf', .5], ['treasure_key', .
 mon('haejeok_bow', '해적 궁수', 'pirate_bow', 33, [['pirate_arrow', .5]], 1, range=5)
 mon('haejeok_boss', '해적 두목 흑상어', 'pirate_boss', 36, [['captain_seal', 1], ['treasure_key', 1]], 1.33, boss=True, money=True)
 mon('sanyang', '산양', 'goral', 35, [['goat_horn', .5]], 1)
-mon('seurasoni', '스라소니', 'lynx', 37, [['lynx_claw', .5]], .7)
+mon('seurasoni', '스라소니', 'lynx', 37, [['lynx_claw', .5]], 1)
 mon('dokkaebi', '도깨비', 'dokkaebi', 37, [['dokkae_club', .5], ['makgeolli', .15]], 1)
 mon('bingapot', '빈 갑옷', 'armor', 39, [['rust_plate', .5]], 1)
 mon('bulgasari_boss', '불가사리', 'bulgasari', 41, [['bulga_scale', 1]], 1.25, boss=True, money=True)
