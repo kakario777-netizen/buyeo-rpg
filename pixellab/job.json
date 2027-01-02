@@ -1,49 +1,88 @@
 {
- "note": "스라소니 동작",
+ "note": "전리품 그림 3",
  "tasks": [
   {
-   "name": "c5_lynx_walk",
-   "path": "/animate-character",
-   "character_ref": "c5_lynx",
+   "name": "ic_club",
+   "path": "/generate-image-v2",
    "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
+    "description": "single game inventory item icon, a broken-off piece of a goblin's wooden club: thick knobbly dark brown wood lump, rounded fat end with a few blunt iron studs, splintered broken wood at the other end, centered, painterly pixel art, dark brown outline, transparent background, nothing else",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "seed": 4,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/icon.png"
+     },
+     "size": {
+      "width": 260,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   },
   {
-   "name": "c5_lynx_attack",
-   "path": "/animate-character",
-   "character_ref": "c5_lynx",
+   "name": "ic_rust",
+   "path": "/generate-image-v2",
    "body": {
-    "action_description": "attack: crouches low, then lunges forward and swipes hard with one big front paw, then returns to standing on all four legs. Same lynx, same colors, same very short black-tipped tail in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
+    "description": "single game inventory item icon, three overlapping rusty iron armor scale plates from old lamellar armor, orange-brown rust, small lacing holes, one plate chipped and bent, centered, painterly pixel art, dark brown outline, transparent background, nothing else",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "seed": 4,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/icon.png"
+     },
+     "size": {
+      "width": 260,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   },
   {
-   "name": "c5_lynx_death",
-   "path": "/animate-character",
-   "character_ref": "c5_lynx",
+   "name": "ic_bulga",
+   "path": "/generate-image-v2",
    "body": {
-    "action_description": "death: gets hit, staggers, then collapses onto its side on the ground and lies completely still at the end. Same lynx, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
+    "description": "single game inventory item icon, one large thick monster scale made of dark blue-black iron, shaped like a rounded shield, glossy metal highlight, faint glowing orange ember cracks along the edge, centered, painterly pixel art, dark brown outline, transparent background, nothing else",
+    "image_size": {
+     "width": 128,
+     "height": 128
+    },
+    "seed": 4,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/icon.png"
+     },
+     "size": {
+      "width": 260,
+      "height": 128
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
    }
   }
  ]
