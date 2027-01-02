@@ -979,6 +979,71 @@
    "icon": "🛡️",
    "def": 8
   },
+  "goat_horn": {
+   "name": "산양 뿔",
+   "type": "etc",
+   "sell": 620
+  },
+  "lynx_claw": {
+   "name": "스라소니 발톱",
+   "type": "etc",
+   "sell": 680
+  },
+  "dokkae_club": {
+   "name": "도깨비 방망이 조각",
+   "type": "etc",
+   "sell": 740
+  },
+  "rust_plate": {
+   "name": "녹슨 갑옷 비늘",
+   "type": "etc",
+   "sell": 780
+  },
+  "bulga_scale": {
+   "name": "불가사리 쇠비늘",
+   "type": "etc",
+   "sell": 9800
+  },
+  "musoe_sword": {
+   "name": "무쇠 큰칼",
+   "type": "weapon",
+   "lv": 37,
+   "price": 165000,
+   "desc": "가야 무쇠를 백 번 접어 벼린 큰칼. 묵직하다.",
+   "atk": [
+    86,
+    123
+   ],
+   "icon": "⚔️",
+   "held": "w_hwandu_held"
+  },
+  "gaya_armor": {
+   "name": "가야 철갑",
+   "type": "armor",
+   "lv": 36,
+   "price": 84000,
+   "desc": "쇠비늘을 촘촘히 엮은 가야 장수의 갑옷.",
+   "icon": "🛡️",
+   "def": 26
+  },
+  "gaya_helm": {
+   "name": "가야 투구",
+   "type": "helm",
+   "lv": 35,
+   "price": 42000,
+   "desc": "챙이 달린 둥근 쇠투구.",
+   "icon": "🎩",
+   "def": 11
+  },
+  "bulga_shield": {
+   "name": "불가사리 방패",
+   "type": "shield",
+   "lv": 39,
+   "price": 72000,
+   "desc": "불가사리가 떨군 쇠비늘로 만든 방패. 불에도 달지 않는다.",
+   "icon": "🛡️",
+   "def": 12
+  },
   "bronze_sword__2": {
    "name": "정교한 청동검",
    "type": "weapon",
@@ -1461,6 +1526,94 @@
    "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다.",
    "icon": "🛡️",
    "def": 12,
+   "q": 3
+  },
+  "musoe_sword__2": {
+   "name": "정교한 무쇠 큰칼",
+   "type": "weapon",
+   "lv": 37,
+   "price": 297000,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다.",
+   "atk": [
+    103,
+    148
+   ],
+   "icon": "⚔️",
+   "held": "w_hwandu_held",
+   "q": 2
+  },
+  "musoe_sword__3": {
+   "name": "신령한 무쇠 큰칼",
+   "type": "weapon",
+   "lv": 37,
+   "price": 660000,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다.",
+   "atk": [
+    125,
+    178
+   ],
+   "icon": "⚔️",
+   "held": "w_hwandu_held",
+   "q": 3
+  },
+  "gaya_armor__2": {
+   "name": "정교한 가야 철갑",
+   "type": "armor",
+   "lv": 36,
+   "price": 151200,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다.",
+   "icon": "🛡️",
+   "def": 31,
+   "q": 2
+  },
+  "gaya_armor__3": {
+   "name": "신령한 가야 철갑",
+   "type": "armor",
+   "lv": 36,
+   "price": 336000,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다.",
+   "icon": "🛡️",
+   "def": 38,
+   "q": 3
+  },
+  "gaya_helm__2": {
+   "name": "정교한 가야 투구",
+   "type": "helm",
+   "lv": 35,
+   "price": 75600,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다.",
+   "icon": "🎩",
+   "def": 13,
+   "q": 2
+  },
+  "gaya_helm__3": {
+   "name": "신령한 가야 투구",
+   "type": "helm",
+   "lv": 35,
+   "price": 168000,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다.",
+   "icon": "🎩",
+   "def": 16,
+   "q": 3
+  },
+  "bulga_shield__2": {
+   "name": "정교한 불가사리 방패",
+   "type": "shield",
+   "lv": 39,
+   "price": 129600,
+   "desc": "솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다.",
+   "icon": "🛡️",
+   "def": 14,
+   "q": 2
+  },
+  "bulga_shield__3": {
+   "name": "신령한 불가사리 방패",
+   "type": "shield",
+   "lv": 39,
+   "price": 288000,
+   "desc": "은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다.",
+   "icon": "🛡️",
+   "def": 17,
    "q": 3
   }
  },
@@ -2603,6 +2756,107 @@
    "scale": 1.33,
    "boss": true,
    "money": true
+  },
+  "sanyang": {
+   "name": "산양",
+   "sprite": "goral",
+   "lv": 35,
+   "hp": 1685,
+   "atk": [
+    79,
+    118
+   ],
+   "exp": 4412,
+   "aggressive": true,
+   "drops": [
+    [
+     "goat_horn",
+     0.5
+    ]
+   ],
+   "scale": 1
+  },
+  "seurasoni": {
+   "name": "스라소니",
+   "sprite": "lynx",
+   "lv": 37,
+   "hp": 1524,
+   "atk": [
+    97,
+    145
+   ],
+   "exp": 5196,
+   "aggressive": true,
+   "drops": [
+    [
+     "lynx_claw",
+     0.5
+    ]
+   ],
+   "scale": 0.7
+  },
+  "dokkaebi": {
+   "name": "도깨비",
+   "sprite": "dokkaebi",
+   "lv": 37,
+   "hp": 960,
+   "atk": [
+    58,
+    86
+   ],
+   "exp": 2811,
+   "aggressive": true,
+   "drops": [
+    [
+     "dokkae_club",
+     0.5
+    ],
+    [
+     "makgeolli",
+     0.15
+    ]
+   ],
+   "scale": 1
+  },
+  "bingapot": {
+   "name": "빈 갑옷",
+   "sprite": "armor",
+   "lv": 39,
+   "hp": 1184,
+   "atk": [
+    60,
+    89
+   ],
+   "exp": 3453,
+   "aggressive": true,
+   "drops": [
+    [
+     "rust_plate",
+     0.5
+    ]
+   ],
+   "scale": 1
+  },
+  "bulgasari_boss": {
+   "name": "불가사리",
+   "sprite": "bulgasari",
+   "lv": 41,
+   "hp": 21168,
+   "atk": [
+    138,
+    208
+   ],
+   "exp": 57502,
+   "aggressive": true,
+   "drops": [
+    [
+     "bulga_scale",
+     1
+    ]
+   ],
+   "scale": 1.25,
+   "boss": true,
+   "money": true
   }
  },
  "NPCS": {
@@ -3292,6 +3546,148 @@
     "전복은 웃는 사람한테만 보여."
    ],
    "wander": 2
+  },
+  "y_chief": {
+   "name": "무쇠골 촌장",
+   "sprite": "npc_y_chief",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "우리 가야 사람은 쇠로 말하고 쇠로 노래한다오.",
+    "산이 높아 별이 가깝소. 쉬었다 가시오."
+   ]
+  },
+  "y_smith": {
+   "name": "대장장이 마루",
+   "sprite": "npc_y_smith",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "쇠는 거짓말을 안 해요. 두드린 만큼만 단단해지거든요!",
+    "서른다섯 레벨이 넘으면 제 물건 좀 봐 주세요. 자신 있어요!"
+   ],
+   "shop": "ysmith"
+  },
+  "y_storage": {
+   "name": "쇠 곳간지기",
+   "sprite": "npc_storage",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "곳간이 이렇게 텅 빈 건 처음이오. 메아리까지 친다니까.",
+    "쇠 말고 다른 물건은 얼마든지 맡아 드리리다."
+   ],
+   "storage": true
+  },
+  "y_kid": {
+   "name": "꼬마 부들이",
+   "sprite": "npc_child",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "저는 부들이예요! 부들부들 떨어서 부들이 아니에요!",
+    "산양 등에 타 봤어요? 저는 세 걸음 갔어요!"
+   ],
+   "wander": 2
+  },
+  "y_granny": {
+   "name": "부엌 할멈",
+   "sprite": "npc_woman",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "먹고 가! 산길은 배가 든든해야 걷는 법이야.",
+    "솥도 숟가락도 없어서 돌솥을 꺼냈지. 밥맛은 더 좋더구먼."
+   ],
+   "shop": "ygranny"
+  },
+  "y_herder": {
+   "name": "산양 치는 아재",
+   "sprite": "npc_farmer",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "쟤는 구름이, 쟤는 콩이, 쟤는… 아이고, 또 어디 갔어!",
+    "산양은 바위 냄새로 비를 안다니까."
+   ],
+   "wander": 1
+  },
+  "y_shrine": {
+   "name": "솟대 무녀",
+   "sprite": "npc_shrine",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "솟대 위 오리는 하늘에 소식을 전한답니다.",
+    "길 잃은 넋도 여기서 쉬어 가요."
+   ],
+   "shop": "ushrine"
+  },
+  "board3": {
+   "name": "방 붙이는 나졸",
+   "sprite": "npc_guard",
+   "up": 2.0,
+   "look": {
+    "cloth": "#2a4a7a",
+    "cloth2": "#c9a44a",
+    "pants": "#2a2a3a",
+    "hair": "#1a1a1a",
+    "hat": "helmet",
+    "spear": true
+   },
+   "lines": [
+    "무쇠골에도 일손이 모자라오. 방을 보고 고르시오."
+   ],
+   "board": true
   }
  },
  "SHOPS": {
@@ -3409,6 +3805,36 @@
     "bu_crow",
     "hwanhondan"
    ]
+  },
+  "ysmith": {
+   "title": "무쇠골 대장간",
+   "sells": [
+    "sangun_sword",
+    "haeryong_sword",
+    "musoe_sword",
+    "sangun_armor",
+    "gaya_armor",
+    "ungjin_helm",
+    "gaya_helm",
+    "haeryong_shield",
+    "bisu"
+   ]
+  },
+  "ygranny": {
+   "title": "무쇠골 부엌",
+   "sells": [
+    "jumeokbap",
+    "boritteok",
+    "insam",
+    "ginseng",
+    "haedokcho",
+    "hwanhondan",
+    "baekhwaju",
+    "return_bell",
+    "bu_escape",
+    "bu_tiger",
+    "bu_turtle"
+   ]
   }
  },
  "WORLD": {
@@ -3523,6 +3949,22 @@
    "gx": 3,
    "gy": 3,
    "desc": "도굴꾼이 훔친 물건을 숨기는 굴. 2층에 두목 쇠망치"
+  },
+  "unbong": {
+   "name": "운봉 고원",
+   "kind": "field",
+   "lv": "35~40",
+   "gx": 4,
+   "gy": 2,
+   "desc": "가야 쇠마을 무쇠골. 산양·스라소니·도깨비. 35레벨 넘는 장비는 무쇠골 대장간에서"
+  },
+  "mine_cave": {
+   "name": "무쇠 굴",
+   "kind": "dungeon",
+   "lv": "37~41",
+   "gx": 4,
+   "gy": 3,
+   "desc": "도깨비와 빈 갑옷이 떠도는 옛 쇠 굴. 3층에 불가사리"
   }
  },
  "WORLD_LINKS": [
@@ -3581,6 +4023,14 @@
   [
    "geumgang",
    "dogul_cave"
+  ],
+  [
+   "geumgang",
+   "unbong"
+  ],
+  [
+   "unbong",
+   "mine_cave"
   ]
  ],
  "OBJ_DEF": {
@@ -4103,6 +4553,14 @@
    "solid": 1
   },
   "flag_black": {
+   "solid": 1
+  },
+  "furnace": {
+   "w": 2,
+   "solid": 1
+  },
+  "ironpile": {
+   "w": 2,
    "solid": 1
   }
  },
@@ -5844,6 +6302,287 @@
    ],
    "ch": 7,
    "cht": "사비성 잔칫날"
+  },
+  {
+   "id": "rust",
+   "title": "사라진 쇠붙이",
+   "giver": "smith",
+   "kind": "find",
+   "target": "clue6",
+   "n": 3,
+   "lv": 35,
+   "start": "잔칫날 밤새 대장간 쇠가 몽땅 사라졌소! 칼도, 호미도, 솥뚜껑까지!\n바닥엔 이상한 쇳가루만 점점이 떨어져 있소. 따라가 봐 주겠소?",
+   "wait": "쇳가루는 동쪽 큰길 쪽으로 이어진 것 같소. 성 안에 세 군데쯤 보일 거요.",
+   "done": "발톱 자국이 내 손바닥만 하다고? 게다가 동문으로 나갔단 말이오?\n…이건 사람이 아니오. 좌평께 알려야겠소.",
+   "reward": {
+    "money": 12000,
+    "exp": 164242,
+    "items": [
+     [
+      "hwanhondan",
+      2
+     ]
+    ]
+   },
+   "img": "i_rust_plate",
+   "find": "쇳가루 자국",
+   "spots": [
+    [
+     "sabi",
+     72,
+     44
+    ],
+    [
+     "sabi",
+     88,
+     41
+    ],
+    [
+     "sabi",
+     103,
+     39
+    ]
+   ],
+   "ch": 8,
+   "cht": "쇠를 먹는 아이",
+   "chs": "잔치 다음 날, 온 고을의 쇠가 사라졌다"
+  },
+  {
+   "id": "gaya",
+   "title": "운봉 고원으로",
+   "giver": "chief",
+   "kind": "talk",
+   "target": "y_chief",
+   "n": 1,
+   "lv": 35,
+   "start": "쇠를 먹는 짐승이라…. 옛 책에서 읽었네. 가야 사람들이 불가사리라 불렀지.\n금강 상류 동쪽 운봉 고원에 가야 쇠마을 무쇠골이 있네. 촌장에게 이 서찰을 전해 주게.",
+   "wait": "운봉 고원은 금강 상류에서 동쪽 큰길로 가면 나온다네.",
+   "done": "사비성에서 예까지! …그래, 올 것이 왔구려.\n우리 마을도 쟁기 하나 안 남았소. 밤마다 무쇠 굴에서 쩝쩝 소리가 난다오.",
+   "reward": {
+    "money": 12000,
+    "exp": 164242,
+    "items": [
+     [
+      "bu_escape",
+      3
+     ],
+     [
+      "hwanhondan",
+      2
+     ]
+    ]
+   },
+   "to": "y_chief",
+   "ch": 8,
+   "cht": "쇠를 먹는 아이"
+  },
+  {
+   "id": "bellows",
+   "title": "풀무를 고치자",
+   "giver": "y_smith",
+   "kind": "collect",
+   "target": "goat_horn",
+   "n": 8,
+   "lv": 36,
+   "start": "저는 마루예요, 이 마을 대장장이! 쇠가 없으니 풀무라도 고쳐 놓으려고요.\n손잡이에 박을 산양 뿔 여덟 개만 구해 주실래요? 산양 박치기, 진짜 아파요!",
+   "wait": "산양은 고원 남쪽 비탈에 많아요. 먼저 덤비진 않아요.",
+   "done": "와, 단단하다! 이거면 불이 두 배는 세지겠어요.\n쇠를 먹는 놈이 딱 하나 무서워하는 게 불이래요. 기억해 두세요.",
+   "reward": {
+    "money": 13000,
+    "exp": 416948,
+    "items": [
+     [
+      "ginseng",
+      6
+     ],
+     [
+      "bu_tiger",
+      3
+     ]
+    ]
+   },
+   "ch": 8,
+   "cht": "쇠를 먹는 아이"
+  },
+  {
+   "id": "lynx",
+   "title": "산양 지키는 밤",
+   "giver": "y_herder",
+   "kind": "kill",
+   "target": "seurasoni",
+   "n": 10,
+   "lv": 37,
+   "start": "스라소니가 산양 새끼를 자꾸 노려. 내가 배냇저고리까지 떠 입힌 애들이란 말이여!\n열 마리만 멀리 쫓아 주면 발 뻗고 자겠네.",
+   "wait": "고원 동쪽 숲에 있어. 귀 끝이 까만 놈이여.",
+   "done": "고맙구먼! 오늘 밤엔 새끼들이 다 제 어미 곁에서 자네.\n이건 우리 집안에 내려오는 투구여. 나보단 자네 머리에 어울리겠어.",
+   "reward": {
+    "money": 14000,
+    "exp": 461800,
+    "items": [
+     [
+      "gaya_helm",
+      1
+     ]
+    ]
+   },
+   "ch": 8,
+   "cht": "쇠를 먹는 아이"
+  },
+  {
+   "id": "club",
+   "title": "도깨비 방망이 여덟 개",
+   "giver": "y_kid",
+   "kind": "collect",
+   "target": "dokkae_club",
+   "n": 8,
+   "lv": 37,
+   "start": "무쇠 굴에 도깨비가 사는데요, 씨름에서 지면 방망이를 준대요!\n여덟 개 모으면 금 나와라 뚝딱 할 수 있어요. 진짜예요!",
+   "wait": "도깨비는 무쇠 굴 1층에 있어요. 왼쪽 다리를 걸면 넘어진대요!",
+   "done": "금 나와라, 뚝딱! …은 나와라, 뚝딱! …떡이라도 나와라…?\n에이. 그래도 장작으로는 최고래요. 할머니가 떡 쪄 주신대요!",
+   "reward": {
+    "money": 14000,
+    "exp": 404075,
+    "items": [
+     [
+      "boritteok",
+      15
+     ],
+     [
+      "baekhwaju",
+      4
+     ]
+    ]
+   },
+   "ch": 8,
+   "cht": "쇠를 먹는 아이"
+  },
+  {
+   "id": "diary",
+   "title": "찢어진 일기",
+   "giver": "y_chief",
+   "kind": "find",
+   "target": "clue7",
+   "n": 3,
+   "lv": 38,
+   "start": "무쇠 굴에 옛날 스님이 한 분 살았소. 난리 통에 혼자 남은 아이를 거두었다지.\n그 스님이 적던 일기가 찢겨 흩어졌다 하오. 세 장만 찾아 주겠소?",
+   "wait": "일기 조각은 무쇠 굴 1층과 2층에 있을 거요.",
+   "done": "아이가 밥풀로 작은 짐승을 빚었다. 바늘을 주니 오물오물 먹는다. 아이가 웃었다….\n아이는 오래전에 떠났고, 짐승만 남아 여태 기다리는 게요. 배가 고픈 게 아니라.",
+   "reward": {
+    "money": 15000,
+    "exp": 382601,
+    "items": [
+     [
+      "musoe_sword",
+      1
+     ]
+    ]
+   },
+   "img": "i_diary",
+   "find": "일기 조각",
+   "spots": [
+    [
+     "mine_1",
+     6,
+     9
+    ],
+    [
+     "mine_2",
+     32,
+     9
+    ],
+    [
+     "mine_2",
+     14,
+     15
+    ]
+   ],
+   "ch": 8,
+   "cht": "쇠를 먹는 아이"
+  },
+  {
+   "id": "armor",
+   "title": "걸어 다니는 갑옷",
+   "giver": "y_smith",
+   "kind": "kill",
+   "target": "bingapot",
+   "n": 12,
+   "lv": 39,
+   "start": "불가사리가 먹다 남긴 갑옷들이 굴속을 걸어 다녀요. 주인을 잃고 쉬지도 못하고….\n열두 벌만 눕혀 주세요. 제가 녹여서 쟁기로 만들어 줄 거예요.",
+   "wait": "빈 갑옷은 무쇠 굴 2층과 3층에 있어요.",
+   "done": "이제 이 쇠는 밭을 갈 거예요. 훨씬 좋은 일이죠?\n이 철갑은 제가 제일 공들여 만든 거예요. 입고 가세요. 꼭 돌아오고요!",
+   "reward": {
+    "money": 16000,
+    "exp": 632387,
+    "items": [
+     [
+      "gaya_armor",
+      1
+     ]
+    ]
+   },
+   "ch": 8,
+   "cht": "쇠를 먹는 아이"
+  },
+  {
+   "id": "bulga",
+   "title": "쇠를 먹는 아이",
+   "giver": "y_smith",
+   "kind": "kill",
+   "target": "bulgasari_boss",
+   "n": 1,
+   "lv": 40,
+   "start": "드디어 풀무가 다 됐어요! 이 불씨를 가져가요. 쇠는 불 앞에선 순해지거든요.\n죽이지는 말아 주세요. 그 애도… 누가 밥풀로 빚어 준 애잖아요.",
+   "wait": "불가사리는 무쇠 굴 3층 맨 안쪽에 있어요. 한 대 한 대가 바위 같으니 부적을 꼭 챙겨요!",
+   "done": "세상에, 이렇게 작아졌어요? 눈 좀 봐… 이리 와, 바늘 먹을래?\n이건 떨어진 쇠비늘로 만든 방패예요. 얘가 주는 거래요.",
+   "reward": {
+    "money": 30000,
+    "exp": 695178,
+    "items": [
+     [
+      "bulga_shield",
+      1
+     ],
+     [
+      "hwanhondan",
+      5
+     ]
+    ]
+   },
+   "ch": 8,
+   "cht": "쇠를 먹는 아이"
+  },
+  {
+   "id": "name",
+   "title": "이름을 지어 주세요",
+   "giver": "y_chief",
+   "kind": "talk",
+   "target": "v_girl",
+   "n": 1,
+   "lv": 41,
+   "start": "이 녀석이 자네만 졸졸 따라다니는구려. 여기 두면 또 혼자 굴로 들어갈 게요.\n데려가 주겠소? 이름도 하나 지어 주고. 그런 건 아이들이 잘하지.",
+   "wait": "자네 마을에 이름 잘 짓는 아이가 하나쯤 있지 않겠소?",
+   "done": "우와, 코에 뿔이 났어요! 배는 하얗고… 꼭 밥풀 묻은 것 같아요.\n밥풀이! 너는 이제 밥풀이야. 나비랑 싸우면 안 돼. 알았지?",
+   "reward": {
+    "money": 20000,
+    "exp": 338876,
+    "items": [
+     [
+      "musoe_sword__3",
+      1
+     ],
+     [
+      "ginseng",
+      10
+     ]
+    ]
+   },
+   "to": "v_girl",
+   "to_at": [
+    63,
+    28
+   ],
+   "ch": 8,
+   "cht": "쇠를 먹는 아이"
   }
  ],
  "MAPS": [
@@ -5864,6 +6603,9 @@
   "haejeok_2",
   "jat_1",
   "jat_2",
+  "mine_1",
+  "mine_2",
+  "mine_3",
   "sabi",
   "sea_1",
   "sea_2",
@@ -5874,6 +6616,7 @@
   "tomb_1",
   "tomb_2",
   "tomb_3",
+  "unbong",
   "ungjin"
  ],
  "QOLD": [

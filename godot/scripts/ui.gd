@@ -586,10 +586,10 @@ func open_world() -> void:
 	var b := open_panel("세계 지도")
 	var h := HBoxContainer.new(); h.add_theme_constant_override("separation", 14); b.add_child(h)
 	var tip := hint("장소를 누르면 설명이 나와요.")
-	var gmap := Control.new(); gmap.custom_minimum_size = Vector2(440, 320)   # 이름이 긴 곳(7글자)도 안 겹치게 넓힘
+	var gmap := Control.new(); gmap.custom_minimum_size = Vector2(506, 320)   # 다섯 줄(운봉 고원까지)
 	var W: Dictionary = game.G.WORLD
-	const NW := 88.0; const NH := 28.0
-	var pos := func(k): return Vector2(10 + W[k].gx * 110, 30 + W[k].gy * 78)
+	const NW := 86.0; const NH := 28.0
+	var pos := func(k): return Vector2(10 + W[k].gx * 100, 30 + W[k].gy * 78)
 	gmap.draw.connect(func():
 		gmap.draw_style_box(sb(Color("#26301c"), GOLD2, 1, 8, 0), Rect2(Vector2.ZERO, gmap.custom_minimum_size))
 		if ResourceLoader.exists("res://img/ui/worldmap.png"):
@@ -613,7 +613,7 @@ func open_world() -> void:
 		var col := Color("#444444") if w.get("locked", false) else (Color("#c0392b") if w.kind == "town" else (Color("#5a4a6a") if w.kind == "dungeon" else Color("#3f8a3a")))
 		var seen: bool = game.pl.visited.has(k) and not w.get("locked", false)
 		if not seen: col = col.darkened(.35)
-		var nb := Button.new(); nb.text = w.name; nb.add_theme_font_size_override("font_size", 12 if String(w.name).length() < 7 else 11); nb.position = pos.call(k); nb.size = Vector2(NW, NH); nb.custom_minimum_size = Vector2(NW, NH); nb.clip_text = true
+		var nb := Button.new(); nb.clip_text = true; nb.text = w.name; nb.add_theme_font_size_override("font_size", 12 if String(w.name).length() < 7 else 11); nb.position = pos.call(k); nb.size = Vector2(NW, NH); nb.custom_minimum_size = Vector2(NW, NH)
 		if not seen: nb.add_theme_color_override("font_color", Color("#c8c0b0"))
 		var here: bool = k == game.pl.map
 		var st := sb(col, GOLD if here else Color("#1a120a"), 2, 5, 1); st.shadow_size = 0
@@ -621,7 +621,7 @@ func open_world() -> void:
 		nb.pressed.connect(func(): tip.text = "%s%s\n%s" % [w.name, ("  · 권장 Lv " + w.lv) if w.lv != "" else "", w.desc])
 		gmap.add_child(nb)
 	h.add_child(gmap)
-	var mini := TextureRect.new(); mini.texture = _minimap(); mini.custom_minimum_size = Vector2(270, 290); mini.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; mini.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var mini := TextureRect.new(); mini.texture = _minimap(); mini.custom_minimum_size = Vector2(204, 290); mini.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; mini.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	mini.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST; h.add_child(mini)
 	b.add_child(tip)
 

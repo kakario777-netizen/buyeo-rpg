@@ -3,7 +3,7 @@
 import numpy as np, cv2, os
 from PIL import Image
 D = 'godot/img/chr/'
-L = dict(ring=((1.02, 1.18, 1.46), 3), wood=((1.12, .80, .50), 0), bronze=((1.08, .86, .42), 0), yongbong=((1.28, 1.26, 1.12), 1), geumdong=((1.45, 1.12, .42), 0), sangun=((1.45, .86, .40), 2), haeryong=((.52, 1.22, 1.22), 0))
+L = dict(musoe=((.55, .62, .80), 0), ring=((1.02, 1.18, 1.46), 3), wood=((1.12, .80, .50), 0), bronze=((1.08, .86, .42), 0), yongbong=((1.28, 1.26, 1.12), 1), geumdong=((1.45, 1.12, .42), 0), sangun=((1.45, .86, .40), 2), haeryong=((.52, 1.22, 1.22), 0))
 CELL = {'': (160, 144), '_walk': (160, 144), '_act': (192, 180)}
 def mask(vs, cw, ch, warm=6):
     """옷 색 네 벌에서 똑같은 쇠빛 가운데, 칸마다 길쭉한 조각 하나(칼날)"""
@@ -41,3 +41,4 @@ if __name__ == '__main__':
                     if sp == 3: t = m & ((X + Y) % 11 == 0); o[t, :3] = (236, 190, 86)     # 고리칼: 드문 금 점
                     if sp == 2: t = m & ((X + Y) % 5 < 2); o[t, :3] = (58, 34, 24)           # 호랑이 줄무늬
                     Image.fromarray(o.clip(0, 255).astype('uint8')).save(f'{D}player_{g}_{n}_{k}{s}.png')
+    import runpy; runpy.run_path('tools/fix_wood.py')   # 목검 옆걸음 8번째 칸 바로잡기까지

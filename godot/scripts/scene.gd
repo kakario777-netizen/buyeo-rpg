@@ -90,6 +90,7 @@ func play(id: String, data = null) -> void:
 	match id:
 		"tiger": await _tiger(data)
 		"found": await _found(data)
+		"bulga": await _bulga(data)
 		"home": await _home()
 		"feast": await _feast()
 
@@ -111,6 +112,29 @@ func _tiger(m: Dictionary) -> void:   # 산군: 죽지 않고 덫을 벗고 숲�
 	while t < 1.0 and not _skip:
 		t = minf(1.0, t + get_process_delta_time() / 1.8); nd.position = a + Vector2(dx * 110.0 * t, 0); nd.modulate.a = 1.0 - t; g.set_actor_frame(nd, m.frames[d][1 + int(t * 110.0 / 13.0) % int(lay.walk)]); await get_tree().process_frame
 	nd.queue_free(); await look(g.player_node.position + Vector2(24, -24), .6); await finish()
+
+func _bulga(m: Dictionary) -> void:   # 불가사리: 불씨 앞에서 쇠를 뱉고 처음 크기로 돌아감
+	g.mons.erase(m); await begin(); var nd: Node2D = m.node; nd.modulate = Color.WHITE; var lay: Dictionary = g.MON_NEW[String(m.def.sprite)]; var dn: int = 1 + int(lay.walk) + int(lay.atk)
+	if nd.has_node("L"): nd.get_node("L").visible = false
+	var d: int = m.dir; var c := nd.position + Vector2(24, 0); g.set_actor_frame(nd, m.frames[d][dn]); await look(c + Vector2(0, -40)); g.set_actor_frame(nd, m.frames[d][dn + 1])
+	await line("쿵. 불가사리가 주저앉았다. 산만 한 몸이 들썩들썩 숨을 몰아쉰다.")
+	await line("마루가 준 불씨를 가만히 내밀었다. 그 눈에 비친 것은 두려움이 아니라, 오래된 기다림이었다.")
+	var gl := glow(c + Vector2(0, -40), 24.0); var t1 := create_tween().set_parallel(true); t1.tween_property(gl, "scale", Vector2.ONE * 3.4, 1.4); t1.tween_property(nd, "modulate", Color(2.2, 1.5, .8), 1.4); g.snd("s_ember", "fire"); await wait(1.5)
+	g.snd("sell", "coin"); g.sfx("quest", 0.0); nd.visible = false; var iron := []
+	for i in 5:
+		var s := Sprite2D.new(); s.texture = g.tex("res://img/item/%s.png" % ["rust_plate", "iron_sword", "iron_helm", "rust_plate", "iron_shield"][i]); s.scale = Vector2.ONE * 30.0 / s.texture.get_width(); s.position = c + Vector2(0, -30); g.ents.add_child(s); iron.append(s)
+		var tw := create_tween().set_parallel(true); tw.tween_property(s, "position:x", c.x + [-92, -52, 60, 100, 20][i], .6); tw.tween_property(s, "position:y", c.y + [-14, 16, 20, -10, 34][i], .6).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	var b: Node2D = g.make_actor("", Color.WHITE); g.ents.add_child(b); b.set_meta("up", 2.0); b.set_meta("k", g.ART_K); b.position = nd.position; var bf: Array = g.mon_frames("bapul"); g.set_actor_frame(b, bf[0][0])
+	create_tween().tween_property(gl, "modulate:a", 0.0, 1.2); await look(c + Vector2(0, -18), .8); await wait(.5)
+	await line("쇠붙이가 와르르 쏟아지고, 그 자리에… 주먹만 한 짐승 하나가 눈을 끔벅인다.")
+	await line("밥풀로 빚어졌던, 처음 그 크기 그대로.")
+	var t := 0.0; var a := b.position; var to: Vector2 = g.player_node.position; var v := to - a; var dr := (2 if v.x > 0 else 1) if absf(v.x) > absf(v.y) else (0 if v.y > 0 else 3); to = a + v * maxf(0.0, 1.0 - 40.0 / maxf(1.0, v.length())); var sec := maxf(.6, v.length() / 60.0)
+	while t < 1.0 and not _skip: t = minf(1.0, t + get_process_delta_time() / sec); b.position = a.lerp(to, t); g.set_actor_frame(b, bf[dr][1 + int(t * sec * 9.0) % 4]); await get_tree().process_frame
+	b.position = to; g.set_actor_frame(b, bf[dr][0])
+	for i in 3: g.skill_fx.append({"kind": "heart", "t0": g.now + i * 160.0, "p": b.position + Vector2(14 + i * 10, -40)})
+	await wait(.6); await line("주머니에서 주먹밥을 꺼내 주자, 오물오물 먹는다. 아주 오래전, 누군가 그랬던 것처럼.")
+	nd.queue_free(); b.queue_free(); gl.queue_free(); for s in iron: s.queue_free()
+	await finish(); g._spawn_pets(); g.ui.log_msg("작은 불가사리가 옷자락을 물고 놓지 않습니다. 마루에게 데려가 보세요.", Color("#ffe066"))
 
 func _found(c: Vector2i) -> void:   # 해적 두목을 이기고 향로를 찾음
 	await begin(); var p := Vector2((c.x + .5) * 48.0, (c.y + 1) * 48.0); await look(p + Vector2(0, -40))

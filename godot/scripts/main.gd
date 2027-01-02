@@ -231,8 +231,9 @@ const MON_SND := {"rabbit": "m_small", "rat": "m_small", "squirrel": "m_small", 
 	"snake": "m_snake", "watersnake": "m_snake", "salmosa": "m_snake", "baeksa": "m_snake", "seasnake": "m_snake", "wild_dog": "m_dog", "fox": "m_fox", "bulyeou": "m_fox", "sekkori": "m_fox", "gorani": "m_deer", "salkwaengi": "m_cat",
 	"wolf": "m_wolf", "jaetwolf": "m_wolf", "bakjwi": "m_bat", "bakjwi2": "m_bat", "galmaegi": "m_gull", "goeae": "m_gull", "kkotge": "m_crab", "gaetgajae": "m_crab", "wanggajae": "m_crab", "boar": "m_boar", "metdwaeji": "m_boar",
 	"bear": "m_bear", "bear_m": "m_bear", "heukgom": "m_bear", "muneo": "m_octopus", "haegol_byeongsa": "m_bone", "nalgeun_haegol": "m_bone", "haegol_gungsu": "m_bone", "yeoubul": "m_spirit", "dokkaebibul": "m_spirit", "jinmyosu": "m_stone",
-	"pyobeom": "m_leopard", "sangun": "m_tiger", "dogul": "m_man", "dogul_boss": "m_man", "haejeok": "m_man", "haejeok_bow": "m_man", "haejeok_boss": "m_man"}
-const MON_PIT := {"rat": 1.12, "big_squirrel": .85, "old_squirrel": .72, "baeksa": .75, "sekkori": .8, "bear_m": 1.35, "heukgom": .88, "bakjwi2": .8, "wanggajae": .8, "nalgeun_haegol": .88, "jaetwolf": .92, "dogul_boss": .8, "haejeok_boss": .76, "haejeok": .94, "sudal": 1.2, "neoguri": 1.08}
+	"pyobeom": "m_leopard", "sangun": "m_tiger", "dogul": "m_man", "dogul_boss": "m_man", "haejeok": "m_man", "haejeok_bow": "m_man", "haejeok_boss": "m_man",
+	"sanyang": "m_deer", "seurasoni": "m_leopard", "dokkaebi": "m_man", "bingapot": "m_bone", "bulgasari_boss": "m_bear"}
+const MON_PIT := {"rat": 1.12, "big_squirrel": .85, "old_squirrel": .72, "baeksa": .75, "sekkori": .8, "bear_m": 1.35, "heukgom": .88, "bakjwi2": .8, "wanggajae": .8, "nalgeun_haegol": .88, "jaetwolf": .92, "dogul_boss": .8, "haejeok_boss": .76, "haejeok": .94, "sudal": 1.2, "neoguri": 1.08, "sanyang": .78, "seurasoni": 1.12, "dokkaebi": .84, "bingapot": .72, "bulgasari_boss": .68}
 const DRINK := ["makgeolli", "dongdongju", "baekhwaju", "nokcha", "toad_ooze"]
 var _snd_has := {}; var _sk_quiet := 0.0; var _cry_next := 0.0; var _idle_next := 0.0; var _ham_next := 0.0
 func has_snd(n: String) -> bool:
@@ -309,7 +310,7 @@ func _map_music() -> void:
 	var id: String = String(map.get("id", ""))
 	if map.get("fx", "") == "dark": play_bgm("bgm_cave")
 	elif map.get("interior", false): play_bgm(cur_bgm if cur_bgm in ["bgm_town", "bgm_ungjin"] else "bgm_town")   # 집 안은 들어온 마을 음악 그대로
-	else: play_bgm({"sabi": "bgm_town", "ungjin": "bgm_ungjin", "geumgang": "bgm_geumgang", "gogunsan": "bgm_island"}.get(id, "bgm_field"))
+	else: play_bgm({"sabi": "bgm_town", "ungjin": "bgm_ungjin", "geumgang": "bgm_geumgang", "unbong": "bgm_geumgang", "gogunsan": "bgm_island"}.get(id, "bgm_field"))
 	var a := ""
 	if map.get("fx", "") == "dark": a = "a_cave"
 	elif map.get("interior", false): a = "a_tavern" if npcs.any(func(n): return "jumo" in String(n.id)) else ""
@@ -550,11 +551,12 @@ func mon_frames(key: String) -> Array:
 		var row := []
 		for f in nf:
 			var a := AtlasTexture.new(); a.atlas = t; a.region = Rect2(f * fw, d * fh, fw, fh); row.append(a)
+			if typeof(lay) == TYPE_DICTIONARY and float(lay.get("foot", 0)) > 0: a.set_meta("foot", float(lay.foot))   # 발바닥보다 아래로 내려오는 그림(쓰러진 몸·내리친 무기)
 		out.append(row)
 	tex_cache[ck] = out
 	return out
 
-const BLADE := {"wood_sword": "wood", "bronze_sword": "bronze", "ring_sword": "ring", "chil_sword": "chil", "yongbong_sword": "yongbong", "geumdong_sword": "geumdong", "sangun_sword": "sangun", "haeryong_sword": "haeryong"}
+const BLADE := {"wood_sword": "wood", "bronze_sword": "bronze", "ring_sword": "ring", "chil_sword": "chil", "yongbong_sword": "yongbong", "geumdong_sword": "geumdong", "sangun_sword": "sangun", "haeryong_sword": "haeryong", "musoe_sword": "musoe"}
 func player_key() -> String:
 	var k := "player_%s_%d" % ["f" if pl.gender == "f" else "m", int(pl.color)]
 	if pl.has("eq") and pl.eq.get("weapon") != null:   # 칼마다 그 칼을 든 그림(tools/blades.py, 칠지도는 픽셀랩)
@@ -593,10 +595,10 @@ func set_actor_frame(n: Node2D, t: Texture2D, flip := false, bob := 0.0) -> void
 	var s: Sprite2D = n.get_node("S")
 	var k: float = _pix_k(n.get_meta("k", ART_K), n.get_meta("up", 3.0))
 	s.texture = t; s.flip_h = flip; s.scale = Vector2(k, k)
-	var sz := t.get_size() * k
+	var sz := t.get_size() * k; var ft: float = float(t.get_meta("foot", 0.0)) * k; bob -= ft
 	var zs: float = cam.zoom.x * get_viewport().get_final_transform().x.x
 	s.position = (Vector2(T / 2.0 - sz.x / 2.0, 1 - sz.y - bob) * zs).round() / zs   # 원점이 칸 아래 끝(-1)
-	if n.has_node("L"): (n.get_node("L") as Label).position = Vector2(T / 2.0 - 80, 1 - sz.y + _tex_top(t) * k - (30 if n.has_meta("mon") else 18))   # 이름은 머리 바로 위(짐승은 체력 띠 자리만큼 더 위)
+	if n.has_node("L"): (n.get_node("L") as Label).position = Vector2(T / 2.0 - 80, 1 - sz.y + ft + _tex_top(t) * k - (30 if n.has_meta("mon") else 18))   # 이름은 머리 바로 위(짐승은 체력 띠 자리만큼 더 위)
 
 var _wid_cache := {}
 func _tex_wid(t: Texture2D) -> float:   # 그림 칸 안 실제 몸통 폭(px)
@@ -936,7 +938,7 @@ func _update_chunks(force := false) -> void:
 
 # ───────── 건물 안 ─────────
 # 가게·길드 주인이 앞에 서 있는 건물은 가운데 아래 칸을 문으로 열고, 안에 작은 방을 만들어 주인을 들여보냄
-const OWNERS := ["m_warrior", "m_mage", "m_rogue", "m_priest", "shrine", "smith", "jumo", "storage", "tailor", "herbalist", "u_jumo", "u_smith", "u_herb", "u_storage", "u_priest", "u_shrine"]
+const OWNERS := ["m_warrior", "m_mage", "m_rogue", "m_priest", "shrine", "smith", "jumo", "storage", "tailor", "herbalist", "u_jumo", "u_smith", "u_herb", "u_storage", "u_priest", "u_shrine", "y_smith", "y_storage"]
 const IN_W := 11
 const IN_H := 8
 
@@ -1352,7 +1354,7 @@ func do_action() -> void:
 		if (n.x == f.x and n.y == f.y) or (over and n.x == f.x + DIRS[pl.dir].x and n.y == f.y + DIRS[pl.dir].y): act_cd = now + 380; talk(n); return
 	if pl.dead:
 		act_cd = now + 1500
-		ui.log_msg("혼령은 싸울 수 없어요. 수성당이나 웅진 곰사당 무녀를 찾아가세요.", Color("#aab4ff")); return
+		ui.log_msg("혼령은 싸울 수 없어요. 가까운 마을의 무녀를 찾아가세요.", Color("#aab4ff")); return
 	var target = _mon_at(f)
 	if target == null:
 		for pt in pets:
@@ -1490,6 +1492,7 @@ func kill_mon(m: Dictionary) -> void:
 	quest_on_kill(m.id); dex_kill(m)
 	if quest_state() == "ready" and cur_quest().get("target", "") == m.id and bot == null:   # 이야기 장면
 		if m.id == "sangun": _scene_soon("tiger", m)
+		elif m.id == "bulgasari_boss": _scene_soon("bulga", m)
 		elif m.id == "haejeok_boss": _scene_soon("found", Vector2i(int(m.x), int(m.y)))
 	# 전리품: 바람의나라처럼 짐승마다 고유 물건 (엽전은 일부 큰 짐승만)
 	var lv: int = int(m.def.lv)
@@ -1505,7 +1508,7 @@ func kill_mon(m: Dictionary) -> void:
 	respawns.append({"t": now + (60000.0 if m.def.get("boss", false) else 12000.0 + randf() * 10000.0), "sp": m.sp})
 
 func _scene_soon(id: String, data = null) -> void:
-	await get_tree().create_timer(.25 if id == "tiger" else 1.3).timeout
+	await get_tree().create_timer(.25 if id in ["tiger", "bulga"] else 1.3).timeout
 	if not pl.dead: scene.play(id, data)
 
 func _free_drop_spot(c: Vector2i) -> Vector2i:
@@ -1883,7 +1886,7 @@ func quest_spot():
 	_qs_key = key; _qs_val = null
 	var goal := []
 	if pl.dead:
-		goal = npc_spot("shrine", null); var g2 := npc_spot("u_shrine", null)
+		goal = npc_spot("shrine", null); var g2 := npc_spot("y_shrine" if map.id in ["unbong", "mine_1", "mine_2", "mine_3"] else "u_shrine", null)
 		if _route(map.id, g2[0]).size() < _route(map.id, goal[0]).size(): goal = g2
 	elif st in ["offer", "ready"]:
 		var w := quest_who(st); goal = npc_spot(w[0], w[1])
@@ -2224,7 +2227,7 @@ func talk(n: Dictionary) -> void:
 	n.dir = [3, 2, 1, 0][pl.dir]
 	if n.has("mate"): mate_talk(n); return
 	n.talking = now + 8000; n.say_t = -1.0
-	if n.id in ["shrine", "u_shrine"] and pl.dead: revive()
+	if n.id in ["shrine", "u_shrine", "y_shrine"] and pl.dead: revive()
 	ui.open_dialog(n)
 
 var _floats_at := []   # 방금 띄운 글자들 [자리, 시각]
@@ -2555,7 +2558,7 @@ func mate_talk(n: Dictionary) -> void:
 	else: say(n, S.mates.tip[randi() % S.mates.tip.size()], 4500)
 
 # ───────── 마을 동물 ─────────
-const PET_SAY := {"cat": ["야옹~", "고롱고롱…", "냐아?"], "pup": ["멍!", "헥헥헥!", "왈왈!"], "hen": ["꼬꼬댁!", "꼬꼬꼬…"], "chick": ["삐약!", "삐약삐약!"]}
+const PET_SAY := {"cat": ["야옹~", "고롱고롱…", "냐아?"], "pup": ["멍!", "헥헥헥!", "왈왈!"], "hen": ["꼬꼬댁!", "꼬꼬꼬…"], "chick": ["삐약!", "삐약삐약!"], "bapul": ["꾸우?", "쩝쩝.", "꾸꾸!", "(바늘 없나 하는 눈치다)", "킁킁…"]}
 func _pet_kind(k: String) -> String:
 	for t in PET_SAY: if k.begins_with(t): return t
 	return "cat"
@@ -2573,7 +2576,7 @@ func _add_pet(img: String, x: int, y: int, quest_i := -1) -> void:
 
 func _spawn_pets() -> void:
 	for p in pets: if is_instance_valid(p.node): p.node.queue_free()
-	pets.clear()
+	pets.clear(); _spawn_buddy()
 	for p in S.pets: if p[0] == map.id: _add_pet(p[1], int(p[2]), int(p[3]))
 	var q := cur_quest()
 	if state == "play" and not q.is_empty() and q.kind == "find" and pl.get("qon", false):
@@ -2594,8 +2597,40 @@ func pet_touch(p: Dictionary) -> void:
 	ui.hud_key = ""; pets.erase(p)
 	var tw := create_tween(); tw.tween_interval(.7); tw.tween_property(p.node, "modulate:a", 0.0, .4); tw.tween_callback(p.node.queue_free)
 
+# ── 밥풀이: 불가사리를 달랜 뒤로 주인공이 지나온 칸을 한 칸 뒤에서 졸졸 따라옴
+var buddy := {}
+func _spawn_buddy() -> void:
+	if not buddy.is_empty() and is_instance_valid(buddy.node): buddy.node.queue_free()
+	buddy = {}
+	if state != "play" or not ((pl.get("qd", []) as Array).has("bulga") or (cur_quest().get("id", "") == "bulga" and quest_state() == "ready")): return
+	var node := make_actor("밥풀이" if (pl.qd as Array).has("name") else "", Color("#ffd9b0")); ents.add_child(node); node.set_meta("up", 2.0); node.set_meta("k", ART_K)
+	var x := int(pl.x); var y := int(pl.y)
+	for d in [3 - int(pl.dir), 1, 2, 3, 0]:   # 등 뒤나 옆 빈 칸에서 시작
+		if not blocked(x + DIRS[d].x, y + DIRS[d].y, "pl") and is_exit(x + DIRS[d].x, y + DIRS[d].y).is_empty(): x += DIRS[d].x; y += DIRS[d].y; break
+	buddy = {"id": "bapul", "k": "bapul", "x": x, "y": y, "fx": float(x), "fy": float(y), "t": 1.0, "node": node, "home": Vector2i(x, y), "next": 0.0, "q": -1, "say": "", "say_t": -1.0, "jump": -9999.0, "dir": 0, "frames": mon_frames("bapul"), "px": int(pl.x), "py": int(pl.y), "anim": 0.0}
+	pets.append(buddy)
+func _update_buddy(p: Dictionary, dt: float) -> void:
+	var x := int(pl.x); var y := int(pl.y)
+	if x != int(p.px) or y != int(p.py):
+		if absi(x - int(p.px)) + absi(y - int(p.py)) > 1: p.x = x; p.y = y; p.fx = float(x); p.fy = float(y); p.t = 1.0      # 순간이동
+		else:
+			p.fx = lerpf(p.fx, float(p.x), p.t); p.fy = lerpf(p.fy, float(p.y), p.t); p.x = int(p.px); p.y = int(p.py); p.t = 0.0
+			var v := Vector2(float(p.x) - p.fx, float(p.y) - p.fy)
+			if v.length() > .05: p.dir = (2 if v.x > 0 else 1) if absf(v.x) > absf(v.y) else (0 if v.y > 0 else 3)
+		p.px = x; p.py = y
+	p.t = clampf(pe.t, p.t, 1.0) if p.t < 1.0 else 1.0
+	var mv: bool = p.t < 1.0; p.anim = float(p.anim) + dt if mv else 0.0
+	var jk: float = (now - float(p.jump)) / 420.0; var hop := sin(jk * PI) * 12.0 if jk >= 0.0 and jk < 1.0 else 0.0
+	if not mv and now > float(p.next):   # 가만히 있으면 가끔 폴짝
+		if p.next > 0.0 and randf() < .5: p.jump = now
+		p.next = now + 2600.0 + randf() * 5000.0
+	p.node.position = Vector2(lerpf(p.fx, float(p.x), p.t) * T, lerpf(p.fy, float(p.y), p.t) * T + T - 3.0)
+	p.node.modulate.a = .55 if pl.dead else 1.0
+	set_actor_frame(p.node, p.frames[p.dir][(1 + int(p.anim / 95.0) % 4) if mv else 0], false, hop)
+
 func _update_pets(dt: float) -> void:
 	for p in pets:
+		if p.k == "bapul": _update_buddy(p, dt); continue
 		if p.t < 1.0: p.t = minf(1.0, p.t + dt / 520.0)
 		elif String(p.id).contains("sit") or String(p.id).begins_with("i_"): pass
 		elif now >= p.next or (p.x == int(pl.x) and p.y == int(pl.y)):
@@ -2636,7 +2671,7 @@ func _update_chat(dt: float) -> void:
 		return
 	var L: Array = S.mates.chat if e.has("mate") else S.chat.get(String(e.id), [])
 	var near: bool = absi(e.x - int(pl.x)) + absi(e.y - int(pl.y)) <= 5
-	if near and pl.dead and not e.id in ["shrine", "u_shrine"]: L = _mine(e, "ghost", S.react.ghost)
+	if near and pl.dead and not e.id in ["shrine", "u_shrine", "y_shrine"]: L = _mine(e, "ghost", S.react.ghost)
 	elif near and float(pl.hp) < float(pl.maxHp) * .35: L = _mine(e, "hurt", S.react.hurt)
 	elif int(pl.qi) >= G.QUESTS.size() and randf() < .5: L = _mine(e, "feast", S.react.feast)
 	if L.is_empty(): return

@@ -48,7 +48,8 @@ class N(F.M):
 A = F.A
 roads.MAIN.update({
  'ungjin': [(2.8, [(-.8, 38.5), (41.5, 38.5)]), (2.8, [(41.5, 38.5), (41.5, 64.8)]), (2.4, [(41.5, 38.5), (41.5, 21)]), (2.2, [(41.5, 38.5), (68.5, 38.5), (68.5, 29)]), (1.9, [(41.5, 50.5), (62.5, 50.5)]), (1.9, [(20.5, 38.5), (20.5, 26)])],
- 'geumgang': [(2.4, [(-.8, 33.5), (38.5, 33.5), (38.5, -.8)]), (2.0, [(38.5, 33.5), (62.5, 33.5), (62.5, 24)]), (1.9, [(24.5, 33.5), (24.5, 47.5), (54.5, 47.5)])],
+ 'geumgang': [(2.4, [(-.8, 33.5), (38.5, 33.5), (38.5, -.8)]), (2.0, [(38.5, 33.5), (62.5, 33.5), (62.5, 24)]), (2.0, [(62.5, 33.5), (80.8, 33.5)]), (1.9, [(24.5, 33.5), (24.5, 47.5), (54.5, 47.5)])],
+ 'unbong': [(2.2, [(-.8, 36.5), (34.5, 36.5), (34.5, 19)]), (2.0, [(34.5, 36.5), (62.5, 36.5), (62.5, 15)]), (1.9, [(34.5, 26.5), (18.5, 26.5)]), (1.9, [(34.5, 26.5), (48.5, 26.5)]), (1.9, [(34.5, 36.5), (34.5, 50.5), (52.5, 50.5)])],
  'gogunsan': [(2.4, [(35.5, 7), (35.5, 27.5), (35.5, 38.5), (50.5, 38.5), (50.5, 45)]), (1.9, [(35.5, 24.5), (22.5, 24.5)])]})
 roads.ALLEY.update({'ungjin': ('house', 'fisher'), 'gogunsan': ('fisher',)})
 G = {}
@@ -80,12 +81,13 @@ ys = [y for y in range(60) if m.g[y][38] == '=']
 for y in range(ys[0], ys[-1] + 1):
     for x in (37, 38, 39): m.set(x, y, '=')
 m.o.append(['cave', 61, 23, 3])
-for a in (('torch', 60, 24), ('torch', 64, 24), ('sign', 41, 31), ('jangseung', 6, 31), ('sign', 26, 45), ('bones', 57, 45), ('bones', 52, 50), ('cairn3', 56, 44), ('cairn5', 50, 45), ('stump', 66, 27), ('log', 58, 28), ('boat', 31, 12, 2), ('net', 42, 18, 2), ('fishrack', 44, 20, 2), ('pyeongsang', 34, 21, 2), ('firewood', 32, 21, 2), ('cart', 65, 26, 2), ('in_crates', 57, 26, 2), ('brazier', 60, 28), ('in_crates', 65, 29, 2), ('firewood', 20, 40, 2), ('garden', 12, 40, 2), ('jars', 19, 38)): m.add(*a)
+for a in (('torch', 60, 24), ('torch', 64, 24), ('sign', 41, 31), ('sign', 74, 31), ('jangseung', 76, 37), ('jangseung', 6, 31), ('sign', 26, 45), ('bones', 57, 45), ('bones', 52, 50), ('cairn3', 56, 44), ('cairn5', 50, 45), ('stump', 66, 27), ('log', 58, 28), ('boat', 31, 12, 2), ('net', 42, 18, 2), ('fishrack', 44, 20, 2), ('pyeongsang', 34, 21, 2), ('firewood', 32, 21, 2), ('cart', 65, 26, 2), ('in_crates', 57, 26, 2), ('brazier', 60, 28), ('in_crates', 65, 29, 2), ('firewood', 20, 40, 2), ('garden', 12, 40, 2), ('jars', 19, 38)): m.add(*a)
 m.bld2('house', 14, 35, 5, 3)
 for a in (('g_hermit', 20, 36), ('g_ferry', 41, 20)): m.npc(*a)
 for y in range(32, 36): m.d['exits'].append([0, y, 'baekma', 70, y - 9, 1])
 for x in range(37, 40): m.d['exits'].append([x, 0, 'ungjin', x + 3, 62, 3])
 m.d['exits'].append([62, 23, 'dogul_1', 20, 28, 3])
+for y in range(32, 36): m.d['exits'].append([79, y, 'unbong', 1, y + 3, 2])
 S = lambda mon, x, y, w, h, n=1: dict(mon=mon, n=n, x=x, y=y, w=w, h=h)
 m.d['spawns'] = [S('metdwaeji', 3, 20, 32, 36), S('jaetwolf', 40, 18, 36, 20), S('pyobeom', 26, 38, 50, 18), S('dogul', 46, 26, 30, 14), S('sangun', 55, 45, 1, 1)]
 roads.build(m); m.wood(['pine', 'pine2', 'oak', 'pine'], .1, edge=3); F.trees(m); m.water(); F.deco(m, 40, 60, 6)
@@ -109,6 +111,26 @@ m.d['exits'].append([50, 43, 'haejeok_1', 19, 28, 3])
 m.d['spawns'] = [S('wanggajae', 6, 26, 58, 26), S('goeae', 8, 10, 56, 24), S('haejeok', 16, 32, 46, 16), S('haejeok_bow', 24, 34, 38, 14)]
 roads.build(m); m.wood(['pine', 'pine2', 'bush'], .09); F.trees(m); m.water(); F.deco(m, 34, 26, 4)
 F.herd(m, dict(wanggajae=(5, 4), goeae=(4, 5), haejeok=(4, 3), haejeok_bow=(3, 2)))
+# ═════ 운봉 고원 80×60 — 서쪽 금강 상류. 가운데 가야 쇠마을 무쇠골, 북동쪽 무쇠 굴, 남쪽 산양 비탈 ═════
+m = G['unbong'] = N('unbong', '운봉 고원', 80, 60, 88, 'leaves')
+m.d['zones'] = [dict(y0=0, y1=30, name='가야 무쇠골'), dict(y0=31, y1=43, name='운봉 고원'), dict(y0=44, y1=99, name='산양 비탈')]; m.d['start'] = dict(x=3, y=37, dir=2)
+for y in range(60):
+    for x in range(80):
+        q = ((x - 14) / 6.5) ** 2 + ((y - 49) / 4) ** 2 + (m.nz[y][x] - .5) * .5
+        if q < 1: m.set(x, y, '~')
+        elif q < 1.5: m.set(x, y, 's')
+m.rect(29, 20, 40, 29, 'Y')
+m.bld2('smith', 15, 20, 5, 3, '무쇠골 대장간'); m.bld2('storage', 44, 20, 5, 3, '쇠 곳간'); m.bld2('house', 31, 14, 5, 3, '촌장 집')
+for x, y in ((22, 14), (42, 12), (8, 27), (50, 27)): m.bld2('house', x, y, 5, 3)
+m.o.append(['cave', 61, 14, 3])
+for a in (('furnace', 22, 24, 2), ('furnace', 12, 24, 2), ('ironpile', 25, 23, 2), ('ironpile', 42, 23, 2), ('firewood', 20, 29, 2), ('firewood', 10, 23, 2), ('cart', 38, 21, 2), ('well', 30, 21), ('sotdae', 30, 31), ('sotdae', 39, 31), ('jangseung', 31, 34), ('board', 38, 27, 2), ('pyeongsang', 29, 25, 2), ('jars', 37, 15), ('laundry', 28, 17, 2), ('garden', 48, 16, 2), ('coop', 8, 32, 2), ('haystack', 56, 31), ('brazier', 59, 17), ('brazier', 65, 17), ('ironpile', 57, 18, 2),
+          ('ironpile', 66, 19, 2), ('cart', 58, 21, 2), ('in_crates', 65, 22, 2), ('cairn3', 56, 48), ('cairn5', 50, 53), ('cairn1', 26, 46), ('stump', 68, 31), ('log', 24, 41), ('bones', 70, 44), ('sign', 37, 38), ('sign', 64, 33), ('sign', 4, 34), ('bigtree', 41, 28, 2)): m.put(*a) if hasattr(m, 'put') else m.add(*a)
+for a in (('y_chief', 33, 18), ('y_smith', 18, 24), ('y_storage', 46, 24), ('y_kid', 37, 24), ('y_granny', 52, 31), ('y_herder', 40, 47), ('y_shrine', 33, 22), ('board3', 37, 27)): m.npc(*a)
+for y in range(35, 39): m.d['exits'].append([0, y, 'geumgang', 78, y - 3, 1])
+m.d['exits'].append([62, 14, 'mine_1', 18, 28, 3])
+m.d['spawns'] = [S('sanyang', 4, 40, 72, 18), S('seurasoni', 44, 34, 34, 24), S('dokkaebi', 52, 16, 26, 16)]
+roads.build(m); m.wood(['pine', 'pine2', 'oak', 'pine'], .08, edge=3, gap=2); F.trees(m); m.water(); F.deco(m, 44, 50, 6)
+F.herd(m, dict(sanyang=(6, 4), seurasoni=(6, 3), dokkaebi=(4, 3)))
 # ═════ 굴: 있던 굴을 좌우로 뒤집어 새 굴로 ═════
 def flip(src, k, name, exits, start, spawns):
     s = A[src]; q = N(k, name, s.w, s.h, 1, 'dark'); q.d['fx'] = s.d['fx']
@@ -135,6 +157,9 @@ G['dogul_1'] = flip('bear_1', 'dogul_1', '도굴꾼 굴 1층', [[20, 29, 'geumga
 G['dogul_2'] = flip('bear_2', 'dogul_2', '도굴꾼 굴 2층', [[20, 29, 'dogul_1', 4, 8, 0]], (20, 28), sp(['dogul'], 15, ('dogul_boss', 33, 8)))
 G['haejeok_1'] = flip('sea_1', 'haejeok_1', '해적 소굴 1층', [[19, 29, 'gogunsan', 50, 44, 0], [4, 6, 'haejeok_2', 23, 28, 3]], (19, 28), sp(['haejeok', 'haejeok_bow', 'haejeok'], 14))
 G['haejeok_2'] = flip('sea_2', 'haejeok_2', '해적 소굴 2층', [[23, 29, 'haejeok_1', 4, 7, 0]], (23, 28), sp(['haejeok', 'haejeok_bow'], 16, ('haejeok_boss', 5, 9)))
+G['mine_1'] = flip('fox_1', 'mine_1', '무쇠 굴 1층', [[18, 29, 'unbong', 62, 15, 0], [34, 4, 'mine_2', 10, 28, 3]], (18, 28), sp(['dokkaebi'], 13))
+G['mine_2'] = flip('fox_2', 'mine_2', '무쇠 굴 2층', [[10, 29, 'mine_1', 34, 5, 0], [32, 4, 'mine_3', 18, 28, 3]], (10, 28), sp(['dokkaebi', 'bingapot', 'bingapot'], 15))
+G['mine_3'] = flip('fox_3', 'mine_3', '무쇠 굴 3층', [[18, 29, 'mine_2', 32, 5, 0]], (18, 28), sp(['bingapot'], 14, ('bulgasari_boss', 7, 6)))
 # ═════ 옛 지도: 막힌 길을 뚫고, 방 붙이는 나졸 ═════
 m = A['sabi']; m.d['locks'] = []; m.d['exits'] += [[109, y, 'ungjin', 1, y, 2] for y in range(37, 41)]; m.npc = None; m.d['npcs'].append(['board1', 53, 33, 0]); m.d['objs'].append(['board', 54, 33, 2])
 m = A['baekma']; m.d['locks'] = []; m.d['exits'] += [[71, y, 'geumgang', 1, y + 9, 2] for y in range(23, 27)]
@@ -182,6 +207,8 @@ B = {k: next(((s['x'], s['y']) for s in G[k].d['spawns'] if 'boss' in s['mon']),
 RB = [('in_crates', 2), ('in_jars', 1), ('cart', 2), ('bones', 1), ('in_crates', 2), ('firewood', 2)]; PR = [('in_crates', 2), ('net', 2), ('in_jars', 1), ('in_weapons', 2), ('fishrack', 2), ('in_crates', 2)]
 dress(G['dogul_1'], RB, 13, 'torch'); dress(G['dogul_2'], [('in_crates', 2), ('in_silk', 2), ('in_weapons', 2), ('in_jars', 1), ('pagoda2', 1), ('cart', 2)], 15, 'torch', B['dogul_2'])
 dress(G['haejeok_1'], PR, 13, 'torch'); dress(G['haejeok_2'], [('in_crates', 2), ('in_silk', 2), ('flag_black', 1), ('in_weapons', 2), ('in_jars', 1), ('net', 2)], 15, 'torch', B['haejeok_2'])
+MN = [('ironpile', 2), ('cart', 2), ('in_crates', 2), ('ironpile', 2), ('in_jars', 1), ('firewood', 2)]
+dress(G['mine_1'], MN, 13, 'torch'); dress(G['mine_2'], [('ironpile', 2), ('in_weapons', 2), ('bones', 1), ('ironpile', 2), ('cart', 2)], 14, 'torch'); dress(G['mine_3'], [('ironpile', 2), ('in_weapons', 2), ('ironpile', 2), ('bones', 1)], 14, 'torch')
 for k in ('sabi', 'baekma', 'getbeol'):
     q = A[k]
     for e in q.d['exits']:

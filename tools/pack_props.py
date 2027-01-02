@@ -18,6 +18,7 @@ for n, (s, i) in {"barn": ("p_barn", 0), "garden": ("p_garden", 0), "mill": ("p_
     if n == "shroom": im = half(ImageEnhance.Brightness(ImageEnhance.Color(im).enhance(.55)).enhance(.85), .8)
     if n == "stalag": im = ImageEnhance.Brightness(im).enhance(.9)
     im.save(f"{G}obj2/{n}.png")
+trim(L("o_furnace")).save(G + "obj2/furnace.png"); trim(L("o_iron")).resize((128, 103), Image.NEAREST).save(G + "obj2/ironpile.png")   # 무쇠골
 for n in "wy": trim(L("p_stall_" + n)).save(f"{G}obj2/stall_{n}.png")
 # 바닥 무늬
 import sys; sys.path.insert(0, "art"); from bake_ground import seamless

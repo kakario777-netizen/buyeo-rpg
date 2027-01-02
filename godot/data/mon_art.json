@@ -2,186 +2,259 @@
  "bear": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 10
  },
  "boar": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 22
  },
  "dog": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 18
  },
  "fox": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 18
  },
  "rabbit": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 10
  },
  "rat": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 4
  },
  "snake": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 0
  },
  "wolf": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 10
  },
  "cheongseolmo": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 4
  },
  "neoguri": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 6
  },
  "sudal": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 30
  },
  "gorani": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 20
  },
  "salkwaengi": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 10
  },
  "ojeori": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 2
  },
  "kkwong": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 10
  },
  "dukkeobi": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 4
  },
  "kkotge": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 10
  },
  "galmaegi": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 0
  },
  "bakjwi": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 28
  },
  "heukgom": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 0
  },
  "bulyeou": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 20
  },
  "yeoubul": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 16
  },
  "sekkori_yeou": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 42
  },
  "gaetgajae": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 24
  },
  "keun_muneo": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 16
  },
  "jinmyosu": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 42
  },
  "haegol_byeongsa": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 20
  },
  "haegol_gungsu": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 12
  },
  "baeksa": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 0
  },
  "neulgeun_cheongseolmo": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 6
  },
  "leopard": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 36
  },
  "robber": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 14
  },
  "robber_boss": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 18
  },
  "tiger": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 40
  },
  "pirate": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 12
  },
  "pirate_bow": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 18
  },
  "pirate_boss": {
   "walk": 4,
   "atk": 6,
-  "dead": 2
+  "dead": 2,
+  "foot": 18
+ },
+ "goral": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2,
+  "foot": 10
+ },
+ "bulgasari": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2,
+  "foot": 10
+ },
+ "dokkaebi": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2,
+  "foot": 34
+ },
+ "armor": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2,
+  "foot": 12
+ },
+ "bapul": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2,
+  "foot": 0
+ },
+ "lynx": {
+  "walk": 4,
+  "atk": 6,
+  "dead": 2,
+  "foot": 0
  }
 }

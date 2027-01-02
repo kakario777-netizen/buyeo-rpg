@@ -5,10 +5,10 @@
 # 2배로 키움(주인공과 같은 점 크기, 게임에서 up=2). 한 방향의 모든 칸은 같은 자리에 붙여 넣음(공격 때 앞으로 튀어나가는 움직임 살리기)
 import json, os, sys
 from PIL import Image, ImageOps
-K = 2; C = 150          # 칸 크기(2배 뒤)
+K = 2
 OUT = "pixellab/out"
 SIDE_AS_FRONT = set()
-ATK_IDX = {("cheongseolmo", "south"): [1, 2, 6, 7, 8, 1], ("cheongseolmo", "west"): [1, 2, 3, 4, 5, 5]}   # 얼굴이 꼬리에 가리는 칸 빼기
+ATK_IDX = {("lynx", "north"): [1, 2, 3, 3, 2, 1], ("cheongseolmo", "south"): [1, 2, 6, 7, 8, 1], ("cheongseolmo", "west"): [1, 2, 3, 4, 5, 5]}   # 얼굴이 꼬리에 가리는 칸 빼기
 NO_RED = {"cheongseolmo"}   # 입가에 붉은 피 같은 점 지우기
 def strip_red(im):
     import numpy as np
@@ -22,6 +22,12 @@ def strip_red(im):
             if v < 0.05 * sz.max(): a[lab == i, 3] = 0
     return Image.fromarray(a)
 SHRINK = {"rat": .74}   # 토끼·두꺼비보다 작게
+def specks(im):   # 몸에서 떨어진 점 3개 이하 부스러기 지우기
+    import numpy as np; from scipy import ndimage
+    a = np.array(im); lab, n = ndimage.label(a[..., 3] > 0, structure=np.ones((3, 3)))
+    if n < 2: return im
+    sz = np.bincount(lab.ravel()); a[(sz[lab] <= 3) & (lab > 0)] = 0
+    return Image.fromarray(a)
 def shrink(im, k):
     import numpy as np
     w, h = round(im.width * k), round(im.height * k); pal = [c[1] for c in sorted(im.getcolors(9999), reverse=True) if c[1][3] > 200][:20]
@@ -80,7 +86,9 @@ ATK_SRC = {"galmaegi": "r4_galmaegi_attack"}   # 이 방향 공격만 따로 다
 R3 = {"rat": "r3_rat", "cheongseolmo": "r4_cheongseolmo", "kkotge": "r4b_kkotge", "kkwong": "r7b_kkwong", "galmaegi": "r3_galmaegi", "gaetgajae": "r3b_gaetgajae"}
 BASE = {}   # 그림체 통일판(2026-12-14): 아래 ref()에서 정함
 NEW2 = {"rat", "rabbit", "cheongseolmo", "yeoubul", "gaetgajae"}
-NEW3 = {"robber": "v_robber", "robber_boss": "v_robber_boss", "pirate": "v_pirate", "pirate_bow": "v_pirate_bow", "pirate_boss": "v_pirate_boss", "tiger": "s_tiger", "leopard": "v2_leopard"}   # 새 지역(2026-12-28)
+NEW3 = {"robber": "v_robber", "robber_boss": "v_robber_boss", "pirate": "v_pirate", "pirate_bow": "v_pirate_bow", "pirate_boss": "v_pirate_boss", "tiger": "s_tiger", "leopard": "v2_leopard",
+        "goral": "c_goral", "bulgasari": "c_bulga", "dokkaebi": "c_dokkae", "armor": "c_armor", "lynx": "c5_lynx", "bapul": "c3_bapul",
+        "haegol_byeongsa": "mm5_haegol_byeongsa", "haegol_gungsu": "mm_haegol_gungsu"}   # 새 지역(2026-12-28)
 def ref(k):
     if k in NEW3: return NEW3[k]
     if k == "wolf": return "q2_wolf"
@@ -113,7 +121,6 @@ def anchor(im):
     xs.sort()
     return (xs[len(xs) // 2] if xs else W // 2), feet
 def build(key):
-    global C
     r = ref(key)
     rot = {d: Image.open(f"{OUT}/{r}/c_rotation_urls_{d}.png").convert("RGBA") for d in ("south", "west", "north")}
     W, A, D = anim(r + "_walk"), anim(r + "_attack"), anim(r + "_death")
@@ -125,9 +132,7 @@ def build(key):
             ok = [x for x in (crop_left(f) for f in A.get(d, [])) if x]
             A[d] = ok if len(ok) >= 6 else W[d][:4] + W[d][:2]
             D.pop(d, None)
-    cols = 13
-    C = rot["south"].width * K + 8      # 칸 크기는 캔버스 크기에 맞춤(48~104px → 104~216)
-    sheet = Image.new("RGBA", (C * cols, C * 4))
+    cells = []
     for row, d in enumerate(["south", "west", "east", "north"]):
         src = "west" if d == "east" else d
         flip = d == "east"
@@ -166,15 +171,23 @@ def build(key):
         if key in NO_RED: frames = [strip_red(f) for f in frames]
         ax, fy = anchor(frames[0])
         if dd and dsrc != src: dd = dd
+        frames = [specks(f) for f in frames]
         for c, im in enumerate(frames):
             if flip: im = ImageOps.mirror(im)
-            a2x = (im.width - 1 - ax) if flip else ax
-            big = im.resize((im.width * K, im.height * K), Image.NEAREST)
-            cell = Image.new("RGBA", (C, C))
-            cell.paste(big, (round(C / 2 - a2x * K - K / 2), C - 4 - (fy + 1) * K), big)
-            sheet.alpha_composite(cell, (c * C, row * C))
+            cells.append((c, row, im, (im.width - 1 - ax) if flip else ax, fy))
+    # 칸 크기: 모든 칸이 안 잘리게 (예전엔 원본 크기 그대로라 든 무기·쓰러진 몸·앞발이 칸 끝에서 잘렸음). foot = 발바닥 아래로 더 내려오는 만큼(게임이 그만큼 내려 그림)
+    hw = up = dn = 0
+    for c, row, im, ax, fy in cells:
+        b = im.getbbox()
+        if b: hw = max(hw, ax - b[0] + 1, b[2] - ax); up = max(up, fy + 1 - b[1]); dn = max(dn, b[3] - fy - 1)
+    CW = hw * 2 * K; foot = max(0, dn - 1) * K; CH = (up + 3) * K + foot
+    sheet = Image.new("RGBA", (CW * 13, CH * 4))
+    for c, row, im, ax, fy in cells:
+        big = im.resize((im.width * K, im.height * K), Image.NEAREST); cell = Image.new("RGBA", (CW, CH))
+        cell.paste(big, (round(CW / 2 - ax * K - K / 2), CH - foot - 4 - (fy + 1) * K), big)
+        sheet.alpha_composite(cell, (c * CW, row * CH))
     sheet.save(f"godot/img/mon/{key}.png")
-    return {"walk": 4, "atk": 6, "dead": 2}
+    return {"walk": 4, "atk": 6, "dead": 2, "foot": foot}
 def spots():   # 표범: 희미한 점을 짙은 점으로
     import numpy as np
     f = "godot/img/mon/leopard.png"; a = np.array(Image.open(f).convert("RGBA"))
