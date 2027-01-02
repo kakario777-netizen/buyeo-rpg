@@ -1,308 +1,36 @@
 {
- "note": "8장 동작 + 다시",
+ "note": "스라소니 다시, 밥풀이 걷기",
  "tasks": [
   {
-   "name": "c2_lynx",
-   "path": "/create-character-with-4-directions",
+   "name": "c4_lynx",
+   "path": "/create-character-v3",
    "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. one Eurasian lynx: pale silver-grey thick fur with black spots, long black tufts on the ears, big white cheek ruffs like a beard, tail is only a tiny black stub, long strong legs and very big paws, on all four legs. Exactly one animal. Standing straight, body exactly aligned with the viewing direction.",
+    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. One wild Eurasian lynx, a four-legged cat standing on all four paws: thick silver-grey and tan fur with black spots, tall pointed ears with long black tufts, big white cheek ruffs like a beard, yellow eyes, long strong legs, very big paws, and an extremely short bobbed tail that is only a tiny black stub. No long tail. Exactly one animal, centered, whole body inside the frame, standing still and calm, head and body facing the same direction.",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "c5_lynx",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. One wild Eurasian lynx, a four-legged cat standing on all four paws: thick pale grey fur with black spots, tall pointed ears with long black tufts, big white cheek ruffs like a beard, yellow eyes, long strong legs, very big paws, and an extremely short bobbed tail that is only a tiny black stub. No long tail. Exactly one animal, centered, whole body inside the frame, standing still and calm, head and body facing the same direction.",
     "image_size": {
      "width": 72,
      "height": 72
     },
-    "template_id": "dog",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
-   },
-   "fallback": {
-    "template_id": "lion"
+    "n_directions": 8,
+    "view": "low top-down"
    }
   },
   {
-   "name": "c3_lynx",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. one bobcat with no tail: light grey fur covered with small black spots, tall pointed ears with black tufts, wide fluffy white cheeks, on all four legs. Exactly one animal. Standing straight, body exactly aligned with the viewing direction.",
-    "image_size": {
-     "width": 72,
-     "height": 72
-    },
-    "template_id": "cat",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
-   },
-   "fallback": {
-    "template_id": "lion"
-   }
-  },
-  {
-   "name": "c2_bapul",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, cool dark palette of slate blue and charcoal grey, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. one cute chubby baby rhinoceros-bear cub made of iron: whole body dark slate-blue iron color, same dark blue-grey head and back, small cream white belly, one tiny stubby grey horn on the nose, big round friendly eyes, round ears, short stubby legs, not brown, on all four legs. Exactly one animal. Standing straight, body exactly aligned with the viewing direction.",
-    "image_size": {
-     "width": 48,
-     "height": 48
-    },
-    "template_id": "bear",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
-   },
-   "fallback": {
-    "template_id": "dog"
-   }
-  },
-  {
-   "name": "c3_bapul",
-   "path": "/create-character-with-4-directions",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, cool dark palette of slate blue and charcoal grey, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. one cute chubby baby rhino cub: round dark slate-blue body with soft plates, tiny stubby horn on the nose, big round friendly eyes, round ears, short stubby legs, cream belly, not brown, on all four legs. Exactly one animal. Standing straight, body exactly aligned with the viewing direction.",
-    "image_size": {
-     "width": 48,
-     "height": 48
-    },
-    "template_id": "dog",
-    "view": "low top-down",
-    "outline": "single color outline",
-    "shading": "detailed shading",
-    "detail": "medium detail"
-   },
-   "fallback": {
-    "template_id": "dog"
-   }
-  },
-  {
-   "name": "f2_bapul",
-   "path": "/generate-image-v2",
-   "body": {
-    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a cute wild animal, a chubby baby rhinoceros-bear cub with dark slate-blue iron skin with a few small rivet-like bumps, cream white chin and chest, one tiny stubby grey horn on the nose, round ears and big round friendly amber eyes. It is a naked animal: no clothes, no hat, no crown, no jewelry, not a human. Head and chest only, whole head inside the frame with a little space above, face large and centered, three-quarter front view, happy innocent expression, transparent background, no frame, no text.",
-    "image_size": {
-     "width": 160,
-     "height": 176
-    },
-    "seed": 11,
-    "no_background": true,
-    "style_image": {
-     "image": {
-      "file": "pixellab/ref/face.png"
-     },
-     "size": {
-      "width": 160,
-      "height": 176
-     }
-    },
-    "style_options": {
-     "color_palette": false,
-     "outline": true,
-     "detail": true,
-     "shading": true
-    }
-   }
-  },
-  {
-   "name": "c_goral_walk",
+   "name": "c3_bapul_walk",
    "path": "/animate-character",
-   "character_ref": "c_goral",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "c_goral_attack",
-   "path": "/animate-character",
-   "character_ref": "c_goral",
-   "body": {
-    "action_description": "attack: lowers its horned head, scrapes the ground once, then charges forward in a hard headbutt with its horns, then returns to standing on all four legs. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "c_goral_death",
-   "path": "/animate-character",
-   "character_ref": "c_goral",
-   "body": {
-    "action_description": "death: gets hit, staggers back, then collapses onto the ground and lies completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "c_bulga_walk",
-   "path": "/animate-character",
-   "character_ref": "c_bulga",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "c_bulga_attack",
-   "path": "/animate-character",
-   "character_ref": "c_bulga",
-   "body": {
-    "action_description": "attack: rears its heavy head back, then slams its horn and huge front paw down hard toward the direction it is facing, then returns to standing on all four legs. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "c_bulga_death",
-   "path": "/animate-character",
-   "character_ref": "c_bulga",
-   "body": {
-    "action_description": "death: staggers, its front legs buckle, then it slowly sinks down and lies flat on its belly, completely still at the end. Same creature, same colors in every frame.",
-    "animation_name": "death",
-    "mode": "pixminimax",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "c_dokkae_walk",
-   "path": "/animate-character",
-   "character_ref": "c_dokkae",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "c_dokkae_attack",
-   "path": "/animate-character",
-   "character_ref": "c_dokkae",
-   "body": {
-    "action_description": "attack: raises the wooden club high above the head, then swings it down in a strong smash toward the direction it is facing, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "c_dokkae_death",
-   "path": "/animate-character",
-   "character_ref": "c_dokkae",
-   "body": {
-    "action_description": "death: gets hit, staggers back, then collapses onto the ground and lies completely still at the end. Same creature, same colors.",
-    "animation_name": "death",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "c_armor_walk",
-   "path": "/animate-character",
-   "character_ref": "c_armor",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "c_armor_attack",
-   "path": "/animate-character",
-   "character_ref": "c_armor",
-   "body": {
-    "action_description": "attack: raises the iron sword high, then swings it down in a strong diagonal slash toward the direction it is facing, then returns to the idle stance. Same creature, same colors in every frame.",
-    "animation_name": "attack",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "c_armor_death",
-   "path": "/animate-character",
-   "character_ref": "c_armor",
-   "body": {
-    "action_description": "death: gets hit, shakes, then the empty armor falls apart and collapses into a low pile of iron plates and a helmet on the ground, completely still at the end. Same creature, same colors in every frame.",
-    "animation_name": "death",
-    "mode": "skeleton-v3",
-    "frame_count": 8,
-    "directions": [
-     "south",
-     "west"
-    ]
-   }
-  },
-  {
-   "name": "c_y_chief_walk",
-   "path": "/animate-character",
-   "character_ref": "c_y_chief",
-   "body": {
-    "template_action": "walking",
-    "mode": "pixminimax",
-    "directions": [
-     "south",
-     "west",
-     "north"
-    ]
-   }
-  },
-  {
-   "name": "c_y_smith_walk",
-   "path": "/animate-character",
-   "character_ref": "c_y_smith",
+   "character_ref": "c3_bapul",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
