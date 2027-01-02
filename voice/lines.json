@@ -539,6 +539,104 @@
 "h": "733f3f60"
 },
 {
+"id": "n_y_chief_0",
+"who": "y_chief",
+"voice": "uTGI3cl5519fe5l09SmZ",
+"text": "[proud] [warmly] [elderly voice] 우리 가야 사람은 쇠로 말하고 쇠로 노래한다오.",
+"h": "dd36b3bf"
+},
+{
+"id": "n_y_chief_1",
+"who": "y_chief",
+"voice": "uTGI3cl5519fe5l09SmZ",
+"text": "[calm] [kindly] [elderly voice] 산이 높아 별이 가깝소. 쉬었다 가시오.",
+"h": "3dccbcbc"
+},
+{
+"id": "n_y_smith_0",
+"who": "y_smith",
+"voice": "5jojB5CKi8NRVDTBYUFc",
+"text": "[cheerful] [confident] 쇠는 거짓말을 안 해요. 두드린 만큼만 단단해지거든요!",
+"h": "06472574"
+},
+{
+"id": "n_y_smith_1",
+"who": "y_smith",
+"voice": "5jojB5CKi8NRVDTBYUFc",
+"text": "[bright] [proud] 서른다섯 레벨이 넘으면 제 물건 좀 봐 주세요. 자신 있어요!",
+"h": "a519a4ff"
+},
+{
+"id": "n_y_storage_0",
+"who": "y_storage",
+"voice": "55Fqx32aBmmPm2xG7UA8",
+"text": "[bewildered] [sighs] 곳간이 이렇게 텅 빈 건 처음이오. 메아리까지 친다니까.",
+"h": "77da8940"
+},
+{
+"id": "n_y_storage_1",
+"who": "y_storage",
+"voice": "55Fqx32aBmmPm2xG7UA8",
+"text": "[friendly] 쇠 말고 다른 물건은 얼마든지 맡아 드리리다.",
+"h": "a2e27468"
+},
+{
+"id": "n_y_kid_0",
+"who": "y_kid",
+"voice": "1zKvQGByHkunEhyG1YlV",
+"text": "[proud] [childlike voice] 저는 부들이예요! [giggles] 부들부들 떨어서 부들이 아니에요!",
+"h": "2bba6c5c"
+},
+{
+"id": "n_y_kid_1",
+"who": "y_kid",
+"voice": "1zKvQGByHkunEhyG1YlV",
+"text": "[excited] [childlike voice] 산양 등에 타 봤어요? 저는 세 걸음 갔어요!",
+"h": "8426ec14"
+},
+{
+"id": "n_y_granny_0",
+"who": "y_granny",
+"voice": "4ZyQg1IsuTfM0CGpUQN0",
+"text": "[warm] [loud] [elderly voice] 먹고 가! 산길은 배가 든든해야 걷는 법이야.",
+"h": "6b1addd0"
+},
+{
+"id": "n_y_granny_1",
+"who": "y_granny",
+"voice": "4ZyQg1IsuTfM0CGpUQN0",
+"text": "[chuckles] [elderly voice] 솥도 숟가락도 없어서 돌솥을 꺼냈지. 밥맛은 더 좋더구먼.",
+"h": "c785a3b0"
+},
+{
+"id": "n_y_herder_0",
+"who": "y_herder",
+"voice": "ZZ4xhVcc83kZBfNIlIIz",
+"text": "[counting] [fondly] 쟤는 구름이, 쟤는 콩이, 쟤는... [alarmed] 아이고, 또 어디 갔어!",
+"h": "926a4c9e"
+},
+{
+"id": "n_y_herder_1",
+"who": "y_herder",
+"voice": "ZZ4xhVcc83kZBfNIlIIz",
+"text": "[proud] [relaxed] 산양은 바위 냄새로 비를 안다니까.",
+"h": "a5f0a72f"
+},
+{
+"id": "n_y_shrine_0",
+"who": "y_shrine",
+"voice": "NMRhoBz24lcLCFSoIVex",
+"text": "[softly] [mysterious] 솟대 위 오리는 하늘에 소식을 전한답니다.",
+"h": "d214db8a"
+},
+{
+"id": "n_y_shrine_1",
+"who": "y_shrine",
+"voice": "NMRhoBz24lcLCFSoIVex",
+"text": "[gentle] [soothing] 길 잃은 넋도 여기서 쉬어 가요.",
+"h": "43ff6625"
+},
+{
 "id": "n_i_chief_0",
 "who": "i_chief",
 "voice": "5ON5Fnz24cnOozEQfGAm",
@@ -823,7 +921,7 @@
 "who": "v_child",
 "voice": "vJ170fCwESgE1tjW39So",
 "text": "[whispers] [childlike voice] 늙은 청설모는 백마강 동쪽 잣나무 굴 2층에 있대요.",
-"h": "516862dc"
+"h": "63c2dbbc"
 },
 {
 "id": "q_pinecone_d",
@@ -1517,5 +1615,194 @@
 "voice": "o2pS1Iido98yuDF3M9ij",
 "text": "[shouting] [joyful] 왔다, 왔어! 자, 여기 앉아요. [proudly] 꿩알 부침, 꽃게 된장찌개, 보리떡에 막걸리까지! [warmly] [moved] 다들 한마디씩 하려고 줄을 섰수. 고맙다고.",
 "h": "8d8f9e46"
+},
+{
+"id": "q_rust_s",
+"who": "smith",
+"voice": "UmYoqGlufKxhJ6NCx5Mv",
+"text": "[shocked] [loud] 잔칫날 밤새 대장간 쇠가 몽땅 사라졌소! 칼도, 호미도, 솥뚜껑까지! [urgent] [puzzled] 바닥엔 이상한 쇳가루만 점점이 떨어져 있소. 따라가 봐 주겠소?",
+"h": "994112c3"
+},
+{
+"id": "q_rust_w",
+"who": "smith",
+"voice": "UmYoqGlufKxhJ6NCx5Mv",
+"text": "[serious] 쇳가루는 동쪽 큰길 쪽으로 이어진 것 같소. 성 안에 세 군데쯤 보일 거요.",
+"h": "ebde739b"
+},
+{
+"id": "q_rust_d",
+"who": "smith",
+"voice": "UmYoqGlufKxhJ6NCx5Mv",
+"text": "[startled] [loud] 발톱 자국이 내 손바닥만 하다고? 게다가 동문으로 나갔단 말이오? [low voice] [grave] ...이건 사람이 아니오. 좌평께 알려야겠소.",
+"h": "0f446744"
+},
+{
+"id": "q_gaya_s",
+"who": "chief",
+"voice": "sXFHwGZYO8pv3VTENu8L",
+"text": "[thoughtful] [slowly] 쇠를 먹는 짐승이라.... 옛 책에서 읽었네. 가야 사람들이 불가사리라 불렀지. [serious] [trusting] 금강 상류 동쪽 운봉 고원에 가야 쇠마을 무쇠골이 있네. 촌장에게 이 서찰을 전해 주게.",
+"h": "6b182114"
+},
+{
+"id": "q_gaya_w",
+"who": "chief",
+"voice": "sXFHwGZYO8pv3VTENu8L",
+"text": "[calm] 운봉 고원은 금강 상류에서 동쪽 큰길로 가면 나온다네.",
+"h": "34c7a980"
+},
+{
+"id": "q_gaya_d",
+"who": "y_chief",
+"voice": "uTGI3cl5519fe5l09SmZ",
+"text": "[welcoming] [surprised] [elderly voice] 사비성에서 예까지! [sighs] ...그래, 올 것이 왔구려. [troubled] [low voice] [elderly voice] 우리 마을도 쟁기 하나 안 남았소. 밤마다 무쇠 굴에서 쩝쩝 소리가 난다오.",
+"h": "62b4ae95"
+},
+{
+"id": "q_bellows_s",
+"who": "y_smith",
+"voice": "5jojB5CKi8NRVDTBYUFc",
+"text": "[cheerful] [bright] 저는 마루예요, 이 마을 대장장이! 쇠가 없으니 풀무라도 고쳐 놓으려고요. [pleading] [playful] 손잡이에 박을 산양 뿔 여덟 개만 구해 주실래요? 산양 박치기, [laughs] 진짜 아파요!",
+"h": "9c2cfbaa"
+},
+{
+"id": "q_bellows_w",
+"who": "y_smith",
+"voice": "5jojB5CKi8NRVDTBYUFc",
+"text": "[friendly] 산양은 고원 남쪽 비탈에 많아요. 먼저 덤비진 않아요.",
+"h": "1899f5ff"
+},
+{
+"id": "q_bellows_d",
+"who": "y_smith",
+"voice": "5jojB5CKi8NRVDTBYUFc",
+"text": "[delighted] 와, 단단하다! 이거면 불이 두 배는 세지겠어요. [low voice] [serious] 쇠를 먹는 놈이 딱 하나 무서워하는 게 불이래요. 기억해 두세요.",
+"h": "c36fb0fd"
+},
+{
+"id": "q_lynx_s",
+"who": "y_herder",
+"voice": "ZZ4xhVcc83kZBfNIlIIz",
+"text": "[indignant] [worried] 스라소니가 산양 새끼를 자꾸 노려. 내가 배냇저고리까지 떠 입힌 애들이란 말이여! [pleading] 열 마리만 멀리 쫓아 주면 발 뻗고 자겠네.",
+"h": "bf8dacd1"
+},
+{
+"id": "q_lynx_w",
+"who": "y_herder",
+"voice": "ZZ4xhVcc83kZBfNIlIIz",
+"text": "[cautioning] 고원 동쪽 숲에 있어. 귀 끝이 까만 놈이여.",
+"h": "6b8b5560"
+},
+{
+"id": "q_lynx_d",
+"who": "y_herder",
+"voice": "ZZ4xhVcc83kZBfNIlIIz",
+"text": "[relieved] [grateful] 고맙구먼! 오늘 밤엔 새끼들이 다 제 어미 곁에서 자네. [proud] [warmly] 이건 우리 집안에 내려오는 투구여. 나보단 자네 머리에 어울리겠어.",
+"h": "6e04a1f2"
+},
+{
+"id": "q_club_s",
+"who": "y_kid",
+"voice": "1zKvQGByHkunEhyG1YlV",
+"text": "[whispers] [excited] [childlike voice] 무쇠 굴에 도깨비가 사는데요, 씨름에서 지면 방망이를 준대요! [excited] [childlike voice] 여덟 개 모으면 금 나와라 뚝딱 할 수 있어요. 진짜예요!",
+"h": "671dc099"
+},
+{
+"id": "q_club_w",
+"who": "y_kid",
+"voice": "1zKvQGByHkunEhyG1YlV",
+"text": "[confident] [childlike voice] 도깨비는 무쇠 굴 1층에 있어요. 왼쪽 다리를 걸면 넘어진대요!",
+"h": "2e83a729"
+},
+{
+"id": "q_club_d",
+"who": "y_kid",
+"voice": "1zKvQGByHkunEhyG1YlV",
+"text": "[shouting] [excited] [childlike voice] 금 나와라, 뚝딱! [less sure] ...은 나와라, 뚝딱! [embarrassed] [quietly] ...떡이라도 나와라...? [sighs] [cheerful] [childlike voice] 에이. 그래도 장작으로는 최고래요. 할머니가 떡 쪄 주신대요!",
+"h": "9fe7b1fc"
+},
+{
+"id": "q_diary_s",
+"who": "y_chief",
+"voice": "uTGI3cl5519fe5l09SmZ",
+"text": "[storytelling] [slowly] [elderly voice] 무쇠 굴에 옛날 스님이 한 분 살았소. 난리 통에 혼자 남은 아이를 거두었다지. [pleading] [gentle] [elderly voice] 그 스님이 적던 일기가 찢겨 흩어졌다 하오. 세 장만 찾아 주겠소?",
+"h": "8f2cef3f"
+},
+{
+"id": "q_diary_w",
+"who": "y_chief",
+"voice": "uTGI3cl5519fe5l09SmZ",
+"text": "[calm] [elderly voice] 일기 조각은 무쇠 굴 1층과 2층에 있을 거요.",
+"h": "1d435d20"
+},
+{
+"id": "q_diary_d",
+"who": "y_chief",
+"voice": "uTGI3cl5519fe5l09SmZ",
+"text": "[reading aloud] [slowly] [elderly voice] 아이가 밥풀로 작은 짐승을 빚었다. 바늘을 주니 오물오물 먹는다. [warmly] 아이가 웃었다.... [sorrowful] [softly] [elderly voice] 아이는 오래전에 떠났고, 짐승만 남아 여태 기다리는 게요. 배가 고픈 게 아니라.",
+"h": "d152ff67"
+},
+{
+"id": "q_armor_s",
+"who": "y_smith",
+"voice": "5jojB5CKi8NRVDTBYUFc",
+"text": "[sad] [sympathetic] 불가사리가 먹다 남긴 갑옷들이 굴속을 걸어 다녀요. 주인을 잃고 쉬지도 못하고.... [determined] 열두 벌만 눕혀 주세요. 제가 녹여서 쟁기로 만들어 줄 거예요.",
+"h": "dfb0498a"
+},
+{
+"id": "q_armor_w",
+"who": "y_smith",
+"voice": "5jojB5CKi8NRVDTBYUFc",
+"text": "[serious] 빈 갑옷은 무쇠 굴 2층과 3층에 있어요.",
+"h": "0d3eb0da"
+},
+{
+"id": "q_armor_d",
+"who": "y_smith",
+"voice": "5jojB5CKi8NRVDTBYUFc",
+"text": "[moved] [happy] 이제 이 쇠는 밭을 갈 거예요. 훨씬 좋은 일이죠? [proud] [warmly] 이 철갑은 제가 제일 공들여 만든 거예요. 입고 가세요. [worried] 꼭 돌아오고요!",
+"h": "5821f0c7"
+},
+{
+"id": "q_bulga_s",
+"who": "y_smith",
+"voice": "5jojB5CKi8NRVDTBYUFc",
+"text": "[excited] [triumphant] 드디어 풀무가 다 됐어요! 이 불씨를 가져가요. 쇠는 불 앞에선 순해지거든요. [pleading] [softly] 죽이지는 말아 주세요. 그 애도... 누가 밥풀로 빚어 준 애잖아요.",
+"h": "e42967f6"
+},
+{
+"id": "q_bulga_w",
+"who": "y_smith",
+"voice": "5jojB5CKi8NRVDTBYUFc",
+"text": "[worried] [urgent] 불가사리는 무쇠 굴 3층 맨 안쪽에 있어요. 한 대 한 대가 바위 같으니 부적을 꼭 챙겨요!",
+"h": "6147f666"
+},
+{
+"id": "q_bulga_d",
+"who": "y_smith",
+"voice": "5jojB5CKi8NRVDTBYUFc",
+"text": "[gasps] [amazed] 세상에, 이렇게 작아졌어요? 눈 좀 봐... [tenderly] 이리 와, 바늘 먹을래? [happy] [warmly] 이건 떨어진 쇠비늘로 만든 방패예요. 얘가 주는 거래요.",
+"h": "03b49a3d"
+},
+{
+"id": "q_name_s",
+"who": "y_chief",
+"voice": "uTGI3cl5519fe5l09SmZ",
+"text": "[amused] [warmly] [elderly voice] 이 녀석이 자네만 졸졸 따라다니는구려. 여기 두면 또 혼자 굴로 들어갈 게요. [gentle] [elderly voice] 데려가 주겠소? 이름도 하나 지어 주고. 그런 건 아이들이 잘하지.",
+"h": "850c098c"
+},
+{
+"id": "q_name_w",
+"who": "y_chief",
+"voice": "uTGI3cl5519fe5l09SmZ",
+"text": "[chuckles] [elderly voice] 자네 마을에 이름 잘 짓는 아이가 하나쯤 있지 않겠소?",
+"h": "975a2137"
+},
+{
+"id": "q_name_d",
+"who": "v_girl",
+"voice": "rktThUwWbbFcs6j3LkWs",
+"text": "[amazed] [childlike voice] 우와, 코에 뿔이 났어요! 배는 하얗고... 꼭 밥풀 묻은 것 같아요. [joyful] [childlike voice] 밥풀이! 너는 이제 밥풀이야. [playfully strict] [childlike voice] 나비랑 싸우면 안 돼. 알았지?",
+"h": "1d689810"
 }
 ]

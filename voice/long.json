@@ -1,0 +1,44 @@
+{
+"y_chief": {
+"url": "https://elevenlabsusercontent.com/database/workspace/8f5fecc958424965a941414619601ada/content_generation/qBf8AHApyvvt52FiS86x/Tc2QJeBX8YBX2piq0lH8/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Bproud%5D%20%5Bwarmly_2027-01-02T17%3A02%3A54.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Bproud%255D%2520%255Bwarmly_2027-01-02T17%253A02%253A54.mp3&Expires=1799002800&KeyName=assets-cdn-key-1&Signature=6io2AtiRkVtWnmvXRmJYDPtuYA0=",
+"ids": [
+"n_y_chief_0",
+"n_y_chief_1",
+"q_gaya_d",
+"q_diary_s",
+"q_diary_w",
+"q_diary_d",
+"q_name_s",
+"q_name_w",
+"x_y_chief_9e7087",
+"x_y_chief_28d1db",
+"x_y_chief_9dcd94",
+"x_y_chief_676519",
+"x_y_chief_4136c2"
+],
+"dur": 81.84
+},
+"y_smith": {
+"url": "https://elevenlabsusercontent.com/database/workspace/8f5fecc958424965a941414619601ada/content_generation/OkNP9lzO636ybVlkDQWV/jsTx1BaIkktBoehOd198/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Bcheerful%5D%20%5Bcon_2027-01-02T17%3A02%3A47.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Bcheerful%255D%2520%255Bcon_2027-01-02T17%253A02%253A47.mp3&Expires=1799002800&KeyName=assets-cdn-key-1&Signature=B9SfyVNLogfOgX8UWPotZkavoqk=",
+"ids": [
+"n_y_smith_0",
+"n_y_smith_1",
+"q_bellows_s",
+"q_bellows_w",
+"q_bellows_d",
+"q_armor_s",
+"q_armor_w",
+"q_armor_d",
+"q_bulga_s",
+"q_bulga_w",
+"q_bulga_d",
+"x_y_smith_5c02e6",
+"x_y_smith_17777b",
+"x_y_smith_a15f08",
+"x_y_smith_628547",
+"x_y_smith_9d54aa",
+"x_y_smith_e4e79e"
+],
+"dur": 104.72
+}
+}

@@ -13,7 +13,7 @@ def add(who, text, tag, node=None, key=None, read=None):
     OUT.append(dict(id=i, who=who, voice=C[who], node=node or who, text=''.join(f'[{x.strip()}] ' for x in tag.split(',')) + t.strip()))
 # 1) 장면 해설
 MOOD = {'tiger': ['somber, slowly', 'softly, tense', 'warmly, wistful'], 'found': ['suspenseful', 'awed, reverent', 'reflective', 'warmly'],
-        'home': ['calm, storytelling', 'awed, softly', 'wistful', 'moved, slowly'], 'feast': ['warmly, storytelling', 'cheerful, storytelling', 'softly, warmly', 'amused, warmly', 'nostalgic, softly', 'deeply moved, slowly']}
+        'bulga': ['suspenseful, low voice', 'softly, tender', 'awed, softly', 'quietly, warmly', 'warmly, nostalgic, slowly'], 'home': ['calm, storytelling', 'awed, softly', 'wistful', 'moved, slowly'], 'feast': ['warmly, storytelling', 'cheerful, storytelling', 'softly, warmly', 'amused, warmly', 'nostalgic, softly', 'deeply moved, slowly']}
 for n, T in MOOD.items():
     L = re.findall(r'await line\("([^"]+)"\)', SC.split(f'func _{n}(')[1].split('\nfunc ')[0]); assert len(L) == len(T), (n, len(L))
     for x, t in zip(L, T): add('scene', x, t, 'scene_' + ('found' if n == 'tiger' else n))
@@ -29,12 +29,15 @@ CH = {'chief': 'calm|annoyed, muttering|kindly', 'v_guard': 'yawns, bored|grumbl
  'v_merchant': 'shouting, excited|cheerful, loud|persuasive|shouting|cheerful', 'v_farmer': 'proud|calling out, warmly|content', 'ferry': 'content|singing, hearty|thoughtful', 'diver': 'exhales, triumphant|delighted|thoughtful, softly', 'gate': 'calm|muttering',
  'jumo': 'welcoming, cheerful|delighted', 'smith': 'gruff, loud|proud, gruff', 'tailor': 'persuasive, cheerful|proud', 'herbalist': 'wise, amused|puzzled, muttering', 'storage': 'counting, confused', 'shrine': 'serene, softly|mysterious, softly',
  'm_warrior': 'shouting, stern|shouting, commanding', 'm_mage': 'mysterious, muttering', 'm_rogue': 'whispers|whispers, amused', 'm_priest': 'chanting softly|gentle, amused'}
+CH.update(y_smith='calling out, rhythmic @|encouraging', y_kid='excited, playful, childlike voice|scared, childlike voice', y_granny='calling out, loud, elderly voice', y_herder='calling out, fondly', y_chief='thoughtful, elderly voice', y_storage='sighs, muttering',
+ u_lord='thoughtful', u_guard='shouting, scared', u_granny='calling out, loud, elderly voice', u_hunter='low voice, raspy', g_hermit='amused, elderly voice', g_ferry='singing, relaxed', i_girl='calling out, childlike voice', i_boat='calling out, loud', diver2='exhales, proud', board1='shouting, loud', board2='shouting, loud')
+CH['y_smith'] = CH['y_smith'].replace(' @', '')
 assert set(CH) == set(S['chat']), set(S['chat']) ^ set(CH)
 for n, T in CH.items():
     T = T.split('|'); assert len(T) == len(S['chat'][n]), n
-    for x, t in zip(S['chat'][n], T): add(n, x, t, read={'후우— 숨 참기 삼백!': '후우... 숨 참기 삼백!'}.get(x))
+    for x, t in zip(S['chat'][n], T): add(n, x, t, read={'후우— 숨 참기 삼백!': '후우... 숨 참기 삼백!', '후우— 숨 참기 사백!': '후우... 숨 참기 사백!'}.get(x))
 # 4) 반응: 사람마다 어울리는 한마디씩 (story.json mine)
-KID, LADY, MAN, OLD, CALM = ['v_child', 'v_girl', 'i_girl'], ['jumo', 'v_woman', 'diver', 'diver2', 'u_jumo', 'u_granny', 'tailor'], ['smith', 'gate', 'gate2', 'storage', 'm_warrior', 'v_merchant', 'v_guard', 'ferry', 'u_guard', 'u_smith', 'u_storage', 'g_ferry', 'i_boat', 'board1', 'board2', 'u_hunter', 'm_rogue'], ['chief', 'v_elder', 'v_farmer', 'herbalist', 'u_herb', 'g_hermit', 'i_chief', 'm_mage', 'u_lord'], ['shrine', 'u_shrine', 'm_priest', 'u_priest']
+KID, LADY, MAN, OLD, CALM = ['v_child', 'v_girl', 'i_girl', 'y_kid'], ['jumo', 'v_woman', 'diver', 'diver2', 'u_jumo', 'u_granny', 'tailor', 'y_granny', 'y_smith'], ['smith', 'gate', 'gate2', 'storage', 'm_warrior', 'v_merchant', 'v_guard', 'ferry', 'u_guard', 'u_smith', 'u_storage', 'g_ferry', 'i_boat', 'board1', 'board2', 'u_hunter', 'm_rogue', 'y_herder', 'y_storage', 'board3'], ['chief', 'v_elder', 'v_farmer', 'herbalist', 'u_herb', 'g_hermit', 'i_chief', 'm_mage', 'u_lord', 'y_chief'], ['shrine', 'u_shrine', 'm_priest', 'u_priest', 'y_shrine']
 RE = {'KID': dict(ghost=('엄마야!', 'screaming, scared'), hurt=('피가 나요! 약초 드세요!', 'worried'), feast=('고마워요!', 'happy'), cheer=('우와, 대단해요!', 'amazed, shouting')),
  'LADY': dict(ghost=('엄마야!', 'gasps, startled'), hurt=('피가 나요! 약초 드세요!', 'worried'), feast=('잔치다, 잔치!', 'joyful, shouting'), cheer=('우와, 대단해요!', 'delighted')),
  'MAN': dict(ghost=('으악, 혼령이다!', 'shouting, scared'), hurt=('어디 다쳤소?', 'concerned'), feast=('오늘은 실컷 먹읍시다!', 'cheerful, hearty'), cheer=('축하하오!', 'cheerful, hearty')),
@@ -46,7 +49,7 @@ for g, W in dict(KID=KID, LADY=LADY, MAN=MAN, OLD=OLD, CALM=CALM).items():
         for k, (x, t) in RE[g].items(): mine.setdefault(w, {})[k] = x; add(w, x, t + (', childlike voice' if g == 'KID' else ''))
 assert set(mine) == {k for k in C if k not in ('scene', 'mate_m', 'mate_f', 'door_m', 'door_f', 'door_c')}, set(C) ^ set(mine)
 S['mine'] = mine; json.dump(S, open('godot/data/story.json', 'w'), ensure_ascii=False, indent=1)
-for b in ('board1', 'board2'): add(b, json.load(open('godot/data/game.json'))['NPCS'][b]['lines'][0], 'matter of fact, gruff')
+for b in ('board1', 'board2', 'board3'): add(b, json.load(open('godot/data/game.json'))['NPCS'][b]['lines'][0], 'matter of fact, gruff')
 # 5) 같이 사냥하는 사람(남·여)
 MT = {'chat': 'calling out, cheerful|calling out|friendly|frustrated|asking|tired|hopeful|determined, excited|calling out|sighs, tired', 'kill': 'triumphant|exhales, relieved|effort|delighted|disappointed',
  'drop': 'excited|envious|amazed|excited, curious', 'gold': 'shouting, excited|amazed', 'tip': 'friendly, excited|friendly|cautioning, friendly|friendly, casual|cautioning|cautioning|friendly, amused', 'bless': 'kindly, encouraging|concerned, gentle'}

@@ -49,6 +49,41 @@
 "text": "[warmly] 이제 집으로 돌아갈 시간이다."
 },
 {
+"id": "x_scene_b95080",
+"who": "scene",
+"voice": "C8g5GHAteN580D3rLdGy",
+"node": "scene_bulga",
+"text": "[suspenseful] [low voice] 쿵. 불가사리가 주저앉았다. 산만 한 몸이 들썩들썩 숨을 몰아쉰다."
+},
+{
+"id": "x_scene_60444e",
+"who": "scene",
+"voice": "C8g5GHAteN580D3rLdGy",
+"node": "scene_bulga",
+"text": "[softly] [tender] 마루가 준 불씨를 가만히 내밀었다. 그 눈에 비친 것은 두려움이 아니라, 오래된 기다림이었다."
+},
+{
+"id": "x_scene_24bcff",
+"who": "scene",
+"voice": "C8g5GHAteN580D3rLdGy",
+"node": "scene_bulga",
+"text": "[awed] [softly] 쇠붙이가 와르르 쏟아지고, 그 자리에... 주먹만 한 짐승 하나가 눈을 끔벅인다."
+},
+{
+"id": "x_scene_f6ecdc",
+"who": "scene",
+"voice": "C8g5GHAteN580D3rLdGy",
+"node": "scene_bulga",
+"text": "[quietly] [warmly] 밥풀로 빚어졌던, 처음 그 크기 그대로."
+},
+{
+"id": "x_scene_cb6933",
+"who": "scene",
+"voice": "C8g5GHAteN580D3rLdGy",
+"node": "scene_bulga",
+"text": "[warmly] [nostalgic] [slowly] 주머니에서 주먹밥을 꺼내 주자, 오물오물 먹는다. 아주 오래전, 누군가 그랬던 것처럼."
+},
+{
 "id": "x_scene_093ff1",
 "who": "scene",
 "voice": "C8g5GHAteN580D3rLdGy",
@@ -679,6 +714,139 @@
 "text": "[gentle] [amused] 마당 쓰는 것도 수행이지요."
 },
 {
+"id": "x_y_smith_5c02e6",
+"who": "y_smith",
+"voice": "5jojB5CKi8NRVDTBYUFc",
+"node": "y_smith",
+"text": "[calling out] [rhythmic] 땅! 땅! ...아, 쇠가 없지."
+},
+{
+"id": "x_y_smith_17777b",
+"who": "y_smith",
+"voice": "5jojB5CKi8NRVDTBYUFc",
+"node": "y_smith",
+"text": "[encouraging] 풀무야, 힘내!"
+},
+{
+"id": "x_y_kid_cbddae",
+"who": "y_kid",
+"voice": "1zKvQGByHkunEhyG1YlV",
+"node": "y_kid",
+"text": "[excited] [playful] [childlike voice] 뚝딱! 뚝딱!"
+},
+{
+"id": "x_y_kid_0c7b7d",
+"who": "y_kid",
+"voice": "1zKvQGByHkunEhyG1YlV",
+"node": "y_kid",
+"text": "[scared] [childlike voice] 도깨비다! ...나무였네."
+},
+{
+"id": "x_y_granny_f7b000",
+"who": "y_granny",
+"voice": "4ZyQg1IsuTfM0CGpUQN0",
+"node": "y_granny",
+"text": "[calling out] [loud] [elderly voice] 밥 다 됐다!"
+},
+{
+"id": "x_y_herder_dcd834",
+"who": "y_herder",
+"voice": "ZZ4xhVcc83kZBfNIlIIz",
+"node": "y_herder",
+"text": "[calling out] [fondly] 콩아, 이리 온!"
+},
+{
+"id": "x_y_chief_9e7087",
+"who": "y_chief",
+"voice": "uTGI3cl5519fe5l09SmZ",
+"node": "y_chief",
+"text": "[thoughtful] [elderly voice] 바람에 쇠 냄새가 나는군."
+},
+{
+"id": "x_y_storage_df7b33",
+"who": "y_storage",
+"voice": "55Fqx32aBmmPm2xG7UA8",
+"node": "y_storage",
+"text": "[sighs] [muttering] ...텅 비었네, 텅 비었어."
+},
+{
+"id": "x_u_lord_bdc850",
+"who": "u_lord",
+"voice": "AgA5UKT9OrVg7jxVBZd4",
+"node": "u_lord",
+"text": "[thoughtful] 좌평은 잘 계시려나."
+},
+{
+"id": "x_u_guard_1c3bb8",
+"who": "u_guard",
+"voice": "lQodrB6PLYwso8Z9bccJ",
+"node": "u_guard",
+"text": "[shouting] [scared] 곰이다! ...그림자였군."
+},
+{
+"id": "x_u_granny_7501b4",
+"who": "u_granny",
+"voice": "aIyfYczcAioGTbdEA7R1",
+"node": "u_granny",
+"text": "[calling out] [loud] [elderly voice] 떡 나왔다, 떡!"
+},
+{
+"id": "x_u_hunter_979821",
+"who": "u_hunter",
+"voice": "UUeYkdN1qaI7Ihjcb3zW",
+"node": "u_hunter",
+"text": "[low voice] [raspy] 바람 냄새가 바뀌었어."
+},
+{
+"id": "x_g_hermit_cce75c",
+"who": "g_hermit",
+"voice": "Srd5jY77m6kKijR9vy6R",
+"node": "g_hermit",
+"text": "[amused] [elderly voice] 요놈 봐라, 산삼인가?"
+},
+{
+"id": "x_g_ferry_19249f",
+"who": "g_ferry",
+"voice": "agNiqsnsegqkP6x9xBt5",
+"node": "g_ferry",
+"text": "[singing] [relaxed] 어기야디야"
+},
+{
+"id": "x_i_girl_227a6a",
+"who": "i_girl",
+"voice": "O2KReOFLpoR65nz6C9Se",
+"node": "i_girl",
+"text": "[calling out] [childlike voice] 소라야, 소라야!"
+},
+{
+"id": "x_i_boat_863cf9",
+"who": "i_boat",
+"voice": "068Ke6g9aCkZJFHAONlC",
+"node": "i_boat",
+"text": "[calling out] [loud] 뭍으로 가는 배요"
+},
+{
+"id": "x_diver2_3af298",
+"who": "diver2",
+"voice": "sSQvchZ9lmQSeMZKXDEH",
+"node": "diver2",
+"text": "[exhales] [proud] 후우... 숨 참기 사백!"
+},
+{
+"id": "x_board1_14da1c",
+"who": "board1",
+"voice": "sIyywe2M6JEImQgP1LTX",
+"node": "board1",
+"text": "[shouting] [loud] 새 방 붙었소! 구경들 하시오!"
+},
+{
+"id": "x_board2_eca4fb",
+"who": "board2",
+"voice": "o6Ci4kOrF6PFZbf2alRt",
+"node": "board2",
+"text": "[shouting] [loud] 일할 사람 모집하오!"
+},
+{
 "id": "x_v_child_a2eea4",
 "who": "v_child",
 "voice": "vJ170fCwESgE1tjW39So",
@@ -746,6 +914,34 @@
 "who": "i_girl",
 "voice": "O2KReOFLpoR65nz6C9Se",
 "node": "i_girl",
+"text": "[amazed] [shouting] [childlike voice] 우와, 대단해요!"
+},
+{
+"id": "x_y_kid_d96a37",
+"who": "y_kid",
+"voice": "1zKvQGByHkunEhyG1YlV",
+"node": "y_kid",
+"text": "[screaming] [scared] [childlike voice] 엄마야!"
+},
+{
+"id": "x_y_kid_a73bfa",
+"who": "y_kid",
+"voice": "1zKvQGByHkunEhyG1YlV",
+"node": "y_kid",
+"text": "[worried] [childlike voice] 피가 나요! 약초 드세요!"
+},
+{
+"id": "x_y_kid_5d7f48",
+"who": "y_kid",
+"voice": "1zKvQGByHkunEhyG1YlV",
+"node": "y_kid",
+"text": "[happy] [childlike voice] 고마워요!"
+},
+{
+"id": "x_y_kid_4342fe",
+"who": "y_kid",
+"voice": "1zKvQGByHkunEhyG1YlV",
+"node": "y_kid",
 "text": "[amazed] [shouting] [childlike voice] 우와, 대단해요!"
 },
 {
@@ -942,6 +1138,62 @@
 "who": "tailor",
 "voice": "mkcvuXY6JNaBQZ0vH0fO",
 "node": "tailor",
+"text": "[delighted] 우와, 대단해요!"
+},
+{
+"id": "x_y_granny_dccf9d",
+"who": "y_granny",
+"voice": "4ZyQg1IsuTfM0CGpUQN0",
+"node": "y_granny",
+"text": "[gasps] [startled] 엄마야!"
+},
+{
+"id": "x_y_granny_0e529e",
+"who": "y_granny",
+"voice": "4ZyQg1IsuTfM0CGpUQN0",
+"node": "y_granny",
+"text": "[worried] 피가 나요! 약초 드세요!"
+},
+{
+"id": "x_y_granny_d4e47a",
+"who": "y_granny",
+"voice": "4ZyQg1IsuTfM0CGpUQN0",
+"node": "y_granny",
+"text": "[joyful] [shouting] 잔치다, 잔치!"
+},
+{
+"id": "x_y_granny_560f18",
+"who": "y_granny",
+"voice": "4ZyQg1IsuTfM0CGpUQN0",
+"node": "y_granny",
+"text": "[delighted] 우와, 대단해요!"
+},
+{
+"id": "x_y_smith_a15f08",
+"who": "y_smith",
+"voice": "5jojB5CKi8NRVDTBYUFc",
+"node": "y_smith",
+"text": "[gasps] [startled] 엄마야!"
+},
+{
+"id": "x_y_smith_628547",
+"who": "y_smith",
+"voice": "5jojB5CKi8NRVDTBYUFc",
+"node": "y_smith",
+"text": "[worried] 피가 나요! 약초 드세요!"
+},
+{
+"id": "x_y_smith_9d54aa",
+"who": "y_smith",
+"voice": "5jojB5CKi8NRVDTBYUFc",
+"node": "y_smith",
+"text": "[joyful] [shouting] 잔치다, 잔치!"
+},
+{
+"id": "x_y_smith_e4e79e",
+"who": "y_smith",
+"voice": "5jojB5CKi8NRVDTBYUFc",
+"node": "y_smith",
 "text": "[delighted] 우와, 대단해요!"
 },
 {
@@ -1421,6 +1673,90 @@
 "text": "[cheerful] [hearty] 축하하오!"
 },
 {
+"id": "x_y_herder_406723",
+"who": "y_herder",
+"voice": "ZZ4xhVcc83kZBfNIlIIz",
+"node": "y_herder",
+"text": "[shouting] [scared] 으악, 혼령이다!"
+},
+{
+"id": "x_y_herder_575bfd",
+"who": "y_herder",
+"voice": "ZZ4xhVcc83kZBfNIlIIz",
+"node": "y_herder",
+"text": "[concerned] 어디 다쳤소?"
+},
+{
+"id": "x_y_herder_ab26dc",
+"who": "y_herder",
+"voice": "ZZ4xhVcc83kZBfNIlIIz",
+"node": "y_herder",
+"text": "[cheerful] [hearty] 오늘은 실컷 먹읍시다!"
+},
+{
+"id": "x_y_herder_5177b4",
+"who": "y_herder",
+"voice": "ZZ4xhVcc83kZBfNIlIIz",
+"node": "y_herder",
+"text": "[cheerful] [hearty] 축하하오!"
+},
+{
+"id": "x_y_storage_174d0b",
+"who": "y_storage",
+"voice": "55Fqx32aBmmPm2xG7UA8",
+"node": "y_storage",
+"text": "[shouting] [scared] 으악, 혼령이다!"
+},
+{
+"id": "x_y_storage_76461d",
+"who": "y_storage",
+"voice": "55Fqx32aBmmPm2xG7UA8",
+"node": "y_storage",
+"text": "[concerned] 어디 다쳤소?"
+},
+{
+"id": "x_y_storage_5f6cfc",
+"who": "y_storage",
+"voice": "55Fqx32aBmmPm2xG7UA8",
+"node": "y_storage",
+"text": "[cheerful] [hearty] 오늘은 실컷 먹읍시다!"
+},
+{
+"id": "x_y_storage_78e64a",
+"who": "y_storage",
+"voice": "55Fqx32aBmmPm2xG7UA8",
+"node": "y_storage",
+"text": "[cheerful] [hearty] 축하하오!"
+},
+{
+"id": "x_board3_5d8452",
+"who": "board3",
+"voice": "8njdL2LyM87ILMP9UTaK",
+"node": "board3",
+"text": "[shouting] [scared] 으악, 혼령이다!"
+},
+{
+"id": "x_board3_872453",
+"who": "board3",
+"voice": "8njdL2LyM87ILMP9UTaK",
+"node": "board3",
+"text": "[concerned] 어디 다쳤소?"
+},
+{
+"id": "x_board3_debeb8",
+"who": "board3",
+"voice": "8njdL2LyM87ILMP9UTaK",
+"node": "board3",
+"text": "[cheerful] [hearty] 오늘은 실컷 먹읍시다!"
+},
+{
+"id": "x_board3_bfc951",
+"who": "board3",
+"voice": "8njdL2LyM87ILMP9UTaK",
+"node": "board3",
+"text": "[cheerful] [hearty] 축하하오!"
+},
+{
 "id": "x_chief_c8a2d2",
 "who": "chief",
 "voice": "sXFHwGZYO8pv3VTENu8L",
@@ -1673,6 +2009,34 @@
 "text": "[warmly] [pleased] 축하하오!"
 },
 {
+"id": "x_y_chief_28d1db",
+"who": "y_chief",
+"voice": "uTGI3cl5519fe5l09SmZ",
+"node": "y_chief",
+"text": "[gasps] [terrified] 히익! 발이 없어!"
+},
+{
+"id": "x_y_chief_9dcd94",
+"who": "y_chief",
+"voice": "uTGI3cl5519fe5l09SmZ",
+"node": "y_chief",
+"text": "[concerned] [kindly] 좀 쉬었다 가시오."
+},
+{
+"id": "x_y_chief_676519",
+"who": "y_chief",
+"voice": "uTGI3cl5519fe5l09SmZ",
+"node": "y_chief",
+"text": "[proud] [warmly] 우리 마을의 영웅님!"
+},
+{
+"id": "x_y_chief_4136c2",
+"who": "y_chief",
+"voice": "uTGI3cl5519fe5l09SmZ",
+"node": "y_chief",
+"text": "[warmly] [pleased] 축하하오!"
+},
+{
 "id": "x_shrine_d4f1cd",
 "who": "shrine",
 "voice": "3kydvjeVMbhHbZc42LL5",
@@ -1757,6 +2121,27 @@
 "text": "[gentle] [warmly] 축하하오!"
 },
 {
+"id": "x_y_shrine_c30e80",
+"who": "y_shrine",
+"voice": "NMRhoBz24lcLCFSoIVex",
+"node": "y_shrine",
+"text": "[gentle] [concerned] 좀 쉬었다 가시오."
+},
+{
+"id": "x_y_shrine_35968a",
+"who": "y_shrine",
+"voice": "NMRhoBz24lcLCFSoIVex",
+"node": "y_shrine",
+"text": "[gentle] [warmly] 우리 마을의 영웅님!"
+},
+{
+"id": "x_y_shrine_84ff12",
+"who": "y_shrine",
+"voice": "NMRhoBz24lcLCFSoIVex",
+"node": "y_shrine",
+"text": "[gentle] [warmly] 축하하오!"
+},
+{
 "id": "x_board1_2b453a",
 "who": "board1",
 "voice": "sIyywe2M6JEImQgP1LTX",
@@ -1769,6 +2154,13 @@
 "voice": "o6Ci4kOrF6PFZbf2alRt",
 "node": "board2",
 "text": "[matter of fact] [gruff] 웅진에도 일손이 모자라오. 방을 보고 고르시오."
+},
+{
+"id": "x_board3_431b68",
+"who": "board3",
+"voice": "8njdL2LyM87ILMP9UTaK",
+"node": "board3",
+"text": "[matter of fact] [gruff] 무쇠골에도 일손이 모자라오. 방을 보고 고르시오."
 },
 {
 "id": "x_mate_m_30b4e8",

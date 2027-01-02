@@ -22,6 +22,8 @@ N = {  # 인사말
 'u_smith': ['boasting @솜씨는=short pause, smug', 'gruff, firm'], 'u_herb': ['scholarly, calm', 'caring'], 'u_storage': ['friendly @비결은=whispers, mischievously'],
 'u_priest': ['serene, slowly', 'softly, reverent'], 'u_shrine': ['softly, storytelling', 'gentle, soothing'], 'u_granny': ['scolding, affectionate, loud', 'proud @아직=snorts'],
 'u_hunter': ['raspy, low voice', 'whispers, serious @인사를=deadpan'], 'g_hermit': ['calm, elderly voice', 'grave, slowly'], 'g_ferry': ['relaxed, chuckles', 'calm, wise'],
+'y_chief': ['proud, warmly, elderly voice', 'calm, kindly, elderly voice'], 'y_smith': ['cheerful, confident', 'bright, proud'], 'y_storage': ['bewildered, sighs', 'friendly'],
+'y_kid': ['proud, childlike voice @부들부들=giggles', 'excited, childlike voice'], 'y_granny': ['warm, loud, elderly voice', 'chuckles, elderly voice'], 'y_herder': ['counting, fondly @아이고=alarmed', 'proud, relaxed'], 'y_shrine': ['softly, mysterious', 'gentle, soothing'],
 'i_chief': ['weary, wistful, elderly voice'], 'i_boat': ['friendly, plain'], 'i_girl': ['curious, childlike voice', 'cheerful, childlike voice'], 'diver2': ['playful, challenging', 'warmly']}
 Q = {  # 의뢰: 부탁 / 하는 중 / 마침
 'rabbit': ('encouraging, warmly|instructive', 'calm', 'delighted, proud @다치면=kindly'),
@@ -68,6 +70,15 @@ Q = {  # 의뢰: 부탁 / 하는 중 / 마침
 'seal': ('frustrated|scheming, mischievously', 'plain', 'laughs harder|determined, solemn'),
 'shark': ('grave, elderly voice|solemn, pleading, elderly voice', 'anxious, elderly voice', 'overjoyed, trembling voice|awed @어서=warmly'),
 'home': ('grateful, warmly, elderly voice|peaceful, elderly voice', None, 'awed, trembling voice|deeply moved, slowly'),
+'rust': ('shocked, loud|urgent, puzzled', 'serious', 'startled, loud|low voice, grave'),
+'gaya': ('thoughtful, slowly|serious, trusting', 'calm', 'welcoming, surprised, elderly voice @…그래=sighs|troubled, low voice, elderly voice'),
+'bellows': ('cheerful, bright|pleading, playful @진짜=laughs', 'friendly', 'delighted|low voice, serious'),
+'lynx': ('indignant, worried|pleading', 'cautioning', 'relieved, grateful|proud, warmly'),
+'club': ('whispers, excited, childlike voice|excited, childlike voice', 'confident, childlike voice', 'shouting, excited, childlike voice @…은=less sure @…떡이라도=embarrassed, quietly|sighs, cheerful, childlike voice'),
+'diary': ('storytelling, slowly, elderly voice|pleading, gentle, elderly voice', 'calm, elderly voice', 'reading aloud, slowly, elderly voice @아이가 웃었다=warmly|sorrowful, softly, elderly voice'),
+'armor': ('sad, sympathetic|determined', 'serious', 'moved, happy|proud, warmly @꼭=worried'),
+'bulga': ('excited, triumphant|pleading, softly', 'worried, urgent', 'gasps, amazed @이리=tenderly|happy, warmly'),
+'name': ('amused, warmly, elderly voice|gentle, elderly voice', 'chuckles, elderly voice', 'amazed, childlike voice|joyful, childlike voice @나비랑=playfully strict, childlike voice'),
 'feast': ('excited, childlike voice|impatient, childlike voice', 'excited, childlike voice', 'shouting, joyful @꿩알=proudly|warmly, moved')}
 def tag(text, t):
     P = text.split('\n'); T = t.split('|'); assert len(P) == len(T) or len(T) == 1, (text, t); out = []

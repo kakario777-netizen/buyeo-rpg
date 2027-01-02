@@ -202,7 +202,6 @@ MATES = dict(   # 들판에서 같이 사냥하는 다른 수련자들 [이름, 
   gold=["저기 금빛 짐승이다!", "우와, 저거 봐요!"],
   tip=["금빛 짐승은 백 마리에 한 마리쯤 나와요. 보면 꼭 잡으세요!", "짐승이 아주 가끔 장비를 떨어뜨려요. 빛기둥이 서면 얼른 주우세요.", "굴은 아래로 내려갈수록 떼로 있어요. 약초 넉넉히 챙기세요.", "해 질 때까지만 하고 주막 갈 건데, 같이 가실래요?", "들판 짐승은 먼저 안 덤벼요. 대신 한번 화나면 무섭죠.", "굴 안 짐승은 먼저 덤벼요! 하나씩 끌어내서 잡으세요.", "나졸 아저씨한테 방 보여 달라고 해요. 엽전이 쏠쏠해요."],
   bless=["기원 해 드릴게요. 힘내세요!", "어디 다치셨네. 가만히 계세요~"])
-json.dump(dict(json.load(open('godot/data/story.json')), mates=MATES, pets=PETS, chat=CHAT, react=REACT, talk=TALK, dex=DEX), open('godot/data/story.json', 'w'), ensure_ascii=False, indent=1)
 DEX.update(metdwaeji="등이 바위처럼 단단하다. 떡 냄새를 맡으면 십 리를 달려온다.", jaetwolf="잿빛 갈기가 달빛에 은빛으로 보인다. 무리의 막내를 끔찍이 아낀다.", pyobeom="나뭇가지 위에서 꼬리만 까딱까딱. 이미 이쪽을 보고 있다.", dogul="남의 무덤을 파고 다닌다. 정작 어두운 곳은 무서워한다.",
  bakjwi2="동굴에서 가장 오래 산 박쥐. 도굴꾼 모자를 물고 도망가는 게 낙이다.", dogul_boss="본명은 복남이. 아무도 그렇게 못 부른다.", sangun="산의 임금. 배고프지 않으면 아무도 해치지 않는다.", wanggajae="집게 한 번에 그물이 싹둑. 찜으로 먹으면 셋이 배부르다.",
  goeae="울음소리가 고양이 같아 괭이갈매기. 생선 앞에선 양보가 없다.", haejeok="큰소리치지만 배멀미를 한다.", haejeok_bow="바람을 읽는 데는 귀신. 노래는 음치다.", haejeok_boss="상어 이빨 목걸이는 사실 시장에서 샀다.")
@@ -240,3 +239,4 @@ for i, it in list(g['ITEMS'].items()):
         n['desc'] = '솜씨 좋은 장인이 벼린 물건. 보통 것보다 낫다.' if q == 2 else '은은한 빛이 도는 물건. 평생 한 번 볼까 말까 하다.'
         g['ITEMS'][f'{i}__{q}'] = n
 json.dump(g, open(p, 'w'), ensure_ascii=False, indent=1); print(len(Q), [(x['title'], x['lv'], x['reward']['exp']) for x in Q])
+json.dump(dict(json.load(open('godot/data/story.json')), mates=MATES, pets=PETS, chat=CHAT, react=REACT, talk=TALK, dex=DEX), open('godot/data/story.json', 'w'), ensure_ascii=False, indent=1)   # 맨 끝에서 저장(예전엔 앞에서 저장해 뒤에 더한 도감·혼잣말이 빠졌음)
