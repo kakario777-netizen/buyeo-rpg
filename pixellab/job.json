@@ -1,11 +1,251 @@
 {
- "note": "방 붙이는 판",
+ "note": "8장 기본자세",
  "tasks": [
   {
-   "name": "o_board",
+   "name": "c_goral",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. Korean mountain goral goat: thick grey-brown shaggy fur, white throat patch, two short curved black horns, short beard, sturdy legs with black hooves, short tail, on all four legs. Exactly one animal. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 72,
+     "height": 72
+    },
+    "template_id": "horse",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   },
+   "fallback": {
+    "template_id": "dog"
+   }
+  },
+  {
+   "name": "c_lynx",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. wild Korean lynx: grey-tan fur with dark spots, black tufts on pointed ears, white cheek ruffs, very short black-tipped tail, big paws, on all four legs. Exactly one animal. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 72,
+     "height": 72
+    },
+    "template_id": "cat",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   },
+   "fallback": {
+    "template_id": "lion"
+   }
+  },
+  {
+   "name": "c_bulga",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. Bulgasari, the iron-eating beast of Korean legend: huge heavy bear-like body covered in dark blue-black iron plates and rivet-like bumps, short curved elephant-like trunk, small glowing orange eyes, thick rhino hide, tiger paws, ox tail with a tuft, a few rusty orange patches, on all four legs. Exactly one animal. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 104,
+     "height": 104
+    },
+    "template_id": "bear",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   },
+   "fallback": {
+    "template_id": "lion"
+   }
+  },
+  {
+   "name": "c_bapul",
+   "path": "/create-character-with-4-directions",
+   "body": {
+    "description": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. cute baby Bulgasari, a tiny round iron-eating beast cub of Korean legend: chubby small body the color of dark grey iron with a cream rice-white belly, tiny short trunk, big round friendly black eyes, round ears, short stubby legs, tiny tail, on all four legs. Exactly one animal. Standing straight, body exactly aligned with the viewing direction.",
+    "image_size": {
+     "width": 48,
+     "height": 48
+    },
+    "template_id": "bear",
+    "view": "low top-down",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "medium detail"
+   },
+   "fallback": {
+    "template_id": "dog"
+   }
+  },
+  {
+   "name": "c_dokkae",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. Korean dokkaebi goblin: stocky cheerful goblin with ruddy brick-red skin, one short horn on the forehead, messy black hair, wide grin with two small fangs, patched ochre hemp vest and baggy short trousers, bare feet, holding a knobbly wooden club in the right hand. Exactly one single figure, centered, whole body inside the frame. Standing still in a relaxed neutral idle pose, head and body facing the same direction. Nothing on the back; from behind only the clothes are visible.",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "c_armor",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. Haunted empty suit of ancient Korean Gaya iron armor walking by itself: rusty dark iron lamellar plate cuirass, round iron helmet with a small visor and only darkness with two faint blue lights inside, iron shoulder guards, lamellar skirt, no visible body, holding a chipped rusty straight iron sword in the right hand. Exactly one single figure, centered, whole body inside the frame. Standing still in a relaxed neutral idle pose, head and body facing the same direction. Nothing on the back; from behind only the clothes are visible.",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "c_y_chief",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "tiny retro pixel art RPG villager sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. Kind sturdy old Gaya village headman: short white beard, weathered tan face, dark brown cloth headband with a small iron ornament, long-sleeved deep green hemp jacket with brown trim tied with a belt, baggy beige trousers with leg wraps, straw sandals, empty hands. Exactly one single figure, centered, whole body inside the frame. Standing still in a relaxed neutral idle pose, head and body facing the same direction. Nothing on the back; from behind only the clothes are visible.",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "c_y_smith",
+   "path": "/create-character-v3",
+   "body": {
+    "description": "tiny retro pixel art RPG villager sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. Strong cheerful young Korean woman blacksmith of ancient Gaya: black hair in a single braid over the shoulder, red cloth headband, long-sleeved dark rust-colored jacket with sleeves tied up, thick brown leather apron down to the knees, baggy grey trousers, straw sandals, empty hands. Exactly one single figure, centered, whole body inside the frame. Standing still in a relaxed neutral idle pose, head and body facing the same direction. Nothing on the back; from behind only the clothes are visible.",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "view": "low top-down"
+   }
+  },
+  {
+   "name": "f_y_smith",
    "path": "/generate-image-v2",
    "body": {
-    "description": "ancient Korean village notice board seen from the front in a top-down RPG: two sturdy dark wooden posts holding a wide wooden plank board under a small dark grey tiled roof, several cream paper notices pinned on it with unreadable brush strokes and one red seal, small stones at the feet of the posts, transparent background, no people, no ground",
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a strong cheerful young woman blacksmith in her twenties, black hair in a single braid over one shoulder, red cloth headband, dark rust-colored jacket, brown leather apron strap, a little soot on the cheek, bright confident smile. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_y_chief",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a kind sturdy old Gaya village headman over sixty, short white beard, weathered tan face, dark brown cloth headband with a small iron ornament, deep green hemp jacket. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "f_bapul",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "Bust portrait of one single character for a dialogue window of a Korean Baekje-era pixel art RPG, same rendering style, outline, face proportions and lighting as the style image: a cute baby Bulgasari, a chubby little iron-eating beast cub with dark grey iron skin, cream rice-white cheeks and belly, tiny short trunk, round ears and big round friendly black eyes, not a human. Head and shoulders only, whole head and hat inside the frame with a little space above, face large and centered, three-quarter front view, natural friendly expression, transparent background, no frame, no text.",
+    "image_size": {
+     "width": 160,
+     "height": 176
+    },
+    "seed": 11,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/face.png"
+     },
+     "size": {
+      "width": 160,
+      "height": 176
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "o_furnace",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "ancient Korean Gaya iron smelting furnace seen from the front in a top-down RPG: chest-high round clay and stone furnace with cracked warm brown walls, glowing orange fire in the arched mouth at the bottom, a little smoke-blackened rim on top, a clay air pipe on the side, transparent background, no people, no ground",
+    "image_size": {
+     "width": 176,
+     "height": 176
+    },
+    "seed": 4,
+    "no_background": true,
+    "style_image": {
+     "image": {
+      "file": "pixellab/ref/style.png"
+     },
+     "size": {
+      "width": 384,
+      "height": 256
+     }
+    },
+    "style_options": {
+     "color_palette": false,
+     "outline": true,
+     "detail": true,
+     "shading": true
+    }
+   }
+  },
+  {
+   "name": "o_iron",
+   "path": "/generate-image-v2",
+   "body": {
+    "description": "small heap of ancient iron bars, old sword blades, broken plowshares and iron pot pieces piled together, dark blue-grey metal with a few rusty orange spots, seen from the front in a top-down RPG, transparent background, no people, no ground",
     "image_size": {
      "width": 176,
      "height": 176
