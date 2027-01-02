@@ -1,36 +1,10 @@
 {
- "note": "스라소니 다시, 밥풀이 걷기",
+ "note": "스라소니 동작",
  "tasks": [
   {
-   "name": "c4_lynx",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "tiny retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. One wild Eurasian lynx, a four-legged cat standing on all four paws: thick silver-grey and tan fur with black spots, tall pointed ears with long black tufts, big white cheek ruffs like a beard, yellow eyes, long strong legs, very big paws, and an extremely short bobbed tail that is only a tiny black stub. No long tail. Exactly one animal, centered, whole body inside the frame, standing still and calm, head and body facing the same direction.",
-    "image_size": {
-     "width": 64,
-     "height": 64
-    },
-    "n_directions": 8,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "c5_lynx",
-   "path": "/create-character-v3",
-   "body": {
-    "description": "retro pixel art RPG monster sprite in the style of 1996 Korean MMORPG Kingdom of the Winds (Baram), chunky clean pixels, limited earthy palette, 1px dark brown outline, soft simple shading lit from top-left, readable silhouette, full body, plain transparent background. One wild Eurasian lynx, a four-legged cat standing on all four paws: thick pale grey fur with black spots, tall pointed ears with long black tufts, big white cheek ruffs like a beard, yellow eyes, long strong legs, very big paws, and an extremely short bobbed tail that is only a tiny black stub. No long tail. Exactly one animal, centered, whole body inside the frame, standing still and calm, head and body facing the same direction.",
-    "image_size": {
-     "width": 72,
-     "height": 72
-    },
-    "n_directions": 8,
-    "view": "low top-down"
-   }
-  },
-  {
-   "name": "c3_bapul_walk",
+   "name": "c5_lynx_walk",
    "path": "/animate-character",
-   "character_ref": "c3_bapul",
+   "character_ref": "c5_lynx",
    "body": {
     "template_action": "walking",
     "mode": "pixminimax",
@@ -38,6 +12,37 @@
      "south",
      "west",
      "north"
+    ]
+   }
+  },
+  {
+   "name": "c5_lynx_attack",
+   "path": "/animate-character",
+   "character_ref": "c5_lynx",
+   "body": {
+    "action_description": "attack: crouches low, then lunges forward and swipes hard with one big front paw, then returns to standing on all four legs. Same lynx, same colors, same very short black-tipped tail in every frame.",
+    "animation_name": "attack",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west",
+     "north"
+    ]
+   }
+  },
+  {
+   "name": "c5_lynx_death",
+   "path": "/animate-character",
+   "character_ref": "c5_lynx",
+   "body": {
+    "action_description": "death: gets hit, staggers, then collapses onto its side on the ground and lies completely still at the end. Same lynx, same colors.",
+    "animation_name": "death",
+    "mode": "pixminimax",
+    "frame_count": 8,
+    "directions": [
+     "south",
+     "west"
     ]
    }
   }
