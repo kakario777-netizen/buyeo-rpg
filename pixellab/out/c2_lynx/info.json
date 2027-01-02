@@ -1,0 +1,38 @@
+{
+ "id": "176864d9-5b41-4418-a6e2-78ffd2685403",
+ "name": "retro pixel art RPG monster sprite in the style of...",
+ "state_name": "Idle",
+ "prompt": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. one Eurasian lynx: pale silver-grey thick fur with black spots, long black tufts on the ears, big white cheek ruffs like a beard, tail is only a tiny black stub, long strong legs and very big paws, on all four legs. Exactly one animal. Standing straight, body exactly aligned with the viewing direction.",
+ "size": {
+  "width": 104,
+  "height": 104
+ },
+ "directions": 4,
+ "created_at": "2027-01-02T16:15:39.277962+00:00",
+ "updated_at": "2027-01-02T16:15:55.480249+00:00",
+ "animation_count": 0,
+ "template_id": "dog",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/176864d9-5b41-4418-a6e2-78ffd2685403/rotations/south.png?t=1798906555",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/176864d9-5b41-4418-a6e2-78ffd2685403/rotations/west.png?t=1798906555",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/176864d9-5b41-4418-a6e2-78ffd2685403/rotations/east.png?t=1798906555",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/176864d9-5b41-4418-a6e2-78ffd2685403/rotations/north.png?t=1798906555",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "detail": "medium detail",
+  "outline": "single color outline",
+  "shading": "detailed shading"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "f5cd4715-d46d-41e8-8d17-fd9eb208b0dc",
+ "skeletons": null,
+ "animations": []
+}

@@ -1,0 +1,38 @@
+{
+ "id": "bea4beaf-25e8-4373-9250-b464ad085f6b",
+ "name": "retro pixel art RPG monster sprite in the style of...",
+ "state_name": "Idle",
+ "prompt": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, cool dark palette of slate blue and charcoal grey, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. one cute chubby baby rhinoceros-bear cub made of iron: whole body dark slate-blue iron color, same dark blue-grey head and back, small cream white belly, one tiny stubby grey horn on the nose, big round friendly eyes, round ears, short stubby legs, not brown, on all four legs. Exactly one animal. Standing straight, body exactly aligned with the viewing direction.",
+ "size": {
+  "width": 68,
+  "height": 68
+ },
+ "directions": 4,
+ "created_at": "2027-01-02T16:16:23.926311+00:00",
+ "updated_at": "2027-01-02T16:16:36.136244+00:00",
+ "animation_count": 0,
+ "template_id": "bear",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/bea4beaf-25e8-4373-9250-b464ad085f6b/rotations/south.png?t=1798906596",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/bea4beaf-25e8-4373-9250-b464ad085f6b/rotations/west.png?t=1798906596",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/bea4beaf-25e8-4373-9250-b464ad085f6b/rotations/east.png?t=1798906596",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/bea4beaf-25e8-4373-9250-b464ad085f6b/rotations/north.png?t=1798906596",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "detail": "medium detail",
+  "outline": "single color outline",
+  "shading": "detailed shading"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "21166380-10a8-4145-ac08-1054b12b10e4",
+ "skeletons": null,
+ "animations": []
+}
