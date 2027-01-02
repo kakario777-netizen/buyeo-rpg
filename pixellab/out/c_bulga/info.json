@@ -1,0 +1,38 @@
+{
+ "id": "d3ef271a-527d-4c88-8a17-aa8ef54d7b34",
+ "name": "retro pixel art RPG monster sprite in the style of...",
+ "state_name": "Idle",
+ "prompt": "retro pixel art RPG monster sprite in the style of the 1996 Korean MMORPG Kingdom of the Winds (Baram), clean readable pixels, warm earthy palette, 1px dark brown outline, shading lit from the top-left with a few highlights, a little more detail than a typical NPC sprite. Bulgasari, the iron-eating beast of Korean legend: huge heavy bear-like body covered in dark blue-black iron plates and rivet-like bumps, short curved elephant-like trunk, small glowing orange eyes, thick rhino hide, tiger paws, ox tail with a tuft, a few rusty orange patches, on all four legs. Exactly one animal. Standing straight, body exactly aligned with the viewing direction.",
+ "size": {
+  "width": 148,
+  "height": 148
+ },
+ "directions": 4,
+ "created_at": "2027-01-02T16:12:16.082333+00:00",
+ "updated_at": "2027-01-02T16:12:56.730507+00:00",
+ "animation_count": 0,
+ "template_id": "bear",
+ "view": "low top-down",
+ "status": "completed",
+ "rotation_urls": {
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d3ef271a-527d-4c88-8a17-aa8ef54d7b34/rotations/south.png?t=1798906376",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d3ef271a-527d-4c88-8a17-aa8ef54d7b34/rotations/west.png?t=1798906376",
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d3ef271a-527d-4c88-8a17-aa8ef54d7b34/rotations/east.png?t=1798906376",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/7e6f3608-5afa-43ff-87b0-20bc1458a94b/d3ef271a-527d-4c88-8a17-aa8ef54d7b34/rotations/north.png?t=1798906376",
+  "south-east": null,
+  "north-east": null,
+  "north-west": null,
+  "south-west": null
+ },
+ "style_settings": {
+  "detail": "medium detail",
+  "outline": "single color outline",
+  "shading": "detailed shading"
+ },
+ "guidance": null,
+ "ai_freedom": null,
+ "tags": [],
+ "group_id": "13ff55d7-788c-4e40-8c76-a142973a4036",
+ "skeletons": null,
+ "animations": []
+}
